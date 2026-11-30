@@ -1,4 +1,4 @@
-/* cast/soccer3d.js — football moves for the 3-D rig (figure3d.js): each one a function of k (0..1 through the move, read on the drawing grid) that returns an IB.stand3d pose, built from a few key poses with IB.mix3d between them, so a scene times a move by choosing which k each drawing shows. A strike (IB.kick3d: run in, plant, swing, contact, follow-through, land) is placed by the ball it meets, a jump (IB.header3d, IB.bicycle3d, a keeper's IB.dive3d) gets its height from the scene's own gravity through IB.lift3d, and the rest are held poses or cycles (IB.keeperSet3d, IB.celebrate3d, IB.slide3d). Needs figure.js and figure3d.js.
+/* cast/soccer3d.js — football moves for the 3-D rig (figure3d.js): each one a function of k (0..1 through the move, read on the drawing grid) that returns an IB.stand3d pose, built from a few key poses with IB.mix3d between them, so a scene times a move by choosing which k each drawing shows. A strike (IB.kick3d: run in, plant, swing, contact, follow-through, land) is placed by the ball it meets, a jump (IB.header3d, IB.bicycle3d, a keeper's IB.dive3d) gets its height from the scene's own gravity through IB.lift3d, and the rest are held poses or cycles (IB.keeperSet3d, IB.celebrate3d, IB.slide3d, IB.jostle3d); IB.tug3d draws the one piece of cloth a move needs that the rig has not got, a shirt pulled out by a fist. Needs ink.js, figure.js and figure3d.js.
 
    Axes are IB.world's (x along the pitch, y down, z across), a pose's body frame figure3d's: heading 0 faces +x and the left side is +z. Moves are drawn for a right-footed player; foot: 0 mirrors one for the left foot (or a keeper diving the other way: dir). Numbers are for a 1.8 m player and scale with tall. */
 (function (g) {
@@ -147,6 +147,34 @@
       ? { ...st, ...head, hip: 0.48 * s, lean: 0.55, head: [0, 0.5], feet: [[0.12 * s, 0, 0.16 * s, -0.1, 0.3], [0.12 * s, 0, 0.16 * s, -0.1, 0.3]], knees: [[1, 0.2, 0.5], [1, 0.2, 0.5]] }
       : { ...st, ...head, hip: 0.97 * s, lean: 0.45, head: [0, 0.55] };
     return IB.mix3d(st, end, ease(Math.min(1, k)));
+  };
+
+  /* jostle3d(k, opts) — a player fighting for room in a crowded box before a set piece: knees bent, feet wide, leaning into the man beside him and shuffling his feet (k: the shuffle's cycle, two short steps a cycle; give it a new value on twos), one hand gripping and the other shoving. opts.grip is a world point the right hand holds (a fistful of shirt: see IB.tug3d) and opts.push one the left hand leans on (a shoulder, a back); without them the arms are held out low and wide, feeling for the man. The head looks up the way the ball will come (opts.look, rad of head yaw). opts: tall, grip, push, look. */
+  IB.jostle3d = (k, o = {}) => {
+    const h = o.tall || 1.8, s = h / 1.8, ph = ((k % 1) + 1) % 1, a = Math.sin(ph * 2 * Math.PI);
+    const lift = (u) => 0.07 * s * Math.max(0, Math.sin(u * 4 * Math.PI)) * (u < 0.25 ? 1 : 0);
+    return {
+      ...IB.stand3d(h), hip: (0.9 + 0.015 * a) * s, lean: 0.24, side: 0.05 * a, twist: 0.12 * a, head: [o.look || 0, -0.12],
+      feet: [[0.06 * s + 0.05 * s * a, lift(ph), 0.2 * s, 0, 0.3], [-0.06 * s - 0.05 * s * a, lift((ph + 0.5) % 1), 0.2 * s, 0, 0.3]],
+      knees: [[1, 0, 0.4], [1, 0, 0.4]],
+      hands: [o.push ? { w: o.push } : [0.24 * s, -0.08 * s, 0.26 * s], o.grip ? { w: o.grip } : [0.24 * s, -0.08 * s, 0.26 * s]],
+      elbows: [[-0.3, -0.6, 0.8], [-0.3, -0.6, 0.8]], hand: ['open', o.grip ? 'fist' : 'open'],
+      face: { eye: 'dot', mouth: 'flat', brow: 0.75 },
+    };
+  };
+
+  /* tug3d(ctx, map, opts) — a shirt pulled out from a player's back by a fist: a fold of the shirt's colour from a 0.24 m patch on the back (opts.back, a world point on the shirt) narrowing to the grip (opts.grip, the hand's world point), with two creases running from the grip into the cloth. Returns { z, draw } to sort with the players (z the grip's depth, so it is drawn over the man pulled and under the hand that pulls when the scene draws the puller after it). opts: back, grip, color (the shirt's), w (0.24), seed. */
+  IB.tug3d = (ctx, map, o = {}) => {
+    const b = o.back, gp = o.grip, w = (o.w || 0.24) / 2, seed = o.seed || 5100;
+    const d = [gp[0] - b[0], gp[1] - b[1], gp[2] - b[2]], dl = Math.hypot(d[0], d[2]) || 1, side = [-d[2] / dl, 0, d[0] / dl];
+    const P = (q, k, u) => [q[0] + side[0] * k + d[0] * u, q[1] + d[1] * u, q[2] + side[2] * k + d[2] * u];
+    return { z: map(gp)[2], draw: () => {
+      const q = [P(b, -w, 0), P(b, -w * 0.55, 0.55), P(gp, -0.04, 0), P(gp, 0.04, 0), P(b, w * 0.55, 0.55), P(b, w, 0)].map(map);
+      if (q.some((p) => p[2] < -map.f * 0.8)) return;
+      const px = (map.U * map.f) / (map.f + map(gp)[2]), lw = Math.max(1, Math.min(9, 1.8 + (1.8 * px) / 280));
+      IB.ink(ctx, q.map((p) => [p[0], p[1]]), { closed: true, smooth: true, fill: o.color || IB.C.navy, w: lw, seed });
+      [-0.45, 0.45].forEach((k, i) => { const c = [map(P(gp, k * 0.06, -0.12)), map(P(b, k * w * 0.9, 0.15))]; IB.ink(ctx, c.map((p) => [p[0], p[1]]), { w: lw * 0.6, seed: seed + 3 + i, grain: 0 }); });
+    } };
   };
 
   /* slide3d(k, opts) — sliding on the grass, k 0 the drop (the body still running) to 1 the slide's end. kind 'knees': the knee slide of a celebration (on both knees, shins flat behind, the body upright and leaning back, arms flung wide, shouting); 'tackle': a slide tackle (the hips on the grass, the body laid back, the right leg straight out along the grass, the left folded under, a hand down behind). The scene moves `at` along the slide (an even slowing). opts: kind, tall. */

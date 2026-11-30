@@ -34,11 +34,12 @@ const taker = (tau) => {
   if (tau < 2.7) return { ...IB.stand3d(1.8), at: RUN7[0].slice(1), heading: KH, head: [0, 0.15], hands: [[0.02, -0.4, 0.07], [0.02, -0.4, 0.07]], elbows: [[-0.2, 0.2, 1], [-0.2, 0.2, 1]], face: { eye: 'dot', mouth: 'flat', brow: 0.5 } };   // hands on the hips, waiting for the whistle
   if (tau < TCK - 0.25) return IB.run3d(RUN7, tau);
   if (tau < TCK + 0.25) return kickAt((tau - (TCK - 0.25)) / 0.5);
-  return { ...IB.despair3d((tau - 4.7) / 0.5, { kind: tau < 7.5 ? 'stand' : 'crouch' }), at: KE, heading: KH };
+  if (tau < 6.0) return { ...IB.run3d([[TCK + 0.25, KE[0], KE[1]], [4.7, KE[0], KE[1]], [6.0, 40.6, -2.9]], tau), ...(tau > 4.7 ? { hands: [[0.12, 0.24, 0.02], [0.12, 0.24, 0.02]], elbows: [[0.3, 0.2, 1], [0.3, 0.2, 1]], head: [0, 0.4] } : {}) };   // hands to his head, walking off the line his teammates will run in on
+  return { ...IB.despair3d(0.4 + (tau - 6.0) / 0.5, { kind: tau < 7.5 ? 'stand' : 'crouch' }), at: [40.6, -2.9], heading: -2.3 };
 };
 const KX = 52.2, sway = (tau) => 0.18 * Math.sin((tau / 2.9) * 2 * PI);
 const DIVE = 0.75, liftOf = (kd) => (kd > 0.36 && kd < 0.95 ? 0.55 * 4 * ((kd - 0.36) / 0.59) * (1 - (kd - 0.36) / 0.59) : 0);
-const UP0 = 5.25, UP1 = 5.95, RUNGK = [[7.0, KX, 0], [9.6, 48.6, 0.9], [11.6, 48.4, 1.0]];
+const UP0 = 5.25, UP1 = 5.95, RUNGK = [[7.0, KX, 0], [9.9, 44.9, 0.9], [11.6, 44.85, 0.9]], MEET = [44.9, 0.9];   // he runs out to meet his teammates
 const keeper = (tau) => {
   const z0 = sway(Math.min(tau, TD));
   if (tau < TD) return { ...IB.keeperSet3d({ tall: 1.9, bounce: Math.floor(tau * 6) % 2 }), at: [KX, z0], heading: PI, face: { eye: Math.floor(tau * 12) === 13 ? 'closed' : 'dot', mouth: 'flat', brow: 0.85 } };
@@ -49,7 +50,7 @@ const keeper = (tau) => {
   if (tau < UP1) return IB.mix3d(lying, { ...roar, face: { eye: 'dot', mouth: 'flat', brow: 0.5 } }, (tau - UP0) / (UP1 - UP0));
   if (tau < 7.0) return roar;
   const p = IB.run3d([[7.0, at[0], at[1]], ...RUNGK.slice(1)], tau, { tall: 1.9 });
-  return tau < 9.6 ? IB.celebrate3d(0, { kind: 'wings', base: p, tall: 1.9 }) : { ...IB.lift3d(IB.celebrate3d((tau - 9.6) / 0.5, { kind: 'fists', tall: 1.9 }), 0.3 * Math.abs(Math.sin(((tau - 9.6) * PI) / 0.55))), at: p.at, heading: PI };
+  return tau < 9.9 ? IB.celebrate3d(0, { kind: 'wings', base: p, tall: 1.9 }) : { ...IB.lift3d(IB.celebrate3d((tau - 9.9) / 0.5, { kind: 'fists', tall: 1.9 }), 0.3 * Math.abs(Math.sin(((tau - 9.9) * PI) / 0.55))), at: MEET, heading: -1.85 };   // turned to the touchline camera, roaring
 };
 // the hand the ball meets: the top wrist at full stretch, and the ball's flight to it and away round the post
 const HAND = (() => { const j = IB.joints3d(keeper(TS), { tall: 1.9 }), w = j.wrists[0][2] > j.wrists[1][2] ? j.wrists[0] : j.wrists[1]; return [w[0] - 0.12, w[1] - 0.02, w[2] + 0.03]; })();
@@ -61,12 +62,12 @@ const ballAt = (tau) => {
   return { p: f.p, v: tau - TS < 0.3 ? f.v : null, spin: 38 + f.d / 0.11 };
 };
 // the others: the keeper's teammates sprint from the centre circle once it is saved; the home side stays there
-const MATE0 = [[1.5, -5], [0.5, -1.8], [1.8, 1.6], [0.6, 4.8]], MATE1 = [[47.2, -0.6], [47.9, 2.2], [46.6, 1.4], [47.6, -1.8]];
+const MATE0 = [[1.5, -5], [0.5, -1.8], [1.8, 1.6], [0.6, 4.8]], MATE1 = [[43.95, 1.15], [44.45, 2.05], [45.55, 1.95], [45.95, 1.2]];   // round and behind the keeper where they meet him, so he stays in front from the touchline
 const mate = (i, tau) => {
   const [x0, z0] = MATE0[i], [x1, z1] = MATE1[i], go = 4.62 + i * 0.08, arrive = go + Math.hypot(x1 - x0, z1 - z0) / 7.8;
   if (tau < go) return { ...IB.stand3d(1.82), at: [x0, z0], heading: 0, hands: [[0, -0.25, -0.12], [0, -0.25, -0.12]], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } };   // arm in arm, watching
   const p = IB.run3d([[go, x0, z0], [arrive, x1, z1], [20, x1, z1]], tau);
-  return tau < arrive ? (i % 2 ? IB.celebrate3d(0, { kind: 'wings', base: p }) : p) : { ...IB.lift3d(IB.celebrate3d((tau - arrive) / 0.5, { kind: 'fists' }), 0.28 * Math.abs(Math.sin(((tau - arrive) * PI) / 0.55))), at: [x1, z1], heading: 0 };
+  return tau < arrive ? (i % 2 ? IB.celebrate3d(0, { kind: 'wings', base: p }) : p) : { ...IB.lift3d(IB.celebrate3d((tau - arrive) / 0.5, { kind: 'fists' }), 0.28 * Math.abs(Math.sin(((tau - arrive) * PI) / 0.55))), at: [x1, z1], heading: Math.atan2(MEET[1] - z1, MEET[0] - x1) };
 };
 const cast = (tau) => [{ pose: keeper(tau), look: GK }, { pose: taker(tau), look: T7 }, ...MATES.map((l, i) => ({ pose: mate(i, tau), look: l })), { pose: { ...IB.despair3d((tau - 4.6) / 0.6, { kind: 'stand' }), at: [2.2, 8.2], heading: 0 }, look: HOME[0] }, { pose: { ...IB.stand3d(1.82), at: [3.0, 10.4], heading: -0.3 }, look: HOME[1] }];
 
@@ -81,7 +82,7 @@ const LENS = {
   behind: () => IB.lens3d({ from: [56.6, -1.6, -1.7], to: [44.0, -0.95, 0.9], F: 1750 }),
   save: () => IB.lens3d({ from: [44.2, -1.1, -3.4], to: [52.0, -1.45, 2.1], F: 1800, at: [1010, 560] }),
   replay: (tau) => IB.lens3d({ from: [47.6, -0.55, 6.2], to: [51.6 - 2.6 * (1 - smooth((tau - 3.9) / 0.4)), -1.3, 2.0 - 1.6 * (1 - smooth((tau - 3.9) / 0.4))], F: 1350 }),
-  team: () => IB.lens3d({ from: [66, -12, -14], to: [47.4, -1.0, 0.9], F: 5000, at: [960, 600] }),
+  team: () => IB.lens3d({ from: [42.4, -3.0, -10.4], to: [44.95, -1.05, 0.9], F: 2900, at: [960, 600] }),
 };
 const FRAME = (s) => Math.round(s * 24);
 const SAVE_FRAME = FRAME(TS + 0.05), SAVE_PX = LENS.save()(HAND);

@@ -144,7 +144,8 @@
       const toe = add(add(an, ff.F, 0.125 * h), ff.U, -0.04 * h); pts.toes[i] = pr(toe);
       return () => {
         const thigh = tube(cut, P.thighR, kn, P.kneeR);
-        blob([thigh, ball(kn, P.kneeR), tube(kn, P.kneeR, an, P.ankleR), ball(an, P.ankleR)], skin, sd);
+        const calf = add(kn, sub(an, kn), 0.3);   // the calf swells just under the knee
+        blob([thigh, ball(kn, P.kneeR), tube(kn, P.kneeR, calf, P.calfR * 1.2), tube(calf, P.calfR * 1.2, an, P.ankleR), ball(an, P.ankleR)], skin, sd);
         tone(thigh, cut, kn, sd + 30);
         if (look.socks) {
           const st = add(an, sub(kn, an), look.sockHi || 0.85);
@@ -170,7 +171,8 @@
     const shirtPiece = () => {
       const S = J.spine, sd = seed + 400, hemU = kind === 'tank' ? -0.015 : -0.03;
       const sec = (u, ww, dd) => Array.from({ length: 16 }, (_, i) => { const t = (i / 16) * Math.PI * 2; return add(add(add(J.pelvis, S.U, u * h), S.L, Math.cos(t) * ww * h), S.F, Math.sin(t) * dd * h); });
-      const vest = kind === 'tank' ? 0.8 : 1, rings = [sec(hemU, 0.082, 0.056), sec(0.1, 0.078, 0.052), sec(0.17, 0.092, 0.06), sec(F.torso - 0.03, 0.102 * vest, 0.052), sec(F.torso + 0.004, 0.068 * vest, 0.04)];   // a vest is cut in from the shoulders
+      const rings = kind === 'tank' ? [sec(hemU, 0.082, 0.056), sec(0.1, 0.078, 0.052), sec(0.17, 0.09, 0.06), sec(F.torso - 0.03, 0.082, 0.052), sec(F.torso + 0.004, 0.054, 0.04)]   // a vest is cut in from the shoulders
+        : [sec(hemU, 0.082, 0.056), sec(0.1, 0.078, 0.052), sec(0.17, 0.094, 0.06), sec(F.torso - 0.012, 0.108, 0.05), sec(F.torso + 0.006, 0.074, 0.04)];   // a shirt covers the shoulder joints, so the sleeve leaves it below the shoulder line
       const outline = hull(proj([].concat(...rings)));
       return () => {
         const neck = tube(add(J.chest, S.U, -0.01 * h), P.neckR, add(J.head, J.headFrame.U, -0.04 * h), P.neckR * 0.9);
@@ -193,20 +195,24 @@
     };
     const armPiece = (i) => {
       const sh = J.shoulders[i], el = J.elbows[i], wr = J.wrists[i], sd = seed + 500 + i * 40;
-      const fore = unit(sub(wr, el)), kindH = (pose.hand && pose.hand[i]) || 'relax';
+      const fore = unit(sub(wr, el)), kindH = (pose.hand && pose.hand[i]) || 'relax', fa = add(el, sub(wr, el), 0.3);   // the forearm is thickest a third of the way down
       return () => {
         if (kind === 'long') blob([ball(sh, P.sleeveR * 0.9), tube(sh, P.sleeveR * 0.9, el, P.sleeveR * 0.8), ball(el, P.sleeveR * 0.8), tube(el, P.sleeveR * 0.8, wr, P.cuffR)], top, sd);
-        else if (kind === 'tank') blob([ball(sh, P.armR * 1.05), tube(sh, P.armR, el, P.elbowR), ball(el, P.elbowR), tube(el, P.elbowR, wr, P.wristR)], skin, sd);
+        else if (kind === 'tank') { const bi = add(sh, sub(el, sh), 0.4); blob([ball(sh, P.armR * 1.3), tube(sh, P.armR * 1.2, bi, P.armR * 1.08), tube(bi, P.armR * 1.08, el, P.elbowR), ball(el, P.elbowR), tube(el, P.elbowR, fa, P.elbowR * 1.15), tube(fa, P.elbowR * 1.15, wr, P.wristR)], skin, sd); }
         else {
           // a tee: the sleeve over the bare arm, unless the arm comes out of it at the lens (then the arm is in front of its own sleeve)
           const cut = add(sh, sub(el, sh), 0.5), bare = tube(cut, P.armR, el, P.elbowR);
-          const arm = () => { blob([bare, ball(el, P.elbowR), tube(el, P.elbowR, wr, P.wristR)], skin, sd); tone(bare, cut, el, sd + 14); };
-          const sleeve = () => { blob([ball(sh, P.sleeveR), tube(sh, P.sleeveR, cut, P.sleeveR * 0.92)], top, sd + 10); hem(cut, sub(el, sh), P.sleeveR * 0.92, sd + 12); };
-          if (pr(el)[2] < pr(cut)[2] - 0.08 * h * map.U) { sleeve(); arm(); } else { arm(); sleeve(); }
+          const arm = () => { blob([bare, ball(el, P.elbowR), tube(el, P.elbowR, fa, P.elbowR * 1.15), tube(fa, P.elbowR * 1.15, wr, P.wristR)], skin, sd); tone(bare, cut, el, sd + 14); };
+          const sleeve = () => { blob([ball(add(sh, sub(el, sh), 0.12), P.sleeveR * 0.9), tube(add(sh, sub(el, sh), 0.12), P.sleeveR * 0.9, cut, P.sleeveR * 0.92)], top, sd + 10); hem(cut, sub(el, sh), P.sleeveR * 0.92, sd + 12); };
+          if (pr(el)[2] < pr(cut)[2] - 0.08 * h * map.U) { sleeve(); arm(); } else { arm(); sleeve(); }   // the sleeve's round cap sits just under the shoulder line: one on the joint stood up off the shirt like a pad
         }
         // the hand: a mitten along the forearm, a fist, or a paddle with the fingers spread
         const hc = look.gloves || skin, tip = add(wr, fore, (kindH === 'fist' ? 0.04 : 0.085) * h);
-        if (kindH === 'fist') blob([ball(add(wr, fore, 0.03 * h), 0.026)], hc, sd + 20);
+        if (kindH === 'fist') {
+          const fc = add(wr, fore, 0.03 * h), q = pr(fc), r = R(fc, 0.026), w2 = pr(wr), a = Math.atan2(w2[1] - q[1], w2[0] - q[0]);
+          blob([ball(fc, 0.026)], hc, sd + 20);
+          if (r > 14) IB.ink(ctx, Array.from({ length: 6 }, (_, k) => { const t = a + Math.PI * 0.55 + k * 0.22; return [q[0] + Math.cos(t) * r * 0.55, q[1] + Math.sin(t) * r * 0.55]; }), { w: lw * 0.7, seed: sd + 22, grain });   // close up, the thumb laid over the curled fingers (figure.js draws its knuckles from h 400)
+        }
         else blob([tube(wr, 0.017, tip, kindH === 'open' ? 0.03 : 0.02), ball(tip, kindH === 'open' ? 0.03 : 0.02)], hc, sd + 20);
       };
     };
@@ -219,7 +225,8 @@
       const hr = R(c, P.headX);
       // which way the face is to the lens: depth falls toward the camera
       const facing = (f, u, s) => { const p = at(f, u, s), q = at(f * 1.2, u * 1.2, s * 1.2); return pr(q)[2] < pr(p)[2]; };
-      return () => {
+      const side = (s) => { const p = pr(at(0, 0, s)), q = pr(at(0, 0, s * 1.3)); return (q[2] - p[2]) / (0.3 * P.headX * h * map.U); };   // -1 when that side of the head looks straight at the lens, +1 straight away
+      const draw = () => {
         const hair = look.hair || 'short', hcol = look.hairColor || C.ink;
         // hair: the part of a slightly larger head beyond a hairline that runs high over the brow and low at the nape, drawn as discs round the visible points of that cap (so the hairline is a soft curve, never a straight chord), clipped to the larger head and outlined where it is the edge
         const sphere = (fn) => { const q = []; for (let a = 0; a < 16; a++) for (let b = 0; b <= 8; b++) { const th = (a / 16) * Math.PI * 2, ph = (b / 8) * Math.PI, d = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)]; fn(d, q); } return q; };
@@ -235,9 +242,7 @@
           IB.ink(ctx, outer, { closed: true, w: lw, seed: sd2 + 1, grain, wob: hair === 'curly' ? Math.max(0.6, hr * 0.06) : 0.3 });
           ctx.restore();
         };
-        if (hair === 'pony') blob([tube(at(-0.8, 0.4, 0), 0.02, add(at(-1.1, 0.2, 0), H.U, -0.14 * h), 0.012)], hcol, sd + 40);
         if (hair === 'bun') blob([ball(at(-0.85, 0.75, 0), 0.026)], hcol, sd + 41);
-        const side = (s) => { const p = pr(at(0, 0, s)), q = pr(at(0, 0, s * 1.3)); return (q[2] - p[2]) / (0.3 * P.headX * h * map.U); };   // -1 when that side of the head looks straight at the lens, +1 straight away
         const ear = (s) => { const e = pr(at(-0.08, -0.05, s * 1.0)), er = hr * 0.17; IB.oval(ctx, e[0], e[1], er * 0.75, er, { fill: skin, w: lw * 0.8, seed: sd + 10 + s, n: 9 }); };
         if (hr >= 5) [1, -1].forEach((s) => { if (side(s) >= -0.5 && side(s) < 0.45) ear(s); });   // seen edge-on, an ear is a bump on the outline: drawn first, the skull covers its inner half
         IB.ink(ctx, hull(proj(shell)), { closed: true, fill: skin, w: lw, seed: sd, grain, wob: 0.3 });
@@ -247,6 +252,7 @@
         // ears, then the face, each only from the side that shows it
         [1, -1].forEach((s) => { if (side(s) < -0.5) ear(s); });   // turned to the lens, it lies on the side of the head
         if (!facing(1, 0, 0) && !facing(0.8, 0, 0.6) && !facing(0.8, 0, -0.6)) return;
+        if (hr >= 40) return closeFace();
         const eyeR = Math.max(1.1, hr * 0.11);
         [1, -1].forEach((s) => {
           if (!facing(0.82, 0.05, 0.42 * s)) return;
@@ -264,6 +270,45 @@
           else IB.ink(ctx, [[ml[0], ml[1]], [mm[0], mm[1]], [mr[0], mr[1]]], { w: lw * 0.7, seed: sd + 31 });
         }
       };
+      /* A face the lens is close to (its radius 40 px and up) is drawn the way the reference's close-up inserts draw one (cast/closeup.js): almond eyes with a white, a black iris and a catch-light, the upper lid heavier than the lower, thick brows, a nose that is one line down its lit side ending in the hook of a nostril, a mouth that is a shape when it opens. Every point lies on the head, so the features turn with it. */
+      const closeFace = () => {
+        const surf = (u, s, k = 1.01) => { const f = Math.sqrt(Math.max(0.02, 1 - u * u - s * s)); return pr(at(f * k, u * k, s * k)); };
+        const vis = (u, s) => facing(Math.sqrt(Math.max(0.02, 1 - u * u - s * s)), u, s);
+        const xy = (p) => [p[0], p[1]], gaze = face.look || [0, 0], kind = face.eye || 'dot';
+        [1, -1].forEach((sg) => {
+          const cs = 0.37 * sg, cu = 0.07, W = 0.17;
+          if (!vis(cu, cs)) return;
+          const brow = face.brow || 0;
+          IB.ink(ctx, [0, 0.5, 1].map((t) => xy(surf(0.3 + (t === 0.5 ? 0.05 : 0) - (t === 0 ? brow * 0.09 : -brow * 0.03 * t), sg * (0.14 + 0.44 * t)))), { w: lw * 1.5, seed: sd + 50 + sg });   // the brow: its inner end drops in a frown
+          if (kind === 'closed') return IB.ink(ctx, Array.from({ length: 7 }, (_, k) => xy(surf(cu - 0.035 * Math.sin((Math.PI * k) / 6), cs - W + (2 * W * k) / 6))), { w: lw * 1.1, seed: sd + 52 + sg });
+          const up = kind === 'wide' ? 0.12 : kind === 'narrow' ? 0.05 : 0.09, dn = kind === 'wide' ? 0.075 : 0.055;
+          const top = Array.from({ length: 9 }, (_, k) => { const t = k / 8; return xy(surf(cu + up * Math.sin(Math.PI * t) + 0.012 * (t - 0.5) * sg, cs - W * sg + 2 * W * sg * t)); });
+          const bot = Array.from({ length: 9 }, (_, k) => { const t = 1 - k / 8; return xy(surf(cu - dn * Math.sin(Math.PI * t), cs - W * sg + 2 * W * sg * t)); });
+          const almond = top.concat(bot);
+          IB.ink(ctx, almond, { closed: true, fill: C.paper, w: lw * 0.6, seed: sd + 54 + sg, grain });
+          ctx.save(); IB.clip(ctx, almond);
+          const iu = cu + gaze[1] * 0.03, is = cs + gaze[0] * 0.06, ir = 0.066;
+          IB.ink(ctx, Array.from({ length: 12 }, (_, k) => xy(surf(iu + ir * Math.sin((k / 12) * Math.PI * 2), is + ir * Math.cos((k / 12) * Math.PI * 2)))), { closed: true, fill: C.ink, w: 0, seed: sd + 56 + sg });
+          const hl = surf(iu + 0.022, is - 0.018 * sg); ctx.fillStyle = C.paper; ctx.beginPath(); ctx.arc(hl[0], hl[1], Math.max(1.5, hr * 0.03), 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          IB.ink(ctx, top, { w: lw * 1.2, seed: sd + 58 + sg, grain });   // the upper lid
+        });
+        // the nose down its nearer side, ending in the nostril's hook
+        const ns = side(1) < side(-1) ? 1 : -1;
+        if (vis(0, 0)) IB.ink(ctx, [xy(surf(0.12, 0.1 * ns)), xy(surf(-0.06, 0.12 * ns)), xy(pr(at(0.98, -0.24, 0.13 * ns))), xy(pr(at(1.04, -0.31, 0.07 * ns))), xy(pr(at(1.06, -0.3, 0)))], { w: lw * 0.9, seed: sd + 60, grain });
+        if (!vis(-0.5, 0)) return;
+        const m = face.mouth || 'flat', mw = m === 'shout' ? 0.27 : m === 'open' ? 0.2 : 0.24;
+        if (m === 'open' || m === 'shout') {
+          const deep = m === 'shout' ? 0.32 : 0.17, lip = -0.47;
+          const shape = Array.from({ length: 9 }, (_, k) => { const x = -1 + k / 4; return xy(surf(lip + 0.02 * (1 - x * x), x * mw)); }).concat(Array.from({ length: 9 }, (_, k) => { const x = 1 - k / 4; return xy(surf(lip - deep * Math.pow(Math.max(0, 1 - x * x), 0.6), x * mw * 0.92)); }));
+          IB.ink(ctx, shape, { closed: true, fill: C.ink, w: lw * 0.7, seed: sd + 62, grain });
+          if (m === 'shout') { ctx.save(); IB.clip(ctx, shape); IB.ink(ctx, Array.from({ length: 9 }, (_, k) => { const x = -1 + k / 4; return xy(surf(lip - 0.035, x * mw)); }).concat(Array.from({ length: 9 }, (_, k) => { const x = 1 - k / 4; return xy(surf(lip + 0.05, x * mw)); })), { closed: true, fill: C.paper, w: 0, seed: sd + 63 }); ctx.restore(); }   // the top teeth
+        } else {
+          const bend = m === 'smile' ? 0.07 : m === 'frown' ? -0.05 : 0.012;
+          IB.ink(ctx, Array.from({ length: 7 }, (_, k) => { const x = -1 + k / 3; return xy(surf(-0.5 - bend * (1 - x * x), x * mw)); }), { w: lw * 0.9, seed: sd + 64, grain });
+        }
+      };
+      return draw;
     };
 
     // ---- order: what is behind the body, the body, what is in front of it ----
@@ -284,6 +329,10 @@
       (z > zch - 0.06 * h * map.U ? back : front).push({ z, draw: armPiece(i) });   // an arm hanging at the side goes under the shirt, which covers its root
     });
     front.push({ z: pr(J.head)[2], draw: headPiece() });
+    if (look.hair === 'pony') {   // a ponytail hangs from the back of the head: behind the shoulders when the face is to the lens, over them when the back is
+      const H = J.headFrame, root = add(add(J.head, H.F, -0.8 * P.headZ * h), H.U, 0.4 * P.headY * h), tip = add(add(J.head, H.F, -1.1 * P.headZ * h), H.U, (0.2 * P.headY - 0.14) * h);
+      (pr(tip)[2] > zch ? back : front).push({ z: pr(tip)[2], draw: () => { const q = pr(root), r = R(root, 0.02), t = pr(tip), rt = R(tip, 0.012); blob([hull([...IB.ellipse(q[0], q[1], r, r, 10), ...IB.ellipse(t[0], t[1], rt, rt, 10)])], look.hairColor || C.ink, seed + 740); } });
+    }
     back.sort((a, b) => b.z - a.z).forEach((p) => p.draw());
     shortsPiece()();
     shirtPiece()();

@@ -1,0 +1,133 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>basketball / crossover-ankle-break</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/figure3d.js"></script>
+<script src="../../kit/cast/athletes.js"></script>
+<script src="../../kit/cast/hoops3d.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/court3d.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 발목 꺾기: 탑에서 일대일, 홈 3번이 멈칫하는 척하다 낮게 크로스오버로 공을 넘기자 원정 21번의 발목이 꺾여 주저앉고, 3번은 한 발 물러서 쏜 3점을 넣는다. 벤치가 일어선다. 원본에 없는 창작 장면이다. 전달하는 생각: 크로스오버는 그 앞의 0.2초 멈춤이 수비를 먼저 움직여 놓아서 통한다.
+   Motion notes: 9.5 s, seven shots joined by hard cuts, the broadcast graphics over all but the face (IB.hoopsBug: 4쿼터 1:12 running down on ones, the shot clock from 9, 홈 78 → 81). Game time is scene time until the replay. 0-1.42 s the main camera high on the near side (s 1.3), the home bench seated across the court: the home #3 (1.9 m) at the top of the key dribbling in his stance (0.4 s a bounce, the ball 0.72 m up), the away #21 (2.04 m) 1.15 m off him. 1.2 s the hesitation: #3 rises out of his stance with the ball held up in his right hand for 0.22 s and looks at the rim; #21 bites (rises 0.05 h). 1.42 s an action cut to a low camera behind #21's left (yaw -PI/2 - 0.65, look 0.03, eye 0.9, s 2.7): the crossover low and across in 0.33 s (IB.crossover3d, one bounce between his feet), #3 stepping 0.45 m to his left while #21 lunges to his own left, the planted foot slides out and he buckles and sits down in 0.62 s (IB.fall3d); one dribble left and the step-back at 2.15 s (IB.jumpShot3d with back 0.55 m, released at 2.77 s from 7.9 m). 2.58 s the side view (yaw 0.3, s 2.0): the jumper over the man on the floor, the bench in the back. 3.42 s the rim close (s 3.6): the ball through clean at 3.85 s (1.08 s up, 7.3 m/s along, the top of its arc 4.3 m) with a snap in and a 14 px jolt, the net taking its speed. 4.0 s the bench (s 1.9, at the chairs): five players spring up off their chairs in 0.33 s, a drawing apart (IB.sit3d into IB.cheer3d), the crowd up behind them. 5.67 s '다시 보기' at the floor on the feet (f 800, s 3.2, eye 0.3): the hesitation, the crossover and the ankles going at a quarter speed, still on twos. 8.17 s #3's face in 3/4, the arm down, looking down at the man on the floor. People, ball, net, bench and crowd on twos; camera and clocks on ones. Colours: the two kits and the ball's mustard. */
+const C = IB.C, PI = Math.PI;
+const PALE = '#ece3c4';
+const LOOK = (side, i, num, tall) => IB.athlete('basketball', side, i, { tall, num, seed: 700 + i * 20 + (side === 'home' ? 0 : 200), ground: PALE });
+const B3 = LOOK('home', 7, 3, 1.9), D21 = LOOK('away', 6, 21, 2.04);
+const OTHERS = [
+  { look: LOOK('home', 3, 12, 2.0), at: [11.6, -6.1], face: 0 }, { look: LOOK('away', 0, 9, 1.98), at: [10.6, -5.2] },
+  { look: LOOK('home', 5, 24, 2.06), at: [8.6, 6.0] }, { look: LOOK('away', 2, 32, 2.1), at: [8.2, 5.0] },
+];
+const BENCH_X = 0.2, BENCH_Z = 9.2, BENCH = [LOOK('home', 0, 0, 2.0), LOOK('home', 1, 1, 1.95), LOOK('home', 2, 15, 2.08), LOOK('home', 4, 6, 1.92), LOOK('home', 6, 20, 2.02)];
+const SEAT = (i) => [BENCH_X + i * 0.62, -0.46, BENCH_Z];
+const RIM = [12.425, -3.05, 0];
+
+/* ---------- the play, in game seconds ---------- */
+const B_AT = [4.6, 0.3], D_AT = [5.75, 0.3];
+const HESI = 1.2, CROSS = 1.42, CROSS_T = 0.33, GO = CROSS + CROSS_T, STEP = 2.15, FALL = 1.42;
+const guardB = (at, low, more = {}) => IB.guard3d({ tall: 1.9, at, heading: 0, low, arms: 'ball', ...more });
+const bAt = (g) => [B_AT[0] + 0.15 * MG.clamp((g - GO) / 0.4), B_AT[1] + 0.45 * MG.ease.outQuad(MG.clamp((g - CROSS) / CROSS_T)) + 0.3 * MG.clamp((g - GO) / 0.4)];
+const SHOT_AT = bAt(STEP), HEAD = Math.atan2(RIM[2] - SHOT_AT[1], RIM[0] - SHOT_AT[0]), BACK = 0.55;
+const JS = IB.jumpShot3d(0, { tall: 1.9, at: SHOT_AT, heading: HEAD, back: BACK });
+const REL = STEP + JS.release, REL_AT = IB.jumpShot3d(JS.release - 1e-4, { tall: 1.9, at: SHOT_AT, heading: HEAD, back: BACK }).ball;
+const SWISH = REL + 1.08, V = IB.ballAim3d(REL_AT, [RIM[0] - 0.02, RIM[1] - 0.03, RIM[2]], SWISH - REL);
+const arc = (g) => IB.ballFlight3d({ p: REL_AT, v: V }, g - REL);
+const flight = (g) => (g < SWISH ? arc(g) : IB.ballFlight3d({ p: arc(SWISH).p, v: [V[0] * 0.12, arc(SWISH).v[1] * 0.55, V[2] * 0.12], floor: true, e: 0.76, mu: 0.8, roll: 1.5 }, g - SWISH));
+const b3 = (g) => {
+  if (g < HESI) { const p = guardB(B_AT, 0.07); return IB.dribble3d(p, g / 0.4, { tall: 1.9, hand: 1, top: 0.72, ahead: 0.28, out: 0.36 }); }
+  if (g < CROSS) { const k = MG.clamp((g - HESI) / 0.12), p = guardB(B_AT, 0.07 - 0.05 * k); return IB.dribble3d({ ...p, lean: 0.32 - 0.18 * k, head: [0, -0.35 * k] }, 0, { tall: 1.9, hand: 1, top: 0.72 + 0.12 * k, ahead: 0.28, out: 0.36 }); }   // the hesitation: he rises out of his stance, the ball held up in his right hand, eyes to the rim
+  if (g < GO) { const u = (g - CROSS) / CROSS_T, p = guardB(bAt(g), 0.1); return IB.crossover3d({ ...p, lean: 0.42, side: -0.15 * Math.sin(PI * u) }, u, { tall: 1.9, from: 1, top: 0.6, out: 0.42 }); }   // low and across
+  if (g < STEP) { const p = guardB(bAt(g), 0.09); return IB.dribble3d({ ...p, lean: 0.38 }, (g - GO) / 0.4 + 0.5, { tall: 1.9, hand: 0, top: 0.7, ahead: 0.3, out: 0.36 }); }
+  const p = IB.jumpShot3d(g - STEP, { tall: 1.9, at: SHOT_AT, heading: HEAD, back: BACK });
+  if (g < SWISH + 0.6) return p;
+  const k = MG.clamp((g - SWISH - 0.6) / 0.3), st = { ...IB.stand3d(1.9), at: p.at, heading: HEAD + 0.5, lean: -0.05, head: [0.15, 0.3], face: { eye: 'dot', mouth: 'flat', brow: 0.9 } };
+  return IB.mix3d(p, st, MG.ease.inOutQuad(k));   // he lets the arm down, turns and looks down at the man on the floor
+};
+const ballAt = (g) => (g < REL ? b3(g).ball || arc(REL).p : flight(g).p);
+const d21 = (g) => {
+  if (g < HESI + 0.08) { const p = IB.guard3d({ tall: 2.04, at: D_AT, heading: PI, low: 0.08 }); return { ...p, hip: p.hip - 0.015 * Math.abs(Math.sin(g * 8)) }; }
+  if (g < FALL) { const k = MG.clamp((g - HESI - 0.08) / 0.12), p = IB.guard3d({ tall: 2.04, at: D_AT, heading: PI, low: 0.08 - 0.05 * k }); return { ...p, lean: 0.32 - 0.2 * k, face: { eye: 'wide', mouth: 'flat', brow: 0.4 } }; }   // he bites on it: up out of his stance
+  const u = MG.clamp((g - FALL) / 0.62), p = IB.fall3d(u, { tall: 2.04, at: D_AT, heading: PI, way: 1 });
+  if (u < 1) return p;
+  return { ...p, head: [MG.clamp((g - FALL - 0.62) / 0.6) * -0.9, -0.35] };   // sitting, he turns to watch the ball
+};
+const other = (o, i, g) => { const tgt = [B_AT[0], B_AT[1]], hd = Math.atan2(tgt[1] - o.at[1], tgt[0] - o.at[0]); const p = IB.guard3d({ tall: o.look.tall, at: [o.at[0] + 0.2 * Math.sin(g * 0.8 + i), o.at[1]], heading: hd, low: 0.03, arms: i % 2 ? 'wide' : 'ball' }); return g > REL + 0.2 ? { ...p, head: [0, -0.4] } : p; };
+// the bench: sitting forward on their chairs, then up on their feet with their arms up as it drops
+const bench = (i, g) => {
+  const sit = IB.sit3d({ tall: BENCH[i].tall, seat: SEAT(i), heading: -PI / 2, lean: 0.35, hands: i % 2 ? 'clap' : 'knees' });
+  const up = (g - SWISH - 0.04 * i) / 0.33;
+  if (up <= 0) return { ...sit, head: [0, -0.15] };
+  const ch = IB.cheer3d((g - SWISH) / 0.5 + i * 0.27, { tall: BENCH[i].tall, at: [SEAT(i)[0], BENCH_Z - 0.15], heading: -PI / 2, jump: 0.22, arms: i === 2 ? 'one' : 'up' });
+  return up < 1 ? IB.mix3d(sit, ch, MG.ease.outQuad(up)) : ch;
+};
+
+/* ---------- the shots ---------- */
+const S = { wide: 0, behind: 34, side: 62, rim: 82, bench: 96, replay: 136, face: 196 };
+const SHOT = [[0, 'wide'], [S.behind, 'behind'], [S.side, 'side'], [S.rim, 'rim'], [S.bench, 'bench'], [S.replay, 'replay'], [S.face, 'face']];
+const R0 = S.replay / 24, RG0 = HESI + 0.05;
+const game = (t, shot) => (shot === 'replay' ? RG0 + (IB.twos(t) - R0) / 4 : IB.twos(t));
+const SWF = Math.ceil(SWISH * 24);
+const SHOTS = [
+  [0, { at: [960, 540], w: 1920 }], [2, { at: [960, 560], w: 1640 }, 'push', 30],
+  [S.behind, { at: [960, 540], w: 1920 }, 'cut'],
+  [S.side, { at: [960, 540], w: 1920 }, 'cut'],
+  [S.rim, { at: [960, 540], w: 1920 }, 'cut'], [SWF, { at: [960, 600], w: 1600 }, 'snap'],
+  [S.bench, { at: [960, 540], w: 1920 }, 'cut'], [S.bench + 1, { at: [960, 560], w: 1760 }, 'push', 30],
+  [S.replay, { at: [960, 540], w: 1920 }, 'cut'],
+  [S.face, { at: [960, 540], w: 1920 }, 'cut'], [S.face + 1, { at: [960, 500], w: 1700 }, 'push', 30],
+];
+const VIEW = {
+  wide: () => ({ centre: [5.0, 1.2], yaw: 0, look: 0.3, f: 2600, s: 1.3, at: [960, 640] }),
+  behind: () => ({ centre: [5.2, 0.5], yaw: -PI / 2 - 0.65, look: 0.03, f: 1800, s: 2.7, at: [900, 800], eye: 0.9 }),   // low behind #21, past his hip
+  side: () => ({ centre: [4.9, 0.7], yaw: 0.3, look: 0.06, f: 2000, s: 2.0, at: [960, 760], eye: 1.3 }),
+  rim: () => ({ centre: [RIM[0] - 0.25, 0], yaw: -0.15, look: 0.05, f: 1600, s: 3.6, at: [960, 560], eye: 3.25 }),
+  bench: () => ({ centre: [BENCH_X + 1.3, BENCH_Z - 0.4], yaw: 0, look: 0.07, f: 1600, s: 1.9, at: [960, 830], eye: 0.9 }),
+  replay: () => ({ centre: [5.15, 0.6], yaw: 0.05, look: 0.01, f: 800, s: 3.2, at: [960, 760], eye: 0.3 }),   // at the floor, on the feet
+  face: () => { const hd = IB.joints3d(b3(9), B3).head; return { centre: [hd[0], hd[2]], yaw: -PI / 2 + HEAD + 0.45, look: 0, f: 1500, s: 9, at: [960, 440], eye: -hd[1] }; },
+};
+const crowd = (g) => ({ rise: MG.clamp((g - SWISH - 0.05) / 0.5), cheer: g < SWISH + 0.3 ? 0 : (Math.floor(g * 12) % 2) + 1 });
+const CLOCK0 = 72.4, SHOT0 = 9.2;
+
+IB.actors = (t) => { const f = Math.floor(t * 24), shot = IB.held(SHOT, f), g = game(t, shot); return { shot, g: Math.round(g * 100) / 100, ball: ballAt(g).map((v) => Math.round(v * 100) / 100), bench: MG.clamp((g - SWISH) / 0.33) }; };
+
+MG.scene({
+  title: 'basketball / crossover-ankle-break',
+  duration: 9.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = Math.floor(t * 24), shot = IB.held(SHOT, f), g = game(t, shot), cam = IB.shot(SHOTS, f, { jolt: [[SWF, 14]] });
+    const map = IB.courtView(VIEW[shot](t)), b = ballAt(g), cr = crowd(g);
+    const inNet = g >= REL + 0.5 && b[1] > -3.15 && b[1] < -2.5 && Math.abs(b[0] - RIM[0]) < 0.35;
+    const net = { swish: g >= SWISH ? g - SWISH : null, dir: [V[0], V[2]], ball: inNet ? b : null };
+    const sides = { wide: ['far', 'left', 'right'], behind: ['left', 'far', 'near'], side: ['far', 'right', 'left'], rim: ['far', 'right'], bench: ['far', 'left', 'right'], replay: ['far', 'left', 'right'], face: ['right', 'far', 'near'] }[shot];
+    IB.film(ctx, cam, (ctx) => {
+      IB.arena3d(ctx, map, { rows: shot === 'wide' ? 11 : 20, sides, rise: cr.rise, cheer: cr.cheer, seed: 6900 });
+      if (shot === 'wide' || shot === 'bench' || shot === 'side') IB.bench3d(ctx, map, { x0: BENCH_X, n: BENCH.length, z: BENCH_Z });
+      IB.court3d(ctx, map);
+      const items = [], rimZ = map(RIM)[2], put = (z, draw) => items.push({ z, draw });
+      put(rimZ + 1e-3, () => IB.basket3d(ctx, map, { ...net, layer: 'back' }));
+      put(rimZ - 1e-3, () => IB.basket3d(ctx, map, { ...net, layer: 'front' }));
+      const people = [{ p: b3(g), look: B3 }, { p: d21(g), look: D21 }];
+      if (shot !== 'replay' && shot !== 'face') OTHERS.forEach((o, i) => people.push({ p: other(o, i, g), look: o.look }));
+      if (shot === 'wide' || shot === 'bench' || shot === 'side') BENCH.forEach((lk, i) => people.push({ p: bench(i, g), look: lk }));
+      people.forEach(({ p, look }) => put(map([p.at[0], -p.hip, p.at[1]])[2], () => IB.player3d(ctx, map, p, look)));
+      const held = g < REL, bp = b3(g), bz = held ? map([bp.at[0], -bp.hip, bp.at[1]])[2] - 1e-4 : inNet ? rimZ : b[1] < RIM[1] - 0.1 && Math.abs(b[0] - RIM[0]) < 0.6 ? rimZ - 2e-3 : map(b)[2];
+      put(Infinity, () => IB.ballShadow3d(ctx, map, b));
+      put(held ? Math.min(bz, map(b)[2]) : bz, () => IB.ball3d(ctx, map, b, { spin: held ? g * 9 : (g - REL) * 15, axis: [-V[2], 0, V[0]] }));
+      items.sort((a, c) => c.z - a.z).forEach((it) => it.draw());
+    });
+    const score = g >= SWISH ? 81 : 78, clock = CLOCK0 - g, sc = SHOT0 - Math.min(g, SWISH);
+    if (shot === 'replay') IB.hoopsBug(ctx, { home: 81, away: 80, replay: true, banner: '발목 꺾기 · 3번' });
+    else if (shot !== 'face') IB.hoopsBug(ctx, { home: score, away: 80, quarter: '4쿼터', clock, shot: g < SWISH ? sc : null, flash: g >= SWISH && g < SWISH + 1.6 ? 'home' : null, banner: shot === 'bench' ? '3번 · 스텝백 3점' : '' });
+  },
+});
+</script>

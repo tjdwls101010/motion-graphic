@@ -213,7 +213,16 @@
           blob([ball(fc, 0.026)], hc, sd + 20);
           if (r > 14) IB.ink(ctx, Array.from({ length: 6 }, (_, k) => { const t = a + Math.PI * 0.55 + k * 0.22; return [q[0] + Math.cos(t) * r * 0.55, q[1] + Math.sin(t) * r * 0.55]; }), { w: lw * 0.7, seed: sd + 22, grain });   // close up, the thumb laid over the curled fingers (figure.js draws its knuckles from h 400)
         }
-        else blob([tube(wr, 0.017, tip, kindH === 'open' ? 0.03 : 0.02), ball(tip, kindH === 'open' ? 0.03 : 0.02)], hc, sd + 20);
+        else if (kindH === 'open' && R(wr, 0.02) > 9) {
+          // close up, an open hand is a palm with four fingers fanned along the forearm and the thumb well apart (figure.js's 'open' drawing, turned in 3-D): the palm lies in the plane of the forearm and the body's side, so a raised hand shows its flat
+          const side = unit(cross(fore, J.spine.U)), sideOK = len(cross(fore, J.spine.U)) > 0.2 ? side : unit(cross(fore, J.spine.F)), sg = i ? -1 : 1;
+          const palm = add(wr, fore, 0.04 * h), dir = (a) => add(add([0, 0, 0], fore, Math.cos(a)), sideOK, Math.sin(a) * sg);
+          const parts = [tube(wr, 0.017, palm, 0.023), ball(palm, 0.023)];
+          [[-0.42, 0.058], [-0.14, 0.066], [0.14, 0.062], [0.42, 0.05]].forEach(([a, l]) => { const root = add(palm, dir(a), 0.014 * h), end = add(root, dir(a * 1.3), l * h); parts.push(tube(root, 0.0085, end, 0.0075), ball(end, 0.0075)); });   // index to little finger, fanned
+          const tr = add(add(wr, fore, 0.02 * h), sideOK, -0.016 * h * sg), te = add(tr, dir(-1.25), 0.034 * h);
+          parts.push(tube(tr, 0.0095, te, 0.008), ball(te, 0.008));   // the thumb, well apart and shorter
+          blob(parts, hc, sd + 20);
+        } else blob([tube(wr, 0.017, tip, kindH === 'open' ? 0.03 : 0.02), ball(tip, kindH === 'open' ? 0.03 : 0.02)], hc, sd + 20);
       };
     };
     const headPiece = () => {

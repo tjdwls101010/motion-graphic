@@ -16,12 +16,12 @@
 const C = IB.C, PI = Math.PI;
 const REL = [10.2, -2.9, 0.4], THRU = [12.42, -3.12, 0], AIM = IB.ballAim3d(REL, THRU, 0.9);   // a short jumper: aimed to drop through the rim 0.9 s after it leaves the hand
 const CELLS = [
-  ['main camera: IB.courtView yaw 0, look 0.34, the stands (IB.arena3d)', { centre: [3, 0], yaw: 0, look: 0.34, f: 1500, s: 0.36, at: [960, 620] }],
-  ['low side camera (look 0.03, eye 1), plank lines and the key', { centre: [9, -2], yaw: 0.25, look: 0.03, f: 900, s: 0.9, at: [960, 700], eye: 1 }],
-  ['under the rim looking up (pitch 0.6)', { centre: [11.6, 0], yaw: -PI / 2 - 0.35, pitch: 0.55, look: 0, f: 700, s: 0.9, at: [960, 600], eye: 2.6 }],
-  ['behind the board (yaw -π/2): the rim through the glass', { centre: [9, 0], yaw: -PI / 2 + 0.12, look: 0.08, f: 2200, s: 0.9, at: [960, 760], eye: 1.6 }],
-  ['the swish: IB.ball3d through the net, IB.ballShadow3d', { centre: [12.42, 0], yaw: 0.2, look: 0.12, f: 1500, s: 3.2, at: [960, 560], eye: 3.0 }],
-  ['the dunk: rim bend, board shake; IB.bench3d', { centre: [12.2, 0], yaw: -0.3, look: 0.2, f: 1500, s: 1.4, at: [960, 700], eye: 2.2 }],
+  ['main camera, IB.arena3d rising', { centre: [7, 0.5], yaw: 0, look: 0.32, f: 2200, s: 0.5, at: [960, 700] }],
+  ['low camera: planks, the key', { centre: [9, -2], yaw: 0.25, look: 0.03, f: 900, s: 0.9, at: [960, 700], eye: 1 }],
+  ['under the rim, pitch 0.55', { centre: [11.6, 0], yaw: -PI / 2 - 0.35, pitch: 0.55, look: 0, f: 700, s: 0.9, at: [960, 600], eye: 2.6 }],
+  ['behind the board: glass', { centre: [9, 0], yaw: -PI / 2 + 0.12, look: 0.08, f: 2200, s: 0.9, at: [960, 760], eye: 1.6 }],
+  ['swish: IB.ball3d, IB.ballShadow3d', { centre: [12.42, 0], yaw: 0.2, look: 0.12, f: 1500, s: 3.2, at: [960, 560], eye: 3.0 }],
+  ['rim bend, board shake, IB.bench3d', { centre: [12.2, 0], yaw: -0.3, look: 0.2, f: 1500, s: 1.4, at: [960, 700], eye: 2.2 }],
 ];
 
 MG.scene({
@@ -30,8 +30,7 @@ MG.scene({
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
-    SAMPLE.title(ctx, 'IB.courtView, IB.court3d, IB.basket3d, IB.ball3d, IB.arena3d, IB.bench3d, IB.hoopsBug (court3d.js)');
-    const c = SAMPLE.grid(CELLS.length, 3), tt = IB.twos(t);
+    const c = SAMPLE.grid(CELLS.length, 3, { top: 140 }), tt = IB.twos(t);   // no title line: IB.hoopsBug owns the top of the screen
     CELLS.forEach(([label, v], n) => {
       const cell = c[n];
       SAMPLE.cell(ctx, cell, [960 - cell[2] / 2, 540 - cell[3] / 2, cell[2], cell[3]], () => {

@@ -110,7 +110,7 @@ IB.actors = (t) => { const f = Math.floor(t * 24), shot = IB.held(SHOT, f), g = 
 
 MG.scene({
   title: 'basketball / tip-off-jump-ball',
-  duration: DUR, ref: null, fps: 24,
+  duration: 12.5, ref: null, fps: 24,   // DUR, as a literal: build_index.py reads it from the source
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);

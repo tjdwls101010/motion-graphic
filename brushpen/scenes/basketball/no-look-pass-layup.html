@@ -1,0 +1,187 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>basketball / no-look-pass-layup</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/figure3d.js"></script>
+<script src="../../kit/cast/athletes.js"></script>
+<script src="../../kit/cast/hoops3d.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/court3d.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 노룩 패스: 탑에서 홈 34번이 스크린을 걸고, 홈 1번이 그 옆으로 파고들며 눈은 오른쪽 코너에 둔 채 공은 왼쪽으로, 굴러 들어오는 34번에게 밀어 주고, 34번이 림 밑을 지나 반대편에서 유리에 맞혀 넣는다. 벤치가 일어선다. 원본에 없는 창작 장면이다. 전달하는 생각: 노룩 패스는 눈이 수비를 끌고 가는 패스라, 얼굴 클로즈업과 공의 방향이 반대로 찍힌다.
+   Motion notes: 12 s, seven shots joined by hard cuts, the broadcast graphics over all but the face (IB.hoopsBug: 2쿼터 5:12 on ones stopping on the basket, the shot clock from 14, 홈 34 → 36 with the home chip lit 1.6 s). Game time is scene time until the replay. 0-2.25 s high from the near side and a little round toward the baseline (yaw 0.25, look 0.42, s 1.55): the home #1 (1.88 m) at the top of the key dribbling in his stance (0.45 s a bounce), the away #10 in front of him, the home #34 (2.08 m) walking up from the block to screen #10's right side (1.5 s), the corner and wing players set. 2.25 s low from under the basket (yaw -PI/2 + 0.35, eye 1.2, s 2.9; whoever is 2.2 m nearer the lens than the screen left out): #1 comes round the screen at the lens at 4.5 m/s (up to speed in 0.4 s) as #10 runs into it at 2.75 s (IB.screen3d: #34 gives 0.04 m, a 6 px jolt) and fights round a step behind; #34 rolls 0.3 s later. 3.17 s #1's face from his front right, toward where he is looking (yaw -0.4, s 5.6, framed at his head on the left third so the arm and ball go out across the right of the frame at chest height; only he is drawn): the head turned 1.03 rad to #7 in the right corner and the eyes further, while his right hand pushes the ball the other way (IB.pass3d) at 3.44 s, 0.38 m out from his chest, across 0.32 s to #34 rolling behind the away #41, who stepped up with both hands high to wall off the drive. 3.83 s straight at the basket from the lane (yaw PI/2 + 0.12, f 2400, s 1.9, eye 1.9; only #34, #41 and #3 drawn, and under the rim #34 goes in front of the board's post): #34 catches it in stride into his gather (0.36 s), goes up off one foot 0.8 m heading 0.6 rad across under the rim (IB.layup3d with reach on the far side: the reverse), lets go at the top (4.51 s) and the ball kisses the glass 0.16 s later in the square, 3.32 m up (a snap in to 1.16x, a 12 px jolt), and drops through 0.3 s after that, the net jiggling; the away #41, sitting deep in his drop on the baseline side of the rim with both hands high, goes up 0.65 m and is beaten by the reverse; the weak-side #3 slides over 2.3 m too late. 5.33 s the home bench side on (yaw 0.5, eye 1.4, s 2.4): six up off their chairs in 0.3 s, 0.06 s apart, into hands on heads, a point, arms flung up, hands over a mouth (IB.react3d), the crowd behind them rising. 6.92 s '다시 보기' from the right side of the lane, the way he looked (yaw -0.35, s 2.3, f 2200, pushing in to 1.2x; only #1, #34 and #10 drawn): from 0.06 s before the release, the pass at a quarter speed, still on twos, three separate figures: #10 two steps behind and wide (he pulls up beaten), #1 facing the lens with his eyes away, the ball going across to #34; the poster (0.72) lands on the ball between them. 9.42 s back live up high, panning left with the floor as everyone jogs back at 3.6 m/s and #41 takes it out under the basket. People, ball, net and crowd on twos; camera and clocks on ones. Colours: the two kits (yellow, lavender) and the ball's mustard. */
+const C = IB.C, PI = Math.PI;
+const PALE = '#ece3c4';
+const LOOK = (side, i, num, tall) => IB.athlete('basketball', side, i, { tall, num, seed: 1300 + i * 20 + (side === 'home' ? 0 : 200), ground: PALE });
+const H1 = LOOK('home', 1, 1, 1.88), S34 = LOOK('home', 2, 34, 2.08), D10 = LOOK('away', 0, 10, 1.95), B41 = LOOK('away', 5, 41, 2.1);
+const C7 = LOOK('home', 6, 7, 1.96), X22 = LOOK('away', 3, 22, 1.98), W12 = LOOK('home', 4, 12, 2.0), X3 = LOOK('away', 6, 3, 2.02);
+const BENCH_X = -2.2, BENCH_Z = 9.2, BENCH = [LOOK('home', 0, 0, 2.0), LOOK('home', 3, 5, 1.95), LOOK('home', 5, 15, 2.06), LOOK('home', 7, 9, 1.9), LOOK('home', 2, 25, 2.03), LOOK('home', 6, 30, 1.98)];
+const KINDS = ['arms', 'head', 'point', 'mouth', 'arms', 'head'];
+const SEAT = (i) => [BENCH_X + i * 0.62, -0.46, BENCH_Z];
+const RIM = [12.425, -3.05, 0];
+const JOG = (tall) => ({ kind: 'run', tall });
+const runPose = (o, dist, x, z, heading) => ({ ...IB.stride3d(dist / IB.strideLen(o), o), at: [x, z], heading });
+const lerp2 = (a, b, k) => [MG.lerp(a[0], b[0], k), MG.lerp(a[1], b[1], k)];
+
+/* ---------- the play, in game seconds ---------- */
+// #1's drive round the screen: a polyline walked at 4.5 m/s (from 1.9 s, up to speed in 0.4 s), stopping as he lets the pass go
+const PATH = [[6.4, 0.55], [6.75, -0.6], [7.6, -1.35], [8.6, -1.6], [9.25, -1.65]];
+const SEGS = PATH.slice(1).map((p, i) => Math.hypot(p[0] - PATH[i][0], p[1] - PATH[i][1])), LEN = SEGS.reduce((a, b) => a + b, 0);
+const along = (d) => { d = MG.clamp(d, 0, LEN); for (let i = 0; i < SEGS.length; i++) { if (d <= SEGS[i] || i === SEGS.length - 1) { const k = d / SEGS[i]; return { p: lerp2(PATH[i], PATH[i + 1], k), hd: Math.atan2(PATH[i + 1][1] - PATH[i][1], PATH[i + 1][0] - PATH[i][0]) }; } d -= SEGS[i]; } };
+const DRIVE = 2.3, V = 4.5;
+const dist = (g) => { const s = Math.max(0, g - DRIVE); return s < 0.4 ? (V * s * s) / 0.8 : 0.9 + V * (s - 0.4); };
+const PASS = DRIVE + 0.4 + (LEN - 0.9) / V + 0.05;   // he arrives at the end of his path and lets it go
+const PASS_AT = PATH[PATH.length - 1];
+// the roll: #34 screens at SP from 1.5 s, takes the hit at 2.25, rolls at 2.6 toward the catch; the catch is where his layup's gather starts
+const SP = [7.45, -0.3], HIT = DRIVE + 0.45, ROLL = HIT + 0.3;
+const HD_R = 0.6, TO_AT = [11.75, -0.55], F_R = [Math.cos(HD_R), Math.sin(HD_R)];
+const CATCH_P = [TO_AT[0] - F_R[0] * 1.15, TO_AT[1] - F_R[1] * 1.15];
+const FLIGHT = 0.32, CATCH = PASS + FLIGHT, TO = CATCH + 0.36;
+const LAY0 = IB.layup3d(0, { tall: 2.08, at: TO_AT, heading: HD_R, jump: 0.8 });
+const REACH = [12.5, -3.08, 0.22], REL = TO + LAY0.release, GLASS = [12.68, -3.32, 0.36], KISS = REL + 0.16, THRU = [RIM[0] - 0.02, RIM[1] - 0.04, 0.03], SWISH = KISS + 0.3;
+const PASS3 = (g) => IB.pass3d(g - PASS, { tall: 1.88, at: PASS_AT, heading: 0.05, target: CATCH_BALL, look: [12.4, -1.4, -6.4] });   // eyes on #7 in the right corner, the ball to the left
+const CATCH_BALL = (() => { const p = IB.layup3d(-0.36 + 1e-4, { tall: 2.08, at: TO_AT, heading: HD_R, jump: 0.8, reach: REACH }); return p.ball; })();
+const h1 = (g) => {
+  if (g < DRIVE) { const p = IB.guard3d({ tall: 1.88, at: PATH[0], heading: 0, low: 0.06, arms: 'ball' }); return IB.dribble3d(p, g / 0.45, { tall: 1.88, top: 0.72, ahead: 0.3, out: 0.36 }); }
+  if (g < PASS - 0.24) { const a = along(dist(g)); return IB.dribble3d(runPose(JOG(1.88), dist(g) + 0.3, a.p[0], a.p[1], a.hd * 0.8), (g - DRIVE) / 0.42 + 0.3, { tall: 1.88, ahead: 0.5, out: 0.3, top: 0.85 }); }
+  const p = PASS3(g);
+  if (g < PASS + 0.9) return p;
+  const k = MG.clamp((g - PASS - 0.9) / 0.4);   // he turns to watch it go in
+  return IB.mix3d(p, { ...IB.stand3d(1.88), at: PASS_AT, heading: 0.15, head: [0.2, -0.1], face: { eye: 'wide', mouth: 'smile', brow: 0.8 } }, MG.ease.inOutQuad(k));
+};
+const toCatch = (g) => IB.ballFlight3d({ p: PASS3(PASS - 1e-4).ball, v: IB.ballAim3d(PASS3(PASS - 1e-4).ball, CATCH_BALL, FLIGHT) }, g - PASS);
+const s34 = (g) => {
+  if (g < 1.5) { const k = MG.ease.inOutQuad(MG.clamp(g / 1.5)), p = lerp2([9.4, -1.9], SP, k); return runPose({ kind: 'walk', tall: 2.08 }, 2.8 * k, p[0], p[1], Math.atan2(SP[1] + 1.9, SP[0] - 9.4)); }
+  if (g < ROLL) return IB.screen3d(MG.clamp((g - HIT) / 0.08) * (g < HIT + 0.25 ? 1 : 0.4), { tall: 2.08, at: SP, heading: PI / 2 });
+  if (g < CATCH) {
+    const k = MG.clamp((g - ROLL) / (CATCH - ROLL)), p = lerp2(SP, CATCH_P, MG.ease.outQuad(k)), hd = Math.atan2(CATCH_P[1] - SP[1], CATCH_P[0] - SP[0]);
+    const r = runPose(JOG(2.08), Math.hypot(p[0] - SP[0], p[1] - SP[1]) + 0.2, p[0], p[1], hd);
+    return g > PASS - 0.3 ? { ...r, hands: [[0.16 * 2.08, 0.02, 0.14], [0.16 * 2.08, 0.02, 0.14]], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'flat', brow: 0.9 } } : r;   // hands up: a target
+  }
+  return IB.layup3d(g - TO, { tall: 2.08, at: TO_AT, heading: HD_R, jump: 0.8, reach: REACH });
+};
+// #10 in front of #1, takes the screen at the hit and fights round it a step behind
+const d10 = (g) => {
+  if (g < DRIVE) return IB.guard3d({ tall: 1.95, at: [7.4, 0.55], heading: PI, low: 0.07 });
+  if (g < HIT) { const k = (g - DRIVE) / (HIT - DRIVE); return IB.guard3d({ tall: 1.95, at: lerp2([7.4, 0.55], [7.42, 0.22], k), heading: PI - 0.4 * k, low: 0.07 }); }
+  if (g < HIT + 0.35) { const p = IB.guard3d({ tall: 1.95, at: [7.45, 0.24], heading: PI - 0.5, low: 0.05 }); return { ...p, lean: 0.05, hands: [[0.08, -0.1, 0.25], [0.12, -0.05, 0.2]], face: { eye: 'closed', mouth: 'open', brow: -0.5 } }; }   // into the screen
+  const s = g - HIT - 0.35, run = Math.max(0, dist(g) - 2.3), d = Math.min(run, LEN - 1.7), a = along(d), p = [a.p[0] - 0.2, a.p[1] + 0.75];   // stuck on the screen, he chases two steps behind and wide of #1
+  if (run >= LEN - 1.7) return { ...IB.guard3d({ tall: 1.95, at: p, heading: Math.atan2(PASS_AT[1] - p[1], PASS_AT[0] - p[0]), low: 0.03 }), head: [0.3, -0.1] };   // too late: he pulls up and watches it go
+  return runPose(JOG(1.95), 4.2 * s, p[0], p[1], a.hd);
+};
+// #41 sits deep in his drop on the baseline side of the rim, hands high, and goes up at the layup: the reverse puts the rim between the ball and him
+const B_AT = [12.0, -1.9], B_UP = REL - 0.12;
+const b41 = (g) => {
+  const at = lerp2([11.2, -1.0], B_AT, MG.ease.inOutQuad(MG.clamp((g - HIT) / 0.6)));
+  if (g < B_UP - 0.15) return { ...IB.guard3d({ tall: 2.1, at, heading: PI - 0.3, low: 0.05 }), hands: [[0.06 * 2.1, 0.2 * 2.1, 0.08 * 2.1], [0.06 * 2.1, 0.2 * 2.1, 0.08 * 2.1]], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'flat', brow: 0.8 } };   // walling off the rim: both hands high
+  return IB.block3d(g - B_UP, { tall: 2.1, at: B_AT, heading: PI / 2 + 0.4, jump: 0.65, hand: 0, reach: [12.25, -3.05, -1.1] });
+};
+// the weak side's #3 comes over to help, a beat late
+const X3_TO = [11.0, 1.6], X3_GO = PASS + 0.1;
+const x3 = (g) => {
+  if (g < X3_GO) return IB.guard3d({ tall: 2.02, at: [9.6, 3.4], heading: -PI / 2 - 0.3, low: 0.05, arms: 'ball' });
+  const k = MG.clamp((g - X3_GO) / 0.9), p = lerp2([9.6, 3.4], X3_TO, MG.ease.inOutQuad(k));
+  if (k < 1) return runPose(JOG(2.02), 2.3 * k, p[0], p[1], Math.atan2(X3_TO[1] - 3.4, X3_TO[0] - 9.6));
+  return { ...IB.guard3d({ tall: 2.02, at: X3_TO, heading: -0.6, low: 0.03 }), hands: [[0.12, 0.38, 0.15], [0.12, 0.38, 0.15]], head: [0, -0.35] };
+};
+const still = (look, at, heading, i) => (g) => { const p = IB.guard3d({ tall: look.tall, at: [at[0] + 0.15 * Math.sin(g * 0.9 + i), at[1]], heading, low: 0.04, arms: i % 2 ? 'wide' : 'ball' }); return g > REL ? { ...p, head: [0, -0.35] } : p; };
+const c7 = still(C7, [12.3, -6.4], PI - 0.4, 0), x22 = still(X22, [11.0, -5.2], -0.6, 1), w12 = still(W12, [9.0, 4.8], -PI / 2 - 0.5, 2);
+// after the basket everyone heads back up the floor (3.6 m/s, from 9.2 s) while #41 takes it out under the basket
+const BACKT = 9.2;
+const back = (fn, tall, i) => (g) => {
+  if (g < BACKT) return fn(g);
+  const p0 = fn(BACKT), s = g - BACKT - 0.08 * i, x = p0.at[0] - 3.6 * Math.max(0, s);
+  return s <= 0 ? p0 : { ...runPose(JOG(tall), 3.6 * s, x, p0.at[1] * 0.85, PI), face: { eye: 'dot', mouth: 'flat', brow: 0.4 } };
+};
+const inbound = (g) => { const st = { ...IB.stand3d(2.1), at: [14.5, -0.6], heading: PI }, J = IB.joints3d(st, B41); return IB.holdBall3d(st, [J.chest[0] - 0.3, J.chest[1] + 0.12, J.chest[2]], { tall: 2.1 }); };
+const ballAt = (g) => {
+  if (g >= BACKT) return inbound(g).ball;
+  if (g < PASS) return h1(g).ball || PASS3(PASS - 1e-4).ball;
+  if (g < CATCH) return toCatch(g).p;
+  if (g < REL) return s34(g).ball;
+  if (g < KISS) return IB.ballFlight3d({ p: REACH, v: IB.ballAim3d(REACH, GLASS, KISS - REL) }, g - REL).p;
+  if (g < SWISH) return IB.ballFlight3d({ p: GLASS, v: IB.ballAim3d(GLASS, THRU, SWISH - KISS) }, g - KISS).p;
+  return IB.ballFlight3d({ p: THRU, v: [-0.2, 2.4, -0.1], floor: true, e: 0.75, mu: 0.8, roll: 1.5 }, g - SWISH).p;
+};
+const bench = (i, g) => {
+  const sit = IB.sit3d({ tall: BENCH[i].tall, seat: SEAT(i), heading: -PI / 2, lean: 0.35, hands: 'knees' });
+  const up = (g - SWISH - 0.05 - 0.06 * i) / 0.3;
+  if (up <= 0) return { ...sit, head: [0, -0.1] };
+  const r = IB.react3d(KINDS[i], MG.clamp((g - SWISH - 0.2 - 0.06 * i) / 0.3), { tall: BENCH[i].tall, at: [SEAT(i)[0], BENCH_Z - 0.12], heading: -PI / 2 + (i - 2.5) * 0.08 });
+  return up < 1 ? IB.mix3d(sit, r, MG.ease.outQuad(up)) : r;
+};
+
+/* ---------- the shots ---------- */
+const S = { slot: 0, side: 54, face: 76, finish: 92, bench: 128, replay: 166, wide: 226 };
+const SHOT = [[0, 'slot'], [S.side, 'side'], [S.face, 'face'], [S.finish, 'finish'], [S.bench, 'bench'], [S.replay, 'replay'], [S.wide, 'wide']];
+const DUR = 12, R0 = S.replay / 24, RG0 = PASS - 0.06;   // from after #34 has rolled past him (before it he crosses behind #1 on screen); the poster (0.72) lands on the ball nearly at #34, the eyes still the other way
+const game = (t, shot) => (shot === 'replay' ? RG0 + (IB.twos(t) - R0) / 4 : IB.twos(t));
+const KISSF = Math.round(KISS * 24), HITF = Math.round(HIT * 24);
+const SHOTS = [
+  [0, { at: [960, 540], w: 1920 }], [2, { at: [960, 560], w: 1700 }, 'push', 46],
+  [S.side, { at: [960, 540], w: 1920 }, 'cut'],
+  [S.face, { at: [960, 540], w: 1920 }, 'cut'], [S.face + 1, { at: [960, 520], w: 1760 }, 'push', 15],
+  [S.finish, { at: [960, 540], w: 1920 }, 'cut'], [KISSF, { at: [980, 500], w: 1650 }, 'snap'],
+  [S.bench, { at: [960, 540], w: 1920 }, 'cut'], [S.bench + 1, { at: [960, 540], w: 1760 }, 'push', 30],
+  [S.replay, { at: [960, 540], w: 1920 }, 'cut'], [S.replay + 4, { at: [960, 520], w: 1600 }, 'push', 64],
+  [S.wide, { at: [960, 540], w: 1920 }, 'cut'],
+];
+const VIEW = {
+  slot: () => ({ centre: [7.2, 0.1], yaw: 0.25, look: 0.42, f: 2600, s: 1.55, at: [960, 840] }),
+  side: () => ({ centre: [7.2, -0.5], yaw: -PI / 2 + 0.35, look: 0.06, f: 1800, s: 2.9, at: [960, 760], eye: 1.2 }),
+  face: (t) => { const hd = IB.joints3d(h1(Math.max(t, PASS - 0.3)), H1).head; return { centre: [hd[0], hd[2]], yaw: -0.4, look: 0.0, f: 1500, s: 5.6, at: [760, 400], eye: -hd[1] }; },
+  finish: () => ({ centre: [11.7, 0.1], yaw: PI / 2 + 0.12, look: 0.04, f: 2400, s: 1.9, at: [960, 580], eye: 1.9 }),   // straight at the basket from the lane: he crosses under the rim left to right of #41, the ball up against the square
+  bench: () => ({ centre: [BENCH_X + 1.6, BENCH_Z - 0.2], yaw: 0.5, look: 0.04, f: 1600, s: 2.4, at: [960, 700], eye: 1.4 }),
+  replay: () => ({ centre: [10.1, -1.4], yaw: -0.35, look: 0.04, f: 2200, s: 2.3, at: [960, 600], eye: 1.4 }),   // the way he looks: his face to the lens, the ball across the frame to the roller
+  wide: (t) => ({ centre: [MG.lerp(8.6, 4.0, MG.ease.inOutQuad(MG.clamp((t - 9.75) / 2.25))), 0.6], yaw: 0, look: 0.3, f: 2600, s: 1.2, at: [960, 640] }),
+};
+const crowd = (g) => ({ rise: MG.clamp((g - SWISH - 0.05) / 0.5) * 0.6, cheer: g < SWISH + 0.3 ? 0 : (Math.floor(g * 12) % 2) + 1 });
+const CLOCK0 = 312.4, SHOT0 = 14.4;
+
+IB.actors = (t) => { const f = Math.floor(t * 24), shot = IB.held(SHOT, f), g = game(t, shot); return { shot, g: Math.round(g * 100) / 100, s34: s34(g).phase || '', ball: ballAt(g).map((v) => Math.round(v * 100) / 100) }; };
+
+MG.scene({
+  title: 'basketball / no-look-pass-layup',
+  duration: 12, ref: null, fps: 24,   // DUR, as a literal: build_index.py reads it from the source
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = Math.floor(t * 24), shot = IB.held(SHOT, f), g = game(t, shot), cam = IB.shot(SHOTS, f, { jolt: [[KISSF, 12], [HITF, 6]] });
+    const map = IB.courtView(VIEW[shot](t)), b = ballAt(g), cr = crowd(g);
+    const inNet = g >= SWISH - 0.05 && b[1] > -3.15 && b[1] < -2.5;
+    const net = { swish: g >= SWISH ? g - SWISH : null, dir: [-0.3, -0.2], ball: inNet ? b : null, jiggle: g >= KISS ? g - KISS : null };
+    const sides = { slot: ['left', 'far', 'near'], side: ['far', 'right', 'left'], face: ['left', 'far', 'near'], finish: ['right', 'far', 'near'], bench: ['far', 'left', 'right'], replay: ['far', 'right', 'left'], wide: ['far', 'left', 'right'] }[shot];
+    IB.film(ctx, cam, (ctx) => {
+      IB.arena3d(ctx, map, { rows: shot === 'wide' || shot === 'slot' ? 11 : 20, sides, rise: cr.rise, cheer: cr.cheer, seed: 9900 });
+      if (shot === 'bench' || shot === 'wide') IB.bench3d(ctx, map, { x0: BENCH_X, n: BENCH.length, z: BENCH_Z });
+      IB.court3d(ctx, map);
+      const items = [], rimZ = map(RIM)[2], put = (z, draw) => items.push({ z, draw });
+      put(rimZ + 1e-3, () => IB.basket3d(ctx, map, { ...net, layer: 'back' }));
+      put(rimZ - 1e-3, () => IB.basket3d(ctx, map, { ...net, layer: 'front' }));
+      const people = [[h1, H1], [s34, S34], [d10, D10], [x3, X3], [c7, C7], [x22, X22], [w12, W12]].map(([fn, look], i) => ({ p: back(fn, look.tall, i)(g), look }));
+      people.push({ p: g >= BACKT ? inbound(g) : b41(g), look: B41 });
+      if (shot === 'bench' || shot === 'wide') BENCH.forEach((lk, i) => people.push({ p: bench(i, g), look: lk }));
+      const spz = map([SP[0], -1, SP[1]])[2];
+      // each shot keeps only who reads in it: the close-up the passer, the replay the three in the pass, the finish the three at the rim, the low shot nobody between the lens and the screen
+      const keep = (p, look) => (shot === 'face' ? look === H1 : shot === 'replay' ? [H1, S34, D10].includes(look) : shot === 'side' ? map([p.at[0], -1, p.at[1]])[2] >= spz - 2.2 * map.U : shot === 'finish' ? [S34, B41, X3].includes(look) : true);
+      people.forEach(({ p, look }) => { if (!keep(p, look)) return; const z = map([p.at[0], -p.hip, p.at[1]])[2]; put(shot === 'finish' ? Math.min(z, rimZ) : z, () => IB.player3d(ctx, map, p, look)); });   // under the rim he is in front of the board and the post, behind the near rim
+      const holder = people.find(({ p }) => p.ball), released = g >= REL && g < SWISH;
+      const bz = holder ? map([holder.p.at[0], -holder.p.hip, holder.p.at[1]])[2] - 1e-4 : inNet ? rimZ : released ? rimZ - 2e-3 : map(b)[2];
+      put(Infinity, () => IB.basketballShadow3d(ctx, map, b));
+      put(bz, () => IB.basketball3d(ctx, map, b, { spin: g * 8, axis: [0, 0, 1] }));
+      items.sort((a, c) => c.z - a.z).forEach((it) => it.draw());
+    });
+    const score = g >= SWISH ? 36 : 34, sc = g < SWISH ? SHOT0 - g : null;
+    if (shot === 'replay') IB.hoopsBug(ctx, { home: 36, away: 33, replay: true, banner: '노룩 패스 · 1번 → 34번' });
+    else if (shot !== 'face') IB.hoopsBug(ctx, { home: score, away: 33, quarter: '2쿼터', clock: CLOCK0 - Math.min(g, SWISH), shot: sc, flash: g >= SWISH && g < SWISH + 1.6 ? 'home' : null, banner: shot === 'bench' ? '리버스 레이업 · 34번' : shot === 'wide' ? '노룩 패스 · 1번 → 34번' : '' });
+  },
+});
+</script>

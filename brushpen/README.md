@@ -42,7 +42,7 @@ cast/      캐릭터. 그림 함수와 함께 이름 붙은 포즈(POSE)와 동�
   watcher.js  쌍안경 관찰자(IB.watcher), 암전 속 두 눈(IB.darkEyes)
   cat.js      창가 고양이(IB.windowCat), 의자 위 고양이(IB.chairCat)
   athletes.js 공 경기 선수: 팀 유니폼(IB.KITS: 축구 home/away/keeper/ref, 농구 home/away), 얼굴 여덟(IB.PLAYERS), 입히기(IB.athlete)
-  hoops3d.js  3D 농구 동작: 포즈와 함께 공의 세계 위치를 낸다(드리블 IB.dribble3d, 크로스오버 IB.crossover3d, 공 들기 IB.holdBall3d, 수비 자세 IB.guard3d, 가로채기 IB.poke3d, 점프슛 IB.jumpShot3d, 덩크 IB.dunk3d, 블록 IB.block3d, 넘어짐 IB.fall3d, 벤치 IB.sit3d, 환호 IB.roar3d·IB.cheer3d)
+  hoops3d.js  3D 농구 동작: 포즈와 함께 공의 세계 위치를 낸다(드리블 IB.dribble3d, 크로스오버 IB.crossover3d, 공 들기 IB.holdBall3d, 수비 자세 IB.guard3d, 가로채기 IB.poke3d, 점프슛 IB.jumpShot3d, 덩크 IB.dunk3d, 블록 IB.block3d, 넘어짐 IB.fall3d, 벤치 IB.sit3d, 환호 IB.roar3d·IB.cheer3d, 레이업 IB.layup3d, 추격 블록 IB.chaseBlock3d, 리바운드 IB.rebound3d, 심판 IB.hoopsRef, 토스와 점프볼 IB.toss3d·IB.jumpBall3d, 스크린 IB.screen3d, 패스 IB.pass3d, 벤치 반응 IB.react3d)
   soccer3d.js 3D 축구 동작(공의 자리에 몸을 놓는 슛·패스 IB.kick3d, 경로를 따라 달리기 IB.run3d, 헤딩 IB.header3d, 골키퍼 IB.keeperSet3d·IB.dive3d, 오버헤드킥 IB.bicycle3d, 세리머니 IB.celebrate3d·IB.slide3d·IB.lift3d, 낙담 IB.despair3d, 몸싸움 IB.jostle3d·IB.tug3d, 캐치 IB.catch3d, 스로 IB.throw3d, 첫 터치 IB.trap3d, 수비벽 IB.wall3d)
   dog.js      목줄을 맨 개 리그(IB.dog, 포즈 IB.dog.POSE·동작 IB.dog.MOVE), 걷기와 그 사이클 거리(IB.dogWalk, IB.dogWalkLen), 포즈 섞기(IB.dogMix), 처지는 목줄(IB.leash)
   closeup.js  철망 너머 두 얼굴(IB.boldFace, IB.worriedFace), 철망(IB.maskMesh), 인서트의 줌과 기울기(IB.closeup), 색(IB.MASK)

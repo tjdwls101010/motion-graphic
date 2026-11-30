@@ -1,0 +1,83 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / hoops3d-plays</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/figure3d.js"></script>
+<script src="../../kit/cast/athletes.js"></script>
+<script src="../../kit/cast/hoops3d.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/court3d.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 3D 농구의 플레이 동작(hoops3d.js의 두 번째 장). 한 선수의 기술보다 둘 이상이 엮이는 동작을 모았다: 레이업, 뒤에서 쫓아와 공을 백보드에 눌러 붙이는 추격 블록, 튀어나온 공을 공중에서 낚아채기, 심판의 토스와 두 센터의 점프볼, 스크린과 다른 쪽을 보며 던지는 패스, 벤치의 반응. 포즈 함수가 공의 세계 좌표와 손이 닿는 시각을 함께 돌려줘서 장면이 공과 손을 맞춘다.
+   Motion notes: a 3 s loop on twos. The layup goes up 0.7 m off one foot at 2 m/s and lets the ball go at the top 0.36 s after take-off; the chase-down block leaps off one foot at 3.2 m/s to whatever height puts the wrist on the ball against the glass (1.06 m for a 2.06 m player), holds it there 0.08 s and drops past the board at 2.2 m/s; the ball comes off the glass at 3.6 m/s out and 2.4 m/s across; the rebound jumps 0.35 m, catches it at the top and chins it. The jump ball: the referee (IB.hoopsRef: grey shirt, black trousers, no marks) dips 0.3 s and tosses the ball straight up from 1.94 m to top out at 3.75 m; the two centres leap about 0.95 m to whatever height puts the wrist under the ball as it comes down through 3.3 m, the winner taps it with a 0.12 m flick of the wrist. The screen gives 0.04 m to the hit; the pass gathers 0.22 s, lets go 0.38 m out from the chest toward its target while the head turns up to 1.3 rad toward where it looks and the eyes do the rest; the bench gets up in 0.3 s into four reactions. */
+const C = IB.C, PI = Math.PI, FLOOR = '#efe6c8';
+const HOME = (i, num, tall) => IB.athlete('basketball', 'home', i, { tall, num, seed: 100 + i * 20, ground: FLOOR });
+const AWAY = (i, num, tall) => IB.athlete('basketball', 'away', i, { tall, num, seed: 300 + i * 20, ground: FLOOR });
+const V = (o) => ({ yaw: -0.3, look: 0.08, f: 1500, s: 0.9, eye: 1.4, ...o });
+// the chase-down play: the layup's ball onto the glass 0.28 s after the release, the blocker's wrist there at the top of his leap
+const BC = [-12.68, -3.3, -0.1], PIN = [BC[0] + 0.17, BC[1] + 0.06, BC[2] + 0.03], LAY = IB.layup3d(0, { tall: 1.93, at: [-10.7, -0.65], heading: PI });
+const BLK = IB.chaseBlock3d(0, { tall: 2.06, heading: PI, pin: PIN, hand: 0 }), PINT = LAY.release + 0.28, TB = PINT - BLK.apex;
+const play = (k) => {
+  const ball = k < LAY.release ? IB.layup3d(k, { tall: 1.93, at: [-10.7, -0.65], heading: PI }).ball : k < PINT ? IB.ballFlight3d({ p: LAY.releaseAt, v: IB.ballAim3d(LAY.releaseAt, BC, 0.28) }, k - LAY.release).p : k < PINT + 0.08 ? BC : IB.ballFlight3d({ p: BC, v: [3.6, -0.6, -2.4], floor: true, e: 0.75 }, k - PINT - 0.08).p;
+  return ball;
+};
+const CELLS = [
+  ['IB.layup3d: gather, plant, rise, release', V({ centre: [0.6, 0], yaw: -0.25 }), (t) => { const k = (t % 2) - 0.5; return { many: [{ p: IB.layup3d(k, { tall: 1.95, at: [0, 0] }), look: AWAY(1, 5, 1.95) }] }; }],
+  ['IB.chaseBlock3d: pinned on the glass', V({ centre: [-11.6, -0.2], yaw: -0.15, s: 0.68, eye: 1.9 }), (t) => { const k = (t % 3) - 0.6; return { end: -1, shake: k - PINT, ball: play(k), many: [{ p: IB.layup3d(k, { tall: 1.93, at: [-10.7, -0.65], heading: PI }), look: AWAY(1, 5, 1.93) }, { p: IB.chaseBlock3d(k - TB, { tall: 2.06, heading: PI, pin: PIN, hand: 0 }), look: HOME(2, 32, 2.06) }] }; }],
+  ['IB.rebound3d: catch at the top, chin it', V({ centre: [0, 0], yaw: -0.6 }), (t) => { const k = (t % 2) - 0.6, c = [0.3, -2.55, 0.05], r = IB.rebound3d(k, { tall: 2.0, jump: 0.35, catchAt: c }); const from = [2.4, -1.9, 1.1], dt = k - r.apex + 0.6; return { ball: r.ball || dt < 0 ? null : IB.ballFlight3d({ p: from, v: IB.ballAim3d(from, c, 0.6) }, dt).p, many: [{ p: r, look: HOME(5, 11, 2.0) }] }; }],
+  ['IB.hoopsRef, IB.toss3d, IB.jumpBall3d', V({ centre: [0, 0.1], yaw: 0.1, s: 0.78, eye: 1.6 }), (t) => {
+    const k = (t % 3) - 1.1, toss = IB.toss3d(k, { over: [0, 0], heading: -PI / 2, peak: 3.75 }), top = -toss.vy / 9.81, tip = top + Math.sqrt(1.1 / 9.81), TIPB = [0, -3.2, 0];
+    const hc = IB.jumpBall3d(k - tip + 0.43, { tall: 2.08, heading: 0, tip: [-0.12, -3.0, -0.1], tap: [0.6, 1] }), ac = IB.jumpBall3d(k - tip + 0.36, { tall: 2.04, heading: PI, tip: [0.14, -2.92, 0.1] });
+    const ball = k < 0 ? null : k < tip + 0.04 ? IB.ballFlight3d({ p: toss.releaseAt, v: [0, toss.vy, 0] }, k).p : IB.ballFlight3d({ p: TIPB, v: [2.6, -0.5, 3.4] }, k - tip - 0.04).p;
+    return { ball, many: [{ p: toss, look: IB.hoopsRef({ seed: 1500, ground: FLOOR }) }, { p: hc, look: HOME(2, 22, 2.08) }, { p: ac, look: AWAY(5, 50, 2.04) }] };
+  }],
+  ['IB.screen3d, IB.pass3d: a no-look pass', V({ centre: [0.6, 0.2], yaw: -0.9, s: 1.0, eye: 1.3 }), (t) => {
+    const k = (t % 2) - 0.8, tgt = [2.2, -1.2, 1.2], h = IB.pass3d(k, { tall: 1.88, at: [0, 0], heading: 0, target: tgt, look: [3, -1.5, -3.5] });
+    const ball = h.ball || (k < 0.4 ? IB.ballFlight3d({ p: h.releaseAt, v: IB.ballAim3d(h.releaseAt, tgt, 0.4) }, k).p : null);
+    return { ball, many: [{ p: h, look: HOME(1, 1, 1.88) }, { p: IB.screen3d(MG.clamp(((t % 2) - 0.3) / 0.08) * ((t % 2) < 0.6 ? 1 : 0.4), { tall: 2.08, at: [0.9, -1.2], heading: PI / 2 }), look: HOME(2, 34, 2.08) }] };
+  }],
+  ['IB.react3d: head, point, arms, mouth', V({ centre: [0, 9.0], yaw: 0.0, s: 0.95, look: 0.06, eye: 1.1 }), (t) => {
+    const k = MG.clamp(((t % 3) - 0.4) / 0.4), seats = [-1.0, -0.35, 0.35, 1.0];
+    return { bench: true, many: ['head', 'point', 'arms', 'mouth'].map((kind, i) => { const sit = IB.sit3d({ tall: 2.0, seat: [seats[i], -0.46, 9.2], heading: -PI / 2 }), r = IB.react3d(kind, k, { tall: 2.0, at: [seats[i], 9.08], heading: -PI / 2 }); return { p: IB.mix3d(sit, r, MG.clamp(((t % 3) - 0.2) / 0.3)), look: HOME(i * 2, 5 + i, 2.0) }; }) };
+  }],
+];
+
+MG.scene({
+  title: 'cast / hoops3d-plays',
+  duration: 3, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.*: layup3d chaseBlock3d rebound3d hoopsRef toss3d jumpBall3d screen3d pass3d react3d');
+    const c = SAMPLE.grid(6, 3), tt = IB.twos(t);
+    CELLS.forEach(([label, v, act], n) => {
+      const cell = c[n];
+      SAMPLE.cell(ctx, cell, [960 - cell[2] / 2, 540 - cell[3] / 2, cell[2], cell[3]], () => {
+        const a = act(tt), map = IB.courtView({ ...v, at: [960, 540 + cell[3] / 2 - 50 - (v.eye || 0) * 140 * v.s] });
+        if (a.bench) IB.bench3d(ctx, map, { x0: -1.0, n: 4, z: 9.2 });
+        IB.court3d(ctx, map);
+        const items = [], put = (z, draw) => items.push({ z, draw });
+        if (a.end) {
+          const rimZ = map([-12.425, -3.05, 0])[2], net = { end: a.end, shake: a.shake >= 0 ? a.shake : null };
+          put(rimZ + 1e-3, () => IB.basket3d(ctx, map, { ...net, layer: 'back' }));
+          put(rimZ - 1e-3, () => IB.basket3d(ctx, map, { ...net, layer: 'front' }));
+        }
+        a.many.forEach((q) => put(map([q.p.at[0], -q.p.hip, q.p.at[1]])[2], () => IB.player3d(ctx, map, q.p, q.look)));
+        const holder = a.many.find((q) => q.p.ball), ball = holder ? holder.p.ball : a.ball;
+        if (ball) {
+          put(Infinity, () => IB.basketballShadow3d(ctx, map, ball));
+          put(holder ? map([holder.p.at[0], -holder.p.hip, holder.p.at[1]])[2] - 1e-4 : a.end && ball[0] < -12.3 ? map([-12.425, -3.05, 0])[2] - 2e-3 : map(ball)[2], () => IB.basketball3d(ctx, map, ball, { spin: tt * 8 }));
+        }
+        items.sort((x, y) => y.z - x.z).forEach((it) => it.draw());
+      }, label);
+    });
+  },
+});
+</script>

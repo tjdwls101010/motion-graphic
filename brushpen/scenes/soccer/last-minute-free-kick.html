@@ -17,8 +17,8 @@
 <script src="../../kit/camera.js"></script>
 <script>
 /* 종료 직전의 프리킥: 25 m 앞의 공과 수비벽, 대기심이 들어 올린 '+4' 숫자판, 도움닫기 전 키커의 얼굴, 수비벽 뒤에서 본 머리 위를 넘어 떨어지는 공, 골대 안 카메라로 본 늦은 다이빙과 그물, 벤치에서 쏟아져 나오는 동료들, 옆에서 본 1/4 속도 다시 보기, 벤치 앞에 쌓이는 사람들을 중계 화면처럼 여덟 샷으로 잇는다. 원본에 없는 창작 장면이다. 전달하는 생각: 마지막 1분은 벽 위 30 cm로 충분하다.
-   Motion notes: 15.6 s, eight shots joined by hard cuts and two speed-line whips round the replay; IB.matchGfx over every shot (홈 1 : 1 원정, 후반 89:58 on ones, the '+4' box from the moment the board lights; 2 : 1 from the goal). Real sizes and time: the ball 25 m out and 0.22 m, the wall 9.15 m from it, the goal 7.32 x 2.44 m; people, ball, net and crowd on twos, cameras, the board's light and graphics on ones.
-   0 s right behind #10, 4.6 m up (F 2000): the set piece laid out over his shoulders, #10 hands on hips behind the ball, four men in yellow in the wall, the keeper two steps off centre toward the far post. 2.0 s on the pitch at the touchline (F 2100, tilting up with the board): the fourth official raises the board over his head in 0.4 s and its segments light over 3 frames, '+4'; the home bench behind him on its feet. 3.6 s #10's face (F 3000): one breath, eyes narrowed at the wall. 5.0 s behind the wall (F 1650): four strides in, the strike at 6.3 s, the wall jumping 0.36 m together and turning away; the ball, 25 m/s with 5 m/s² of topspin dip (IB.curl3d), clears their heads by 0.3 m at 2.6 m, tops out at 3.1 m and drops toward the lens. 7.0 s the net camera inside the goal by the far post, looking across at the top corner (F 900, backing up 0.2 s): the keeper's dive starts 0.42 s after the strike, full stretch 2.4 m across and 0.55 m up, still a hand short; the ball goes in under the bar and the back net balloons. 7.9 s the bench, backing up 0.65 s to the moment it goes in (F 1300): three substitutes and the coach burst out of the dugout. 9.7 s whip into the replay, 1/4 speed, tracking alongside the ball's line 11 m out at wall height (F 2300): the strike, the arc over the wall and the dip. 13.1 s whip out across the pitch on a long lens (F 12500, 75 m): #10's knee slide in front of the dugout, the bench and his teammates piling on. */
+   Motion notes: 16.4 s, eight shots joined by hard cuts and two speed-line whips round the replay; IB.matchGfx over every shot (홈 1 : 1 원정, 후반 89:58 on ones, the '+4' box from the moment the board lights; 2 : 1 from the goal). Real sizes and time: the ball 25 m out and 0.22 m, the wall 9.15 m from it, the goal 7.32 x 2.44 m; people, ball, net and crowd on twos, cameras, the board's light and graphics on ones.
+   0 s right behind #10, 4.6 m up (F 2000): the set piece laid out over his shoulders, #10 hands on hips behind the ball, four men in yellow in the wall, the keeper two steps off centre toward the far post. 2.0 s on the pitch at the touchline (F 2100, tilting up with the board): the fourth official raises the board over his head in 0.4 s and its segments light over 3 frames, '+4'; the home bench behind him on its feet. 3.6 s #10's face (F 3000): one breath, eyes narrowed at the wall. 5.0 s behind the wall (F 1650): four strides in, the strike at 6.3 s, the wall jumping 0.36 m together and turning away; the ball, 25 m/s with 5 m/s² of topspin dip (IB.curl3d), clears their heads by 0.3 m at 2.6 m, tops out at 3.1 m and drops toward the lens. 7.0 s the net camera inside the goal by the far post, looking across at the top corner (F 900, backing up 0.2 s): the keeper's dive starts 0.42 s after the strike, full stretch 2.4 m across and 0.55 m up, still a hand short; the ball goes in under the bar and the back net balloons. 7.9 s the bench, backing up 0.65 s to the moment it goes in (F 1300): three substitutes and the coach burst out of the dugout. 9.7 s whip into the replay, 1/4 speed, a dolly 6.6 m off the ball's line at head height keeping pace with the ball (F 1750): #10's strike, the wall rising and the ball skimming their heads, the dip into the keeper's corner. 13.9 s whip out across the pitch on a long lens (F 12500, 75 m): #10's knee slide in front of the dugout, the bench and his teammates piling on. */
 const C = IB.C, PI = Math.PI, GRASS = '#cfe8cf';
 const KIT = (side, i, num, more = {}) => IB.athlete('soccer', side, i, { tall: 1.82, num, seed: 900 + num * 31, ground: GRASS, ...more });
 const K10 = KIT('home', 5, 10, { tall: 1.78 }), GK = KIT('keeper', 2, 1, { tall: 1.91 });
@@ -54,7 +54,7 @@ const bulgeAt = (tau) => { const d = Math.floor((tau - TN) * 12 + 1e-6); return 
 
 // #10: hands on hips behind the ball, four strides, the strike, then away to the bench and a knee slide in front of it
 const RUN10 = [[0, START10[0], START10[1]], [5.45, START10[0], START10[1]], [TK - 0.25, KA[0], KA[1]]];
-const SLIDE0 = 12.35, SLIDE_A = [6.4, -29.6], SLIDE_H = Math.atan2(-34 - SLIDE_A[1], 3.6 - SLIDE_A[0]);
+const SLIDE0 = 13.15, SLIDE_A = [6.4, -29.6], SLIDE_H = Math.atan2(-34 - SLIDE_A[1], 3.6 - SLIDE_A[0]);
 const CEL10 = [[TK + 0.25, KB[0], KB[1]], [TK + 0.8, KB[0] + 0.6, KB[1] - 1.2], [SLIDE0, SLIDE_A[0], SLIDE_A[1]]];
 const slideAt = (u) => { const d = 2.8 * (1 - (1 - u) * (1 - u)); return [SLIDE_A[0] + Math.cos(SLIDE_H) * d, SLIDE_A[1] + Math.sin(SLIDE_H) * d]; };
 const PILE = slideAt(1);
@@ -83,9 +83,9 @@ const keeper = (tau) => {
 };
 // the box: two pairs, #9 at the end of the wall in the keeper's eyes, then everyone to the bench
 const box = (path, tau, tall, hd) => { const p = IB.run3d(path, tau, { tall }); return tau < path[1][0] ? { ...IB.stand3d(tall), at: p.at, heading: hd, hands: [[0.1, -0.3, 0.1], [0.1, -0.3, 0.1]] } : p; };
-const R9 = [[0, WALL_X + 0.2, -2.25], [TG + 0.3, WALL_X + 0.2, -2.25], [TG + 1.2, WALL_X + 3, -5], [14.2, PILE[0] + 1.4, PILE[1] + 0.9], [30, PILE[0] + 1.4, PILE[1] + 0.9]];
-const R5 = [[0, 45.0, 1.4], [TG + 0.5, 45.2, 1.0], [14.6, PILE[0] + 0.3, PILE[1] + 1.5], [30, PILE[0] + 0.3, PILE[1] + 1.5]];
-const R8 = [[0, 43.8, -1.2], [TG + 0.4, 44.2, -1.4], [14.4, PILE[0] - 1.2, PILE[1] + 1.1], [30, PILE[0] - 1.2, PILE[1] + 1.1]];
+const R9 = [[0, WALL_X + 0.2, -2.25], [TG + 0.3, WALL_X + 0.2, -2.25], [TG + 1.2, WALL_X + 3, -5], [15.0, PILE[0] + 1.4, PILE[1] + 0.9], [30, PILE[0] + 1.4, PILE[1] + 0.9]];
+const R5 = [[0, 45.0, 1.4], [TG + 0.5, 45.2, 1.0], [15.4, PILE[0] + 0.3, PILE[1] + 1.5], [30, PILE[0] + 0.3, PILE[1] + 1.5]];
+const R8 = [[0, 43.8, -1.2], [TG + 0.4, 44.2, -1.4], [15.2, PILE[0] - 1.2, PILE[1] + 1.1], [30, PILE[0] - 1.2, PILE[1] + 1.1]];
 const RA3 = [[0, 45.5, 0.9], [30, 45.6, 0.8]], RA2 = [[0, 44.4, -1.6], [30, 44.5, -1.7]];
 // the bench: on their feet at the front of the dugout, hands to their heads; out onto the pitch the moment it goes in
 const BENCH0 = [[-7.6, -35.0], [-6.3, -34.85], [-5.0, -35.05], [-3.2, -34.6]], BURST = TG + 0.25;
@@ -113,9 +113,9 @@ const cast = (tau) => [
 ];
 
 // ---- the shots ----
-const SHOT = [[0, 'setup'], [2.0, 'board'], [3.6, 'face'], [5.0, 'wall'], [7.0, 'net'], [7.9, 'bench'], [9.7, 'replay'], [13.1, 'pile']];
+const SHOT = [[0, 'setup'], [2.0, 'board'], [3.6, 'face'], [5.0, 'wall'], [7.0, 'net'], [7.9, 'bench'], [9.7, 'replay'], [13.9, 'pile']];
 const LIVE = (t) => (t < 7.0 ? t : t < 7.9 ? t - 0.2 : t - 0.85);
-const REPLAY = (t) => TK - 0.15 + (t - 9.7) / 4;
+const REPLAY = (t) => TK - 0.05 + (t - 9.7) / 4;   // the strike to the ball crossing the line
 const LENS = {
   setup: (tau) => IB.lens3d({ from: [13.0, -4.6, -0.6], to: [34.5 + 1.0 * smooth(tau / 2), -0.7, -2.4], F: 2000, at: [960, 520] }),   // right behind #10: him low in the frame, the ball, the wall, the box and the goal above him
   board: (tau) => { const b = boardAt(tau); return IB.lens3d({ from: [1.9, -1.5, -30.4], to: [-0.4, b[1] * 0.55 - 0.75, -35.0], F: 2100, at: [960, 520] }); },   // tilting up with the board
@@ -123,7 +123,7 @@ const LENS = {
   wall: (tau) => { const u = smooth((tau - TK - 0.15) / 0.5); return IB.lens3d({ from: [WALL_X + 5.0, -2.0, -6.4], to: [BALL[0] + 3.5 + 4 * u, -1.4 - 1.3 * u, BALL[1] + 0.4], F: 1650, at: [960, 560] }); },
   net: () => IB.lens3d({ from: [53.3, -1.45, 3.15], to: [51.6, -1.6, -2.1], F: 900, at: [960, 540] }),   // inside the goal by the far post, looking across at the top corner
   bench: (tau) => IB.lens3d({ from: [-2.2, -1.45, -30.2], to: [-5.6, -1.25, -35.0], F: 1300, at: [960, 560] }),
-  replay: (tau) => { const b = ballAt(Math.max(tau, TK)).p, x = BALL[0] + (b[0] - BALL[0]) * 0.9 + 1.5; return IB.lens3d({ from: [x - 1.0, -2.2, -14.5], to: [x, -1.9, -3.4], F: 2300, at: [960, 600] }); },
+  replay: (tau) => { const b = ballAt(Math.max(tau, TK)).p, x = Math.max(KA[0] + 0.6, b[0] - 0.4); return IB.lens3d({ from: [x - 0.9, -1.75, -10.0], to: [x + 0.7, -1.25 + (b[1] + 1.25) * 0.55, -3.2], F: 1750, at: [960, 600] }); },   // a dolly 6.6 m off the ball's line, keeping pace with it: the strike, the wall, the dip
   pile: (tau) => IB.lens3d({ from: [11, -11, 42], to: [PILE[0] - 0.3, -1.0, PILE[1] - 0.6], F: 12500, at: [960, 600] }),
 };
 const FRAME = (s) => Math.round(s * 24);
@@ -137,7 +137,7 @@ const SHOTS = [
   [FRAME(7.0), BASE, 'cut'],
   [FRAME(7.9), BASE, 'cut'],
   [FRAME(9.7) - 2, BASE, 'whip', 8],
-  [FRAME(13.1) - 2, BASE, 'whip', 10], [FRAME(13.1) + 8, { at: [960, 580], w: 1760 }, 'push', 48],
+  [FRAME(13.9) - 2, BASE, 'whip', 10], [FRAME(13.9) + 8, { at: [960, 580], w: 1760 }, 'push', 48],
 ];
 
 const crowdAt = (tau, f) => (tau < TK - 1 ? ['stand', 0] : tau < TG ? ['stand', 0] : tau < TG + 1.6 ? [1 + (Math.floor(f / 2) % 2), 0] : ['up', 1]);
@@ -170,7 +170,7 @@ IB.actors = (t) => {
 
 MG.scene({
   title: 'soccer / last-minute-free-kick',
-  duration: 15.6, ref: null, fps: 24,
+  duration: 16.4, ref: null, fps: 24,
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
@@ -181,7 +181,7 @@ MG.scene({
     const live = LIVE(t), goal = live >= TG, clock = 89 * 60 + 58 + t;
     IB.matchGfx(ctx, {
       score: goal ? [2, 1] : [1, 1], hot: goal && live < TG + 6 ? 'home' : null, clock, half: '후반', added: t >= UP + 0.3 ? 4 : null, replay: slow,
-      banner: shot === 'board' && t > 2.5 ? { title: '추가 시간', sub: '4분', color: C.yellow } : shot === 'setup' && t > 0.5 ? { title: '프리킥', sub: '홈 #10 · 25 m', color: C.navy } : shot === 'bench' && t > 8.2 ? { title: '골!', sub: '홈 #10 · 프리킥 · 90+1분', color: C.navy } : shot === 'pile' && t > 13.8 ? { title: '#10', sub: '종료 직전 · 홈 2 : 1 원정', color: C.navy } : null,
+      banner: shot === 'board' && t > 2.5 ? { title: '추가 시간', sub: '4분', color: C.yellow } : shot === 'setup' && t > 0.5 ? { title: '프리킥', sub: '홈 #10 · 25 m', color: C.navy } : shot === 'bench' && t > 8.2 ? { title: '골!', sub: '홈 #10 · 프리킥 · 90+1분', color: C.navy } : shot === 'pile' && t > 14.6 ? { title: '#10', sub: '종료 직전 · 홈 2 : 1 원정', color: C.navy } : null,
     });
   },
 });

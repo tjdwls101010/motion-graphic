@@ -236,7 +236,7 @@
     list.sort((p, q) => q.z - p.z).forEach(({ pts, i }) => { const sh = poly(map, pts); if (sh.length > 2 && onStage(sh, 0)) IB.ink(ctx, sh, { closed: true, smooth: false, fill: i % 2 ? '#e4e4e4' : C.paper, w: lwAt(map, pts[0], 0.75), seed: seed + i }); });
   };
 
-  /* stands3d(ctx, map, opts) — a stand of fans in perspective behind the hoarding on the line `from`-`to` ([x, z] on the grass): `rows` tiers (12) rising 0.42 m and stepping back 0.85 m each from a first row 1.2 m up and `back` m (3) behind the line, a fan every `gap` m (0.62). Faint, as IB.stands' faint crowd is: grey lines and pale fills, so a player's ink reads over them; `share` of the fans (0.14) wear a team colour from `colors`, paled halfway to the stage grey. cheer: 0 seated, 1 | 2 the two drawings of a cheer (alternate them on twos: half the crowd has its arms up in each), 'up' everyone on their feet, two in three with arms up (a goal), 'rise' with `k` 0..1 the crowd getting up row by row from the front. Far fans are drawn cheaply (a head and shoulders as plain shapes) once a head is under 4 px. opts: from, to, rows, gap, back, cheer, k, colors, share, seed. */
+  /* stands3d(ctx, map, opts) — a stand of fans in perspective behind the hoarding on the line `from`-`to` ([x, z] on the grass): `rows` tiers (12) rising 0.42 m and stepping back 0.85 m each from a first row 1.2 m up and `back` m (3) behind the line, a fan every `gap` m (0.62). Faint, as IB.stands' faint crowd is: grey lines and pale fills, so a player's ink reads over them; `share` of the fans (0.14) wear a team colour from `colors`, paled halfway to the stage grey. cheer: 0 seated, 1 | 2 the two drawings of a cheer (alternate them on twos: half the crowd has its arms up in each), 'up' everyone on their feet, two in three with arms up (a goal), 'stand' everyone on their feet and still (a penalty about to be taken), 'rise' with `k` 0..1 the crowd getting up row by row from the front. Far fans are drawn cheaply (a head and shoulders as plain shapes) once a head is under 4 px. opts: from, to, rows, gap, back, cheer, k, colors, share, seed. */
   IB.stands3d = (ctx, map, o = {}) => {
     const A = o.from || [-60, 40], B = o.to || [60, 40], rows = o.rows || 12, gap = o.gap || 0.62, back = o.back == null ? 3 : o.back, seed = o.seed || 3800, cols = o.colors || [C.navy, C.yellow], share = o.share == null ? 0.14 : o.share, ch = o.cheer || 0;
     const n = awayFrom(A, B), L = Math.hypot(B[0] - A[0], B[1] - A[1]), along = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], greys = ['#ececec', '#e4e4e4', '#efefef', '#e8e8e8'];
@@ -247,8 +247,8 @@
       stroke(ctx, map, [[b0[0] - n[0] * 0.4, y0 + 0.02, b0[1] - n[1] * 0.4], [b1[0] - n[0] * 0.4, y0 + 0.02, b1[1] - n[1] * 0.4]], { w: lwAt(map, [b0[0], y0, b0[1]], 0.5), color: FAINT, seed: seed + 5 + row, smooth: false });
       for (let u = (row % 2) * gap * 0.5; u < L; u += gap * (0.85 + 0.3 * r())) {
         const pick = r(), team = pick < share && cols.length, fill = team ? pale(cols[Math.floor(r() * cols.length)], 0.45) : greys[Math.floor(r() * greys.length)], odd = r() < 0.5, jit = r() - 0.5, skin = C.skin[Math.floor(r() * 5)];
-        const standing = ch === 'up' || (ch === 'rise' && (o.k || 0) * (rows + 3) > row + 3 * r());
-        const up = (standing && (ch !== 'up' || jit < 0.15)) || (ch === 1 && odd) || (ch === 2 && !odd);   // on their feet, two in three throw their arms up
+        const standing = ch === 'up' || ch === 'stand' || (ch === 'rise' && (o.k || 0) * (rows + 3) > row + 3 * r());
+        const up = (standing && ch !== 'stand' && (ch !== 'up' || jit < 0.15)) || (ch === 1 && odd) || (ch === 2 && !odd);   // on their feet, two in three throw their arms up
         const [bx, bz] = base(u + jit * 0.1), lift = standing ? 0.42 : 0;
         const shY = y0 - 0.55 - lift, head = [bx, shY - 0.2, bz], hq = map(head);
         if (hq[2] < lim(map) || hq[0] < -150 || hq[0] > 2070 || hq[1] < -150 || hq[1] > 1300) continue;
@@ -276,7 +276,7 @@
 
   /* ---------- the broadcast ---------- */
 
-  /* matchGfx(ctx, opts) — the graphics of a live football match, in screen px, drawn last over every shot (after IB.film, which leaves the transform as it found it; a part sample draws it into a cell): the score bug top left (홈 and 원정 each with its colour chip and score, opts.score [home, away]; hot: 'home' | 'away' lights that score for a goal), the match clock beside it (opts.clock in seconds of play, shown mm:ss: give it the scene's time on ones so it ticks with the frames; opts.half '전반' | '후반'), the bug top right ('생중계', or with replay: true the '다시 보기' tag with its rewind mark) and opts.banner: { title ('골!'), sub ('#9 · 67분'), color } in a box at the bottom left. Korean labels; the digits are typeset, as a broadcast's are. opts.colors [home, away] (navy, yellow), seed. */
+  /* matchGfx(ctx, opts) — the graphics of a live football match, in screen px, drawn last over every shot (after IB.film, which leaves the transform as it found it; a part sample draws it into a cell): the score bug top left (홈 and 원정 each with its colour chip and score, opts.score [home, away]; hot: 'home' | 'away' lights that score for a goal), the match clock beside it (opts.clock in seconds of play, shown mm:ss: give it the scene's time on ones so it ticks with the frames; opts.half '전반' | '후반'; or, with no clock, opts.tag in that box: '승부차기'), a shootout's kicks under the bug (opts.kicks [home, away], each a list of 1 scored, 0 missed, null to come), the bug top right ('생중계', or with replay: true the '다시 보기' tag with its rewind mark) and opts.banner: { title ('골!'), sub ('#9 · 67분'), color } in a box at the bottom left. Korean labels; the digits are typeset, as a broadcast's are. opts.colors [home, away] (navy, yellow), seed. */
   IB.matchGfx = (ctx, o = {}) => {
     const seed = o.seed || 3900, X = 56, Y = 56, H = 56, cols = o.colors || [C.navy, C.yellow], sc = o.score || [0, 0];
     const box = (x, y, w, h, fill, sd, lw = 2.4) => IB.ink(ctx, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], { closed: true, smooth: false, fill, w: lw, seed: seed + sd });
@@ -296,7 +296,22 @@
       box(X + 420, Y, 190, H, C.charcoal, 6);
       text(o.half || '후반', X + 438, Y + H / 2 + 1, 22, '#bdbdbd', 'left', 500);
       text(`${mm}:${ss}`, X + 592, Y + H / 2 + 1, 30, C.paper, 'right', 700);
+    } else if (o.tag) {
+      box(X + 420, Y, 190, H, C.charcoal, 6);
+      text(o.tag, X + 515, Y + H / 2 + 1, 26, C.paper, 'center', 700);
     }
+    // a shootout's kicks under the bug, one row a side: scored a white disc, missed a dark one struck through, still to come an empty ring
+    (o.kicks || []).forEach((row, i) => {
+      const y = Y + H + 8 + i * 40;
+      box(X, y, 420, 36, '#1b1b1b', 20 + i, 1.6);
+      box(X + 12, y + 9, 8, 18, cols[i], 22 + i, 0);
+      row.forEach((v, j) => {
+        const cx = X + 52 + j * 34, cy = y + 18, sd = seed + 30 + i * 20 + j;
+        if (v === 1) IB.oval(ctx, cx, cy, 10, 10, { fill: C.paper, w: 0, n: 10, seed: sd });
+        else if (v === 0) { IB.oval(ctx, cx, cy, 10, 10, { fill: '#6b6b6b', w: 0, n: 10, seed: sd }); IB.ink(ctx, [[cx - 7, cy + 7], [cx + 7, cy - 7]], { w: 2.6, color: C.paper, seed: sd + 9, grain: 0 }); }
+        else IB.oval(ctx, cx, cy, 9, 9, { w: 1.8, color: '#8a8a8a', n: 10, seed: sd, grain: 0 });
+      });
+    });
     // top right: live, or the replay tag
     if (o.replay) {
       box(MG.W - 276, 56, 220, 52, C.ink, 7);

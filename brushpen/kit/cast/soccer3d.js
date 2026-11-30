@@ -139,6 +139,16 @@
     return IB.mix3d({ ...st, hands: [[0.1 * s, -0.2 * s, 0.1 * s], [0.1 * s, -0.2 * s, 0.1 * s]], hand: ['fist', 'fist'] }, { ...st, lean: -0.15, hands: [[0.05 * s, 0.42 * s, 0.14 * s], [0.05 * s, 0.42 * s, 0.14 * s]], hand: ['fist', 'fist'], elbows: [[-0.5, 0, 1], [-0.5, 0, 1]] }, ease(Math.min(1, k * 2)));
   };
 
+  /* despair3d(k, opts) — a player who has just missed: k 0..1 brings both hands up onto the head and folds the body; kind 'stand' (bent at the waist, looking at the grass) or 'crouch' (squatting on the heels). opts: kind, tall. */
+  IB.despair3d = (k, o = {}) => {
+    const h = o.tall || 1.8, s = h / 1.8, st = { ...IB.stand3d(h), feet: [[0.02 * s, 0, 0.12 * s, 0, 0.2], [0.02 * s, 0, 0.12 * s, 0, 0.2]] };
+    const head = { hands: [[0.12 * s, 0.24 * s, 0.02 * s], [0.12 * s, 0.24 * s, 0.02 * s]], elbows: [[0.3, 0.2, 1], [0.3, 0.2, 1]], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'frown', brow: 0.9 } };
+    const end = o.kind === 'crouch'
+      ? { ...st, ...head, hip: 0.48 * s, lean: 0.55, head: [0, 0.5], feet: [[0.12 * s, 0, 0.16 * s, -0.1, 0.3], [0.12 * s, 0, 0.16 * s, -0.1, 0.3]], knees: [[1, 0.2, 0.5], [1, 0.2, 0.5]] }
+      : { ...st, ...head, hip: 0.97 * s, lean: 0.45, head: [0, 0.55] };
+    return IB.mix3d(st, end, ease(Math.min(1, k)));
+  };
+
   /* slide3d(k, opts) — sliding on the grass, k 0 the drop (the body still running) to 1 the slide's end. kind 'knees': the knee slide of a celebration (on both knees, shins flat behind, the body upright and leaning back, arms flung wide, shouting); 'tackle': a slide tackle (the hips on the grass, the body laid back, the right leg straight out along the grass, the left folded under, a hand down behind). The scene moves `at` along the slide (an even slowing). opts: kind, tall. */
   IB.slide3d = (k, o = {}) => {
     const h = o.tall || 1.8, s = h / 1.8, run = IB.stride3d(0.1, { tall: h, step: 0.3, stance: 0.24 });

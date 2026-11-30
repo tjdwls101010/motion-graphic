@@ -25,7 +25,7 @@ const CELLS = [
     IB.ball3d(ctx, m, b.p, { spin: b.d / 0.11, axis: IB.rollAxis(LOB.v), vel: b.v });
   }],
   ['IB.goal3d + IB.cornerFlag3d', [0, 0, 1920, 1080], (ctx, k) => {
-    const m = IB.lens3d({ from: [36, -7, -44], to: [50.5, -1.2, -18], F: 2300 });
+    const m = IB.lens3d({ from: [30, -9, -46], to: [50.5, -1, -20], F: 2100 });
     IB.pitch3d(ctx, m);
     IB.goal3d(ctx, m, { x: 52.5 });
     IB.cornerFlag3d(ctx, m, { at: [52.5, -34], wave: k % 2 }).draw();
@@ -45,14 +45,15 @@ const CELLS = [
     IB.ballShadow3d(ctx, m, p);
     IB.ball3d(ctx, m, p, { spin: d / 0.11, axis: IB.rollAxis([1, 0]), shadow: false });
   }],
-  ['IB.stands3d: cheer 1 | 2, then rise', [0, 0, 1920, 1080], (ctx, k) => {
+  ['IB.stands3d: cheer 1 | 2, rise, stand', [0, 0, 1920, 1080], (ctx, k) => {
     const m = IB.lens3d({ from: [0, -2, 20], to: [0, -4, 42], F: 1700 }), c = k % 48;
-    IB.stands3d(ctx, m, { from: [-70, 38], to: [70, 38], rows: 12, seed: 3830, cheer: c < 24 ? 1 + (Math.floor(c / 2) % 2) : 'rise', k: (c - 24) / 16 });
+    IB.stands3d(ctx, m, { from: [-70, 38], to: [70, 38], rows: 12, seed: 3830, cheer: c < 16 ? 1 + (Math.floor(c / 2) % 2) : c < 32 ? 'rise' : 'stand', k: (c - 16) / 12 });
     IB.hoardings3d(ctx, m, { from: [-70, 36.5], to: [70, 36.5] });
   }],
   ['IB.matchGfx: live | 다시 보기, banner', [0, 0, 1920, 1080], (ctx, k, f) => {
     const goal = k % 48 >= 24;
-    IB.matchGfx(ctx, { score: goal ? [2, 1] : [1, 1], hot: goal ? 'home' : null, clock: 67 * 60 + 12 + f / 24, replay: k % 96 >= 48, banner: goal ? { title: '골!', sub: '홈 #9 · 68분', color: C.navy } : null });
+    const so = k % 96 >= 48;   // the second half of the loop: a shootout, with its tag instead of the clock and the kicks under the bug
+    IB.matchGfx(ctx, { score: goal ? [2, 1] : [1, 1], hot: goal ? 'home' : null, clock: so ? null : 67 * 60 + 12 + f / 24, tag: '승부차기', kicks: so ? [[1, 0, 1, 1, 1, goal ? 0 : null], [1, 1, 1, 1, 0, 1]] : null, replay: so, banner: goal ? { title: '골!', sub: '홈 #9 · 68분', color: C.navy } : null });
   }],
 ];
 

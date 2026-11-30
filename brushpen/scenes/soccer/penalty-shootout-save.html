@@ -1,0 +1,142 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>soccer / penalty-shootout-save</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/figure3d.js"></script>
+<script src="../../kit/cast/athletes.js"></script>
+<script src="../../kit/cast/soccer3d.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 승부차기 서든 데스: 골문 앞에서 숨을 고르는 골키퍼의 얼굴, 골대 뒤 그물 너머로 본 키커의 도움닫기, 몸을 다 뻗어 손끝으로 쳐 내는 선방, 옆에서 본 1/4 속도 다시 보기, 센터서클에서 달려오는 동료들을 중계 화면처럼 다섯 샷으로 잇는다. 원본에 없는 창작 장면이다. 전달하는 생각: 승부는 0.42초 동안 미리 정한 쪽으로 날아간 손끝에서 갈린다.
+   Motion notes: 11.6 s, five shots joined by hard cuts and two speed-line whips round the replay; IB.matchGfx over every shot with the shootout's tag and its kicks under the bug (홈 4 : 5 원정; home's sixth kick, missed once it is saved). Real sizes and time: the spot 11 m out, the keeper 1.9 m, the ball 0.22 m; people, ball, net and crowd on twos, cameras on ones.
+   0 s the keeper's face from 2.3 m at eye height (F 2700, the head 290 px): swaying 0.18 m along his line on a 2.9 s cycle and bouncing on his toes on twos, brow knotted, one blink; the net and the end stand behind him, the crowd on its feet and still. 2.0 s behind the net (F 1500): his back and number in front, the strings across everything, the taker 16 m away waiting, then a 3.7 m/s run-up of 1.05 s, plant, strike at 4.0 s. The keeper goes 0.07 s before the kick. 4.15 s from in front of the box's corner (F 1450): the dive to his right, 2 m sideways and 0.55 m up, the body tipped 1.15 rad; the ball (27.6 m/s, 0.42 s) meets the top hand at full stretch 2 m up and is pushed wide of the post (burst lines, a 22 % punch-in, 16 px jolt). 5.6 s whip into the replay from low on the other side (F 1350), 1/4 speed from the run-in to the parry. 8.7 s whip out to a camera high in the corner of the end stand (F 3800, long): the keeper up and roaring with his fists, his teammates sprinting 7.8 m/s from the centre circle, compressed by the lens, the taker crouched with his hands on his head. */
+const C = IB.C, PI = Math.PI, GRASS = '#cfe8cf';
+const KIT = (side, i, num, more = {}) => IB.athlete('soccer', side, i, { tall: 1.82, num, seed: 200 + num * 17, ground: GRASS, ...more });
+const GK = KIT('keeper', 5, 1, { tall: 1.9 }), T7 = KIT('home', 3, 7, { tall: 1.8 });
+const MATES = [KIT('away', 0, 4), KIT('away', 6, 8), KIT('away', 1, 10), KIT('away', 7, 3)], HOME = [KIT('home', 2, 5), KIT('home', 4, 11)];
+
+// ---- the kick and the save, in seconds (tau) and metres ----
+const SPOT = [41.5, 0], B0 = [41.5, -0.11, 0], TCK = 4.0, TD = 3.93, TS = 4.42;   // the strike, the keeper going, the touch
+const KH = -0.28;                                                                   // the run-in comes across from his left
+const kickAt = (k) => IB.kick3d(k, { ball: SPOT, heading: KH, tall: 1.8 });
+const K0 = kickAt(0).at, KE = kickAt(1).at;
+const RUN7 = [[0, K0[0] - 3.9 * Math.cos(KH), K0[1] - 3.9 * Math.sin(KH)], [2.7, K0[0] - 3.9 * Math.cos(KH), K0[1] - 3.9 * Math.sin(KH)], [TCK - 0.25, K0[0], K0[1]]];
+const taker = (tau) => {
+  if (tau < 2.7) return { ...IB.stand3d(1.8), at: RUN7[0].slice(1), heading: KH, head: [0, 0.15], hands: [[0.02, -0.4, 0.07], [0.02, -0.4, 0.07]], elbows: [[-0.2, 0.2, 1], [-0.2, 0.2, 1]], face: { eye: 'dot', mouth: 'flat', brow: 0.5 } };   // hands on the hips, waiting for the whistle
+  if (tau < TCK - 0.25) return IB.run3d(RUN7, tau);
+  if (tau < TCK + 0.25) return kickAt((tau - (TCK - 0.25)) / 0.5);
+  return { ...IB.despair3d((tau - 4.7) / 0.5, { kind: tau < 7.5 ? 'stand' : 'crouch' }), at: KE, heading: KH };
+};
+const KX = 52.2, sway = (tau) => 0.18 * Math.sin((tau / 2.9) * 2 * PI);
+const DIVE = 0.75, liftOf = (kd) => (kd > 0.36 && kd < 0.95 ? 0.55 * 4 * ((kd - 0.36) / 0.59) * (1 - (kd - 0.36) / 0.59) : 0);
+const UP0 = 5.25, UP1 = 5.95, RUNGK = [[7.0, KX, 0], [9.6, 48.6, 0.9], [11.6, 48.4, 1.0]];
+const keeper = (tau) => {
+  const z0 = sway(Math.min(tau, TD));
+  if (tau < TD) return { ...IB.keeperSet3d({ tall: 1.9, bounce: Math.floor(tau * 6) % 2 }), at: [KX, z0], heading: PI, face: { eye: Math.floor(tau * 12) === 13 ? 'closed' : 'dot', mouth: 'flat', brow: 0.85 } };
+  const kd = Math.min(1, (tau - TD) / DIVE), side = 2.0 * Math.max(0, Math.min(1, (kd - 0.2) / 0.55)), at = [KX - 0.15 * side / 2, z0 + side];
+  const lying = { ...IB.lift3d(IB.dive3d(kd, { dir: -1, high: 0.85, tall: 1.9 }), liftOf(kd)), at, heading: PI };
+  if (tau < UP0) return lying;
+  const roar = { ...IB.celebrate3d(Math.max(0, (tau - UP1) / 0.5), { kind: 'fists', tall: 1.9 }), at, heading: PI };
+  if (tau < UP1) return IB.mix3d(lying, { ...roar, face: { eye: 'dot', mouth: 'flat', brow: 0.5 } }, (tau - UP0) / (UP1 - UP0));
+  if (tau < 7.0) return roar;
+  const p = IB.run3d([[7.0, at[0], at[1]], ...RUNGK.slice(1)], tau, { tall: 1.9 });
+  return tau < 9.6 ? IB.celebrate3d(0, { kind: 'wings', base: p, tall: 1.9 }) : { ...IB.lift3d(IB.celebrate3d((tau - 9.6) / 0.5, { kind: 'fists', tall: 1.9 }), 0.3 * Math.abs(Math.sin(((tau - 9.6) * PI) / 0.55))), at: p.at, heading: PI };
+};
+// the hand the ball meets: the top wrist at full stretch, and the ball's flight to it and away round the post
+const HAND = (() => { const j = IB.joints3d(keeper(TS), { tall: 1.9 }), w = j.wrists[0][2] > j.wrists[1][2] ? j.wrists[0] : j.wrists[1]; return [w[0] - 0.12, w[1] - 0.02, w[2] + 0.03]; })();
+const V_IN = IB.aim3d(B0, HAND, TS - TCK), V_OUT = [3.2, -2.2, 8.5];
+const ballAt = (tau) => {
+  if (tau < TCK) return { p: B0, v: [0, 0, 0], spin: 0 };
+  if (tau < TS) { const dt = tau - TCK; return { p: [B0[0] + V_IN[0] * dt, B0[1] + V_IN[1] * dt + 4.905 * dt * dt, B0[2] + V_IN[2] * dt], v: [V_IN[0], V_IN[1] + 9.81 * dt, V_IN[2]], spin: dt * 90 }; }
+  const f = IB.ballPath({ p: HAND, v: V_OUT, e: 0.5, mu: 0.7, roll: 2 }, tau - TS);
+  return { p: f.p, v: tau - TS < 0.3 ? f.v : null, spin: 38 + f.d / 0.11 };
+};
+// the others: the keeper's teammates sprint from the centre circle once it is saved; the home side stays there
+const MATE0 = [[1.5, -5], [0.5, -1.8], [1.8, 1.6], [0.6, 4.8]], MATE1 = [[47.2, -0.6], [47.9, 2.2], [46.6, 1.4], [47.6, -1.8]];
+const mate = (i, tau) => {
+  const [x0, z0] = MATE0[i], [x1, z1] = MATE1[i], go = 4.62 + i * 0.08, arrive = go + Math.hypot(x1 - x0, z1 - z0) / 7.8;
+  if (tau < go) return { ...IB.stand3d(1.82), at: [x0, z0], heading: 0, hands: [[0, -0.25, -0.12], [0, -0.25, -0.12]], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } };   // arm in arm, watching
+  const p = IB.run3d([[go, x0, z0], [arrive, x1, z1], [20, x1, z1]], tau);
+  return tau < arrive ? (i % 2 ? IB.celebrate3d(0, { kind: 'wings', base: p }) : p) : { ...IB.lift3d(IB.celebrate3d((tau - arrive) / 0.5, { kind: 'fists' }), 0.28 * Math.abs(Math.sin(((tau - arrive) * PI) / 0.55))), at: [x1, z1], heading: 0 };
+};
+const cast = (tau) => [{ pose: keeper(tau), look: GK }, { pose: taker(tau), look: T7 }, ...MATES.map((l, i) => ({ pose: mate(i, tau), look: l })), { pose: { ...IB.despair3d((tau - 4.6) / 0.6, { kind: 'stand' }), at: [2.2, 8.2], heading: 0 }, look: HOME[0] }, { pose: { ...IB.stand3d(1.82), at: [3.0, 10.4], heading: -0.3 }, look: HOME[1] }];
+
+// ---- the shots ----
+const HEAD_Y = IB.joints3d({ ...IB.keeperSet3d({ tall: 1.9 }), at: [KX, 0], heading: PI }, { tall: 1.9 }).head[1];   // the set keeper's head height
+const SHOT = [[0, 'face'], [2.0, 'behind'], [4.15, 'save'], [5.6, 'replay'], [8.7, 'team']];
+const LIVE = (t) => (t < 4.15 ? t : t - 0.05);              // the cut to the save backs up 0.05 s
+const REPLAY = (t) => 3.84 + (t - 5.6) / 4;                  // the last strides to the parry at 1/4 speed
+const smooth = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+const LENS = {
+  face: (tau) => { const z = sway(Math.min(tau, TD)) * 0.6; return IB.lens3d({ from: [KX - 2.2, -1.5, z + 0.3], to: [KX - 0.2, HEAD_Y, z], F: 2600, at: [960, 500] }); },   // follows his sway at 0.6
+  behind: () => IB.lens3d({ from: [56.6, -1.6, -1.7], to: [44.0, -0.95, 0.9], F: 1750 }),
+  save: () => IB.lens3d({ from: [44.2, -1.1, -3.4], to: [52.0, -1.45, 2.1], F: 1800, at: [1010, 560] }),
+  replay: (tau) => IB.lens3d({ from: [47.6, -0.55, 6.2], to: [51.6 - 2.6 * (1 - smooth((tau - 3.9) / 0.4)), -1.3, 2.0 - 1.6 * (1 - smooth((tau - 3.9) / 0.4))], F: 1350 }),
+  team: () => IB.lens3d({ from: [66, -12, -14], to: [47.4, -1.0, 0.9], F: 5000, at: [960, 600] }),
+};
+const FRAME = (s) => Math.round(s * 24);
+const SAVE_FRAME = FRAME(TS + 0.05), SAVE_PX = LENS.save()(HAND);
+const BASE = { at: [960, 540], w: 1920 };
+const SHOTS = [
+  [0, BASE], [0, { at: [960, 520], w: 1700 }, 'push', 48],
+  [FRAME(2.0), BASE, 'cut'], [FRAME(2.0) + 1, { at: [930, 540], w: 1780 }, 'push', 50],
+  [FRAME(4.15), BASE, 'cut'], [SAVE_FRAME, { at: [960 + (SAVE_PX[0] - 960) * 0.45, 540 + (SAVE_PX[1] - 540) * 0.45], w: 1500 }, 'snap'],
+  [FRAME(5.6) - 2, BASE, 'whip', 8],
+  [FRAME(8.7) - 2, BASE, 'whip', 10], [FRAME(8.7) + 8, { at: [960, 560], w: 1760 }, 'push', 60],
+];
+
+const crowdAt = (tau, f) => (tau < TS + 0.1 ? ['stand', 0] : tau < TS + 1.7 ? [1 + (Math.floor(f / 2) % 2), 0] : ['up', 1]);
+const play = (ctx, m, tau, f, o = {}) => {
+  const [cheer, k] = crowdAt(tau, f);
+  IB.stands3d(ctx, m, { from: [58.5, -44], to: [58.5, 44], rows: 14, cheer, k, seed: 3910, colors: [C.yellow, C.navy] });
+  IB.stands3d(ctx, m, { from: [-60, 40.5], to: [60, 40.5], rows: 14, cheer, k, seed: 3940 });
+  IB.stands3d(ctx, m, { from: [-60, -40.5], to: [60, -40.5], rows: 14, cheer, k, seed: 3970 });
+  IB.pitch3d(ctx, m);
+  IB.hoardings3d(ctx, m, { from: [56.5, -38], to: [56.5, 38] });
+  IB.hoardings3d(ctx, m, { from: [-58, 38], to: [58, 38] });
+  IB.hoardings3d(ctx, m, { from: [-58, -38], to: [58, -38] });
+  const b = ballAt(tau), items = IB.goalParts3d(ctx, m, { x: 52.5, about: b.p });
+  cast(tau).forEach(({ pose, look }) => items.push({ z: m([pose.at[0], -1, pose.at[1]])[2], draw: () => IB.player3d(ctx, m, pose, look) }));
+  items.push({ z: m(b.p)[2], draw: () => IB.ball3d(ctx, m, b.p, { spin: b.spin, axis: [0.2, 0.9, -0.3], vel: !o.slow && b.v ? b.v : null }) });
+  items.sort((a, c) => c.z - a.z).forEach((it) => it.draw());
+  // the strike and the parry: burst lines for two drawings (eight in the replay)
+  [[TCK, B0, 1100], [TS, HAND, 1200]].forEach(([t0, at, sd]) => {
+    const kd = Math.floor((tau - t0) * 12 * (o.slow ? 4 : 1) + 1e-6);
+    if (kd < 0 || kd > 1) return;
+    const q = m(at), r = (0.11 * m.U * m.f) / (m.f + q[2]);
+    IB.burst(ctx, [q[0], q[1]], { n: 6, a0: -PI + 0.3, da: 0.5, r0: r * 1.7 + kd * 14, r1: r * 3.4 + kd * 28, w: Math.max(2.4, r * 0.12), seed: sd + kd * 11 });
+  });
+};
+
+IB.actors = (t) => {
+  const shot = IB.held(SHOT, t), tau = shot === 'replay' ? REPLAY(IB.twos(t)) : LIVE(IB.twos(t)), b = ballAt(tau).p;
+  return { shot, tau: Math.round(tau * 100) / 100, ball: b.map((v) => Math.round(v * 10) / 10), saved: LIVE(t) >= TS };
+};
+
+MG.scene({
+  title: 'soccer / penalty-shootout-save',
+  duration: 11.6, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), cam = IB.shot(SHOTS, f, { jolt: [[SAVE_FRAME, 16]] });
+    const leaving = cam.whip && cam.whip.k < 2, shot = IB.held(SHOT, leaving ? t - 0.1 : t);
+    const tt = IB.twos(t), slow = shot === 'replay', tau = slow ? REPLAY(tt) : LIVE(tt), tc = slow ? REPLAY(t) : LIVE(t);
+    IB.film(ctx, cam, (ctx) => play(ctx, LENS[shot](tc), tau, f, { slow }), { tint: [C.yellow, C.mint] });
+    const saved = LIVE(t) >= TS;
+    IB.matchGfx(ctx, {
+      score: [4, 5], tag: '승부차기', kicks: [[1, 0, 1, 1, 1, saved ? 0 : null], [1, 1, 1, 1, 0, 1]], replay: slow,
+      banner: shot === 'face' && t > 0.5 ? { title: '서든 데스', sub: '홈 6번째 키커 #7', color: C.navy } : shot === 'team' && t > 9.3 ? { title: '원정 승리', sub: '승부차기 5 : 4 · 골키퍼 #1 선방', color: C.yellow } : null,
+    });
+  },
+});
+</script>

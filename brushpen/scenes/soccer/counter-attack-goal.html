@@ -1,0 +1,198 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>soccer / counter-attack-goal</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/figure3d.js"></script>
+<script src="../../kit/cast/athletes.js"></script>
+<script src="../../kit/cast/soccer3d.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 역습 골: 하프라인 근처에서 띄운 긴 패스, 그 공을 받아 질주하는 9번, 골키퍼를 지나 먼 구석에 꽂히는 슛, 골대 뒤에서 본 불룩한 그물, 돌아서 달리며 소리치는 얼굴, 잔디 높이의 1/4 속도 다시 보기, 코너 깃발 앞의 무릎 슬라이딩을 중계 화면처럼 일곱 샷으로 잇는다. 원본에 없는 창작 장면이다. 전달하는 생각: 역습은 긴 패스 한 번과 열 걸음이면 끝난다.
+   Motion notes: 13.5 s, seven shots joined by hard cuts and two speed-line whips into and out of the replay, IB.matchGfx over every shot (홈 1 : 1 원정, 후반 67:12 ticking on ones; 2 : 1 from the goal; '다시 보기' over the replay). Everything is in real metres (1.83 m striker, 0.22 m ball, 7.32 x 2.44 m goal) and real time; people, ball, net and crowd on twos, cameras on ones.
+   0 s the main camera: 21 m up the near stand, 60 m back, a 9000 px lens (players 270 px, the ground compressed), panning late and stopping early: #6 strikes a lofted pass (15.4 m/s, 3.6 m high, 1.8 s in the air) over 22 m to #9 sprinting 7.3 m/s on the far side of the defender. 2.6 s a low tracking camera 1.05 m up and 9.5 m off his line (F 2100, the striker 410 px) running with him at 8.3 m/s: two touches a metre ahead, #4 chasing 3 m behind, the far stand streaming past and rising row by row. 4.2 s behind the striker at 1.55 m (F 1000): plant, swing, contact (burst lines, 2 drawings), the shot at 26 m/s to the far top corner while the keeper dives 1.5 m and 0.45 m up and misses by a hand. 4.9 s behind the goal (F 1250): the ball arrives through the mouth into the back net, which bulges 1, 1.2, 0.8, 0.4, 0.15, 0 toward the lens; the frame snaps in 24 % and jolts 18 px. 5.95 s his face (F 2100 at 2.6 m, eye height): running at 5 m/s with his arms spread, shouting; the crowd behind cheering on twos; the '골!' banner. 8.0 s whip into the replay: the strike again at 1/4 speed from the grass (0.14 m up, F 950), the drawings still on twos. 10.6 s whip out to the main camera at the corner: the knee slide (3.2 m, slowing evenly), two teammates running in, the end stand on its feet. */
+const C = IB.C, PI = Math.PI, GRASS = '#cfe8cf';
+const KIT = (side, i, num, more = {}) => IB.athlete('soccer', side, i, { tall: 1.83, num, seed: 100 + num * 13, ground: GRASS, ...more });
+const S9 = KIT('home', 0, 9), S6 = KIT('home', 7, 6, { tall: 1.8 }), S10 = KIT('home', 5, 10, { tall: 1.78 }), D4 = KIT('away', 1, 4, { tall: 1.87 }), D5 = KIT('away', 2, 5), D8 = KIT('away', 3, 8, { tall: 1.8 }), GK = KIT('keeper', 4, 1, { tall: 1.9 });
+const H9 = 1.83;
+
+// ---- the move, in seconds of play (tau) and metres ----
+const TP = 0.55, TL = 2.35, TC = 4.45, TG = 4.905;           // the pass struck, the pass landing at #9's feet, the shot struck, the shot over the line
+const B_SHOT = [41.8, 4.0], KH = Math.atan2(-1.0 - B_SHOT[1], 52.5 - B_SHOT[0]);   // where the shot is struck and the run-in's heading
+const kickAt = (k) => IB.kick3d(k, { ball: B_SHOT, heading: KH, tall: H9 });
+const K0 = kickAt(0).at, KE = kickAt(1).at;
+const ktau = (tau) => Math.min(1, Math.max(0, (tau - (TC - 0.25)) / 0.5));   // k of the shot: 0 at 4.2 s, 0.5 at contact, 1 at 4.7 s
+const R1 = [K0[0] - 15.4 * Math.cos(KH + 0.15), K0[1] - 15.4 * Math.sin(KH + 0.15)];   // where the sprint with the ball starts
+const RUN9 = [[0, 10.0, 9.6], [0.4, 11.6, 9.6], [TL, R1[0], R1[1]], [TC - 0.25, K0[0], K0[1]]];
+const CEL9 = [[TC + 0.25, KE[0], KE[1]], [5.25, KE[0] + 1.4, KE[1] + 1.0], [7.4, 46.5, 13.5], [10.6, 49.6, 26.6]];
+const SLIDE0 = 10.6, SLIDE_H = Math.atan2(26.6 - 13.5, 49.6 - 46.5);
+// #9's toe ahead of his right foot at tau: where he meets the ball
+const toe9 = (tau) => { const p = IB.run3d(RUN9, tau, { tall: H9 }), j = IB.joints3d(p, { tall: H9 }), a = j.ankles[1]; return [a[0] + Math.cos(p.heading) * 0.2, -0.11, a[2] + Math.sin(p.heading) * 0.2]; };
+const LAND = toe9(TL);
+// the second touch: the drawing between 3.2 and 3.6 s when his right foot swings through low (phase 0.45)
+const T2 = (() => { let best = 3.2, e = 9; for (let n = Math.ceil(3.2 * 12); n <= 3.6 * 12; n++) { const ph = IB.run3d(RUN9, n / 12, { tall: H9 }).ph % 1, d = Math.abs(ph - 0.45); if (d < e) { e = d; best = n / 12; } } return best; })();
+const TOUCH2 = toe9(T2);
+// #6 and the pass
+const P6B = [4.2, 2.4], PH = Math.atan2(LAND[2] - P6B[1], LAND[0] - P6B[0]);
+const pass6 = (k) => IB.kick3d(k, { ball: P6B, heading: PH, tall: 1.8, power: 0.75 });
+const K60 = pass6(0).at, K6E = pass6(1).at;
+const RUN6 = [[0, K60[0] - 1.2 * Math.cos(PH), K60[1] - 1.2 * Math.sin(PH)], [0.3, K60[0], K60[1]]];
+const AFTER6 = [[0.8, K6E[0], K6E[1]], [3.5, K6E[0] + 9, K6E[1] + 2], [8, 30, 6], [12.2, 48.2, 29.4], [14, 48.3, 29.5]];
+const V_PASS = IB.aim3d([P6B[0], -0.11, P6B[1]], LAND, TL - TP);
+const B3 = [B_SHOT[0], -0.11, B_SHOT[1]], GOAL_AT = [52.62, -1.62, -2.55], V_SHOT = IB.aim3d(B3, GOAL_AT, TG - TC);
+const flyShot = (dt) => [B3[0] + V_SHOT[0] * dt, B3[1] + V_SHOT[1] * dt + 4.905 * dt * dt, B3[2] + V_SHOT[2] * dt];
+// the back net at a height y (m, negative up): it leaves the roof 1 m behind the line at 2.1 m and meets the grass 2 m behind
+const backNet = (y) => 52.5 + 1 + Math.min(1, Math.max(0, 1 + y / 2.1));
+const TN = (() => { let dt = TG - TC; while (flyShot(dt)[0] + 0.11 < backNet(flyShot(dt)[1]) && dt < 1) dt += 0.001; return TC + dt; })();
+const NET_AT = flyShot(TN - TC);
+const BULGE = [1, 1.2, 0.8, 0.4, 0.15, 0];
+// the others
+const RUN4 = [[0, 15.5, 15.8], [0.6, 18.0, 15.6], [1.6, 22.0, 14.6], [TL, 24.4, 11.8], [4.2, 38.6, 6.4], [4.7, 39.6, 6.3], [5.6, 40.4, 6.0], [9, 37, 6.5], [14, 32, 7.5]];
+const RUN5 = [[0, 31, -4], [TL, 37, -2.6], [4.1, 44.2, -1.6], [4.6, 44.8, -1.2], [5.4, 45.0, -1.1], [8.5, 49.5, -1.6], [14, 49.8, -1.7]];
+const RUN8 = [[0, 8, 4], [3, 18, 5], [6, 27, 5.5], [14, 30, 5]];
+const RUN10 = [[0, 17, -4], [4.4, 34.5, -2.5], [6.2, 40, -1], [9.6, 46, 14], [12.5, 52.3, 28.9], [14, 52.4, 29.0]];
+const GK_X = 51.3, DIVE0 = 4.48;
+const hopOf = (dt) => (dt > 0 ? 0.32 * Math.abs(Math.sin((dt * PI) / 0.55)) : 0);   // jumping on the spot, 0.55 s a jump, 0.32 m up
+
+// ---- the ball at tau: { p, v, spin, axis } ----
+const ease = (u) => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 1.6);
+const roll = (a, b, u) => [a[0] + (b[0] - a[0]) * ease(u), -0.11, a[2] + (b[2] - a[2]) * ease(u)];
+const ballAt = (tau) => {
+  if (tau < TP) { const a = [P6B[0] - 1.6 * Math.cos(PH), -0.11, P6B[1] - 1.6 * Math.sin(PH)], b = [P6B[0], -0.11, P6B[1]], p = roll(a, b, tau / TP); return { p, v: [0, 0, 0], spin: Math.hypot(p[0] - a[0], p[2] - a[2]) / 0.11, axis: IB.rollAxis([Math.cos(PH), Math.sin(PH)]) }; }
+  if (tau < TL) { const f = IB.ballPath({ p: [P6B[0], -0.11, P6B[1]], v: V_PASS }, tau - TP); return { p: f.p, v: f.v, spin: f.d / 0.11, axis: IB.rollAxis(V_PASS) }; }
+  if (tau < T2) { const p = roll(LAND, TOUCH2, (tau - TL) / (T2 - TL)); return { p, v: [0, 0, 0], spin: Math.hypot(p[0] - LAND[0], p[2] - LAND[2]) / 0.11, axis: IB.rollAxis([TOUCH2[0] - LAND[0], TOUCH2[2] - LAND[2]]) }; }
+  if (tau < TC) { const p = roll(TOUCH2, B3, (tau - T2) / (TC - T2)); return { p, v: [0, 0, 0], spin: Math.hypot(p[0] - TOUCH2[0], p[2] - TOUCH2[2]) / 0.11, axis: IB.rollAxis([B3[0] - TOUCH2[0], B3[2] - TOUCH2[2]]) }; }
+  if (tau < TN) { const dt = tau - TC; return { p: flyShot(dt), v: [V_SHOT[0], V_SHOT[1] + 9.81 * dt, V_SHOT[2]], spin: dt * 120, axis: [0.3, 0.9, 0.2] }; }
+  // in the net: carried on 0.3 m as the net gives over two drawings, then dropped to the grass inside the goal
+  const dt = tau - TN;
+  if (dt < 1 / 6) { const u = dt * 6; return { p: [NET_AT[0] + 0.3 * u, NET_AT[1], NET_AT[2] + 0.05 * u], v: [0, 0, 0], spin: 3, axis: [0.3, 0.9, 0.2] }; }
+  const f = IB.ballPath({ p: [NET_AT[0] + 0.3, NET_AT[1], NET_AT[2] + 0.05], v: [-1.6, 0, 0.3], e: 0.35, mu: 0.6, roll: 2.5 }, dt - 1 / 6);
+  return { p: f.p, v: [0, 0, 0], spin: 3 + f.d / 0.11, axis: [0, 0, -1] };
+};
+const bulgeAt = (tau) => { const d = Math.floor((tau - TN) * 12 + 1e-6); return d >= 0 && d < 6 ? BULGE[d] : 0; };
+
+// ---- the players at tau: [{ pose, look }] ----
+const striker = (tau) => {
+  if (tau < TC - 0.25) return IB.run3d(RUN9, tau, { tall: H9 });
+  if (tau < TC + 0.25) return kickAt(ktau(tau));
+  if (tau < SLIDE0) {
+    const p = IB.run3d(CEL9, tau, { tall: H9 });
+    return tau < 5.25 ? p : IB.celebrate3d(0, { kind: 'wings', base: p, tall: H9 });
+  }
+  const u = Math.min(1, (tau - SLIDE0) / 0.8), d = 3.2 * (1 - (1 - u) * (1 - u));
+  const e = CEL9[CEL9.length - 1];
+  return { ...IB.slide3d(u, { kind: 'knees', tall: H9 }), at: [e[1] + Math.cos(SLIDE_H) * d, e[2] + Math.sin(SLIDE_H) * d], heading: SLIDE_H };
+};
+const passer = (tau) => (tau < 0.3 ? IB.run3d(RUN6, tau) : tau < 0.8 ? pass6((tau - 0.3) / 0.5) : tau < 12.2 ? IB.run3d(AFTER6, tau) : { ...IB.lift3d(IB.celebrate3d((tau - 12.2) / 0.6, { kind: 'fists' }), hopOf(tau - 12.2)), at: [48.3, 29.5], heading: -0.5 });
+const keeper = (tau) => {
+  const b = ballAt(Math.min(tau, TC)).p, z0 = Math.max(-1.2, Math.min(1.2, b[2] * 0.3)) + 0.1;
+  if (tau < DIVE0) return { ...IB.keeperSet3d({ tall: 1.9, bounce: Math.floor(tau * 4) % 2 }), at: [GK_X, z0], heading: Math.atan2(b[2] - z0, b[0] - GK_X) };
+  const kd = Math.min(1, (tau - DIVE0) / 0.68), side = 1.45 * Math.max(0, Math.min(1, (kd - 0.2) / 0.55)), hop = kd > 0.38 && kd < 0.95 ? 0.45 * 4 * ((kd - 0.38) / 0.57) * (1 - (kd - 0.38) / 0.57) : 0;
+  const zd = Math.max(-1.2, Math.min(1.2, B_SHOT[1] * 0.3)) + 0.1;
+  return { ...IB.lift3d(IB.dive3d(kd, { dir: 1, high: 0.75, tall: 1.9 }), hop), at: [GK_X + 0.25 * side / 1.45, zd - side], heading: PI + 0.12 };
+};
+const others = (tau) => [
+  { pose: IB.run3d(RUN4, tau, { tall: 1.87 }), look: D4 },
+  { pose: IB.run3d(RUN5, tau), look: D5 },
+  { pose: IB.run3d(RUN8, tau, { tall: 1.8 }), look: D8 },
+  { pose: tau < 12.5 ? IB.run3d(RUN10, tau, { tall: 1.78 }) : { ...IB.lift3d(IB.celebrate3d((tau - 12.5) / 0.6, { kind: 'fists', tall: 1.78 }), hopOf(tau - 12.65)), at: [52.4, 29.0], heading: -2.4 }, look: S10 },
+];
+const cast = (tau) => [{ pose: striker(tau), look: S9 }, { pose: passer(tau), look: S6 }, { pose: keeper(tau), look: GK }, ...others(tau)];
+
+// ---- the shots ----
+const SHOT = [[0, 'wide'], [2.6, 'track'], [4.2, 'behind'], [4.9, 'net'], [5.95, 'face'], [8.0, 'replay'], [10.6, 'corner']];
+const LIVE = (t) => (t < 4.9 ? t : t - 0.06);                               // seconds of play on screen: the cut behind the goal backs up 0.06 s
+const REPLAY = (t) => 4.12 + (t - 8.0) / 4;                                // the replay at 1/4 speed
+const smooth = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+const at9 = (tau) => striker(tau).at;
+const HIGH = [16, -13, -60];
+const LENS = {
+  // the main camera pans late and stops early: from between #6 and #9 to where the pass comes down, then with #9
+  wide: (tau) => {
+    const a = [(K60[0] + 10.6) / 2 - 1.3, -1.0, (K60[1] + 9.6) / 2], b = [LAND[0] + 2.2, -1.0, LAND[2] - 0.4], u = smooth((tau - 0.62) / 1.6), up = Math.sin(Math.PI * Math.min(1, Math.max(0, (tau - TP) / (TL - TP)))) * 1.1;
+    return IB.lens3d({ from: HIGH, to: [a[0] + (b[0] - a[0]) * u, a[1] - up, a[2] + (b[2] - a[2]) * u], F: 11000, at: [960, 720] });
+  },
+  track: (tau) => { const p = IB.run3d(RUN9, Math.min(tau, TC - 0.25), { tall: H9 }).at, q = tau > TC - 0.25 ? K0 : p; return IB.lens3d({ from: [q[0] - 1.6, -1.05, q[1] - 9.5], to: [q[0] + 1.9, -0.95, q[1]], F: 2100 }); },
+  behind: (tau) => { const F = [Math.cos(KH), Math.sin(KH)], R = [Math.sin(KH), -Math.cos(KH)], u = smooth((tau - 4.2) / 0.7) * 0.5; return IB.lens3d({ from: [B3[0] - F[0] * (3.9 - u) + R[0] * 1.7, -1.5, B3[2] - F[1] * (3.9 - u) + R[1] * 1.7], to: [50.4, -1.1, -0.4], F: 1050, at: [960, 520] }); },
+  net: () => IB.lens3d({ from: [55.9, -1.45, -3.7], to: [52.2, -1.15, -1.0], F: 1000 }),
+  face: (tau) => {
+    const p = IB.run3d(CEL9, tau, { tall: H9 }), h = p.heading, hd = [p.at[0], -1.62, p.at[1]];
+    return IB.lens3d({ from: [hd[0] + Math.cos(h) * 2.6 + Math.sin(h) * 0.5, -1.5, hd[2] + Math.sin(h) * 2.6 - Math.cos(h) * 0.5], to: hd, F: 2600, at: [960, 430] });
+  },
+  replay: (tau) => {   // from the grass at the striker's side, panning after the ball once it leaves the boot
+    const F = [Math.cos(KH), Math.sin(KH)], R = [Math.sin(KH), -Math.cos(KH)], u = (tau - 4.12) * 0.4, a = 0.6 + 2.0 * smooth((tau - 4.36) / 0.35);
+    return IB.lens3d({ from: [B3[0] + R[0] * 2.7 - F[0] * (0.25 - u), -0.3, B3[2] + R[1] * 2.7 - F[1] * (0.25 - u)], to: [B3[0] + F[0] * a, -0.8, B3[2] + F[1] * a], F: 860, at: [1190, 700] });
+  },
+  corner: () => IB.lens3d({ from: [55.6, -1.6, 20.6], to: [50.7, -0.9, 29.2], F: 2900, at: [960, 640] }),
+};
+const FRAME = (s) => Math.round(s * 24);
+const NET_FRAME = FRAME(TN + 0.06), NET_PX = LENS.net()(NET_AT);   // the bulge's first drawing, behind the goal, and where it is on the screen
+const BASE = { at: [960, 540], w: 1920 };
+const SHOTS = [
+  [0, BASE], [0, { at: [960, 545], w: 1820 }, 'push', 62],
+  [FRAME(2.6), BASE, 'cut'],
+  [FRAME(4.2), BASE, 'cut'],
+  [FRAME(4.9), BASE, 'cut'], [NET_FRAME, { at: [960 + (NET_PX[0] - 960) * 0.55, 540 + (NET_PX[1] - 540) * 0.55], w: 1320 }, 'snap'],
+  [FRAME(5.95), BASE, 'cut'], [FRAME(5.95) + 1, { at: [960, 470], w: 1500 }, 'push', 44],
+  [FRAME(8.0) - 2, BASE, 'whip', 8],
+  [FRAME(10.6) - 2, BASE, 'whip', 10], [FRAME(10.6) + 8, { at: [960, 540], w: 1760 }, 'push', 60],
+];
+
+// the stands, hoardings and flag round the ground, the pitch, then everything that sorts by depth
+const ground = (ctx, m, tau, cheer, k) => {
+  IB.stands3d(ctx, m, { from: [-60, 40.5], to: [60, 40.5], rows: 14, cheer, k, seed: 3810 });
+  IB.stands3d(ctx, m, { from: [-60, -40.5], to: [60, -40.5], rows: 14, cheer, k, seed: 3870 });
+  IB.stands3d(ctx, m, { from: [58.5, -44], to: [58.5, 44], rows: 14, cheer, k, seed: 3850 });
+  IB.pitch3d(ctx, m);
+  IB.hoardings3d(ctx, m, { from: [-58, 38], to: [58, 38] });
+  IB.hoardings3d(ctx, m, { from: [56.5, -38], to: [56.5, 38] });
+  IB.hoardings3d(ctx, m, { from: [-58, -38], to: [56.5, -38] });
+};
+const crowdAt = (tau, f) => (tau < 3.0 ? [0, 0] : tau < TG + 0.05 ? ['rise', (tau - 3.0) / 2.2] : tau < TG + 1.6 ? [1 + (Math.floor(f / 2) % 2), 0] : ['up', 1]);
+const play = (ctx, m, tau, f, o = {}) => {
+  const [cheer, k] = crowdAt(tau, f);
+  ground(ctx, m, tau, cheer, k);
+  const b = ballAt(tau), items = [];
+  items.push(...IB.goalParts3d(ctx, m, { x: 52.5, about: b.p, bulge: { at: NET_AT, k: bulgeAt(tau) } }));
+  items.push(IB.cornerFlag3d(ctx, m, { at: [52.5, 34], wave: Math.floor(f / 2) % 2 }));
+  cast(tau).forEach(({ pose, look }) => items.push({ z: m([pose.at[0], -1, pose.at[1]])[2], draw: () => IB.player3d(ctx, m, pose, look) }));
+  const fast = tau > TC && tau < TN;
+  items.push({ z: m(b.p)[2], draw: () => IB.ball3d(ctx, m, b.p, { spin: b.spin, axis: b.axis, vel: fast && !o.slow ? b.v : null }) });
+  items.sort((a, c) => c.z - a.z).forEach((it) => it.draw());
+  // the strike: burst lines off the ball for two drawings (eight in the replay)
+  const kd = Math.floor((tau - TC) * 12 * (o.slow ? 4 : 1) + 1e-6);
+  if (kd >= 0 && kd < 2) { const q = m(B3), r = 0.11 * m.U * m.f / (m.f + q[2]); IB.burst(ctx, [q[0], q[1]], { n: 5, a0: -2.8 + KH * 0.3, da: 0.55, r0: r * 1.6 + kd * 14, r1: r * 3.2 + kd * 28, w: Math.max(2.4, r * 0.12), seed: 900 + kd * 11 }); }
+};
+
+IB.actors = (t) => {
+  const shot = IB.held(SHOT, t), tau = shot === 'replay' ? REPLAY(IB.twos(t)) : LIVE(IB.twos(t)), b = ballAt(tau).p;
+  return { shot, tau: Math.round(tau * 100) / 100, ball: b.map((v) => Math.round(v * 10) / 10), score: LIVE(t) >= TG ? '2-1' : '1-1' };
+};
+
+MG.scene({
+  title: 'soccer / counter-attack-goal',
+  duration: 13.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), cam = IB.shot(SHOTS, f, { jolt: [[NET_FRAME, 18]] });
+    // a whip shows the shot it leaves for its first two frames
+    const leaving = cam.whip && cam.whip.k < 2, shot = IB.held(SHOT, leaving ? t - 0.1 : t);
+    const tt = IB.twos(t), slow = shot === 'replay', tau = slow ? REPLAY(tt) : LIVE(tt), tc = slow ? REPLAY(t) : LIVE(t);
+    IB.film(ctx, cam, (ctx) => play(ctx, LENS[shot](tc), tau, f, { slow }), { tint: [C.navy, C.yellow] });
+    const live = LIVE(t), goal = live >= TG;
+    IB.matchGfx(ctx, {
+      score: goal ? [2, 1] : [1, 1], hot: goal && live < TG + 6 ? 'home' : null, clock: 67 * 60 + 12 + t, half: '후반', replay: slow,
+      banner: shot === 'face' && t > 6.5 ? { title: '골!', sub: '홈 #9 · 67분', color: C.navy } : shot === 'corner' && t > 11.4 ? { title: '#9', sub: '역습 골 · 홈 2 : 1 원정', color: C.navy } : null,
+    });
+  },
+});
+</script>

@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / pitch3d</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 3D 축구장. 경기장의 한 점에 세워 다른 점을 겨누는 카메라 IB.lens3d(망원으로 압축된 관중석 높이의 와이드부터 잔디 높이까지), 옅은 잔디 줄무늬와 초록 분필 선의 경기장 IB.pitch3d, 3D 그물이 공 맞은 자리에서 불룩해지며 공을 감싸는 골대 IB.goal3d와 선수·공과 깊이로 정렬하는 조각 IB.goalParts3d, 코너 깃발 IB.cornerFlag3d, 오각형 무늬가 회전축을 따라 도는 공 IB.ball3d와 높이를 알려 주는 그림자 IB.ballShadow3d, 미터 단위의 비행과 바운드 IB.ballPath·IB.aim3d·IB.rollAxis, 원근 속의 옅은 관중 IB.stands3d(앉음, 2프레임마다 바뀌는 환호, 앞줄부터 일어서기), 빈 광고판 IB.hoardings3d, 축구 중계 그래픽 IB.matchGfx(스코어 버그와 1프레임마다 가는 시계, 생중계와 '다시 보기', 하단 배너).
+   Motion notes: a 4 s loop. The ball bounces on twos along IB.ballPath (a 22 m ball lofted to land in 1.4 s, e 0.55); the net bulges through the six drawings 1, 1.2, 0.8, 0.4, 0.15, 0 and rests; the crowd swaps its two cheer drawings on twos, then stands row by row; the match clock ticks on ones. */
+const C = IB.C, BULGE = [0, 0, 1, 1.2, 0.8, 0.4, 0.15, 0];
+const LOB = { p: [-8, -0.11, -4], v: IB.aim3d([-8, -0.11, -4], [14, -0.11, 2], 1.4) };
+const CELLS = [
+  ['IB.lens3d, pitch3d, stands3d, ballPath', [0, 0, 1920, 1080], (ctx, k) => {
+    const m = IB.lens3d({ from: [-6, -24, -80], to: [6, 0, 2], F: 4200 });
+    IB.stands3d(ctx, m, { from: [-70, 38], to: [70, 38], rows: 14, seed: 3810 });
+    IB.pitch3d(ctx, m);
+    IB.hoardings3d(ctx, m, { from: [-70, 36.5], to: [70, 36.5] });
+    const b = IB.ballPath(LOB, (k % 24) / 12);
+    IB.ball3d(ctx, m, b.p, { spin: b.d / 0.11, axis: IB.rollAxis(LOB.v), vel: b.v });
+  }],
+  ['IB.goal3d + IB.cornerFlag3d', [0, 0, 1920, 1080], (ctx, k) => {
+    const m = IB.lens3d({ from: [36, -7, -44], to: [50.5, -1.2, -18], F: 2300 });
+    IB.pitch3d(ctx, m);
+    IB.goal3d(ctx, m, { x: 52.5 });
+    IB.cornerFlag3d(ctx, m, { at: [52.5, -34], wave: k % 2 }).draw();
+  }],
+  ['IB.goalParts3d + ball: the bulge', [0, 0, 1920, 1080], (ctx, k) => {
+    const m = IB.lens3d({ from: [56.2, -1.5, -3.8], to: [52.4, -1.2, -1.0], F: 1000 }), at = [53.62, -1.62, -2.55], bk = BULGE[Math.min(7, k % 24)], ball = [at[0] + bk * 0.25, at[1], at[2]];
+    IB.stands3d(ctx, m, { from: [-70, -40.5], to: [70, -40.5], rows: 10, seed: 3820 });
+    IB.pitch3d(ctx, m);
+    const items = IB.goalParts3d(ctx, m, { x: 52.5, bulge: { at, k: bk }, about: ball });
+    items.push({ z: m(ball)[2], draw: () => IB.ball3d(ctx, m, ball, { spin: k * 0.4 }) });
+    items.sort((a, c) => c.z - a.z).forEach((it) => it.draw());
+  }],
+  ['IB.ball3d, rollAxis, ballShadow3d', [0, 0, 1920, 1080], (ctx, k) => {
+    const m = IB.lens3d({ from: [0, -0.5, -3], to: [0, -0.15, 0], F: 2600 }), d = (k / 12) * 1.2, up = Math.abs(Math.sin((k / 24) * Math.PI * 2)) * 0.5;
+    IB.pitch3d(ctx, m);
+    const p = [-0.9 + (d % 1.8), -0.11 - up, 0];
+    IB.ballShadow3d(ctx, m, p);
+    IB.ball3d(ctx, m, p, { spin: d / 0.11, axis: IB.rollAxis([1, 0]), shadow: false });
+  }],
+  ['IB.stands3d: cheer 1 | 2, then rise', [0, 0, 1920, 1080], (ctx, k) => {
+    const m = IB.lens3d({ from: [0, -2, 20], to: [0, -4, 42], F: 1700 }), c = k % 48;
+    IB.stands3d(ctx, m, { from: [-70, 38], to: [70, 38], rows: 12, seed: 3830, cheer: c < 24 ? 1 + (Math.floor(c / 2) % 2) : 'rise', k: (c - 24) / 16 });
+    IB.hoardings3d(ctx, m, { from: [-70, 36.5], to: [70, 36.5] });
+  }],
+  ['IB.matchGfx: live | 다시 보기, banner', [0, 0, 1920, 1080], (ctx, k, f) => {
+    const goal = k % 48 >= 24;
+    IB.matchGfx(ctx, { score: goal ? [2, 1] : [1, 1], hot: goal ? 'home' : null, clock: 67 * 60 + 12 + f / 24, replay: k % 96 >= 48, banner: goal ? { title: '골!', sub: '홈 #9 · 68분', color: C.navy } : null });
+  }],
+];
+
+MG.scene({
+  title: 'props / pitch3d',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.lens3d, IB.pitch3d, IB.goal3d, IB.ball3d, IB.stands3d, IB.matchGfx (pitch3d.js)');
+    const c = SAMPLE.grid(CELLS.length, 3), f = IB.frame(t), k = Math.floor(f / 2);
+    CELLS.forEach(([label, view, draw], n) => SAMPLE.cell(ctx, c[n], view, () => draw(ctx, k, f), label));
+  },
+});
+</script>

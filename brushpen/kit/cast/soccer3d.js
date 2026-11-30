@@ -191,6 +191,19 @@
     return o.foot === 0 ? mirror(p) : p;
   };
 
+  /* wall3d(k, opts) — a man in a free-kick wall: feet together, shoulder to shoulder, both hands cupped low in front to cover himself, chin down; k 0..1 is the jump as the kick comes (0.2 the dip, 0.35 off the grass with the legs together and the body turned a touch away, 0.8 coming down, 1 landed). Lift it with IB.lift3d (0.3-0.4 m). opts: tall, flinch (0..1: the face screwed up and the head turned away from the ball, for the drawings round the kick). */
+  IB.wall3d = (k, o = {}) => {
+    const h = o.tall || 1.8, s = h / 1.8, fl = o.flinch || 0;
+    const base = { ...IB.stand3d(h), hip: 0.98 * s, lean: 0.06, head: [0.25 * fl, 0.15 - 0.15 * fl], feet: [[0.02 * s, 0, 0.08 * s, 0, 0.1], [0.02 * s, 0, 0.08 * s, 0, 0.1]], hands: [[0.16 * s, -0.4 * s, -0.12 * s], [0.18 * s, -0.42 * s, -0.12 * s]], elbows: [[-0.2, -1, 0.6], [-0.2, -1, 0.6]], hand: ['open', 'open'], face: { eye: fl > 0.5 ? 'closed' : 'narrow', mouth: 'flat', brow: 0.7 } };
+    return along([
+      [0, base],
+      [0.2, { ...base, hip: 0.86 * s, lean: 0.2, knees: [[1, 0, 0.2], [1, 0, 0.2]] }],
+      [0.35, { ...base, hip: 1.0 * s, lean: 0.0, twist: 0.25 * fl, feet: [[-0.02 * s, 0.06 * s, 0.08 * s, 0.7, 0.1], [-0.02 * s, 0.06 * s, 0.08 * s, 0.7, 0.1]] }],
+      [0.8, { ...base, hip: 0.99 * s, lean: 0.05, twist: 0.2 * fl, feet: [[0.0, 0.03 * s, 0.09 * s, 0.4, 0.1], [0.0, 0.03 * s, 0.09 * s, 0.4, 0.1]] }],
+      [1, { ...base, hip: 0.9 * s, lean: 0.15, knees: [[1, 0, 0.2], [1, 0, 0.2]] }],
+    ], k);
+  };
+
   /* jostle3d(k, opts) — a player fighting for room in a crowded box before a set piece: knees bent, feet wide, leaning into the man beside him and shuffling his feet (k: the shuffle's cycle, two short steps a cycle; give it a new value on twos), one hand gripping and the other shoving. opts.grip is a world point the right hand holds (a fistful of shirt: see IB.tug3d) and opts.push one the left hand leans on (a shoulder, a back); without them the arms are held out low and wide, feeling for the man. The head looks up the way the ball will come (opts.look, rad of head yaw). opts: tall, grip, push, look. */
   IB.jostle3d = (k, o = {}) => {
     const h = o.tall || 1.8, s = h / 1.8, ph = ((k % 1) + 1) % 1, a = Math.sin(ph * 2 * Math.PI);

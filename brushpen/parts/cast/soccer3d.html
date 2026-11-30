@@ -15,7 +15,7 @@
 <script src="../../kit/props/pitch3d.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 출연진 견본: 3D 선수의 축구 동작. 각 동작은 k(0..1, 그림마다 하나)의 함수이고 몇 개의 열쇠 포즈를 IB.mix3d로 잇는다. 슛 IB.kick3d(달려 들어와 디딤발, 다리를 뒤로, 맞는 장, 팔로스루, 착지; 공의 자리로 몸을 놓는다), 인사이드 패스(style side, power 0.5), 헤딩 IB.header3d와 점프 높이를 더하는 IB.lift3d, 골키퍼의 준비 IB.keeperSet3d와 다이빙 IB.dive3d, 오버헤드킥 IB.bicycle3d, 세리머니 IB.celebrate3d(날개, 주먹), 미끄러지기 IB.slide3d(무릎, 태클), 세트피스 전 골문 앞의 몸싸움 IB.jostle3d(발을 바꿔 디디며 밀고 붙잡기)와 붙잡혀 늘어난 셔츠 IB.tug3d, 크로스를 점프의 꼭대기에서 잡는 골키퍼 IB.catch3d, 40 m를 보내는 오버암 스로 IB.throw3d, 떨어지는 공을 발등으로 죽이는 첫 터치 IB.trap3d, 놓친 선수의 머리 감싸기 IB.despair3d(서서, 주저앉아), 경로를 따라 조깅에서 전력 질주로 달리는 IB.run3d(밟은 발이 미끄러지지 않게 위상을 거리에서 센다).
+/* 출연진 견본: 3D 선수의 축구 동작. 각 동작은 k(0..1, 그림마다 하나)의 함수이고 몇 개의 열쇠 포즈를 IB.mix3d로 잇는다. 슛 IB.kick3d(달려 들어와 디딤발, 다리를 뒤로, 맞는 장, 팔로스루, 착지; 공의 자리로 몸을 놓는다), 인사이드 패스(style side, power 0.5), 헤딩 IB.header3d와 점프 높이를 더하는 IB.lift3d, 골키퍼의 준비 IB.keeperSet3d와 다이빙 IB.dive3d, 오버헤드킥 IB.bicycle3d, 세리머니 IB.celebrate3d(날개, 주먹), 미끄러지기 IB.slide3d(무릎, 태클), 세트피스 전 골문 앞의 몸싸움 IB.jostle3d(발을 바꿔 디디며 밀고 붙잡기)와 붙잡혀 늘어난 셔츠 IB.tug3d, 크로스를 점프의 꼭대기에서 잡는 골키퍼 IB.catch3d, 프리킥 수비벽의 점프 IB.wall3d, 40 m를 보내는 오버암 스로 IB.throw3d, 떨어지는 공을 발등으로 죽이는 첫 터치 IB.trap3d, 놓친 선수의 머리 감싸기 IB.despair3d(서서, 주저앉아), 경로를 따라 조깅에서 전력 질주로 달리는 IB.run3d(밟은 발이 미끄러지지 않게 위상을 거리에서 센다).
    Motion notes: a 4 s loop on twos. Each move plays over 16 drawings (1.33 s) and holds its end for the rest: k = drawing / 16. Jumps ride a gravity parabola through IB.lift3d (a header 0.55 m up over 0.67 s, a keeper's dive 0.5 m, the overhead kick 0.75 m), so the top lands on the drawing of the contact. */
 const C = IB.C, PI = Math.PI, GRASS = '#cfe8cf';
 const look = (side, i, num, more = {}) => IB.athlete('soccer', side, i, { tall: 1.8, num, seed: 20 + num * 7, ground: GRASS, ...more });
@@ -66,6 +66,10 @@ const CELLS = [
     const p = IB.trap3d(k), j = IB.joints3d(p, { tall: 1.8 }), a = j.ankles[1], ff = j.feetFrame[1], at = [a[0] - ff.L[0] * 0.06 + ff.F[0] * 0.06, a[1] - 0.02, a[2] - ff.L[2] * 0.06 + ff.F[2] * 0.06];
     const ball = k < 0.4 ? [at[0] + (0.4 - k) * 1.5, at[1] - (0.4 - k) * 6, at[2] - 0.05] : k < 0.7 ? at : [at[0] + (k - 0.7) * 0.4, Math.min(-0.11, at[1] + (k - 0.7) * 0.6), at[2]];
     return { p, look: look('home', 3, 7), ball };
+  }],
+  ['IB.wall3d: the wall jumps', { off: [-3.2, -0.6, -3.0], y: -1.0, F: 1500 }, (k, d) => {
+    const fl = Math.min(1, Math.max(0, (k - 0.25) * 4));
+    return { p: { ...IB.lift3d(IB.wall3d(k, { flinch: fl }), hop(k, 0.3, 0.85, 0.36)), heading: Math.PI }, look: look('away', 0, 4), also: [{ p: { ...IB.lift3d(IB.wall3d(Math.max(0, k - 0.04), { flinch: fl }), hop(Math.max(0, k - 0.04), 0.3, 0.85, 0.36)), heading: Math.PI, at: [0, 0.55] }, look: look('away', 3, 6) }] };
   }],
   ['IB.jostle3d + IB.tug3d', { off: [-2.4, -0.9, -3.6], y: -0.9, F: 1500 }, (k, d) => {
     // the attacker (#9) shuffles facing -z with the defender at his left, who grips a fistful of his shirt; the attacker shoves back at his chest

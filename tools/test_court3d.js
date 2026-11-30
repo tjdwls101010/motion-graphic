@@ -62,5 +62,15 @@ near('rebound: apex of a 0.35 m jump', reb.apex, Math.sqrt(0.7 / 9.81), 1e-9);
 const caught = IB.rebound3d(reb.apex, { tall: 2, jump: 0.35, catchAt }).ball;
 near('rebound: the ball is where it was caught', Math.hypot(caught[0] - catchAt[0], caught[1] - catchAt[1], caught[2] - catchAt[2]), 0, 1e-9);
 
+// the toss tops out at its peak: vy² / 2g over the release; the tap puts the centre's wrist on the tip at the top of his leap
+const toss = IB.toss3d(0, { over: [0, 0], heading: -Math.PI / 2, peak: 3.75 });
+near('toss: the ball goes up over the circle centre', Math.hypot(toss.releaseAt[0], toss.releaseAt[2]), 0, 1e-9);
+near('toss: tops out at the peak', -toss.releaseAt[1] + (toss.vy * toss.vy) / (2 * 9.81), 3.75, 1e-9);
+near('toss: the ball is in his hand just before the release', Math.hypot(...[0, 1, 2].map((n) => IB.toss3d(-1e-6, { over: [0, 0], heading: -Math.PI / 2, peak: 3.75 }).ball[n] - toss.releaseAt[n])), 0, 1e-4);
+const tipW = [-0.12, -3.1, -0.1], jb = IB.jumpBall3d(0, { tall: 2.08, heading: 0, tip: tipW });
+const jbW = IB.joints3d(IB.jumpBall3d(jb.apex - 1e-9, { tall: 2.08, heading: 0, tip: tipW }), { tall: 2.08 }).wrists[1];
+near('jump ball: wrist on the tip at the top', Math.hypot(jbW[0] - tipW[0], jbW[1] - tipW[1], jbW[2] - tipW[2]), 0, 0.02);
+near('jump ball: straight up, standing where he takes off', IB.jumpBall3d(-1, { tall: 2.08, heading: 0, tip: tipW }).at[0], jb.at[0], 1e-12);
+
 console.log(failed ? `${failed} failed` : 'ok');
 process.exit(failed ? 1 : 0);

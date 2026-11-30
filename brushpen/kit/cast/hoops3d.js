@@ -1,4 +1,4 @@
-/* cast/hoops3d.js — basketball moves for the 3-D rig (IB.player3d): poses and pose functions built on IB.stand3d and IB.mix3d, each returning an ordinary pose plus `ball`, the world point of the ball's centre while the player has it (null once it is gone), so a scene draws the player and the ball from one call: the dribble with the ball's bounce (IB.dribble3d), the crossover (IB.crossover3d), holding the ball (IB.holdBall3d), the defender's stance (IB.guard3d), a reach for a steal (IB.poke3d), the jump shot's dip, rise, release and follow-through (IB.jumpShot3d), the dunk's gather, leap, slam and hang on the rim (IB.dunk3d), a block (IB.block3d), a layup (IB.layup3d), the chase-down block that pins the ball on the glass (IB.chaseBlock3d), snatching a loose ball out of the air (IB.rebound3d), a defender's ankles going and him sitting down (IB.fall3d), the roar after a basket (IB.roar3d), a player sitting on the bench (IB.sit3d) and jumping with his arms up (IB.cheer3d). Numbers are real ones (rim 3.05 m, ball 0.24 m, gravity 9.81 m/s²) for players 1.9-2.1 m tall; times are seconds, so a scene samples them on twos (IB.twos) and a slow-motion replay at a quarter of that. Needs figure3d.js (and through it ink.js, solid.js, figure.js).
+/* cast/hoops3d.js — basketball moves for the 3-D rig (IB.player3d): poses and pose functions built on IB.stand3d and IB.mix3d, each returning an ordinary pose plus `ball`, the world point of the ball's centre while the player has it (null once it is gone), so a scene draws the player and the ball from one call: the dribble with the ball's bounce (IB.dribble3d), the crossover (IB.crossover3d), holding the ball (IB.holdBall3d), the defender's stance (IB.guard3d), a reach for a steal (IB.poke3d), the jump shot's dip, rise, release and follow-through (IB.jumpShot3d), the dunk's gather, leap, slam and hang on the rim (IB.dunk3d), a block (IB.block3d), a layup (IB.layup3d), the chase-down block that pins the ball on the glass (IB.chaseBlock3d), snatching a loose ball out of the air (IB.rebound3d), the jump ball (the referee's look IB.hoopsRef, his toss IB.toss3d and a centre's leap and tap IB.jumpBall3d), a defender's ankles going and him sitting down (IB.fall3d), the roar after a basket (IB.roar3d), a player sitting on the bench (IB.sit3d) and jumping with his arms up (IB.cheer3d). Numbers are real ones (rim 3.05 m, ball 0.24 m, gravity 9.81 m/s²) for players 1.9-2.1 m tall; times are seconds, so a scene samples them on twos (IB.twos) and a slow-motion replay at a quarter of that. Needs figure3d.js (and through it ink.js, solid.js, figure.js).
 
    Axes are IB.world's: metres, y down, a pose's at [x, z] and heading (0 faces +x). Index 0 is the left limb, 1 the right. */
 (function (g) {
@@ -316,6 +316,74 @@
     const k = smooth((t - apex) / 0.3), chin = add(add(J.chest, J.spine.F, 0.24), up, 0.1);
     const ball = [lerp(c[0], chin[0], k), lerp(c[1], chin[1], k), lerp(c[2], chin[2], k)];
     return { ...IB.holdBall3d(p, ball, tall), elbows: [[0, 0.1, 1], [0, 0.1, 1]], ball, apex };
+  };
+
+  /* hoopsRef(more) — the referee's look for IB.player3d: a grey (charcoal) short-sleeved shirt with no stripes and no marks, black trousers (the shorts cut at the knee over socks pulled up to it) and black shoes, a little shorter than the players (1.82 m). `more` is laid over it (skin, hair, tall, seed ...). */
+  IB.hoopsRef = (more = {}) => ({ skin: IB.C.skin[1], hair: 'short', top: IB.C.charcoal, topKind: 'tee', bottom: IB.C.ink, bottomKind: 'shorts', shortsLen: 1.0, socks: IB.C.ink, sockHi: 1.0, shoe: IB.C.ink, tall: 1.82, ...more });
+
+  /* toss3d(t, opts) — the referee's toss at a jump ball, t seconds from the release: standing with the ball on his right palm and the left hand on it (from -0.9 s), the dip (-0.45 to -0.15 s: knees bend, the ball comes down to the waist, eyes on it), the toss (the arm goes straight up in front of him and lets the ball go over the point `over` at the top), the arm held up a beat, then two steps back out of the jumpers' way (backpedalling 1.1 m from 0.25 s, 0.7 s). The ball goes up from `releaseAt` at `vy` m/s (up is negative), which tops out `peak` m over the floor: the scene flies it with IB.ballFlight3d. opts: over ([x, z] where the ball goes up: the circle's centre), heading (he faces it), tall (1.82), peak (3.7). Returns the pose, `ball` (null after the release), releaseAt, vy, at (where he stands: 0.4 m short of `over`). */
+  IB.toss3d = (t, o = {}) => {
+    const h = o.tall || 1.82, hd = o.heading || 0, { F } = frame(hd), ov = o.over || [0, 0], peak = o.peak || 3.7, up = [0, -1, 0], tall = { tall: h };
+    const at0 = [ov[0] - F[0] * 0.4, ov[1] - F[2] * 0.4], base = { ...IB.stand3d(h), at: at0, heading: hd, face: { eye: 'dot', mouth: 'flat', brow: 0.3 } };
+    const J0 = IB.joints3d(base, tall), relY = J0.shoulders[1][1] - 0.5, releaseAt = [ov[0], relY, ov[1]], vy = -Math.sqrt(2 * GR * Math.max(0.1, peak + relY));
+    const palm = (ball) => ({ w: add(ball, up, -0.135) });
+    if (t < 0) {
+      const dip = t < -0.45 ? 0 : t < -0.15 ? smooth((t + 0.45) / 0.3) : 1 - smooth((t + 0.15) / 0.15);
+      const p = { ...base, hip: base.hip - 0.07 * h * dip, lean: 0.12 * dip, head: [0, 0.35 * dip - 0.1 * (t > -0.15 ? 1 : 0)] };
+      const J = IB.joints3d(p, tall), low = add(add(J.chest, J.spine.F, 0.3), up, -0.25 * dip - 0.05);
+      const k = t < -0.15 ? 0 : smooth((t + 0.15) / 0.15), ball = [lerp(low[0], releaseAt[0], k), lerp(low[1], releaseAt[1], k), lerp(low[2], releaseAt[2], k)];
+      const hands = [k < 0.4 ? { w: add(add(ball, J.spine.L, R + 0.02), up, -0.02) } : [0.05 * h, -0.2 * h, 0.06 * h], palm(ball)];
+      return { ...p, hands, hand: ['open', 'open'], ball, releaseAt, vy, at: at0 };
+    }
+    const J = IB.joints3d(base, tall), held = t < 0.25, back = held ? 0 : 1.1 * smooth((t - 0.25) / 0.7);
+    const WALK = { kind: 'walk', tall: h }, gait = held || back >= 1.1 - 1e-6 ? IB.stand3d(h) : IB.stride3d(-back / IB.strideLen(WALK), WALK);
+    const p = { ...base, ...gait, at: [at0[0] - F[0] * back, at0[1] - F[2] * back], heading: hd, face: { eye: 'dot', mouth: 'flat', brow: 0.3 }, head: [0, -0.3 * (1 - smooth(t / 0.9))] };
+    const lift = held ? 1 : 1 - smooth((t - 0.25) / 0.35);
+    p.hands = [gait.hands[0], lift > 0.05 ? { w: add(releaseAt, up, -0.135 - 0.6 * (1 - lift)) } : gait.hands[1]];
+    p.hand = ['relax', 'open'];
+    return { ...p, ball: null, releaseAt, vy, at: p.at };
+  };
+
+  /* jumpBall3d(t, opts) — a centre at the jump ball, t seconds from take-off: the set (before -0.35 s: crouched a little, feet staggered, arms low, head up at the ref's hand), the dip (-0.35 to 0: lower, the arms swung back), the leap straight up off both feet with the tapping arm (hand: 1 right) reaching up to the world point `tip`, where the wrist is at the top, the other arm up beside the head, the tap (the wrist flicks `flick` m toward `tap` over 0.08 s), then down and the landing. As with IB.chaseBlock3d the jump is whatever height puts the wrist on `tip`, and `at` is where he has to stand (the take-off is straight up). opts: tip ([x, y, z]), tap ([x, z]: the way he taps it, default ahead), tall (2.05), heading, hand, flick (0.12). Returns the pose, `phase` ('set' | 'dip' | 'rise' | 'tap' | 'drop' | 'land'), apex, land, jump, at. */
+  IB.jumpBall3d = (t, o = {}) => {
+    const h = o.tall || 2.05, i = o.hand == null ? 1 : o.hand, j = 1 - i, hd = o.heading || 0, { F } = frame(hd), up = [0, -1, 0], tall = { tall: h }, base = IB.stand3d(h), hip0 = base.hip;
+    const limbs = (a, b) => { const f = []; f[i] = a; f[j] = b; return f; };
+    const top = { ...base, heading: hd, hip: hip0 + 0.85, lean: -0.05, side: side(i) * -0.08, hands: limbs([0.13 * h, 0.235 * h, 0.02 * h], [0.02 * h, 0.12 * h, 0.12 * h]), hand: ['open', 'open'], head: [0, -0.45], face: { eye: 'wide', mouth: 'flat', brow: 1, look: [0, 1] } };
+    const W0 = IB.joints3d(top, tall).wrists[i], tip = o.tip || W0, off = sub(tip, W0), at = [top.at[0] + off[0], top.at[1] + off[2]], hipTop = top.hip - off[1], J0 = Math.max(0.2, hipTop - hip0);
+    const v0 = Math.sqrt(2 * GR * J0), apex = v0 / GR, TA = 2 * apex, flick = o.flick == null ? 0.12 : o.flick;
+    const tap = o.tap ? (() => { const l = Math.hypot(o.tap[0], o.tap[1]) || 1; return [o.tap[0] / l, -0.3, o.tap[1] / l]; })() : [F[0], -0.3, F[2]];
+    const p = { ...top, at }, ret = (phase) => ({ ...p, phase, apex, land: TA, jump: J0, at });
+    if (t < -0.35) {
+      Object.assign(p, { hip: hip0 - 0.06 * h, lean: 0.18, side: 0, feet: [[0.06 * h, 0, 0.08 * h, 0, 0.2], [-0.05 * h, 0, 0.08 * h, 0, 0.2]], hands: [[0.06 * h, -0.2 * h, 0.08 * h], [0.06 * h, -0.2 * h, 0.08 * h]], head: [0, -0.45], face: { eye: 'dot', mouth: 'flat', brow: 0.9, look: [0, 1] } });
+      return ret('set');
+    }
+    if (t < 0) {
+      const k = smooth((t + 0.35) / 0.35);
+      Object.assign(p, { hip: hip0 - (0.06 + 0.06 * k) * h, lean: 0.18 + 0.16 * k, side: 0, feet: [[0.06 * h, 0, 0.08 * h, 0, 0.2], [-0.05 * h, 0, 0.08 * h, 0, 0.2]], hands: [[lerp(0.06, -0.1, k) * h, -0.2 * h, 0.08 * h], [lerp(0.06, -0.1, k) * h, -0.2 * h, 0.08 * h]], head: [0, -0.45], face: { eye: 'wide', mouth: 'flat', brow: 1, look: [0, 1] } });
+      return ret('dip');
+    }
+    const y = t < TA ? hip0 + v0 * t - (GR * t * t) / 2 : hip0;
+    if (t < apex) {
+      const k = smooth(t / apex);
+      Object.assign(p, { hip: y, lean: lerp(0.34, top.lean, k), side: top.side * k, feet: [[0.02 * h, Math.max(0, y - hip0 - 0.02), 0.06 * h, 0.7, 0.1], [-0.02 * h, Math.max(0, y - hip0 - 0.05), 0.06 * h, 0.8, 0.1]] });
+      p.hands = limbs([lerp(-0.1, 0.13, k) * h, lerp(-0.2, 0.235, Math.pow(k, 0.7)) * h, lerp(0.08, 0.02, k) * h], [lerp(-0.1, 0.02, k) * h, lerp(-0.2, 0.12, k) * h, lerp(0.08, 0.12, k) * h]);
+      return ret('rise');
+    }
+    if (t < apex + 0.08) {
+      const k = smooth((t - apex) / 0.08);
+      Object.assign(p, { hip: y, feet: [[0.02 * h, Math.max(0, y - hip0 - 0.02), 0.06 * h, 0.7, 0.1], [-0.02 * h, Math.max(0, y - hip0 - 0.05), 0.06 * h, 0.8, 0.1]] });
+      p.hands = limbs({ w: add(tip, tap, flick * k) }, top.hands[j]);
+      return ret('tap');
+    }
+    if (t < TA) {
+      const k = smooth((t - apex - 0.08) / (TA - apex - 0.08));
+      Object.assign(p, { hip: y, lean: lerp(top.lean, 0.15, k), side: top.side * (1 - k), feet: [[0.03 * h, Math.max(0, y - hip0 - 0.01), 0.07 * h, lerp(0.7, 0.1, k), 0.15], [-0.02 * h, Math.max(0, y - hip0 - 0.02), 0.07 * h, lerp(0.8, 0.2, k), 0.15]], head: [0, lerp(-0.45, -0.1, k)] });
+      p.hands = limbs([lerp(0.12, 0.12, k) * h, lerp(0.22, -0.12, k) * h, lerp(0.04, 0.1, k) * h], [lerp(0.02, 0.1, k) * h, lerp(0.12, -0.14, k) * h, lerp(0.12, 0.12, k) * h]);
+      return ret('drop');
+    }
+    const k = smooth((t - TA) / 0.4);
+    Object.assign(p, { hip: hip0 - 0.1 * h * Math.sin(Math.PI * Math.min(1, 0.3 + 0.7 * k)) * (1 - 0.5 * k), lean: 0.3 * (1 - k) + 0.05, side: 0, feet: [[0.03 * h, 0, 0.09 * h, 0, 0.3], [-0.03 * h, 0, 0.09 * h, 0, 0.3]], hands: [[0.12 * h, -0.14 * h, 0.12 * h], [0.12 * h, -0.14 * h, 0.12 * h]], head: [0, -0.1], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } });
+    return ret('land');
   };
 
   /* sit3d(opts) — a player on the bench: the pelvis on a seat 0.46 m up (the world point `seat`), thighs level, shins down, hands on the knees, facing the court (heading). opts: tall, seat ([x, y, z]), heading, lean (0.15), hands ('knees' | 'clap' together in front of the chest). */

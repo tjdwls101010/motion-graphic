@@ -1,0 +1,144 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>basketball / tip-off-jump-ball</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/figure3d.js"></script>
+<script src="../../kit/cast/athletes.js"></script>
+<script src="../../kit/cast/hoops3d.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/court3d.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 점프볼: 경기의 첫 공. 센터 서클 둘레에 열 명이 서고, 심판이 공을 똑바로 띄우고, 두 센터가 뛰어올라 홈 22번이 공을 동료 쪽으로 쳐 내자 열 명이 한꺼번에 흩어진다. 원본에 없는 창작 장면이다. 전달하는 생각: 위에서 내려다보면 점프볼은 한 점에서 퍼져 나가는 무늬이고, 아래에서 올려다보면 꼭대기의 공을 향한 두 손이다.
+   Motion notes: 12.5 s, seven shots joined by hard cuts, the broadcast graphics over all but the set (IB.hoopsBug: 1쿼터 10:00 standing until the tip and running on ones after it, the shot clock from 24 when #4 has the ball, 0 : 0). 0-2.5 s straight down from over the centre circle (pitch -PI/2, f 2200, s 1.15, the frame turning 0.35 rad to square on ones and pushing to 1.2x): the ten players set round the circle and the referee (IB.hoopsRef: a grey shirt, black trousers, no marks) between the two centres with the ball. 2.5 s a medium from the near side a little above them (yaw 0.12, look 0.22, s 3.1): the referee dips 0.3 s and tosses it straight up from 1.94 m (5.97 m/s, IB.toss3d), up between the two heads and out of the top of the frame; the centres' eyes go up with it (face.look). 3.42 s on the floor looking up (pitch 0.85, eye 2.8, s 3.0, f 1800; nobody standing under the lens is drawn): the ball tops out at 3.75 m and comes down; the home #22 (2.08 m) leaps 0.94 m off both feet from a 0.35 s dip so his wrist is under it as it comes through 3.3 m (IB.jumpBall3d) and taps it with a 0.12 m flick, the away #50 (2.04 m) 0.06 s late and 0.1 m short; a snap in to 1.2x and a 10 px jolt on the tap. 4.25 s straight down again, easing out to 0.72 and along to x 4.2 over 1.6 s: the tap carries 0.55 s to the home #4, who takes it at his chest outside the circle; the other eight go 0.12-0.27 s after the tap and the ring breaks open toward the +x basket (5.2 m/s, easing in and out). 6.0 s low beside #4 (eye 1.1, s 2.9) as he brings it up 5 m/s, the away centre running past the lens. 7.42 s '다시 보기' level with the ball (yaw -0.55, eye 3.1, s 3.0, pushing in to 1.2x): the two leaps and the tap at a quarter speed, still on twos; the poster (0.72) lands on the tap. 10.42 s the main camera high on the +x half: #4 at the top of the key sizing up the defence, the first possession set, the banner. People, ball and crowd on twos; camera and clocks on ones. Colours: the two kits (yellow, lavender), the ball's mustard, the referee's charcoal. */
+const C = IB.C, PI = Math.PI;
+const PALE = '#ece3c4';
+const LOOK = (side, i, num, tall) => IB.athlete('basketball', side, i, { tall, num, seed: 1100 + i * 20 + (side === 'home' ? 0 : 200), ground: PALE });
+const REF = IB.hoopsRef({ seed: 1500, ground: PALE });
+const HC = LOOK('home', 2, 22, 2.08), AC = LOOK('away', 5, 50, 2.04);
+// the eight others outside the circle, and where each runs once the ball is tipped (home attacks +x)
+const OTHERS = [
+  { look: LOOK('home', 1, 4, 1.9), at: [1.9, 2.7], to: [7.4, 0.6], ball: true }, { look: LOOK('home', 3, 13, 1.98), at: [-2.6, 2.1], to: [9.0, 4.6] },
+  { look: LOOK('home', 6, 8, 2.0), at: [-2.5, -2.4], to: [8.6, -4.4] }, { look: LOOK('home', 0, 33, 2.06), at: [-4.3, 0.3], to: [11.4, -1.9] },
+  { look: LOOK('away', 0, 3, 1.92), at: [2.7, -2.1], to: [9.6, 0.6] }, { look: LOOK('away', 2, 15, 2.0), at: [2.6, 2.0], to: [10.2, 3.9] },
+  { look: LOOK('away', 6, 21, 1.96), at: [-1.8, -3.0], to: [9.9, -3.6] }, { look: LOOK('away', 7, 44, 2.1), at: [4.5, -0.4], to: [11.9, 1.2] },
+];
+const RIM = [12.425, -3.05, 0];
+const SPRINT = (tall) => ({ kind: 'run', tall, step: 0.3, stance: 0.24 });
+const JOG = (tall) => ({ kind: 'run', tall });
+const runPose = (o, dist, x, z, heading) => ({ ...IB.stride3d(dist / IB.strideLen(o), o), at: [x, z], heading });
+
+/* ---------- the play, in game seconds ---------- */
+// the toss: up from his hand over the centre of the circle, topping out 3.75 m up
+const REL = 3.0, TOSS = IB.toss3d(0, { over: [0, 0], heading: -PI / 2, peak: 3.75 });
+const up = (g) => IB.ballFlight3d({ p: TOSS.releaseAt, v: [0, TOSS.vy, 0] }, g - REL);
+const TOP = REL - TOSS.vy / 9.81, TIP_B = [0, -3.3, 0], TIP = TOP + Math.sqrt((2 * (3.75 - 3.3)) / 9.81);
+// #22 times his leap so his wrist is under and behind the ball as it comes down through 3.3 m; #50 is 0.06 s late and a little low
+const H_TIP = [TIP_B[0] - 0.12, TIP_B[1] + 0.2, TIP_B[2] - 0.1], A_TIP = [TIP_B[0] + 0.14, TIP_B[1] + 0.28, TIP_B[2] + 0.1];
+const HJ = IB.jumpBall3d(0, { tall: 2.08, heading: 0, tip: H_TIP, tap: [0.6, 1] }), AJ = IB.jumpBall3d(0, { tall: 2.04, heading: PI, tip: A_TIP });
+const H_UP = TIP - HJ.apex, A_UP = TIP + 0.06 - AJ.apex;
+// the tap: off #22's fingers toward #4, who takes it 0.55 s later at his chest
+const M4 = OTHERS[0], CATCH_AT = [M4.at[0] - 0.25, -1.5, M4.at[1] - 0.3], GO = TIP + 0.04, CATCH = GO + 0.55;
+const tapped = (g) => IB.ballFlight3d({ p: TIP_B, v: IB.ballAim3d(TIP_B, CATCH_AT, CATCH - GO) }, g - GO);
+const hc = (g) => { const p = IB.jumpBall3d(g - H_UP, { tall: 2.08, heading: 0, tip: H_TIP, tap: [0.6, 1] }); return run(p, g, H_UP + HJ.land + 0.25, [6.6, -1.4], 2.08); };
+const ac = (g) => { const p = IB.jumpBall3d(g - A_UP, { tall: 2.04, heading: PI, tip: A_TIP }); return run(p, g, A_UP + AJ.land + 0.2, [10.8, -0.2], 2.04); };
+// after he lands, a player turns and runs to his spot: 6 m/s, easing in and out
+function run(p, g, t0, to, tall) {
+  if (g < t0) return p;
+  const from = p.at, d = Math.hypot(to[0] - from[0], to[1] - from[1]), T = d / 5.2 + 0.6, k = MG.ease.inOutQuad(MG.clamp((g - t0) / T)), hd = Math.atan2(to[1] - from[1], to[0] - from[0]);
+  if (k >= 1) return { ...IB.guard3d({ tall, at: to, heading: Math.atan2(-to[1], 7.4 - to[0]), low: 0.04 }), face: { eye: 'dot', mouth: 'flat', brow: 0.5 } };
+  return { ...runPose(SPRINT(tall), d * k, from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, hd), face: { eye: 'dot', mouth: 'flat', brow: 0.7 } };
+}
+const ref = (g) => { const p = IB.toss3d(g - REL, { over: [0, 0], heading: -PI / 2, peak: 3.75 }); if (g < TIP + 0.8) return p; const s = g - TIP - 0.8; return runPose(JOG(1.82), 3.2 * s, p.at[0] + 3.2 * s, p.at[1] + 2.2 + 0.0 * s, 0); };
+// the eight: set in their stances, eyes up on the toss; they go on the tap (a reaction 0.12-0.3 s), #4 after his catch
+const other = (o, i, g) => {
+  const tall = o.look.tall, face = { eye: 'dot', mouth: 'flat', brow: 0.6, look: [0, g > REL - 0.1 && g < TIP + 0.1 ? 1 : 0] };
+  if (o.ball) {
+    if (g < CATCH - 0.25) return { ...IB.guard3d({ tall, at: o.at, heading: Math.atan2(-o.at[1], -o.at[0]), low: 0.05, arms: 'ball' }), head: [0, g > REL ? -0.35 : 0], face };
+    const hd = Math.atan2(GO_DIR[1], GO_DIR[0]);
+    if (g < DRIBBLE) { const k = MG.clamp((g - CATCH + 0.25) / 0.25), st = { ...IB.stand3d(tall), at: [o.at[0] - 0.15 * k, o.at[1] - 0.2 * k], heading: MG.lerp(Math.atan2(-o.at[1], -o.at[0]), hd, MG.clamp((g - CATCH) / 0.3)), lean: 0.15 }; const b = g < CATCH ? CATCH_AT : (() => { const J = IB.joints3d(st, o.look); return [J.chest[0] + Math.cos(st.heading) * 0.3, J.chest[1] + 0.12, J.chest[2] + Math.sin(st.heading) * 0.3]; })(); return IB.holdBall3d(st, b, { tall }); }
+    const s = g - DRIBBLE, run = s < 0.6 ? (5 * s * s) / 1.2 : 1.5 + 5 * (s - 0.6), d = Math.min(run, GO_LEN), x = o.at[0] - 0.15 + d * GO_DIR[0], z = o.at[1] - 0.2 + d * GO_DIR[1];
+    if (run < GO_LEN) return IB.dribble3d(runPose(JOG(tall), d, x, z, hd), s / 0.45, { tall, ahead: 0.5, out: 0.3, top: 0.88 });
+    return IB.dribble3d(IB.guard3d({ tall, at: [x, z], heading: 0, low: 0.06, arms: 'ball' }), s / 0.45, { tall, ahead: 0.3, out: 0.36, top: 0.75 });   // at the top of the key, sizing up the defence
+  }
+  const go = TIP + 0.12 + 0.05 * (i % 4);
+  if (g < go) return { ...IB.guard3d({ tall, at: o.at, heading: Math.atan2(-o.at[1], -o.at[0]), low: 0.05, arms: i % 2 ? 'wide' : 'ball' }), head: [0, g > REL - 0.2 ? -0.4 : -0.05], face };
+  return run({ ...IB.stand3d(tall), at: o.at }, g, go, o.to, tall);
+};
+const DRIBBLE = CATCH + 0.45, GO_FROM = [OTHERS[0].at[0] - 0.15, OTHERS[0].at[1] - 0.2], GO_LEN = Math.hypot(OTHERS[0].to[0] - GO_FROM[0], OTHERS[0].to[1] - GO_FROM[1]), GO_DIR = [(OTHERS[0].to[0] - GO_FROM[0]) / GO_LEN, (OTHERS[0].to[1] - GO_FROM[1]) / GO_LEN];
+const ballAt = (g) => {
+  if (g < REL) return ref(g).ball;
+  if (g < GO) return up(g).p;
+  if (g < CATCH) return tapped(g).p;
+  return other(M4, 0, g).ball;
+};
+
+/* ---------- the shots ---------- */
+const S = { over: 0, set: 60, low: 82, over2: 102, track: 144, replay: 178, wide: 250 };
+const SHOT = [[0, 'over'], [S.set, 'set'], [S.low, 'low'], [S.over2, 'over2'], [S.track, 'track'], [S.replay, 'replay'], [S.wide, 'wide']];
+const DUR = 12.5, R0 = S.replay / 24, RG0 = TIP - (DUR * 0.72 - R0) / 4;   // the poster (0.72) lands on the tip in the replay
+const game = (t, shot) => (shot === 'replay' ? RG0 + (IB.twos(t) - R0) / 4 : IB.twos(t));
+const TIPF = Math.round(TIP * 24);
+const SHOTS = [
+  [0, { at: [960, 540], w: 1920 }], [2, { at: [960, 540], w: 1600 }, 'push', 56],
+  [S.set, { at: [960, 540], w: 1920 }, 'cut'],
+  [S.low, { at: [960, 540], w: 1920 }, 'cut'], [TIPF, { at: [960, 500], w: 1600 }, 'snap'],
+  [S.over2, { at: [960, 540], w: 1920 }, 'cut'],
+  [S.track, { at: [960, 540], w: 1920 }, 'cut'],
+  [S.replay, { at: [960, 540], w: 1920 }, 'cut'], [S.replay + 4, { at: [960, 520], w: 1600 }, 'push', 64],
+  [S.wide, { at: [960, 540], w: 1920 }, 'cut'],
+];
+const VIEW = {
+  over: (t) => ({ centre: [0, 0], yaw: 0, pitch: -PI / 2, roll: 0.35 * (1 - MG.ease.inOutQuad(MG.clamp(t / 2.5))), look: 0, f: 2200, s: 1.15, at: [960, 540] }),
+  set: () => ({ centre: [0, 0.1], yaw: 0.12, look: 0.22, f: 1800, s: 3.1, at: [960, 560], eye: 1.6 }),
+  low: () => ({ centre: [0, 0.1], yaw: -0.15, pitch: 0.85, look: 0, f: 1800, s: 3.0, at: [960, 520], eye: 2.8 }),
+  over2: (t) => { const k = MG.ease.inOutQuad(MG.clamp((t - 4.3) / 1.6)); return { centre: [MG.lerp(0.6, 4.2, k), 0], yaw: 0, pitch: -PI / 2, look: 0, f: 2200, s: MG.lerp(1.1, 0.72, k), at: [960, 540] }; },
+  track: (t) => { const p = other(M4, 0, t); return { centre: [p.at[0] + 1.0, p.at[1]], yaw: 0.05, look: 0.05, f: 1200, s: 2.9, at: [900, 620], eye: 1.1 }; },
+  replay: () => ({ centre: [0, 0], yaw: -0.55, look: 0.02, f: 1700, s: 3.0, at: [960, 330], eye: 3.1 }),
+  wide: () => ({ centre: [8.0, 0.4], yaw: 0, look: 0.3, f: 2600, s: 1.2, at: [960, 640] }),
+};
+const CLOCK0 = 600, crowd = (g) => ({ rise: g > TIP ? 0.25 : 0, cheer: g > TIP + 0.2 && g < TIP + 1.4 ? (Math.floor(g * 12) % 2) + 1 : 0 });
+
+IB.actors = (t) => { const f = Math.floor(t * 24), shot = IB.held(SHOT, f), g = game(t, shot); return { shot, g: Math.round(g * 100) / 100, hc: hc(g).phase || '', ac: ac(g).phase || '', ball: ballAt(g).map((v) => Math.round(v * 100) / 100) }; };
+
+MG.scene({
+  title: 'basketball / tip-off-jump-ball',
+  duration: DUR, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = Math.floor(t * 24), shot = IB.held(SHOT, f), g = game(t, shot), cam = IB.shot(SHOTS, f, { jolt: [[TIPF, 10]] });
+    const map = IB.courtView(VIEW[shot](t)), b = ballAt(g), cr = crowd(g), overhead = shot === 'over' || shot === 'over2';
+    const sides = { set: ['far', 'left', 'right'], low: ['far', 'left', 'right'], track: ['far', 'left', 'right'], replay: ['far', 'right', 'left'], wide: ['far', 'left', 'right'] }[shot];
+    IB.film(ctx, cam, (ctx) => {
+      if (!overhead && shot !== 'low') IB.arena3d(ctx, map, { rows: shot === 'wide' ? 11 : 20, sides, rise: cr.rise, cheer: cr.cheer, seed: 8900 });
+      IB.court3d(ctx, map);
+      const items = [], put = (z, draw) => items.push({ z, draw });
+      if (shot === 'wide' || shot === 'track') { const rimZ = map(RIM)[2]; put(rimZ + 1e-3, () => IB.basket3d(ctx, map, { layer: 'back' })); put(rimZ - 1e-3, () => IB.basket3d(ctx, map, { layer: 'front' })); }
+      const people = [{ p: hc(g), look: HC }, { p: ac(g), look: AC }, { p: ref(g), look: REF }];
+      OTHERS.forEach((o, i) => people.push({ p: other(o, i, g), look: o.look }));
+      const m4z = map([other(M4, 0, g).at[0], -1, other(M4, 0, g).at[1]])[2];
+      people.forEach(({ p, look }) => {
+        const z = map([p.at[0], -p.hip, p.at[1]])[2];
+        if (shot === 'low' && map([p.at[0], 0, p.at[1]])[2] < -0.7 * map.f) return;   // looking up from the floor, whoever stands between the lens and the jumpers is under it: his feet would blow up
+        if (shot === 'track' && (z < m4z - 1.4 * map.U || look === REF || Math.hypot(p.at[0] - other(M4, 0, g).at[0], p.at[1] - other(M4, 0, g).at[1]) > 4.5)) return;   // the tight running shot leaves out whoever runs between it and #4
+        put(overhead ? -p.hip : z, () => IB.player3d(ctx, map, p, shot === 'low' ? { ...look, ground: null } : look));   // looking up, the floor under them is behind the lens: no ground smear
+      });
+      const holder = people.find(({ p }) => p.ball), hz = holder ? (overhead ? -holder.p.hip - 1e-3 : map([holder.p.at[0], -holder.p.hip, holder.p.at[1]])[2] - 1e-4) : null;
+      put(Infinity, () => IB.basketballShadow3d(ctx, map, b));
+      put(holder ? hz : overhead ? b[1] : map(b)[2], () => IB.basketball3d(ctx, map, b, { spin: g * 7, axis: [0, 0, 1] }));
+      items.sort((a, c) => c.z - a.z).forEach((it) => it.draw());
+    });
+    const clock = CLOCK0 - Math.max(0, g - TIP), sc = g >= CATCH ? 24 - (g - CATCH) : null;
+    if (shot === 'replay') IB.hoopsBug(ctx, { home: 0, away: 0, replay: true, banner: '점프볼 · 22번' });
+    else if (shot !== 'set') IB.hoopsBug(ctx, { home: 0, away: 0, quarter: '1쿼터', clock, shot: sc, banner: shot === 'over' ? '1쿼터 · 점프볼' : shot === 'wide' ? '홈 첫 공격 · 4번' : '' });
+  },
+});
+</script>

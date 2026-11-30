@@ -17,7 +17,7 @@
 <script src="../../kit/camera.js"></script>
 <script>
 /* 점프볼: 경기의 첫 공. 센터 서클 둘레에 열 명이 서고, 심판이 공을 똑바로 띄우고, 두 센터가 뛰어올라 홈 22번이 공을 동료 쪽으로 쳐 내자 열 명이 한꺼번에 흩어진다. 원본에 없는 창작 장면이다. 전달하는 생각: 위에서 내려다보면 점프볼은 한 점에서 퍼져 나가는 무늬이고, 아래에서 올려다보면 꼭대기의 공을 향한 두 손이다.
-   Motion notes: 12.5 s, seven shots joined by hard cuts, the broadcast graphics over all but the set (IB.hoopsBug: 1쿼터 10:00 standing until the tip and running on ones after it, the shot clock from 24 when #4 has the ball, 0 : 0). 0-2.5 s straight down from over the centre circle (pitch -PI/2, f 2200, s 1.15, the frame turning 0.35 rad to square on ones and pushing to 1.2x): the ten players set round the circle and the referee (IB.hoopsRef: a grey shirt, black trousers, no marks) between the two centres with the ball. 2.5 s side-on to the line between the two centres at head height on a long lens (yaw 0, f 3200, s 4.4, eye 1.8): two profiles facing each other 0.95 m apart, hands on their knees, the referee between and behind them; he dips 0.3 s and tosses it straight up from 1.94 m (5.97 m/s, IB.toss3d), up between the two heads and out of the top of the frame; the centres' eyes go up with it (face.look). 3.67 s from under the top of the toss looking up (yaw 0, pitch 0.55, eye 3.5, s 3.8, f 2600; nobody standing between the lens and the jumpers is drawn): the ball large at the top of the frame as it tops out at 3.75 m and comes down, the two rising into the frame under it; the home #22 (2.08 m) leaps 0.91 m off both feet from a 0.35 s dip so his wrist is under it as it comes through 3.2 m (IB.jumpBall3d) and taps it with a 0.12 m flick, the away #50 (2.04 m) 0.06 s late and 0.1 m short; a snap in to 1.2x and a 10 px jolt on the tap. 4.33 s straight down again, easing out to 0.72 and along to x 4.2 over 1.6 s: the tap carries 0.55 s to the home #4, who takes it at his chest outside the circle; the other eight go 0.12-0.27 s after the tap and the ring breaks open toward the +x basket (5.2 m/s, easing in and out). 6.0 s low beside #4 (eye 1.1, s 2.9) as he brings it up 5 m/s, the away centre running past the lens. 7.42 s '다시 보기' side-on at the height of the hands (yaw 0, eye 2.9, s 2.6, f 2600, pushing in to 1.2x; the two jumpers apart, the referee between and below): the two leaps and the tap at a quarter speed, still on twos; the poster (0.72) lands on the tap. 10.42 s the main camera high on the +x half: #4 at the top of the key sizing up the defence, the first possession set, the banner. People, ball and crowd on twos; camera and clocks on ones. Colours: the two kits (yellow, lavender), the ball's mustard, the referee's charcoal. */
+   Motion notes: 12.5 s, seven shots joined by hard cuts, the broadcast graphics over all but the set (IB.hoopsBug: 1쿼터 10:00 standing until the tip and running on ones after it, the shot clock from 24 when #4 has the ball, 0 : 0). 0-2.5 s straight down from over the centre circle (pitch -PI/2, f 2200, s 1.15, the frame turning 0.35 rad to square on ones and pushing to 1.2x): the ten players set round the circle and the referee (IB.hoopsRef: a grey shirt, black trousers, no marks) between the two centres with the ball. 2.5 s side-on to the line between the two centres at head height on a long lens (yaw 0, f 3200, s 4.4, eye 1.8): two profiles facing each other 0.95 m apart, hands on their knees, the referee between and behind them; he dips 0.3 s and tosses it straight up from 1.94 m (5.97 m/s, IB.toss3d), up between the two heads and out of the top of the frame; the centres' eyes go up with it (face.look). 3.67 s from under the top of the toss looking up (yaw 0, pitch 0.55, eye 3.5, s 3.8, f 2600; nobody standing between the lens and the jumpers is drawn): the ball large at the top of the frame as it tops out at 3.75 m and comes down, the two rising into the frame under it; the home #22 (2.08 m) leaps 0.91 m off both feet from a 0.35 s dip so his wrist is under it as it comes through 3.2 m (IB.jumpBall3d) and taps it with a 0.12 m flick, the away #50 (2.04 m) 0.06 s late and 0.1 m short; a snap in to 1.2x and a 10 px jolt on the tap. 4.33 s straight down again, easing out to 0.72 and along to x 4.2 over 1.6 s: the tap carries 0.55 s to the home #4, who takes it at his chest outside the circle; the other eight go 0.12-0.27 s after the tap and the ring breaks open toward the +x basket (5.2 m/s, easing in and out). 6.0 s low beside #4 (eye 1.1, s 2.7) as he brings it up 5 m/s and the away #3 picks him up; whoever runs nearer the lens than #4 is left out. 7.42 s '다시 보기' side-on at the height of the hands (yaw 0, eye 2.9, s 2.6, f 2600, pushing in to 1.2x; the two jumpers apart, the referee between and below): the two leaps and the tap at a quarter speed, still on twos; the poster (0.72) lands on the tap. 10.42 s the main camera high on the +x half (look 0.5, s 0.95): the first possession set spread so no two bodies merge (#4 up top, wings at 5 m either side, a far corner, #22 posting on the near block with #50 fronting him on the high side), #4 sizing up the defence, the banner. People, ball and crowd on twos; camera and clocks on ones. Colours: the two kits (yellow, lavender), the ball's mustard, the referee's charcoal. */
 const C = IB.C, PI = Math.PI;
 const PALE = '#ece3c4';
 const LOOK = (side, i, num, tall) => IB.athlete('basketball', side, i, { tall, num, seed: 1100 + i * 20 + (side === 'home' ? 0 : 200), ground: PALE });
@@ -25,10 +25,10 @@ const REF = IB.hoopsRef({ seed: 1500, ground: PALE });
 const HC = LOOK('home', 2, 22, 2.08), AC = LOOK('away', 5, 50, 2.04);
 // the eight others outside the circle, and where each runs once the ball is tipped (home attacks +x)
 const OTHERS = [
-  { look: LOOK('home', 1, 4, 1.9), at: [1.9, 2.7], to: [7.4, 0.6], ball: true }, { look: LOOK('home', 3, 13, 1.98), at: [-2.6, 2.1], to: [9.0, 4.6] },
-  { look: LOOK('home', 6, 8, 2.0), at: [-2.5, -2.4], to: [8.6, -4.4] }, { look: LOOK('home', 0, 33, 2.06), at: [-4.3, 0.3], to: [11.4, -1.9] },
-  { look: LOOK('away', 0, 3, 1.92), at: [2.7, -2.1], to: [9.6, 0.6] }, { look: LOOK('away', 2, 15, 2.0), at: [2.6, 2.0], to: [10.2, 3.9] },
-  { look: LOOK('away', 6, 21, 1.96), at: [-1.8, -3.0], to: [9.9, -3.6] }, { look: LOOK('away', 7, 44, 2.1), at: [4.5, -0.4], to: [11.9, 1.2] },
+  { look: LOOK('home', 1, 4, 1.9), at: [1.9, 2.7], to: [7.6, 0.4], ball: true }, { look: LOOK('home', 3, 13, 1.98), at: [-2.6, 2.1], to: [9.2, 5.0] },
+  { look: LOOK('home', 6, 8, 2.0), at: [-2.5, -2.4], to: [10.6, -5.4] }, { look: LOOK('home', 0, 33, 2.06), at: [-4.3, 0.3], to: [12.7, 6.3] },
+  { look: LOOK('away', 0, 3, 1.92), at: [2.7, -2.1], to: [8.9, 0.2] }, { look: LOOK('away', 2, 15, 2.0), at: [2.6, 2.0], to: [10.2, 4.3] },
+  { look: LOOK('away', 6, 21, 1.96), at: [-1.8, -3.0], to: [11.9, -4.0] }, { look: LOOK('away', 7, 44, 2.1), at: [4.5, -0.4], to: [11.9, 5.4] },
 ];
 const RIM = [12.425, -3.05, 0];
 const SPRINT = (tall) => ({ kind: 'run', tall, step: 0.3, stance: 0.24 });
@@ -47,8 +47,8 @@ const H_UP = TIP - HJ.apex, A_UP = TIP + 0.06 - AJ.apex;
 // the tap: off #22's fingers toward #4, who takes it 0.55 s later at his chest
 const M4 = OTHERS[0], CATCH_AT = [M4.at[0] - 0.25, -1.5, M4.at[1] - 0.3], GO = TIP + 0.04, CATCH = GO + 0.55;
 const tapped = (g) => IB.ballFlight3d({ p: TIP_B, v: IB.ballAim3d(TIP_B, CATCH_AT, CATCH - GO) }, g - GO);
-const hc = (g) => { const p = IB.jumpBall3d(g - H_UP, { tall: 2.08, heading: 0, tip: H_TIP, tap: [0.6, 1] }); return run(p, g, H_UP + HJ.land + 0.25, [6.6, -1.4], 2.08); };
-const ac = (g) => { const p = IB.jumpBall3d(g - A_UP, { tall: 2.04, heading: PI, tip: A_TIP }); return run(p, g, A_UP + AJ.land + 0.2, [10.8, -0.2], 2.04); };
+const hc = (g) => { const p = IB.jumpBall3d(g - H_UP, { tall: 2.08, heading: 0, tip: H_TIP, tap: [0.6, 1] }); return run(p, g, H_UP + HJ.land + 0.25, [11.7, -2.5], 2.08); };
+const ac = (g) => { const p = IB.jumpBall3d(g - A_UP, { tall: 2.04, heading: PI, tip: A_TIP }); return run(p, g, A_UP + AJ.land + 0.2, [10.5, -1.8], 2.04); };
 // after he lands, a player turns and runs to his spot: 6 m/s, easing in and out
 function run(p, g, t0, to, tall) {
   if (g < t0) return p;
@@ -100,9 +100,9 @@ const VIEW = {
   set: () => ({ centre: [0, 0], yaw: 0, look: 0.02, f: 3200, s: 4.4, at: [960, 470], eye: 1.8 }),   // side-on to the line between them at head height: two profiles facing, the referee's head lower in the gap behind, the ball going up between them
   low: () => ({ centre: [0, 0], yaw: 0, pitch: 0.55, look: 0, f: 2600, s: 3.8, at: [960, 230], eye: 3.5 }),   // under the top of the toss: the ball and the two hands large
   over2: (t) => { const k = MG.ease.inOutQuad(MG.clamp((t - 4.3) / 1.6)); return { centre: [MG.lerp(0.6, 4.2, k), 0], yaw: 0, pitch: -PI / 2, look: 0, f: 2200, s: MG.lerp(1.1, 0.72, k), at: [960, 540] }; },
-  track: (t) => { const p = other(M4, 0, t); return { centre: [p.at[0] + 1.0, p.at[1]], yaw: 0.05, look: 0.05, f: 1200, s: 2.9, at: [900, 620], eye: 1.1 }; },
+  track: (t) => { const p = other(M4, 0, t); return { centre: [p.at[0] + 1.0, p.at[1]], yaw: 0.05, look: 0.05, f: 1200, s: 2.7, at: [900, 540], eye: 1.1 }; },
   replay: () => ({ centre: [0, 0], yaw: 0, look: 0.02, f: 2600, s: 2.6, at: [960, 260], eye: 2.9 }),
-  wide: () => ({ centre: [8.0, 0.4], yaw: 0, look: 0.3, f: 2600, s: 1.2, at: [960, 640] }),
+  wide: () => ({ centre: [10.3, -0.3], yaw: 0, look: 0.5, f: 2600, s: 0.95, at: [960, 580] }),   // the half-court set spread out: guard up top, wings, a corner, the post
 };
 const CLOCK0 = 600, crowd = (g) => ({ rise: g > TIP ? 0.25 : 0, cheer: g > TIP + 0.2 && g < TIP + 1.4 ? (Math.floor(g * 12) % 2) + 1 : 0 });
 
@@ -129,7 +129,7 @@ MG.scene({
         const z = map([p.at[0], -p.hip, p.at[1]])[2];
         if (shot === 'low' && map([p.at[0], 0, p.at[1]])[2] < -0.7 * map.f) return;
         if ((shot === 'set' || shot === 'replay' || shot === 'low') && p.at[1] < -1.2) return;   // side-on to the jumpers: whoever stands between them and the lens is left out   // looking up from the floor, whoever stands between the lens and the jumpers is under it: his feet would blow up
-        if (shot === 'track' && (z < m4z - 1.4 * map.U || look === REF || Math.hypot(p.at[0] - other(M4, 0, g).at[0], p.at[1] - other(M4, 0, g).at[1]) > 4.5)) return;   // the tight running shot leaves out whoever runs between it and #4
+        if (shot === 'track' && (z < m4z - 0.4 * map.U || look === REF || Math.hypot(p.at[0] - other(M4, 0, g).at[0], p.at[1] - other(M4, 0, g).at[1]) > 4.5)) return;   // the tight running shot leaves out whoever runs between it and #4
         put(overhead ? -p.hip : z, () => IB.player3d(ctx, map, p, shot === 'low' ? { ...look, ground: null } : look));   // looking up, the floor under them is behind the lens: no ground smear
       });
       const holder = people.find(({ p }) => p.ball), hz = holder ? (overhead ? -holder.p.hip - 1e-3 : map([holder.p.at[0], -holder.p.hip, holder.p.at[1]])[2] - 1e-4) : null;

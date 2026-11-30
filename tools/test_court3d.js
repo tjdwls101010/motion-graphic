@@ -45,5 +45,22 @@ near('dribble: the left hand is the pose\'s own', d0.hands[0][1], pose.hands[0][
 const dEnd = IB.dribble3d(pose, 0.999999, { tall: 2, top: 0.95 });
 near('dribble: one bounce brings it back to the top', dEnd.ball[1], -0.95, 1e-4);
 
+// the chase-down block: whatever the pin, at the top of the leap the solved wrist is on it, and the leap is a gravity arc (apex = sqrt(2 jump / g))
+const pin = [-12.51, -3.24, -0.07], blk = IB.chaseBlock3d(0, { tall: 2.06, heading: Math.PI, pin, hand: 0 });
+const wTop = IB.joints3d(IB.chaseBlock3d(blk.apex + 0.01, { tall: 2.06, heading: Math.PI, pin, hand: 0 }), { tall: 2.06 }).wrists[0];
+near('chase block: wrist x on the pin', wTop[0], pin[0], 1e-6); near('chase block: wrist y on the pin', wTop[1], pin[1], 1e-6); near('chase block: wrist z on the pin', wTop[2], pin[2], 1e-6);
+near('chase block: apex is the rise time of its jump', blk.apex, Math.sqrt((2 * blk.jump) / 9.81), 1e-9);
+const blk0 = IB.chaseBlock3d(0, { tall: 2.06, heading: Math.PI, pin, hand: 0 });
+near('chase block: at take-off the pelvis is over the take-off point', blk0.at[0], blk.takeoff[0], 1e-9);
+// the layup lets the ball go where it was aimed; the rebound has the ball where it was caught
+const reach = [-11.6, -2.9, -0.4], lay = IB.layup3d(0, { tall: 1.93, at: [-10.7, -0.65], heading: Math.PI, reach });
+const layEnd = IB.layup3d(lay.release - 1e-6, { tall: 1.93, at: [-10.7, -0.65], heading: Math.PI, reach }).ball;
+near('layup: the ball is at reach at the release', Math.hypot(layEnd[0] - reach[0], layEnd[1] - reach[1], layEnd[2] - reach[2]), 0, 1e-4);
+near('layup: gone after the release', IB.layup3d(lay.release + 0.01, { tall: 1.93, at: [-10.7, -0.65], heading: Math.PI, reach }).ball === null ? 1 : 0, 1);
+const catchAt = [0.3, -2.55, 0.05], reb = IB.rebound3d(0, { tall: 2, jump: 0.35, catchAt });
+near('rebound: apex of a 0.35 m jump', reb.apex, Math.sqrt(0.7 / 9.81), 1e-9);
+const caught = IB.rebound3d(reb.apex, { tall: 2, jump: 0.35, catchAt }).ball;
+near('rebound: the ball is where it was caught', Math.hypot(caught[0] - catchAt[0], caught[1] - catchAt[1], caught[2] - catchAt[2]), 0, 1e-9);
+
 console.log(failed ? `${failed} failed` : 'ok');
 process.exit(failed ? 1 : 0);

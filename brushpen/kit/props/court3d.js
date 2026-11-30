@@ -115,6 +115,7 @@
        swish   s since the ball dropped through clean (the net stretches and whips back: netSwish), with dir: [x, z] the way the ball was going
        ball    [x, y, z] the ball's centre while it is in the net: the cords bulge round it
        jiggle  s since the ball rattled the rim: the net jiggles 0.3 s
+       glass   the board's opacity seen from behind (0.4; a close replay through it: 0.15)
        layer   'back' (stanchion, board when it is behind the rim, the rim's far half, the far cords) | 'front' (the near cords, the rim's near half, a board between the lens and the rim) | both. Draw 'back', then the ball and the players in the rim's depth, then 'front'.
        lw, seed
      Returns { rim: [x, y, z] (the centre, after the shake), rimPx, rimR (px), board: [4 world corners], net: [x, y, z] its bottom }. */
@@ -141,11 +142,12 @@
       const q = corners.map(map);
       if (!q.every((p) => ok(map, p))) return;
       const back3 = corners.map((p) => map([p[0] + e * 0.05, p[1], p[2]]));   // the board's thickness: its back face peeks out round the front
-      ctx.save(); if (!nearCourt) ctx.globalAlpha = 0.4;   // from behind it is glass
+      const glass = o.glass == null ? 0.4 : o.glass;
+      ctx.save(); if (!nearCourt) ctx.globalAlpha = glass;   // from behind it is glass
       IB.ink(ctx, back3, { closed: true, smooth: false, fill: C.paper, w: 0, seed: seed + 20 });
       ctx.restore();
       IB.ink(ctx, back3, { closed: true, smooth: false, w: lw, seed: seed + 25 });
-      ctx.save(); if (!nearCourt) ctx.globalAlpha = 0.4;
+      ctx.save(); if (!nearCourt) ctx.globalAlpha = glass;
       IB.ink(ctx, q, { closed: true, smooth: false, fill: C.paper, w: 0, seed: seed + 21 });
       ctx.restore();
       IB.ink(ctx, q, { closed: true, smooth: false, w: lw * 1.5, seed: seed + 22 });

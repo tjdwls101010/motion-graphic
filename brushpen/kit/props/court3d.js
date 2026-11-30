@@ -4,7 +4,7 @@
 (function (g) {
   const IB = g.IB, C = IB.C, MG = g.MG;
   const L = 14, W = 7.5, RIM_X = 12.425, BOARD_X = 12.8, RIM_Y = -3.05, RIM_R = 0.225, BALL_R = 0.12, TAU = Math.PI * 2;
-  const PLANK = '#e7d9a8', KEY = '#f3e9c6', MESH = '#9a9a9a', CROWD = '#b9b9b9', SHADOW = '#dedad0';
+  const PLANK = '#e7d9a8', KEY = '#f3e9c6', MESH = '#9a9a9a', CROWD = '#b8b8b8', RAIL = '#d2d2d2', SHADOW = '#dedad0';
   const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -244,82 +244,83 @@
 
   /* ---------- around the court ---------- */
 
-  /* arena3d(ctx, map, opts) — the stands round the court in perspective: tiers of seats rising from `back` m beyond the lines (0.45 m up and 0.85 m back a row), the front row behind a low charcoal courtside board, and a crowd of heads and shoulders in faint grey lines (the hoop's and the players' ink must read over it). A share of the fans wear the two teams' colours. Fans are drawn in batches per colour, so a thousand cost little; ones that come near the lens are inked. opts:
-       sides   which stands: any of 'far' (z +), 'near' (z -), 'left' (x -), 'right' (x +); all four by default
+  /* arena3d(ctx, map, opts) — the stands round the court in perspective, as one continuous bowl (straight along the four sides, rounded at the corners, so a low lens sees one tier and not separate wedges): rows rising from `back` m beyond the lines (0.45 m up and 0.85 m back a row), a low charcoal courtside board at their foot, a faint rail every third row, and a sparse, irregular crowd drawn as the 2-D crowd's `faint` is: light grey outlines of heads and shoulders on paper, a tenth of the fans in a team colour, gaps in every row. Far fans thin to a scalloped line of head tops; fans nearer the lens than the play (drawn 1.8 times the scale at the point it looks at) are left out, so none looms over the players. Fans are drawn in batches, so a thousand cost little. opts:
+       sides   which stands: any of 'far' (z +), 'near' (z -), 'left' (x -), 'right' (x +); all four by default (a corner shows when either of its sides does)
        rows    tiers (10)        back  m from the lines to the courtside board (2.4)
        cheer   0 seated | 1 | 2 (two drawings of a cheer: alternate on twos) | 'up' every fan standing, arms up
        rise    0..1 the share of the crowd on its feet (each fan stands at his own point of it): a crowd getting up on twos
-       colors  the teams' colours ([C.yellow, C.lavender]), share (0.22), boards (false: no courtside board), seed
+       colors  the teams' colours ([C.yellow, C.lavender]), share (0.1), boards (false: no courtside board), seed
        clip    [x0, y0, x1, y1] stage px to draw in (the frame): fans outside it are skipped */
   IB.arena3d = (ctx, map, o = {}) => {
     const sides = o.sides || ['far', 'near', 'left', 'right'], rows = o.rows || 10, back = o.back == null ? 2.4 : o.back, seed = o.seed || 3900;
-    const cols = o.colors || [C.yellow, C.lavender], share = o.share == null ? 0.22 : o.share, rise = o.rise || 0, ch = o.cheer || 0;
+    const cols = o.colors || [C.yellow, C.lavender], share = o.share == null ? 0.1 : o.share, rise = o.rise || 0, ch = o.cheer || 0;
     const clip = o.clip || [-200, -400, 2120, 1300];
-    const fans = [], boards = [];
-    sides.forEach((sd, n) => {
-      // each side: along (a unit along the stand), out (away from the court), its start, length
-      const S = sd === 'far' ? { o: [0, W + back], a: [1, 0], out: [0, 1], half: L + back + 1 } : sd === 'near' ? { o: [0, -W - back], a: [1, 0], out: [0, -1], half: L + back + 1 } : sd === 'left' ? { o: [-L - back, 0], a: [0, 1], out: [-1, 0], half: W + back } : { o: [L + back, 0], a: [0, 1], out: [1, 0], half: W + back };
-      boards.push(S);
-      for (let row = 0; row < rows; row++) {
-        const r = MG.rng(seed + n * 1000 + row * 37), dOut = 0.9 + row * 0.85, up = 0.25 + row * 0.45;
-        for (let u = -S.half + (row % 2) * 0.28; u < S.half; u += 0.56) {
-          const pick = r(), cr = r(), sk = r(), th = r(), odd = r() < 0.5;
-          const base = [S.o[0] + S.a[0] * u + S.out[0] * dOut, -up, S.o[1] + S.a[1] * u + S.out[1] * dOut];
-          fans.push({ base, row, n, color: pick < share ? cols[Math.floor(cr * cols.length)] : ['#ececec', '#e6e6e6', '#f2f2f2'][Math.floor(cr * 3)], skin: ['#f3dcc6', '#e8d8c8', '#e2d6c8', '#d8c8b6', '#cfbca8'][Math.floor(sk * 5)], th, odd, toCourt: [-S.out[0], -S.out[1]] });
+    // the bowl: a rounded rectangle, its straight parts hx and hz from the middle, corners of radius R0 + d at row depth d
+    const R0 = 1.5, hx = L + back - R0, hz = W + back - R0;
+    const parts = [['far', 2 * hx], ['far|right', Math.PI / 2], ['right', 2 * hz], ['right|near', Math.PI / 2], ['near', 2 * hx], ['near|left', Math.PI / 2], ['left', 2 * hz], ['left|far', Math.PI / 2]];
+    const at = (s, d) => {   // the point s m round the bowl's front (from the far side's left end) at depth d behind it, and which side it is on
+      const r = R0 + d;
+      for (let i = 0; i < 8; i++) {
+        const [name, len0] = parts[i], len = i % 2 ? len0 * r : len0;
+        if (s <= len || i === 7) {
+          const u = s / len;
+          if (i === 0) return { p: [-hx + 2 * hx * u, hz + r], name };
+          if (i === 2) return { p: [hx + r, hz - 2 * hz * u], name };
+          if (i === 4) return { p: [hx - 2 * hx * u, -hz - r], name };
+          if (i === 6) return { p: [-hx - r, -hz + 2 * hz * u], name };
+          const c = [[hx, hz], null, [hx, -hz], null, [-hx, -hz], null, [-hx, hz]][i - 1], a0 = [Math.PI / 2, 0, -Math.PI / 2, -Math.PI][(i - 1) / 2], a = a0 - (Math.PI / 2) * u;
+          return { p: [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)], name };
         }
+        s -= len;
       }
-    });
-    // the courtside boards: a charcoal band 0.8 m tall at the foot of each stand
-    const lw0 = 1.6;
-    boards.forEach((S, i) => {
-      if (o.boards === false) return;
-      const P = (u, y) => [S.o[0] + S.a[0] * u + S.out[0] * 0.1, y, S.o[1] + S.a[1] * u + S.out[1] * 0.1];
-      for (let u = -S.half; u < S.half - 1e-6; u += 4) {
-        const q = [P(u, -0.8), P(Math.min(S.half, u + 4), -0.8), P(Math.min(S.half, u + 4), 0), P(u, 0)].map(map);
-        if (q.every((p) => ok(map, p)) && q.some((p) => p[0] > clip[0] && p[0] < clip[2])) IB.ink(ctx, q, { closed: true, smooth: false, fill: C.charcoal, w: lw0, seed: seed + 500 + i * 20 + Math.round(u) });
-      }
-    });
-    // far fans first: sort by depth
-    const drawn = [];
-    fans.forEach((f) => {
-      const stand = rise > 0 && f.th < rise, up = ch === 'up' || stand, arms = ch === 'up' || (stand && ((ch === 1 && f.odd) || (ch === 2 && !f.odd)));
-      const hip = up ? 1.05 : 0.55, sh = add(f.base, [0, -hip - 0.42, 0]), head = add(f.base, [0, -hip - 0.62, 0]);
-      const q = map(head);
-      if (!ok(map, q) || K(map, head) * 0.11 > 26 || q[0] < clip[0] || q[0] > clip[2] || q[1] < clip[1] || q[1] > clip[3]) return;
-      const k = K(map, head);
-      drawn.push({ f, q, k, sh, head, arms, z: q[2] });
-    });
-    drawn.sort((a, b) => b.z - a.z);
-    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    // batch the small ones per fill colour: shoulders (a rounded trapezoid), then the heads over them
-    const small = drawn.filter((d) => d.k * 0.11 < 9), big = drawn.filter((d) => d.k * 0.11 >= 9);
-    const lwOf = (k) => MG.clamp(k * 0.012, 0.6, 2.2);
-    const shoulders = (d) => { const s = map(d.sh), w = 0.21 * d.k, h = 0.3 * d.k; return [[s[0] - w, s[1] + h], [s[0] - w * 0.9, s[1]], [s[0] + w * 0.9, s[1]], [s[0] + w, s[1] + h]]; };
-    const batch = (list, fillOf, shapeOf) => {
-      const by = {};
-      list.forEach((d) => { const c = fillOf(d); (by[c] = by[c] || []).push(d); });
-      Object.keys(by).forEach((c) => {
-        ctx.beginPath(); by[c].forEach((d) => shapeOf(d)); ctx.fillStyle = c; ctx.fill();
-      });
-      ctx.beginPath(); list.forEach((d) => shapeOf(d)); ctx.strokeStyle = CROWD; ctx.lineWidth = list.length ? lwOf(list[0].k) : 1; ctx.stroke();
     };
-    // rows of similar depth together so the line width suits them
-    const bands = {};
-    small.forEach((d) => { const b = Math.round(Math.log(d.k) * 4); (bands[b] = bands[b] || []).push(d); });
-    Object.keys(bands).sort((a, b) => a - b).forEach((b) => {
-      const list = bands[b];
-      // arms up: two strokes from the shoulders
-      ctx.beginPath(); list.filter((d) => d.arms).forEach((d) => { const s = map(d.sh); [-1, 1].forEach((sd) => { ctx.moveTo(s[0] + sd * 0.15 * d.k, s[1] + 0.04 * d.k); ctx.lineTo(s[0] + sd * 0.24 * d.k, s[1] - 0.42 * d.k); }); }); ctx.strokeStyle = CROWD; ctx.lineWidth = lwOf(list[0].k) * 1.6; ctx.stroke();
-      batch(list, (d) => d.f.color, (d) => { const p = shoulders(d); ctx.moveTo(p[0][0], p[0][1]); p.slice(1).forEach((pt) => ctx.lineTo(pt[0], pt[1])); ctx.closePath(); });
-      batch(list, (d) => d.f.skin, (d) => { const hr = 0.11 * d.k; ctx.moveTo(d.q[0] + hr, d.q[1]); ctx.arc(d.q[0], d.q[1], hr, 0, TAU); });
-    });
+    const perim = (d) => 4 * hx + 4 * hz + 2 * Math.PI * (R0 + d);
+    const shows = (name) => name.split('|').some((n) => sides.includes(n));
+    const lw0 = MG.clamp(K(map, [0, -1, W + back + 4]) * 0.012, 0.6, 1.6);
+    // the courtside board and the rails, round the bowl in 2 m pieces
+    const ring = (d, y, each, draw) => { const P = perim(d); for (let s = 0, i = 0; s < P - 1e-6; s += each, i++) { const a = at(s, d), b = at(Math.min(P, s + each), d); if (shows(a.name) || shows(b.name)) draw(a.p, b.p, i); } };
+    if (o.boards !== false) ring(0.1, 0, 2, (a, b, i) => { const q = [[a[0], -0.8, a[1]], [b[0], -0.8, b[1]], [b[0], 0, b[1]], [a[0], 0, a[1]]].map(map); if (q.every((p) => ok(map, p)) && q.some((p) => p[0] > clip[0] && p[0] < clip[2])) IB.ink(ctx, q, { closed: true, smooth: false, fill: C.charcoal, w: lw0, seed: seed + 500 + i }); });
+    for (let row = 2; row < rows; row += 3) {
+      const d = 0.9 + row * 0.85 - 0.4, y = -(0.25 + row * 0.45) + 0.05;
+      ring(d, y, 2, (a, b, i) => runs(map, [[a[0], y, a[1]], [b[0], y, b[1]]]).forEach((r) => IB.ink(ctx, r, { w: lw0 * 0.8, color: RAIL, seed: seed + 800 + row * 50 + i, taper: false, wob: 0.2, grain: 0, smooth: false })));
+    }
+    // the fans: irregular spacing and gaps, a tenth in colour
+    const drawn = [];
+    for (let row = 0; row < rows; row++) {
+      const r = MG.rng(seed + row * 37), d = 0.9 + row * 0.85, up0 = 0.25 + row * 0.45, P = perim(d);
+      for (let s = r() * 0.6; s < P; s += 0.5 + r() * 0.65) {
+        const gap = r(), pick = r(), cr = r(), th = r(), odd = r() < 0.5, dz = (r() - 0.5) * 0.25;
+        if (gap < 0.32) continue;
+        const a = at(s, d + dz);
+        if (!shows(a.name)) continue;
+        const stand = ch === 'up' || (rise > 0 && th < rise), arms = ch === 'up' || (stand && ((ch === 1 && odd) || (ch === 2 && !odd)));
+        const hip = stand ? 1.05 : 0.55, base = [a.p[0], -up0, a.p[1]], sh = add(base, [0, -hip - 0.42, 0]), head = add(base, [0, -hip - 0.62, 0]);
+        const q = map(head);
+        if (!ok(map, q) || q[0] < clip[0] || q[0] > clip[2] || q[1] < clip[1] || q[1] > clip[3]) continue;
+        const k = K(map, head);
+        if (k > 1.8 * map.U) continue;   // nearer the lens than the play: it would loom over the players
+        drawn.push({ q, s: map(sh), k, arms, z: q[2], fill: pick < share ? cols[Math.floor(cr * cols.length)] : C.paper });
+      }
+    }
+    drawn.sort((a, b) => b.z - a.z);
+    const lwOf = (k) => MG.clamp(k * 0.011, 0.6, 1.8);
+    const bust = (d) => { const w = 0.2 * d.k, h = 0.26 * d.k, x = d.s[0], y = d.s[1]; ctx.moveTo(x - w, y + h); ctx.lineTo(x - w * 0.96, y + h * 0.35); ctx.quadraticCurveTo(x - w * 0.9, y - h * 0.08, x, y - h * 0.08); ctx.quadraticCurveTo(x + w * 0.9, y - h * 0.08, x + w * 0.96, y + h * 0.35); ctx.lineTo(x + w, y + h); };
+    const headPath = (d) => { const hr = 0.11 * d.k; ctx.moveTo(d.q[0] + hr, d.q[1]); ctx.arc(d.q[0], d.q[1], hr, 0, TAU); };
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = CROWD;
+    // batches of neighbours in depth, far to near: arms, shoulders, heads (the far ones only a scallop of head tops)
+    for (let i = 0; i < drawn.length; i += 80) {
+      const list = drawn.slice(i, i + 80), lw = lwOf(list[0].k);
+      const far = list.filter((d) => d.k * 0.11 < 3.2), near = list.filter((d) => d.k * 0.11 >= 3.2);
+      ctx.lineWidth = lw;
+      if (far.length) { ctx.beginPath(); far.forEach((d) => { const hr = 0.11 * d.k; ctx.moveTo(d.q[0] - hr * 1.4, d.q[1] + hr * 0.9); ctx.arc(d.q[0], d.q[1] + hr * 0.2, hr * 1.1, Math.PI * 1.05, Math.PI * 1.95); }); ctx.stroke(); }
+      if (!near.length) continue;
+      ctx.beginPath(); near.filter((d) => d.arms).forEach((d) => [-1, 1].forEach((sd) => { ctx.moveTo(d.s[0] + sd * 0.15 * d.k, d.s[1] + 0.06 * d.k); ctx.lineTo(d.s[0] + sd * 0.23 * d.k, d.s[1] - 0.4 * d.k); })); ctx.lineWidth = lw * 1.3; ctx.stroke(); ctx.lineWidth = lw;
+      const fills = {}; near.forEach((d) => { (fills[d.fill] = fills[d.fill] || []).push(d); });
+      Object.keys(fills).forEach((c) => { ctx.beginPath(); fills[c].forEach(bust); ctx.fillStyle = c; ctx.fill(); });
+      ctx.beginPath(); near.forEach(bust); ctx.stroke();
+      ctx.beginPath(); near.forEach(headPath); ctx.fillStyle = C.paper; ctx.fill(); ctx.stroke();
+    }
     ctx.restore();
-    big.forEach((d, i) => {
-      const lw = lwOf(d.k) * 1.2, s = map(d.sh), hr = 0.11 * d.k;
-      if (d.arms) [-1, 1].forEach((sd) => IB.seg(ctx, s[0] + sd * 0.15 * d.k, s[1] + 0.04 * d.k, s[0] + sd * 0.24 * d.k, s[1] - 0.42 * d.k, { w: lw * 1.6, color: CROWD, seed: seed + 2000 + i * 3 + sd }));
-      IB.ink(ctx, shoulders(d), { closed: true, smooth: false, fill: d.f.color, w: lw, color: CROWD, seed: seed + 3000 + i });
-      IB.oval(ctx, d.q[0], d.q[1], hr, hr, { fill: d.f.skin, w: lw, color: CROWD, seed: seed + 4000 + i, n: 10 });
-    });
   };
 
   /* bench3d(ctx, map, opts) — the team bench along a sideline: a row of `n` white chairs (seat 0.46 m up) from x0 every 0.62 m, on the sideline's far side `z` m out (beyond the line, backs away from the court). Draw it before the players who sit on it. opts: x0 (-6), n (7), z (9.2: the far side; negative for the near side), seed. Returns the seats' world points. */

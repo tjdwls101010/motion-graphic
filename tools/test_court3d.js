@@ -72,5 +72,14 @@ const jbW = IB.joints3d(IB.jumpBall3d(jb.apex - 1e-9, { tall: 2.08, heading: 0, 
 near('jump ball: wrist on the tip at the top', Math.hypot(jbW[0] - tipW[0], jbW[1] - tipW[1], jbW[2] - tipW[2]), 0, 0.02);
 near('jump ball: straight up, standing where he takes off', IB.jumpBall3d(-1, { tall: 2.08, heading: 0, tip: tipW }).at[0], jb.at[0], 1e-12);
 
+// the pass: the ball goes out along the line to its target and is gone after the release; a look behind his right shoulder turns the head as far as it goes (1.3 rad) and the eyes the rest of the way
+const tgt = [2.2, -1.2, 1.2], lookAt = [-1, -1.7, -3], ps = (t) => IB.pass3d(t, { tall: 1.88, heading: 0, target: tgt, look: lookAt });
+const bMid = ps(-0.11).ball, rel = ps(0).releaseAt, u1 = [rel[0] - bMid[0], rel[1] - bMid[1], rel[2] - bMid[2]], u2 = [tgt[0] - bMid[0], tgt[1] - bMid[1], tgt[2] - bMid[2]];
+near('pass: the ball moves along the line to the target', Math.hypot(u1[1] * u2[2] - u1[2] * u2[1], u1[2] * u2[0] - u1[0] * u2[2], u1[0] * u2[1] - u1[1] * u2[0]), 0, 1e-9);
+near('pass: the ball is at releaseAt as it goes', Math.hypot(...[0, 1, 2].map((n) => ps(-1e-7).ball[n] - rel[n])), 0, 1e-5);
+near('pass: gone after the release', ps(0.01).ball === null ? 1 : 0, 1);
+near('pass: the head turned as far as the neck goes', ps(-0.3).head[0], -1.3, 1e-12);
+near('pass: the eyes look the rest of the way (to his right)', ps(-0.3).face.look[0], -1, 1e-12);
+
 console.log(failed ? `${failed} failed` : 'ok');
 process.exit(failed ? 1 : 0);

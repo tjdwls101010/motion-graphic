@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / player3d</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/figure3d.js"></script>
+<script src="../../kit/cast/athletes.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 3D 선수 IB.player3d. 리그(figure.js)와 같은 비율과 유니폼을 미터 단위 뼈대로 세워 3D IK로 풀고, 조각마다 고리와 구를 IB.world로 투영해 붓펜으로 먼 것부터 그린다. 그래서 한 선수가 정면, 옆, 등번호가 보이는 뒤, 관중석의 3/4, 잔디 높이의 축구화, 얼굴 클로즈업으로 보인다. 달리기는 IB.stride3d(리그의 달리기를 3D로, 한 주기 8장을 2프레임 단위), 서 있는 자세는 IB.stand3d, 그 사이는 IB.mix3d다.
+   Motion notes: a 2.67 s loop on twos: the run is 8 drawings a cycle (0.67 s, 4 m/s for 1.8 m), the camera tracks the runner so a planted boot stays put on the ground; the close-up head turns 0.9 rad left and right over the loop. */
+const C = IB.C, PI = Math.PI, GRASS = '#cfe8cf';
+const HOME = IB.athlete('soccer', 'home', 0, { tall: 1.8, num: 10, seed: 20, ground: GRASS });
+const AWAY = IB.athlete('soccer', 'away', 1, { tall: 1.8, num: 7, seed: 40, ground: GRASS });
+const KEEP = IB.athlete('soccer', 'keeper', 2, { tall: 1.85, num: 1, seed: 60, ground: GRASS });
+const HOOP = IB.athlete('basketball', 'away', 3, { tall: 2.0, num: 23, seed: 80, ground: '#f1e3b4' });
+const RUN = { kind: 'run', tall: 1.8 };
+// a runner at phase ph, with `at` carried by the cycle so the planted boot stays put; the camera keeps him centred
+const runner = (ph) => ({ ...IB.stride3d(ph, RUN), at: [IB.strideLen(RUN) * ph, 0] });
+const CELLS = [
+  ['stand, head-on (yaw -π/2)', { yaw: -PI / 2, look: 0.12, s: 1.35 }, () => ({ ...IB.stand3d(1.85), hands: [[0.08, -0.36, 0.12], [0.08, -0.36, 0.12]], hand: ['open', 'open'] }), KEEP],
+  ['IB.stride3d run, side on (yaw 0)', { yaw: 0, look: 0.08, s: 1.35 }, runner, HOME],
+  ['run, from behind (yaw π/2): the number', { yaw: PI / 2, look: 0.1, s: 1.35 }, runner, HOME],
+  ['run, 3/4 from the stand (yaw -0.7, look 0.35)', { yaw: -0.7, look: 0.35, s: 1.2 }, runner, AWAY],
+  ['the boots from the grass (look 0.01, f 600)', { yaw: -0.35, look: 0.01, f: 600, s: 2.1, dy: 120 }, runner, AWAY],
+  ['head close-up, turning (s 5)', { yaw: -1.7, look: 0.02, s: 5, eye: 1.75, dy: -120, close: true }, () => ({ ...IB.stand3d(2.0), head: [0.9 * Math.sin(0), 0], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } }), HOOP],
+];
+
+MG.scene({
+  title: 'cast / player3d',
+  duration: 8 / 3, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.player3d, IB.stand3d, IB.stride3d, IB.mix3d, IB.joints3d through IB.world (figure3d.js, solid.js)');
+    const c = SAMPLE.grid(CELLS.length, 3), tt = IB.twos(t), ph = (tt / (8 / 12)) % 1;
+    CELLS.forEach(([label, v, pose, look], n) => {
+      const cell = c[n], foot = [960, 540 + cell[3] / 2 - 40 + (v.dy || 0)];
+      SAMPLE.cell(ctx, cell, [960 - cell[2] / 2, 540 - cell[3] / 2, cell[2], cell[3]], () => {
+        let p = pose(ph);
+        if (v.close) p = { ...p, head: [0.9 * Math.sin((tt / (8 / 3)) * 2 * PI), -0.1] };
+        if (n === 0) p = IB.mix3d(IB.stand3d(1.85), p, Math.min(1, 0.5 + 0.5 * Math.sin(tt * 2 * PI * 0.75)));   // the keeper's hands come up and down: IB.mix3d between two poses
+        const map0 = IB.world({ ...v, at: foot }), o = map0([p.at[0], -(v.eye || 0), p.at[1]]);
+        const map = IB.world({ ...v, at: [foot[0] - (o[0] - foot[0]), foot[1] - (o[1] - foot[1])] });   // the camera follows the pelvis's ground point (the head, for the close-up)
+        const r = IB.player3d(ctx, map, p, look);
+        if (n === 1) IB.joints3d(p, look);   // the skeleton alone, for a scene that hangs a ball on a boot
+      }, label);
+    });
+  },
+});
+</script>

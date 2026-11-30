@@ -24,6 +24,15 @@
     };
   };
 
+  /* world(view) — IB.space in metres, for a place bigger than a prop (a track, a pitch, a court): the same view opts (at, yaw, pitch, roll, f, look) plus s, and a point [x, y, z] in metres (y down, so a head is at negative y) goes to stage [X, Y, depth] at 140 px a metre x s. The map carries its lens and scale (.f and .U, px a metre at the origin), so a part can size a radius at any depth: r x U x f / (f + depth).
+     eye (m, default 0) lifts the point the lens looks along off the ground: perspective grows away from that height, so a close-up of a head 1.7 m up wants eye 1.7 (else the lens sits at the grass and sees the face from under the chin), and `at` is then where [0, -eye, 0] lands. */
+  IB.world = (o = {}) => {
+    const U = 140 * (o.s || 1), f = o.f || 1500, e = o.eye || 0, space = IB.space({ at: o.at || [960, 800], yaw: o.yaw || 0, pitch: o.pitch || 0, roll: o.roll || 0, f, look: o.look == null ? 0.18 : o.look });
+    const m = ([x, y, z]) => space([x * U, (y + e) * U, z * U]);
+    m.f = f; m.U = U;
+    return m;
+  };
+
   /* cast(map, pts) — project a flat piece (3-D points in drawing order) and report how it lies: { pts, z, front }. pts go straight to IB.ink; z is the mean depth, for drawing pieces far-to-near; front is true while the piece shows the face it was authored on (points listed clockwise as seen from the front), false once it has turned its back. */
   IB.cast = (map, pts) => {
     const q = pts.map(map);

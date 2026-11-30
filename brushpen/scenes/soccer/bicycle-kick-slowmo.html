@@ -75,7 +75,7 @@ const keeper = (tau) => {
   return { ...IB.lift3d(IB.dive3d(kd, { dir: 1, high: 0.9, tall: 1.9 }), lift), at: [KX - 0.1 * side, 0.4 - side], heading: PI };
 };
 const RUN3 = [[0, 47.0, 4.8], [2.2, 48.6, 3.8], [20, 48.7, 3.8]];
-const RUN10 = [[0, 33.5, -4.0], [2.3, 38.0, -2.5], [4.0, 40.0, -1.2], [10.6, 42.6, 2.4], [20, 42.6, 2.4]];
+const RUN10 = [[0, 33.5, -13.0], [2.3, 37.0, -12.0], [4.0, 39.0, -8.0], [10.6, 42.6, 2.4], [20, 42.6, 2.4]];
 const mate10 = (tau) => (tau < 10.6 ? IB.run3d(RUN10, tau) : { ...IB.lift3d(IB.celebrate3d((tau - 10.6) / 0.5, { kind: 'fists' }), 0.3 * Math.abs(Math.sin(((tau - 10.75) * PI) / 0.55))), at: [42.6, 2.4], heading: -2.6 });
 const cast = (tau) => [{ pose: striker(tau), look: S9 }, { pose: winger(tau), look: W11 }, { pose: marker(tau), look: D5 }, { pose: keeper(tau), look: GK }, { pose: IB.run3d(RUN3, tau), look: D3 }, { pose: mate10(tau), look: H10 }];
 
@@ -86,12 +86,12 @@ const REPLAY = (t) => 1.8 + (t - 5.8) / 4;                  // the take-off to t
 const smooth = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
 const HIGH = [24, -13, -60];
 const LENS = {
-  wide: (tau) => { const u = smooth((tau - 1.0) / 1.0), a = [43.2 + 2.6 * smooth(tau / 0.9), -1.2, 20.5], b = [42.4, -1.2, 3.0]; return IB.lens3d({ from: HIGH, to: [a[0] + (b[0] - a[0]) * u, a[1] - 0.8 * Math.sin(PI * Math.min(1, Math.max(0, (tau - TX) / (TBC - TX)))), a[2] + (b[2] - a[2]) * u], F: 14000, at: [960, 600] }); },
+  wide: (tau) => { const u = smooth((tau - 1.0) / 1.0), a = [43.2 + 2.6 * smooth(tau / 0.9), -1.2, 20.5], b = [42.4, -1.2, 3.0]; return IB.lens3d({ from: HIGH, to: [a[0] + (b[0] - a[0]) * u, a[1] - 0.8 * Math.sin(PI * Math.min(1, Math.max(0, (tau - TX) / (TBC - TX)))), a[2] + (b[2] - a[2]) * u], F: 14000, at: [960, 310 + 150 * u] }); },   // the winger high in the frame, so the box below him is in it whole and not cut at the bottom edge
   side: () => IB.lens3d({ from: [42.2, -1.3, -8.6], to: [42.0, -1.35, 1.0], F: 2300 }),
   net: () => IB.lens3d({ from: [55.9, -1.7, -5.3], to: [52.6, -1.8, -2.2], F: 1100 }),
   crowd: (tau) => { const u = smooth((tau - 4.2) / 1.4); return IB.lens3d({ from: [44, -1.6, 21], to: [46, -2.6 - 3.0 * u, 44], F: 2200 }); },
   replay: (tau) => IB.lens3d({ from: [S_AT[0] + 0.6, -0.25, S_AT[1] - 2.9], to: [S_AT[0] + 0.3, -1.45, S_AT[1] + 0.2], F: 950, at: [960, 520] }),
-  end: () => IB.lens3d({ from: HIGH, to: [41.9, -0.9, 1.7], F: 14000, at: [960, 620] }),
+  end: () => IB.lens3d({ from: HIGH, to: [41.8, -0.8, 1.7], F: 19000, at: [960, 600] }),
 };
 const FRAME = (s) => Math.round(s * 24);
 const NET_FRAME = FRAME(TN + 0.04), NET_PX = LENS.net()(NET_AT);

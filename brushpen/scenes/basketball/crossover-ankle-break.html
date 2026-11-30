@@ -122,8 +122,8 @@ MG.scene({
       if (shot === 'wide' || shot === 'bench' || shot === 'side') BENCH.forEach((lk, i) => people.push({ p: bench(i, g), look: lk }));
       people.forEach(({ p, look }) => put(map([p.at[0], -p.hip, p.at[1]])[2], () => IB.player3d(ctx, map, p, look)));
       const held = g < REL, bp = b3(g), bz = held ? map([bp.at[0], -bp.hip, bp.at[1]])[2] - 1e-4 : inNet ? rimZ : b[1] < RIM[1] - 0.1 && Math.abs(b[0] - RIM[0]) < 0.6 ? rimZ - 2e-3 : map(b)[2];
-      put(Infinity, () => IB.ballShadow3d(ctx, map, b));
-      put(held ? Math.min(bz, map(b)[2]) : bz, () => IB.ball3d(ctx, map, b, { spin: held ? g * 9 : (g - REL) * 15, axis: [-V[2], 0, V[0]] }));
+      put(Infinity, () => IB.basketballShadow3d(ctx, map, b));
+      put(held ? Math.min(bz, map(b)[2]) : bz, () => IB.basketball3d(ctx, map, b, { spin: held ? g * 9 : (g - REL) * 15, axis: [-V[2], 0, V[0]] }));
       items.sort((a, c) => c.z - a.z).forEach((it) => it.draw());
     });
     const score = g >= SWISH ? 81 : 78, clock = CLOCK0 - g, sc = SHOT0 - Math.min(g, SWISH);

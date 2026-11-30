@@ -158,8 +158,8 @@ MG.scene({
       // the ball: in a hand it goes just in front of its player; loose it goes by its own depth (in the net, between the basket's layers)
       const holder = people.find(({ p }) => p.ball);
       const bz = inNet ? rimZ : holder ? map([holder.p.at[0], -holder.p.hip, holder.p.at[1]])[2] - 1e-4 : map(b)[2];
-      put(Infinity, () => IB.ballShadow3d(ctx, map, b));
-      put(bz, () => IB.ball3d(ctx, map, b, { spin: g * 9, axis: [0, 0, 1], v: !holder && g < SLAM && g > POKE ? [3, 0, 0.5] : null }));
+      put(Infinity, () => IB.basketballShadow3d(ctx, map, b));
+      put(bz, () => IB.basketball3d(ctx, map, b, { spin: g * 9, axis: [0, 0, 1], v: !holder && g < SLAM && g > POKE ? [3, 0, 0.5] : null }));
       items.sort((a, c) => c.z - a.z).forEach((it) => it.draw());
     });
     const flash = g >= SLAM && g < SLAM + 1.6 ? 'home' : null;

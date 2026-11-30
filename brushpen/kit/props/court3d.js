@@ -1,4 +1,4 @@
-/* props/court3d.js — a basketball court and everything on and around it in metres, for scenes filmed like a live broadcast from any angle: the camera (IB.courtView: IB.world aimed at a point of the court), the floor with its plank lines and markings (IB.court3d), the basket with a glass board, a rim that bends and a net of cords that swishes and whips (IB.basket3d), the ball with seams that turn with its spin and its shadow (IB.ball3d, IB.ballShadow3d), its flight and bounces in 3-D (IB.ballFlight3d, IB.ballAim3d), the arena's stands in perspective with a faint crowd that rises (IB.arena3d), the team bench (IB.bench3d) and the broadcast graphics of a game (IB.hoopsBug, with IB.clockText). No WebGL: every piece is projected through the view and inked with the brush pen, far to near. Needs ink.js, solid.js and props/sports.js.
+/* props/court3d.js — a basketball court and everything on and around it in metres, for scenes filmed like a live broadcast from any angle: the camera (IB.courtView: IB.world aimed at a point of the court), the floor with its plank lines and markings (IB.court3d), the basket with a glass board, a rim that bends and a net of cords that swishes and whips (IB.basket3d), the ball with seams that turn with its spin and its shadow (IB.basketball3d, IB.basketballShadow3d), its flight and bounces in 3-D (IB.ballFlight3d, IB.ballAim3d), the arena's stands in perspective with a faint crowd that rises (IB.arena3d), the team bench (IB.bench3d) and the broadcast graphics of a game (IB.hoopsBug, with IB.clockText). No WebGL: every piece is projected through the view and inked with the brush pen, far to near. Needs ink.js, solid.js and props/sports.js.
 
    World: IB.world's metres with centre court at the origin: x along the court (baselines at x = ±14), y down (the rim is at y = -3.05), z across (sidelines at z = ±7.5). The baskets' boards face the court 1.2 m in from each baseline (x = ±12.8) and the rims' centres are 1.575 m in (x = ±12.425). FIBA sizes: key 4.9 m wide and 5.8 m deep, free-throw circle and centre circle 1.8 m, three-point arc 6.75 m from the point under the rim with straight sides 0.9 m in from the sidelines, ball 0.24 m across. No team, league, sponsor or arena mark is drawn: teams are the palette's colours and a number. */
 (function (g) {
@@ -197,8 +197,8 @@
 
   /* ---------- the ball ---------- */
 
-  /* ball3d(ctx, map, p, opts) — the ball (0.24 m, mustard: the palette has no orange) centred on the world point p, its eight panels' seams drawn on the sphere and only where they face the lens: two great circles at right angles and a curved seam round each end, so the ball turns in depth. opts: spin (rad turned so far: distance / 0.12 for a ball rolling, or the backspin of a shot, about 2.5 turns a second), axis ([x, y, z] it turns about: [0, 0, 1] is backspin for a ball going -x), tilt (rad: the seams' start), v ([x, y, z] m/s: speed lines behind a fast ball, IB.ballTrail), lw, fill, seed. Returns its stage point and radius in px. */
-  IB.ball3d = (ctx, map, p, o = {}) => {
+  /* basketball3d(ctx, map, p, opts) — the ball (0.24 m, mustard: the palette has no orange) centred on the world point p, its eight panels' seams drawn on the sphere and only where they face the lens: two great circles at right angles and a curved seam round each end, so the ball turns in depth. opts: spin (rad turned so far: distance / 0.12 for a ball rolling, or the backspin of a shot, about 2.5 turns a second), axis ([x, y, z] it turns about: [0, 0, 1] is backspin for a ball going -x), tilt (rad: the seams' start), v ([x, y, z] m/s: speed lines behind a fast ball, IB.ballTrail), lw, fill, seed. Returns its stage point and radius in px. */
+  IB.basketball3d = (ctx, map, p, o = {}) => {
     const q = map(p);
     if (!ok(map, q)) return { px: q, r: 0 };
     const k = K(map, p), r = BALL_R * k, lw = o.lw || MG.clamp(r * 0.11, 1.2, 7), seed = o.seed || 3700;
@@ -223,8 +223,8 @@
     return { px: q, r };
   };
 
-  /* ballShadow3d(ctx, map, p, opts) — the ball's shadow on the floor under p: a soft disc that grows a little and pales as the ball rises (gone 3 m up). opts: color, seed. */
-  IB.ballShadow3d = (ctx, map, p, o = {}) => {
+  /* basketballShadow3d(ctx, map, p, opts) — the ball's shadow on the floor under p: a soft disc that grows a little and pales as the ball rises (gone 3 m up). opts: color, seed. */
+  IB.basketballShadow3d = (ctx, map, p, o = {}) => {
     const hgt = Math.max(0, -p[1] - BALL_R), a = MG.clamp(0.85 - hgt / 3.5, 0, 0.85);
     if (a <= 0) return;
     const rr = BALL_R * (0.9 + 0.25 * Math.min(1, hgt)), pts = Array.from({ length: 14 }, (_, i) => { const t = (i / 14) * TAU; return map([p[0] + Math.cos(t) * rr * 1.15, 0, p[2] + Math.sin(t) * rr]); });

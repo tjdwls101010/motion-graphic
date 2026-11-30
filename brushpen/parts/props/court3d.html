@@ -20,7 +20,7 @@ const CELLS = [
   ['low camera: planks, the key', { centre: [9, -2], yaw: 0.25, look: 0.03, f: 900, s: 0.9, at: [960, 700], eye: 1 }],
   ['under the rim, pitch 0.55', { centre: [11.6, 0], yaw: -PI / 2 - 0.35, pitch: 0.55, look: 0, f: 700, s: 0.9, at: [960, 600], eye: 2.6 }],
   ['behind the board: glass', { centre: [9, 0], yaw: -PI / 2 + 0.12, look: 0.08, f: 2200, s: 0.9, at: [960, 760], eye: 1.6 }],
-  ['swish: IB.ball3d, IB.ballShadow3d', { centre: [12.42, 0], yaw: 0.2, look: 0.12, f: 1500, s: 3.2, at: [960, 560], eye: 3.0 }],
+  ['swish: IB.basketball3d, IB.basketballShadow3d', { centre: [12.42, 0], yaw: 0.2, look: 0.12, f: 1500, s: 3.2, at: [960, 560], eye: 3.0 }],
   ['rim bend, board shake, IB.bench3d', { centre: [12.2, 0], yaw: -0.3, look: 0.2, f: 1500, s: 1.4, at: [960, 700], eye: 2.2 }],
 ];
 
@@ -46,10 +46,10 @@ MG.scene({
         const opts = { end: 1, swish: n !== 5 && through >= 0 ? through : null, dir: [1, 0], ball: ball[1] > -3.1 && ball[1] < -2.5 ? ball : null, bend: dunk != null && dunk < 0.5 ? 0.06 : 0, shake: dunk };
         const high = ball[1] < -3.12 && through < 0;   // still over the rim: in front of the whole basket
         IB.basket3d(ctx, map, { ...opts, layer: 'back' });
-        if (n >= 2) IB.ballShadow3d(ctx, map, ball);
-        if (n >= 2 && !high) IB.ball3d(ctx, map, ball, { spin: tt * 6, axis: [0, 0, 1] });
+        if (n >= 2) IB.basketballShadow3d(ctx, map, ball);
+        if (n >= 2 && !high) IB.basketball3d(ctx, map, ball, { spin: tt * 6, axis: [0, 0, 1] });
         IB.basket3d(ctx, map, { ...opts, layer: 'front' });
-        if (n >= 2 && high) IB.ball3d(ctx, map, ball, { spin: tt * 6, axis: [0, 0, 1] });
+        if (n >= 2 && high) IB.basketball3d(ctx, map, ball, { spin: tt * 6, axis: [0, 0, 1] });
       }, label);
     });
     IB.hoopsBug(ctx, { home: 86, away: 84, quarter: '4쿼터', clock: 52.4 - t, shot: 14 - t, flash: tt % 2 > 1 ? 'home' : null, banner: `IB.clockText: ${IB.clockText(452.4 - t)} · ${IB.clockText(52.4 - t)}` });

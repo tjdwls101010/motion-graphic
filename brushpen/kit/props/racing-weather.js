@@ -4,12 +4,7 @@
   const MIST = 'rgba(226, 233, 239, 0.45)', MIST_LINE = 'rgba(130, 150, 170, 0.35)', SPRAY = '#9fb3c6', WATER = '#d5e4f1', SHADE = '#d2d2d2', RUBBER = '#4a4a4a';
 
   /* trackSpace(view) — the view IB.racer and IB.trackStrip use (at, yaw, pitch, roll, f, look, s), as a map from metres on the track ([x along, y down, z across]) to stage [X, Y, depth]. Its .f is the lens, for dropping points behind it. */
-  IB.trackSpace = (o = {}) => {
-    const U = 140 * (o.s || 1), f = o.f || 1500, space = IB.space({ at: o.at || [960, 800], yaw: o.yaw || 0, pitch: o.pitch || 0, roll: o.roll || 0, f, look: o.look == null ? 0.18 : o.look });
-    const m = ([x, y, z]) => space([x * U, y * U, z * U]);
-    m.f = f;
-    return m;
-  };
+  IB.trackSpace = (o = {}) => IB.world(o);
   const ok = (map, p) => p[2] > -map.f * 0.8;
   const pxm = (map, p) => { const a = map(p); return Math.max(...[[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(([dx, dy, dz]) => { const b = map([p[0] + dx * 0.5, p[1] + dy * 0.5, p[2] + dz * 0.5]); return Math.hypot(b[0] - a[0], b[1] - a[1]) * 2; })); };   // stage px a metre at p, the largest across the three axes
   const onTrack = (car, [x, y, z]) => { const h = car.heading || 0, c = Math.cos(h), s = Math.sin(h); return [x * c - z * s + (car.x || 0), y, x * s + z * c + (car.z || 0)]; };

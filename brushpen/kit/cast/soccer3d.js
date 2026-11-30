@@ -1,4 +1,4 @@
-/* cast/soccer3d.js — football moves for the 3-D rig (figure3d.js): each one a function of k (0..1 through the move, read on the drawing grid) that returns an IB.stand3d pose, built from a few key poses with IB.mix3d between them, so a scene times a move by choosing which k each drawing shows. A strike (IB.kick3d: run in, plant, swing, contact, follow-through, land) is placed by the ball it meets, a jump (IB.header3d, IB.bicycle3d, a keeper's IB.dive3d) gets its height from the scene's own gravity through IB.lift3d, and the rest are held poses or cycles (IB.keeperSet3d, IB.celebrate3d, IB.slide3d, IB.jostle3d); IB.tug3d draws the one piece of cloth a move needs that the rig has not got, a shirt pulled out by a fist. Needs ink.js, figure.js and figure3d.js.
+/* cast/soccer3d.js — football moves for the 3-D rig (figure3d.js): each one a function of k (0..1 through the move, read on the drawing grid) that returns an IB.stand3d pose, built from a few key poses with IB.mix3d between them, so a scene times a move by choosing which k each drawing shows. A strike (IB.kick3d: run in, plant, swing, contact, follow-through, land) is placed by the ball it meets, a jump (IB.header3d, IB.bicycle3d, a keeper's IB.dive3d and IB.catch3d) gets its height from the scene's own gravity through IB.lift3d, the ball in the hands or at the boot is placed by the joints (IB.throw3d, IB.trap3d), and the rest are held poses or cycles (IB.keeperSet3d, IB.celebrate3d, IB.slide3d, IB.jostle3d); IB.tug3d draws the one piece of cloth a move needs that the rig has not got, a shirt pulled out by a fist. Needs ink.js, figure.js and figure3d.js.
 
    Axes are IB.world's (x along the pitch, y down, z across), a pose's body frame figure3d's: heading 0 faces +x and the left side is +z. Moves are drawn for a right-footed player; foot: 0 mirrors one for the left foot (or a keeper diving the other way: dir). Numbers are for a 1.8 m player and scale with tall. */
 (function (g) {
@@ -147,6 +147,48 @@
       ? { ...st, ...head, hip: 0.48 * s, lean: 0.55, head: [0, 0.5], feet: [[0.12 * s, 0, 0.16 * s, -0.1, 0.3], [0.12 * s, 0, 0.16 * s, -0.1, 0.3]], knees: [[1, 0.2, 0.5], [1, 0.2, 0.5]] }
       : { ...st, ...head, hip: 0.97 * s, lean: 0.45, head: [0, 0.55] };
     return IB.mix3d(st, end, ease(Math.min(1, k)));
+  };
+
+  /* catch3d(k, opts) — a keeper coming for a cross and taking it at the top of his jump: k 0 the last step in, low, 0.25 the take-off off the left foot with the right knee driven up (the knee that keeps a striker off him) and both arms rising, 0.5 the catch, both arms straight up and a little forward with the hands open behind the ball and the eyes on it, 0.75 the ball pulled down into the chest, the elbows in, 1 landing with it hugged there. The pose stays on the grass: lift it with IB.lift3d (the top of the jump on the catch). Put the ball between the wrists, a little in front (IB.joints3d), from k 0.5. opts: tall. */
+  IB.catch3d = (k, o = {}) => {
+    const h = o.tall || 1.8, s = h / 1.8, st = IB.stand3d(h);
+    const P = (hip, lean, head, feet, hands, extra = {}) => ({ ...st, hip: hip * s, lean, head, feet: feet.map((f) => [f[0] * s, f[1] * s, f[2] * s, f[3], f[4] || 0.1]), hands: hands.map((x) => x.map((v) => v * s)), hand: ['open', 'open'], ...extra });
+    const chest = [[0.24, -0.16, -0.02], [0.24, -0.16, -0.02]], elIn = [[-0.4, -1, 0.2], [-0.4, -1, 0.2]];
+    return along([
+      [0, P(0.84, 0.3, [0, -0.2], [[0.12, 0, 0.12, 0], [-0.3, 0.06, 0.12, 0.7]], [[-0.18, -0.22, 0.12], [-0.18, -0.22, 0.12]], { face: { eye: 'dot', mouth: 'flat', brow: 0.7 } })],
+      [0.25, P(1.0, 0.04, [0, -0.35], [[0.02, 0.05, 0.12, 0.9], [0.28, 0.42, 0.12, 0.4]], [[0.2, 0.3, 0.12], [0.2, 0.3, 0.12]], { knees: [null, [1, 0.4, 0]], face: { eye: 'wide', mouth: 'flat', brow: 0.5 } })],
+      [0.5, P(1.02, -0.06, [0, -0.6], [[-0.04, 0.08, 0.12, 0.8], [0.26, 0.4, 0.12, 0.4]], [[0.14, 0.58, 0.04], [0.14, 0.58, 0.04]], { knees: [null, [1, 0.4, 0]], elbows: [[-0.3, 0, 1], [-0.3, 0, 1]], face: { eye: 'wide', mouth: 'open', brow: 0.5 } })],
+      [0.75, P(1.0, 0.12, [0, -0.1], [[0.0, 0.08, 0.12, 0.6], [0.18, 0.25, 0.12, 0.4]], chest, { knees: [null, [1, 0.2, 0]], elbows: elIn, face: { eye: 'dot', mouth: 'flat', brow: 0.6 } })],
+      [1, P(0.86, 0.28, [0, 0.1], [[0.08, 0, 0.14, 0], [-0.08, 0, 0.14, 0]], chest, { elbows: elIn, face: { eye: 'dot', mouth: 'flat', brow: 0.6 } })],
+    ], k);
+  };
+
+  /* throw3d(k, opts) — a keeper's overarm throw (the javelin action that sends a ball 40 m), right-handed: k 0 the last stride with the ball drawn back low in the right hand and the left arm out ahead, 0.3 the plant (left foot down in front, the body leaning back and the shoulders turned away, the ball cocked behind the head), 0.55 the release (the arm straight up and forward over the shoulder, the shoulders whipped round, the body tipping onto the front foot), 0.8 the follow-through (the arm swept down across the body, the back foot coming through), 1 standing on both feet watching it go. The ball is in the right hand (IB.joints3d's wrists[1]) until k 0.55. The pose travels 0.9 m forward through the move: move `at` with pose.step x tall / 1.8. opts: tall. */
+  IB.throw3d = (k, o = {}) => {
+    const h = o.tall || 1.8, s = h / 1.8, st = IB.stand3d(h);
+    const P = (hip, lean, twist, head, feet, hands, extra = {}) => ({ ...st, hip: hip * s, lean, twist, head, feet: feet.map((f) => [f[0] * s, f[1] * s, f[2] * s, f[3], f[4] || 0.1]), hands: hands.map((x) => x.map((v) => v * s)), hand: ['open', 'relax'], ...extra });
+    const p = along([
+      [0, P(0.95, 0.1, -0.35, [0.3, 0], [[0.3, 0.12, 0.1, 0.4], [-0.25, 0, 0.12, 0.3]], [[0.38, 0.0, 0.12], [-0.34, -0.2, 0.14]], { face: { eye: 'narrow', mouth: 'flat', brow: 0.7 } })],
+      [0.3, P(0.92, -0.18, -0.75, [0.6, -0.05], [[0.45, 0, 0.13, 0, 0.1], [-0.45, 0.03, 0.13, 0.7, 0.3]], [[0.42, 0.2, 0.06], [-0.32, 0.32, 0.18]], { elbows: [null, [-0.6, 0.2, 1]], face: { eye: 'narrow', mouth: 'flat', brow: 0.8 } })],
+      [0.55, P(0.93, 0.22, 0.25, [0, -0.1], [[0.45, 0, 0.13, 0, 0.1], [-0.38, 0.06, 0.13, 1.1, 0.3]], [[-0.05, -0.38, 0.2], [0.32, 0.46, 0.04]], { elbows: [null, [-0.3, 0.5, 0.6]], hand: ['fist', 'open'], face: { eye: 'narrow', mouth: 'open', brow: 0.4 } })],
+      [0.8, P(0.92, 0.5, 0.55, [-0.2, 0.15], [[0.45, 0, 0.13, 0, 0.1], [0.0, 0.3, 0.12, 0.8, 0.1]], [[-0.25, -0.3, 0.2], [0.35, -0.38, -0.12]], { hand: ['open', 'open'], face: { eye: 'dot', mouth: 'flat', brow: 0.5 } })],
+      [1, P(0.98, 0.15, 0.1, [-0.15, 0], [[0.06, 0, 0.12, 0, 0.1], [0.06, 0, 0.12, 0, 0.1]], [[0.05, -0.38, 0.06], [0.08, -0.36, 0.06]], { hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } })],
+    ], k);
+    p.step = 0.9 * ease(Math.min(1, k / 0.9));
+    return p;
+  };
+
+  /* trap3d(k, opts) — a first touch on a ball dropping out of the sky, taken on the right instep: k 0 standing on the left leg with the eyes on the ball and the right foot lifted to meet it (toes up, turned out so the instep faces it), 0.4 the contact 0.25 m up, 0.7 the foot drawn back down with the ball to kill its pace (the cushion), 1 the foot back on the grass in front with the ball dead beside it. The arms are out for balance throughout. opts: foot (1 right, 0 left), tall. The touch's contact point is the right foot's inside: IB.joints3d's ankles[1] plus the foot's L (inward) x 0.06 and its F x 0.06. */
+  IB.trap3d = (k, o = {}) => {
+    const h = o.tall || 1.8, s = h / 1.8, st = IB.stand3d(h);
+    const P = (hip, lean, head, lf, rf, extra = {}) => ({ ...st, hip: hip * s, lean, side: -0.08, head, feet: [[lf[0] * s, lf[1] * s, lf[2] * s, lf[3], lf[4]], [rf[0] * s, rf[1] * s, rf[2] * s, rf[3], rf[4]]], hands: [[0.05 * s, -0.12 * s, 0.32 * s], [0.08 * s, -0.08 * s, 0.34 * s]], elbows: [[-0.3, -0.8, 0.6], [-0.3, -0.8, 0.6]], hand: ['open', 'open'], ...extra });
+    const p = along([
+      [0, P(0.95, 0.12, [0, 0.35], [-0.04, 0, 0.12, 0, 0.2], [0.2, 0.3, 0.12, -0.5, 0.9], { knees: [null, [1, 0.3, 0.6]], face: { eye: 'narrow', mouth: 'flat', brow: 0.6, look: [0, 0.6] } })],
+      [0.4, P(0.94, 0.16, [0, 0.5], [-0.04, 0, 0.12, 0, 0.2], [0.18, 0.22, 0.12, -0.35, 1.0], { knees: [null, [1, 0.3, 0.6]], face: { eye: 'narrow', mouth: 'flat', brow: 0.6, look: [0, 0.8] } })],
+      [0.7, P(0.92, 0.2, [0, 0.55], [-0.04, 0, 0.12, 0, 0.2], [0.08, 0.06, 0.12, -0.1, 0.8], { knees: [null, [1, 0.2, 0.4]], face: { eye: 'narrow', mouth: 'flat', brow: 0.5, look: [0, 0.8] } })],
+      [1, P(0.96, 0.18, [0, 0.4], [-0.08, 0, 0.12, 0.3, 0.1], [0.3, 0, 0.12, -0.1, 0.1], { face: { eye: 'dot', mouth: 'flat', brow: 0.4 } })],
+    ], k);
+    return o.foot === 0 ? mirror(p) : p;
   };
 
   /* jostle3d(k, opts) — a player fighting for room in a crowded box before a set piece: knees bent, feet wide, leaning into the man beside him and shuffling his feet (k: the shuffle's cycle, two short steps a cycle; give it a new value on twos), one hand gripping and the other shoving. opts.grip is a world point the right hand holds (a fistful of shirt: see IB.tug3d) and opts.push one the left hand leans on (a shoulder, a back); without them the arms are held out low and wide, feeling for the man. The head looks up the way the ball will come (opts.look, rad of head yaw). opts: tall, grip, push, look. */

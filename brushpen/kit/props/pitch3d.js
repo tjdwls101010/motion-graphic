@@ -222,6 +222,12 @@
   /* aim3d(p0, p1, T) — the launch velocity (m/s) that carries the ball from p0 to p1 in T s under gravity, ignoring bounces: a pass or a shot planned by where and when it arrives. */
   IB.aim3d = (p0, p1, T) => { const [vx, vy] = IB.aim([p0[0], p0[1]], [p1[0], p1[1]], T, 9.81); return [vx, vy, (p1[2] - p0[2]) / T]; };
 
+  /* curl3d(o, t) — a struck ball with spin, t s after it left o.p ([x, y, z]) at o.v (m/s): gravity plus the steady push of its spin, o.a ([ax, ay, az] m/s², the Magnus force over the ball's mass: 4-8 m/s² across the flight bends a curled corner or free kick 1-2 m off its chord; ay > 0 is a topspin dip on top of gravity), so it swerves in the air instead of flying straight over the ground. No bounces: hand it to IB.ballPath where it lands. Returns { p, v }. */
+  IB.curl3d = (o, t) => { const a = o.a || [0, 0, 0], A = [a[0], a[1] + 9.81, a[2]]; return { p: [0, 1, 2].map((i) => o.p[i] + o.v[i] * t + (A[i] * t * t) / 2), v: [0, 1, 2].map((i) => o.v[i] + A[i] * t) }; };
+
+  /* aimCurl3d(p0, p1, T, a) — the launch velocity that carries a ball swerving at a (IB.curl3d's) from p0 to p1 in T s: a corner or free kick planned by where it is met and when. */
+  IB.aimCurl3d = (p0, p1, T, a = [0, 0, 0]) => [0, 1, 2].map((i) => (p1[i] - p0[i]) / T - (((i === 1 ? 9.81 : 0) + a[i]) * T) / 2);
+
   /* ---------- around the pitch ---------- */
 
   // the unit direction on the grass from the line a-b away from the middle of the pitch
@@ -292,9 +298,97 @@
       .forEach(({ ln, i }) => IB.stands3d(ctx, map, { ...base, from: ln[0], to: ln[1], mitre: [true, true], seed: seed + i * 37 }));
   };
 
+  /* dugout3d(ctx, map, opts) — a team's dugout behind the touchline: a row of `n` white seats every 0.6 m under a clear shell (its curved back and roof drawn as faint grey lines, its ribs and its front edge in ink, so the people inside still read through it) on the line from `from` to `to` ([x, z] on the grass), open toward the pitch. Draw it before the people in and round it. Returns the seats' world points (a seated pelvis's ground point and height: [x, 0.46, z]). opts: from, to, n (8), seed. */
+  IB.dugout3d = (ctx, map, o = {}) => {
+    const A = o.from || [-9, -36.6], B = o.to || [-3, -36.6], seed = o.seed || 3960, L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = o.n || 8;
+    const al = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], out = awayFrom(A, B), D = 1.5, H = 2.0;   // depth of the shell, its height
+    const P = (u, d, h) => [A[0] + al[0] * u + out[0] * d, -h, A[1] + al[1] * u + out[1] * d];
+    // the shell's profile across: the front lip of the roof, the roof curving back and down to the back wall at seat height
+    const prof = [[-0.1, H - 0.05], [0.4, H], [0.95, H - 0.12], [1.35, H - 0.55], [D, H - 1.2], [D, 0]];
+    const lw = lwAt(map, P(L / 2, D / 2, H / 2), 0.8), faint = lwAt(map, P(L / 2, D / 2, H / 2), 0.45);
+    // the far skin first: a line along the shell every 0.4 m of its profile, faint
+    prof.forEach(([d, h], i) => stroke(ctx, map, [P(-0.05, d, h), P(L + 0.05, d, h)], { w: faint, color: '#c8c8c8', seed: seed + i, smooth: false, grain: 0 }));
+    // the seats: a white block each, seat and back
+    const seats = [];
+    for (let i = 0; i < n; i++) {
+      const u = 0.35 + i * ((L - 0.7) / Math.max(1, n - 1)), seat = poly(map, [P(u - 0.22, 0.75, 0.46), P(u + 0.22, 0.75, 0.46), P(u + 0.22, 1.2, 0.46), P(u - 0.22, 1.2, 0.46)]), back = poly(map, [P(u - 0.22, 1.2, 0.46), P(u + 0.22, 1.2, 0.46), P(u + 0.22, 1.28, 0.95), P(u - 0.22, 1.28, 0.95)]);
+      if (back.length > 2 && onStage(back, 0)) IB.ink(ctx, back, { closed: true, smooth: false, fill: C.paper, w: lw * 0.6, seed: seed + 20 + i });
+      if (seat.length > 2 && onStage(seat, 0)) IB.ink(ctx, seat, { closed: true, smooth: false, fill: '#e4e4e4', w: lw * 0.6, seed: seed + 40 + i });
+      seats.push([A[0] + al[0] * u + out[0] * 0.95, 0.46, A[1] + al[1] * u + out[1] * 0.95]);
+    }
+    // the ribs at both ends and the middle, the roof's front edge
+    [0, L / 2, L].forEach((u, i) => stroke(ctx, map, prof.map(([d, h]) => P(u, d, h)), { w: i === 1 ? faint : lw, color: i === 1 ? '#b0b0b0' : C.ink, seed: seed + 60 + i }));
+    stroke(ctx, map, [P(0, -0.1, H - 0.05), P(L, -0.1, H - 0.05)], { w: lw * 1.1, seed: seed + 70, smooth: false });
+    return seats;
+  };
+
+  /* boardSign3d(ctx, map, opts) — the fourth official's board held up at the touchline: a black panel (0.62 x 0.42 m) on two short handles, its face showing opts.text ('+4': digits and a plus) in lit segments (opts.color, yellow) over the dim ghosts of the unlit ones, the way an LED board looks. at is the middle of the panel ([x, y, z]), heading the way its face looks (rad, IB.world's: 0 faces +x); lit 0..1 brings the segments up from dark (it switches on over a few frames). Returns { z, draw, grips: the two handle ends (world points) for the hands that hold it }. opts: at, heading, text, lit, color, seed. */
+  IB.boardSign3d = (ctx, map, o = {}) => {
+    const c = o.at || [0, -2.2, -35], hd = o.heading == null ? Math.PI / 2 : o.heading, seed = o.seed || 3970, W2 = 0.31, H2 = 0.21, lit = clamp(o.lit == null ? 1 : o.lit, 0, 1);
+    const F = [Math.cos(hd), 0, Math.sin(hd)], R = [-Math.sin(hd), 0, Math.cos(hd)];   // the face's normal and its right as seen by someone facing it
+    const at = (x, y, f = 0) => [c[0] + R[0] * x + F[0] * f, c[1] - y, c[2] + R[2] * x + F[2] * f];
+    const grips = [at(-W2 - 0.02, -H2 - 0.1, -0.02), at(W2 + 0.02, -H2 - 0.1, -0.02)];
+    // seven segments on a 1 x 2 cell: a top, b top right, c bottom right, d bottom, e bottom left, f top left, g middle
+    const SEG = { a: [[0.1, 1], [0.9, 1]], b: [[1, 0.92], [1, 0.55]], c: [[1, 0.45], [1, 0.08]], d: [[0.1, 0], [0.9, 0]], e: [[0, 0.08], [0, 0.45]], f: [[0, 0.92], [0, 0.55]], g: [[0.1, 0.5], [0.9, 0.5]] };
+    const DIG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+    return { z: map(c)[2], grips, draw: () => {
+      const q = (p) => { const m = map(p); return [m[0], m[1]]; };
+      if (map(c)[2] < lim(map)) return;
+      const lw = lwAt(map, c, 0.8), px = pxm(map, c);
+      // the handles, then the panel and its rim
+      grips.forEach((g, i) => IB.ink(ctx, [q(at((i ? 1 : -1) * (W2 - 0.08), -H2, -0.02)), q(g)], { w: Math.max(2, 0.035 * px), color: '#5a5a5a', seed: seed + i, grain: 0 }));
+      IB.ink(ctx, [at(-W2, H2), at(W2, H2), at(W2, -H2), at(-W2, -H2)].map(q), { closed: true, smooth: false, fill: '#1d1d1d', w: lw, seed: seed + 3 });
+      const text = String(o.text == null ? '+4' : o.text), ch = 0.24, cw = 0.12, gap = 0.07, tw = text.length * cw + (text.length - 1) * gap;
+      const sw = Math.max(1.2, 0.028 * px), on = lit > 0.5 ? (o.color || C.yellow) : lit > 0.15 ? '#8a7a3a' : '#3a3a3a';
+      [...text].forEach((chr, i) => {
+        const x0 = -tw / 2 + i * (cw + gap), y0 = -ch / 2, segs = chr === '+' ? 'gp' : DIG[+chr] || '';
+        const P2 = ([u, v]) => q(at(x0 + u * cw, y0 + v * ch, 0.01));
+        const all = chr === '+' ? { g: SEG.g, p: [[0.5, 0.82], [0.5, 0.18]] } : SEG;
+        Object.keys(all).forEach((s, j) => { const pts = all[s].map(P2); IB.ink(ctx, pts, { w: sw, color: segs.includes(s) ? on : '#282828', taper: false, smooth: false, seed: seed + 10 + i * 10 + j, grain: 0 }); });
+      });
+    } };
+  };
+
   /* ---------- the broadcast ---------- */
 
-  /* matchGfx(ctx, opts) — the graphics of a live football match, in screen px, drawn last over every shot (after IB.film, which leaves the transform as it found it; a part sample draws it into a cell): the score bug top left (홈 and 원정 each with its colour chip and score, opts.score [home, away]; hot: 'home' | 'away' lights that score for a goal), the match clock beside it (opts.clock in seconds of play, shown mm:ss: give it the scene's time on ones so it ticks with the frames; opts.half '전반' | '후반'; or, with no clock, opts.tag in that box: '승부차기'), a shootout's kicks under the bug (opts.kicks [home, away], each a list of 1 scored, 0 missed, null to come), the bug top right ('생중계', or with replay: true the '다시 보기' tag with its rewind mark) and opts.banner: { title ('골!'), sub ('#9 · 67분'), color } in a box at the bottom left. Korean labels; the digits are typeset, as a broadcast's are. opts.colors [home, away] (navy, yellow), seed. */
+  /* telestrate3d(ctx, map, opts) — the analyst's pen over a replay, laid flat on the grass so it lies in the pitch's perspective and the players stand on it: a run as a broad line along `path` ([[x, z], ...] m) drawn on up to k (0..1 of its length, so it can be drawn while the replay is frozen) with an arrowhead at its tip, dashed: true for the man who should have gone with him; and rings round a player's feet (rings: [{ at: [x, z], r (0.85 m), k (0..1 of the way round) }]). Paper white under an ink edge with the colour inside, so it reads on the stripes from any height. Draw it after the pitch and before the players. opts: path, k, color (C.navy), dashed, w (line width, m: 0.2), rings, seed. */
+  IB.telestrate3d = (ctx, map, o = {}) => {
+    const seed = o.seed || 3950, col = o.color || C.navy, wm = o.w || 0.2, k = o.k == null ? 1 : clamp(o.k, 0, 1), y = -0.01;
+    const P = (q) => [q[0], y, q[1]];
+    const band = (pts, sd, pen) => runs(map, pts.map(P)).forEach((r, i) => { if (!onStage(r)) return; const w = clamp(wm * pxm(map, P(pts[0])), 2, 26); IB.ink(ctx, r, { w: w + 2.5 * pen, color: C.ink, taper: false, wob: 0.3, seed: sd + i, grain: 0 }); IB.ink(ctx, r, { w: Math.max(1, w - 1.5), color: col, taper: false, wob: 0.3, seed: sd + 50 + i, grain: 0 }); });
+    const path = o.path || [];
+    if (path.length > 1 && k > 0) {
+      // the line up to k of its length, in pieces of at most 0.5 m so it follows the ground's perspective
+      const L = []; let tot = 0;
+      for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); L.push(d); tot += d; }
+      const want = tot * k, pts = [path[0]];
+      let s = 0;
+      for (let i = 1; i < path.length && s < want; i++) {
+        const a = path[i - 1], b = path[i], d = L[i - 1], n = Math.max(1, Math.ceil(d / 0.5));
+        for (let j = 1; j <= n; j++) { const u = j / n; if (s + d * u > want) { const v = (want - s) / d; pts.push([a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]); s = want; break; } pts.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
+        if (s < want) s += d;
+      }
+      const tip = pts[pts.length - 1], prev = pts.length > 1 ? pts[pts.length - 2] : path[0], dl = Math.hypot(tip[0] - prev[0], tip[1] - prev[1]) || 1, dir = [(tip[0] - prev[0]) / dl, (tip[1] - prev[1]) / dl], nm = [-dir[1], dir[0]], hl = 0.75, hw = 0.5;
+      const body = pts.slice(0, -1).concat([[tip[0] - dir[0] * hl * 0.8, tip[1] - dir[1] * hl * 0.8]]);
+      if (o.dashed) {
+        // dashes 0.6 m on, 0.4 m off along the drawn line
+        let acc = 0, cur = [body[0]];
+        for (let i = 1; i < body.length; i++) { const d = Math.hypot(body[i][0] - body[i - 1][0], body[i][1] - body[i - 1][1]); acc += d; if (acc % 1 < 0.6) cur.push(body[i]); else { if (cur.length > 1) band(cur, seed + i, 1); cur = []; } }
+        if (cur.length > 1) band(cur, seed + 999, 1);
+      } else if (body.length > 1) band(body, seed, 1);
+      if (tot * k > hl) {
+        const head = poly(map, [[tip[0], y, tip[1]], [tip[0] - dir[0] * hl + nm[0] * hw, y, tip[1] - dir[1] * hl + nm[1] * hw], [tip[0] - dir[0] * hl - nm[0] * hw, y, tip[1] - dir[1] * hl - nm[1] * hw]]);
+        if (head.length > 2) IB.ink(ctx, head, { closed: true, smooth: false, fill: col, w: 2.5, seed: seed + 7 });
+      }
+    }
+    (o.rings || []).forEach((rg, i) => {
+      const r = rg.r || 0.85, kk = rg.k == null ? 1 : clamp(rg.k, 0, 1), n = Math.max(2, Math.ceil(28 * kk));
+      if (kk <= 0) return;
+      band(Array.from({ length: n + 1 }, (_, j) => { const a = -Math.PI / 2 + (j / n) * kk * Math.PI * 2; return [rg.at[0] + r * Math.cos(a), rg.at[1] + r * Math.sin(a)]; }), seed + 300 + i * 20, 1);
+    });
+  };
+
+  /* matchGfx(ctx, opts) — the graphics of a live football match, in screen px, drawn last over every shot (after IB.film, which leaves the transform as it found it; a part sample draws it into a cell): the score bug top left (홈 and 원정 each with its colour chip and score, opts.score [home, away]; hot: 'home' | 'away' lights that score for a goal), the match clock beside it (opts.clock in seconds of play, shown mm:ss: give it the scene's time on ones so it ticks with the frames; opts.half '전반' | '후반'; opts.added the minutes of stoppage time, in a box after the clock once the fourth official's board is up: '+4'; or, with no clock, opts.tag in that box: '승부차기'), a shootout's kicks under the bug (opts.kicks [home, away], each a list of 1 scored, 0 missed, null to come), the bug top right ('생중계', or with replay: true the '다시 보기' tag with its rewind mark) and opts.banner: { title ('골!'), sub ('#9 · 67분'), color } in a box at the bottom left. Korean labels; the digits are typeset, as a broadcast's are. opts.colors [home, away] (navy, yellow), seed. */
   IB.matchGfx = (ctx, o = {}) => {
     const seed = o.seed || 3900, X = 56, Y = 56, H = 56, cols = o.colors || [C.navy, C.yellow], sc = o.score || [0, 0];
     const box = (x, y, w, h, fill, sd, lw = 2.4) => IB.ink(ctx, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], { closed: true, smooth: false, fill, w: lw, seed: seed + sd });
@@ -314,6 +408,7 @@
       box(X + 420, Y, 190, H, C.charcoal, 6);
       text(o.half || '후반', X + 438, Y + H / 2 + 1, 22, '#bdbdbd', 'left', 500);
       text(`${mm}:${ss}`, X + 592, Y + H / 2 + 1, 30, C.paper, 'right', 700);
+      if (o.added) { box(X + 610, Y, 78, H, C.ink, 15); text(`+${o.added}`, X + 649, Y + H / 2 + 1, 28, C.yellow, 'center', 800); }   // the stoppage time the board showed
     } else if (o.tag) {
       box(X + 420, Y, 190, H, C.charcoal, 6);
       text(o.tag, X + 515, Y + H / 2 + 1, 26, C.paper, 'center', 700);

@@ -51,5 +51,15 @@ near('ballPath rolls to a stop', IB.ballPath(roll, 10).p[0], 8);
 near('rollAxis +x', IB.rollAxis([1, 0, 0]), [0, 0, 1]);
 near('rollAxis +z', IB.rollAxis([0, 1]), [-1, 0, 0]);
 
+// aimCurl3d + curl3d: 20 m along x and 10 m across in 2 s, level, the spin pushing 4 m/s² toward -z: vx 10, vy -g T / 2 = -9.81, vz = 10 / 2 + 4 x 2 / 2 = 9
+const swerve = IB.aimCurl3d([0, 0, 0], [20, 0, 10], 2, [0, 0, -4]);
+near('aimCurl3d', swerve, [10, -9.81, 9]);
+// at 1 s: z = 9 - 4 / 2 = 7 (2 m off the 5 m of the straight chord), y = -9.81 + 9.81 / 2 = -4.905, its sideways speed down to 9 - 4 = 5
+near('curl3d halfway', IB.curl3d({ p: [0, 0, 0], v: swerve, a: [0, 0, -4] }, 1).p, [10, -4.905, 7]);
+near('curl3d speed halfway', IB.curl3d({ p: [0, 0, 0], v: swerve, a: [0, 0, -4] }, 1).v, [10, 0, 5]);
+near('curl3d arrives', IB.curl3d({ p: [0, 0, 0], v: swerve, a: [0, 0, -4] }, 2).p, [20, 0, 10]);
+// with no spin it is aim3d's flight
+near('aimCurl3d without spin is aim3d', IB.aimCurl3d([0, -0.11, 0], [20, -0.11, 6], 2), IB.aim3d([0, -0.11, 0], [20, -0.11, 6], 2));
+
 if (failed) { console.log(`${failed} failed`); process.exit(1); }
 console.log('ok');

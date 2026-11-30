@@ -33,8 +33,8 @@ const CELLS = [
   ['IB.chaseBlock3d: pinned on the glass', V({ centre: [-11.6, -0.2], yaw: -0.15, s: 0.68, eye: 1.9 }), (t) => { const k = (t % 3) - 0.6; return { end: -1, shake: k - PINT, ball: play(k), many: [{ p: IB.layup3d(k, { tall: 1.93, at: [-10.7, -0.65], heading: PI }), look: AWAY(1, 5, 1.93) }, { p: IB.chaseBlock3d(k - TB, { tall: 2.06, heading: PI, pin: PIN, hand: 0 }), look: HOME(2, 32, 2.06) }] }; }],
   ['IB.rebound3d: catch at the top, chin it', V({ centre: [0, 0], yaw: -0.6 }), (t) => { const k = (t % 2) - 0.6, c = [0.3, -2.55, 0.05], r = IB.rebound3d(k, { tall: 2.0, jump: 0.35, catchAt: c }); const from = [2.4, -1.9, 1.1], dt = k - r.apex + 0.6; return { ball: r.ball || dt < 0 ? null : IB.ballFlight3d({ p: from, v: IB.ballAim3d(from, c, 0.6) }, dt).p, many: [{ p: r, look: HOME(5, 11, 2.0) }] }; }],
   ['IB.hoopsRef, IB.toss3d, IB.jumpBall3d', V({ centre: [0, 0.1], yaw: 0.1, s: 0.78, eye: 1.6 }), (t) => {
-    const k = (t % 3) - 1.1, toss = IB.toss3d(k, { over: [0, 0], heading: -PI / 2, peak: 3.75 }), top = -toss.vy / 9.81, tip = top + Math.sqrt(0.9 / 9.81), TIPB = [0, -3.3, 0];
-    const hc = IB.jumpBall3d(k - tip + 0.44, { tall: 2.08, heading: 0, tip: [-0.12, -3.1, -0.1], tap: [0.6, 1] }), ac = IB.jumpBall3d(k - tip + 0.38, { tall: 2.04, heading: PI, tip: [0.14, -3.02, 0.1] });
+    const k = (t % 3) - 1.1, toss = IB.toss3d(k, { over: [0, 0], heading: -PI / 2, peak: 3.75 }), top = -toss.vy / 9.81, tip = top + Math.sqrt(1.1 / 9.81), TIPB = [0, -3.2, 0];
+    const hc = IB.jumpBall3d(k - tip + 0.43, { tall: 2.08, heading: 0, tip: [-0.12, -3.0, -0.1], tap: [0.6, 1] }), ac = IB.jumpBall3d(k - tip + 0.36, { tall: 2.04, heading: PI, tip: [0.14, -2.92, 0.1] });
     const ball = k < 0 ? null : k < tip + 0.04 ? IB.ballFlight3d({ p: toss.releaseAt, v: [0, toss.vy, 0] }, k).p : IB.ballFlight3d({ p: TIPB, v: [2.6, -0.5, 3.4] }, k - tip - 0.04).p;
     return { ball, many: [{ p: toss, look: IB.hoopsRef({ seed: 1500, ground: FLOOR }) }, { p: hc, look: HOME(2, 22, 2.08) }, { p: ac, look: AWAY(5, 50, 2.04) }] };
   }],

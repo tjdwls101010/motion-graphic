@@ -348,25 +348,25 @@
   IB.jumpBall3d = (t, o = {}) => {
     const h = o.tall || 2.05, i = o.hand == null ? 1 : o.hand, j = 1 - i, hd = o.heading || 0, { F } = frame(hd), up = [0, -1, 0], tall = { tall: h }, base = IB.stand3d(h), hip0 = base.hip;
     const limbs = (a, b) => { const f = []; f[i] = a; f[j] = b; return f; };
-    const top = { ...base, heading: hd, hip: hip0 + 0.85, lean: -0.05, side: side(i) * -0.08, hands: limbs([0.13 * h, 0.235 * h, 0.02 * h], [0.02 * h, 0.12 * h, 0.12 * h]), hand: ['open', 'open'], head: [0, -0.45], face: { eye: 'wide', mouth: 'flat', brow: 1, look: [0, 1] } };
+    const top = { ...base, heading: hd, hip: hip0 + 0.85, lean: -0.05, side: side(i) * -0.08, hands: limbs([0.19 * h, 0.2 * h, 0.02 * h], [0.02 * h, 0.12 * h, 0.12 * h]), hand: ['open', 'open'], head: [0, -0.45], face: { eye: 'wide', mouth: 'flat', brow: 1, look: [0, 1] } };
     const W0 = IB.joints3d(top, tall).wrists[i], tip = o.tip || W0, off = sub(tip, W0), at = [top.at[0] + off[0], top.at[1] + off[2]], hipTop = top.hip - off[1], J0 = Math.max(0.2, hipTop - hip0);
     const v0 = Math.sqrt(2 * GR * J0), apex = v0 / GR, TA = 2 * apex, flick = o.flick == null ? 0.12 : o.flick;
     const tap = o.tap ? (() => { const l = Math.hypot(o.tap[0], o.tap[1]) || 1; return [o.tap[0] / l, -0.3, o.tap[1] / l]; })() : [F[0], -0.3, F[2]];
     const p = { ...top, at }, ret = (phase) => ({ ...p, phase, apex, land: TA, jump: J0, at });
     if (t < -0.35) {
-      Object.assign(p, { hip: hip0 - 0.06 * h, lean: 0.18, side: 0, feet: [[0.06 * h, 0, 0.08 * h, 0, 0.2], [-0.05 * h, 0, 0.08 * h, 0, 0.2]], hands: [[0.06 * h, -0.2 * h, 0.08 * h], [0.06 * h, -0.2 * h, 0.08 * h]], head: [0, -0.45], face: { eye: 'dot', mouth: 'flat', brow: 0.9, look: [0, 1] } });
+      Object.assign(p, { hip: hip0 - 0.06 * h, lean: 0.1, side: 0, feet: [[0.05 * h, 0, 0.07 * h, 0, 0.15], [-0.05 * h, 0, 0.07 * h, 0, 0.15]], hands: [[0.12 * h, -0.27 * h, 0.07 * h], [0.12 * h, -0.27 * h, 0.07 * h]], elbows: [[-0.3, -0.3, 1], [-0.3, -0.3, 1]], head: [0, -0.45], face: { eye: 'dot', mouth: 'flat', brow: 0.9, look: [0, 1] } });   // hands on the knees
       return ret('set');
     }
     if (t < 0) {
       const k = smooth((t + 0.35) / 0.35);
-      Object.assign(p, { hip: hip0 - (0.06 + 0.06 * k) * h, lean: 0.18 + 0.16 * k, side: 0, feet: [[0.06 * h, 0, 0.08 * h, 0, 0.2], [-0.05 * h, 0, 0.08 * h, 0, 0.2]], hands: [[lerp(0.06, -0.1, k) * h, -0.2 * h, 0.08 * h], [lerp(0.06, -0.1, k) * h, -0.2 * h, 0.08 * h]], head: [0, -0.45], face: { eye: 'wide', mouth: 'flat', brow: 1, look: [0, 1] } });
+      Object.assign(p, { hip: hip0 - (0.06 + 0.06 * k) * h, lean: 0.1 + 0.2 * k, side: 0, feet: [[0.06 * h, 0, 0.08 * h, 0, 0.2], [-0.05 * h, 0, 0.08 * h, 0, 0.2]], hands: [[lerp(0.12, -0.1, k) * h, lerp(-0.27, -0.2, k) * h, lerp(0.07, 0.08, k) * h], [lerp(0.12, -0.1, k) * h, lerp(-0.27, -0.2, k) * h, lerp(0.07, 0.08, k) * h]], elbows: [[-0.3, -0.3, 1], [-0.3, -0.3, 1]], head: [0, -0.45], face: { eye: 'wide', mouth: 'flat', brow: 1, look: [0, 1] } });
       return ret('dip');
     }
     const y = t < TA ? hip0 + v0 * t - (GR * t * t) / 2 : hip0;
     if (t < apex) {
       const k = smooth(t / apex);
-      Object.assign(p, { hip: y, lean: lerp(0.34, top.lean, k), side: top.side * k, feet: [[0.02 * h, Math.max(0, y - hip0 - 0.02), 0.06 * h, 0.7, 0.1], [-0.02 * h, Math.max(0, y - hip0 - 0.05), 0.06 * h, 0.8, 0.1]] });
-      p.hands = limbs([lerp(-0.1, 0.13, k) * h, lerp(-0.2, 0.235, Math.pow(k, 0.7)) * h, lerp(0.08, 0.02, k) * h], [lerp(-0.1, 0.02, k) * h, lerp(-0.2, 0.12, k) * h, lerp(0.08, 0.12, k) * h]);
+      Object.assign(p, { hip: y, lean: lerp(0.3, top.lean, k), side: top.side * k, feet: [[0.02 * h, Math.max(0, y - hip0 - 0.02), 0.06 * h, 0.7, 0.1], [-0.02 * h, Math.max(0, y - hip0 - 0.05), 0.06 * h, 0.8, 0.1]] });
+      p.hands = limbs([lerp(-0.1, 0.19, k) * h, lerp(-0.2, 0.2, Math.pow(k, 0.7)) * h, lerp(0.08, 0.02, k) * h], [lerp(-0.1, 0.02, k) * h, lerp(-0.2, 0.12, k) * h, lerp(0.08, 0.12, k) * h]);
       return ret('rise');
     }
     if (t < apex + 0.08) {

@@ -108,9 +108,7 @@ const SHOTS = [
 const crowdAt = (tau, f) => (tau < TG + 0.05 ? [0, 0] : tau < TG + 1.9 ? ['rise', (tau - TG - 0.05) / 1.5] : tau < TG + 3.4 ? [1 + (Math.floor(f / 2) % 2), 0] : ['up', 1]);
 const play = (ctx, m, tau, f, o = {}) => {
   const [cheer, k] = crowdAt(tau, f);
-  IB.stands3d(ctx, m, { from: [-60, 40.5], to: [60, 40.5], rows: 14, cheer, k, seed: 4010 });
-  IB.stands3d(ctx, m, { from: [58.5, -44], to: [58.5, 44], rows: 14, cheer, k, seed: 4040 });
-  IB.stands3d(ctx, m, { from: [-60, -40.5], to: [60, -40.5], rows: 14, cheer, k, seed: 4070 });
+  IB.bowl3d(ctx, m, { cheer, k, seed: 4010 });
   IB.pitch3d(ctx, m);
   IB.hoardings3d(ctx, m, { from: [-58, 38], to: [58, 38] });
   IB.hoardings3d(ctx, m, { from: [56.5, -38], to: [56.5, 38] });

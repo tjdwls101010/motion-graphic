@@ -148,9 +148,7 @@ const SHOTS = [
 
 // the stands, hoardings and flag round the ground, the pitch, then everything that sorts by depth
 const ground = (ctx, m, tau, cheer, k) => {
-  IB.stands3d(ctx, m, { from: [-60, 40.5], to: [60, 40.5], rows: 14, cheer, k, seed: 3810 });
-  IB.stands3d(ctx, m, { from: [-60, -40.5], to: [60, -40.5], rows: 14, cheer, k, seed: 3870 });
-  IB.stands3d(ctx, m, { from: [58.5, -44], to: [58.5, 44], rows: 14, cheer, k, seed: 3850 });
+  IB.bowl3d(ctx, m, { cheer, k, seed: 3810 });
   IB.pitch3d(ctx, m);
   IB.hoardings3d(ctx, m, { from: [-58, 38], to: [58, 38] });
   IB.hoardings3d(ctx, m, { from: [56.5, -38], to: [56.5, 38] });

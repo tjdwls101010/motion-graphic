@@ -16,9 +16,9 @@
 const C = IB.C, BULGE = [0, 0, 1, 1.2, 0.8, 0.4, 0.15, 0];
 const LOB = { p: [-8, -0.11, -4], v: IB.aim3d([-8, -0.11, -4], [14, -0.11, 2], 1.4) };
 const CELLS = [
-  ['IB.lens3d, pitch3d, stands3d, ballPath', [0, 0, 1920, 1080], (ctx, k) => {
+  ['IB.lens3d, pitch3d, bowl3d, ballPath', [0, 0, 1920, 1080], (ctx, k) => {
     const m = IB.lens3d({ from: [-6, -24, -80], to: [6, 0, 2], F: 4200 });
-    IB.stands3d(ctx, m, { from: [-70, 38], to: [70, 38], rows: 14, seed: 3810 });
+    IB.bowl3d(ctx, m, { seed: 3810 });
     IB.pitch3d(ctx, m);
     IB.hoardings3d(ctx, m, { from: [-70, 36.5], to: [70, 36.5] });
     const b = IB.ballPath(LOB, (k % 24) / 12);
@@ -32,7 +32,7 @@ const CELLS = [
   }],
   ['IB.goalParts3d + ball: the bulge', [0, 0, 1920, 1080], (ctx, k) => {
     const m = IB.lens3d({ from: [56.2, -1.5, -3.8], to: [52.4, -1.2, -1.0], F: 1000 }), at = [53.62, -1.62, -2.55], bk = BULGE[Math.min(7, k % 24)], ball = [at[0] + bk * 0.25, at[1], at[2]];
-    IB.stands3d(ctx, m, { from: [-70, -40.5], to: [70, -40.5], rows: 10, seed: 3820 });
+    IB.stands3d(ctx, m, { from: [-58.5, -40], to: [58.5, -40], rows: 10, seed: 3820 });
     IB.pitch3d(ctx, m);
     const items = IB.goalParts3d(ctx, m, { x: 52.5, bulge: { at, k: bk }, about: ball });
     items.push({ z: m(ball)[2], draw: () => IB.ball3d(ctx, m, ball, { spin: k * 0.4 }) });
@@ -45,9 +45,9 @@ const CELLS = [
     IB.ballShadow3d(ctx, m, p);
     IB.ball3d(ctx, m, p, { spin: d / 0.11, axis: IB.rollAxis([1, 0]), shadow: false });
   }],
-  ['IB.stands3d: cheer 1 | 2, rise, stand', [0, 0, 1920, 1080], (ctx, k) => {
+  ['IB.stands3d: cheer, rise, stand; its rake', [0, 0, 1920, 1080], (ctx, k) => {
     const m = IB.lens3d({ from: [0, -2, 20], to: [0, -4, 42], F: 1700 }), c = k % 48;
-    IB.stands3d(ctx, m, { from: [-70, 38], to: [70, 38], rows: 12, seed: 3830, cheer: c < 16 ? 1 + (Math.floor(c / 2) % 2) : c < 32 ? 'rise' : 'stand', k: (c - 16) / 12 });
+    IB.stands3d(ctx, m, { from: [-30, 40], to: [8, 40], rows: 12, seed: 3830, cheer: c < 16 ? 1 + (Math.floor(c / 2) % 2) : c < 32 ? 'rise' : 'stand', k: (c - 16) / 12 });
     IB.hoardings3d(ctx, m, { from: [-70, 36.5], to: [70, 36.5] });
   }],
   ['IB.matchGfx: live | 다시 보기, banner', [0, 0, 1920, 1080], (ctx, k, f) => {

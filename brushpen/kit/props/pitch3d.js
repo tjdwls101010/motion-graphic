@@ -236,42 +236,60 @@
     list.sort((p, q) => q.z - p.z).forEach(({ pts, i }) => { const sh = poly(map, pts); if (sh.length > 2 && onStage(sh, 0)) IB.ink(ctx, sh, { closed: true, smooth: false, fill: i % 2 ? '#e4e4e4' : C.paper, w: lwAt(map, pts[0], 0.75), seed: seed + i }); });
   };
 
-  /* stands3d(ctx, map, opts) — a stand of fans in perspective behind the hoarding on the line `from`-`to` ([x, z] on the grass): `rows` tiers (12) rising 0.42 m and stepping back 0.85 m each from a first row 1.2 m up and `back` m (3) behind the line, a fan every `gap` m (0.62). Faint, as IB.stands' faint crowd is: grey lines and pale fills, so a player's ink reads over them; `share` of the fans (0.14) wear a team colour from `colors`, paled halfway to the stage grey. cheer: 0 seated, 1 | 2 the two drawings of a cheer (alternate them on twos: half the crowd has its arms up in each), 'up' everyone on their feet, two in three with arms up (a goal), 'stand' everyone on their feet and still (a penalty about to be taken), 'rise' with `k` 0..1 the crowd getting up row by row from the front. Far fans are drawn cheaply (a head and shoulders as plain shapes) once a head is under 4 px. opts: from, to, rows, gap, back, cheer, k, colors, share, seed. */
+  /* stands3d(ctx, map, opts) — a stand of fans in perspective behind the hoarding on the line `from`-`to` ([x, z] on the grass): `rows` tiers (12) rising 0.42 m and stepping back 0.85 m each from a first row 1.2 m up and `back` m (3) behind the line. Quiet, so a player's ink is always the strongest thing in the frame: a seat every `gap` m (0.75) with a third of them empty and the rest set irregularly, every fan a paper-white head and shoulders in light grey outline, `share` of them (0.06) in a team colour from `colors` paled toward the stage grey; once a head is under 3.2 px a row is no longer fans but one scalloped line along their heads, so the far tiers thin out to grey bumps. The structure is drawn too: the parapet along the front, the top of the back tier and, where a stand stops, the rake from front to back. mitre: [start, end] runs the tiers on past either end by their own setback, so two stands at a corner meet on the diagonal as one bowl (IB.bowl3d does this for all four sides).
+     cheer: 0 seated, 1 | 2 the two drawings of a cheer (alternate them on twos: half the crowd has its arms up in each), 'up' everyone on their feet, two in three with arms up (a goal), 'stand' everyone on their feet and still (a penalty about to be taken), 'rise' with `k` 0..1 the crowd getting up row by row from the front. opts: from, to, rows, gap, back, mitre, cheer, k, colors, share, seed. */
   IB.stands3d = (ctx, map, o = {}) => {
-    const A = o.from || [-60, 40], B = o.to || [60, 40], rows = o.rows || 12, gap = o.gap || 0.62, back = o.back == null ? 3 : o.back, seed = o.seed || 3800, cols = o.colors || [C.navy, C.yellow], share = o.share == null ? 0.14 : o.share, ch = o.cheer || 0;
-    const n = awayFrom(A, B), L = Math.hypot(B[0] - A[0], B[1] - A[1]), along = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], greys = ['#ececec', '#e4e4e4', '#efefef', '#e8e8e8'];
+    const A = o.from || [-60, 40], B = o.to || [60, 40], rows = o.rows || 12, gap = o.gap || 0.75, back = o.back == null ? 3 : o.back, seed = o.seed || 3800, cols = o.colors || [C.navy, C.yellow], share = o.share == null ? 0.06 : o.share, ch = o.cheer || 0, mt = o.mitre || [false, false];
+    const n = awayFrom(A, B), L = Math.hypot(B[0] - A[0], B[1] - A[1]), along = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], LINE = '#c6c6c6', RAIL = '#dcdcdc';
+    const P = (u, off, y) => [A[0] + along[0] * u + n[0] * off, y, A[1] + along[1] * u + n[1] * off];
+    const span = (off) => [mt[0] ? -off : 0, mt[1] ? L + off : L];
+    // the structure: parapet top along the front, the top of the back tier, the rakes where the stand ends
+    const top = -(1.2 + rows * 0.42 + 0.5), offF = back - 0.45, offB = back + rows * 0.85, sF = span(offF), sB = span(offB);
+    stroke(ctx, map, [P(sF[0], offF, -1.0), P(sF[1], offF, -1.0)], { w: lwAt(map, P(L / 2, offF, -1), 0.55), color: LINE, seed: seed + 1, smooth: false });
+    stroke(ctx, map, [P(sB[0], offB, top), P(sB[1], offB, top)], { w: lwAt(map, P(L / 2, offB, top), 0.5), color: LINE, seed: seed + 2, smooth: false });
+    [0, 1].forEach((e) => { if (!mt[e]) stroke(ctx, map, [P(e ? L : 0, offF, 0), P(e ? L : 0, offF, -1.0), P(e ? L : 0, offB, top)], { w: lwAt(map, P(e ? L : 0, offF, -1), 0.55), color: LINE, seed: seed + 3 + e, smooth: false }); });
     for (let row = rows - 1; row >= 0; row--) {
-      const y0 = -(1.2 + row * 0.42), off = back + row * 0.85, r = MG.rng(seed + row * 37);
-      const base = (u) => [A[0] + along[0] * u + n[0] * off, A[1] + along[1] * u + n[1] * off];
-      const b0 = base(0), b1 = base(L);
-      stroke(ctx, map, [[b0[0] - n[0] * 0.4, y0 + 0.02, b0[1] - n[1] * 0.4], [b1[0] - n[0] * 0.4, y0 + 0.02, b1[1] - n[1] * 0.4]], { w: lwAt(map, [b0[0], y0, b0[1]], 0.5), color: FAINT, seed: seed + 5 + row, smooth: false });
-      for (let u = (row % 2) * gap * 0.5; u < L; u += gap * (0.85 + 0.3 * r())) {
-        const pick = r(), team = pick < share && cols.length, fill = team ? pale(cols[Math.floor(r() * cols.length)], 0.45) : greys[Math.floor(r() * greys.length)], odd = r() < 0.5, jit = r() - 0.5, skin = C.skin[Math.floor(r() * 5)];
+      const y0 = -(1.2 + row * 0.42), off = back + row * 0.85, r = MG.rng(seed + row * 37), [u0, u1] = span(off);
+      stroke(ctx, map, [P(u0, off - 0.4, y0 + 0.02), P(u1, off - 0.4, y0 + 0.02)], { w: lwAt(map, P(L / 2, off, y0), 0.4), color: RAIL, seed: seed + 5 + row, smooth: false, grain: 0 });
+      let scallop = [], lastU = -1e9;
+      const flush = () => {
+        if (scallop.length > 1) { ctx.save(); ctx.lineWidth = Math.max(0.6, Math.min(1.4, lwAt(map, P(L / 2, off, y0), 0.3))); ctx.strokeStyle = LINE; ctx.lineJoin = 'round'; ctx.beginPath(); scallop.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore(); }
+        scallop = [];
+      };
+      for (let u = u0 + (row % 2) * gap * 0.5; u < u1; u += gap * (0.8 + 0.4 * r())) {
+        const empty = r() < 0.33, pick = r(), team = pick < share && cols.length, tc = team ? pale(cols[Math.floor(r() * cols.length)], 0.35) : C.paper, odd = r() < 0.5, jit = r() - 0.5, sink = r() * 0.08;
+        if (empty) continue;
         const standing = ch === 'up' || ch === 'stand' || (ch === 'rise' && (o.k || 0) * (rows + 3) > row + 3 * r());
         const up = (standing && ch !== 'stand' && (ch !== 'up' || jit < 0.15)) || (ch === 1 && odd) || (ch === 2 && !odd);   // on their feet, two in three throw their arms up
-        const [bx, bz] = base(u + jit * 0.1), lift = standing ? 0.42 : 0;
-        const shY = y0 - 0.55 - lift, head = [bx, shY - 0.2, bz], hq = map(head);
-        if (hq[2] < lim(map) || hq[0] < -150 || hq[0] > 2070 || hq[1] < -150 || hq[1] > 1300) continue;
-        const k = pxm(map, head), hr = 0.115 * k;
-        if (hr < 0.6) continue;
-        const sl = [bx - along[0] * 0.21, shY, bz - along[1] * 0.21], sr = [bx + along[0] * 0.21, shY, bz + along[1] * 0.21];
-        const body = [add(sl, [0, 0.42, 0]), sl, sr, add(sr, [0, 0.42, 0])].map(map);
-        const w = Math.max(0.6, Math.min(2.2, hr * 0.22));
-        const arms = up ? [[sl, add(sl, [-along[0] * 0.12, -0.55, -along[1] * 0.12])], [sr, add(sr, [along[0] * 0.12, -0.55, along[1] * 0.12])]].map(([a, c]) => [map(a), map(c)]) : [];
-        if (hr < 4) {
-          ctx.save(); ctx.lineWidth = w; ctx.strokeStyle = FAINT; ctx.fillStyle = fill; ctx.lineJoin = 'round';
-          ctx.beginPath(); body.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.fill(); ctx.stroke();
-          arms.forEach(([a, c]) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); });
-          ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(hq[0], hq[1], hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.restore();
-        } else {
-          const sd = seed + row * 1000 + Math.round(u * 10);
-          arms.forEach(([a, c], i) => IB.ink(ctx, [a, c], { w: w * 1.4, color: FAINT, seed: sd + i, smooth: false }));
-          IB.ink(ctx, [body[0], body[1], [(body[1][0] + body[2][0]) / 2, (body[1][1] + body[2][1]) / 2 - hr * 0.25], body[2], body[3]], { closed: true, smooth: true, fill, w, color: FAINT, seed: sd + 3, grain: 0 });   // rounded over the shoulders
-          IB.oval(ctx, hq[0], hq[1], hr, hr, { fill: skin, w, color: FAINT, n: 10, seed: sd + 4, grain: 0 });
+        const uu = u + jit * 0.18, lift = standing ? 0.42 : 0, shY = y0 - 0.55 - lift + sink, head = P(uu, off + jit * 0.1, shY - 0.2), hq = map(head);
+        if (hq[2] < lim(map) || hq[0] < -150 || hq[0] > 2070 || hq[1] < -150 || hq[1] > 1300) { flush(); continue; }
+        const hr = 0.11 * pxm(map, head);
+        if (hr < 0.5) continue;
+        if (hr < 3.2) {
+          // far: one scalloped line over the heads of the row, broken where seats are empty
+          if (uu - lastU > gap * 1.6) flush();
+          scallop.push(map(P(uu - 0.2, off, shY)));
+          for (let a = 1; a < 6; a++) scallop.push([hq[0] - Math.cos((a / 6) * Math.PI) * hr, hq[1] - Math.sin((a / 6) * Math.PI) * hr]);
+          scallop.push(map(P(uu + 0.2, off, shY)));
+          lastU = uu;
+          continue;
         }
+        const sl = P(uu - 0.2, off, shY), sr = P(uu + 0.2, off, shY), w = Math.max(0.6, Math.min(1.8, hr * 0.14)), sd = seed + row * 1000 + Math.round(u * 10);
+        const body = [add(sl, [0, 0.4, 0]), sl, sr, add(sr, [0, 0.4, 0])].map(map);
+        if (up) [[sl, -1], [sr, 1]].forEach(([s0, sg], i) => { const a = map(s0), c = map(add(s0, [along[0] * 0.12 * sg, -0.52, along[1] * 0.12 * sg])); IB.ink(ctx, [a, c], { w, color: LINE, seed: sd + i, smooth: false, grain: 0 }); });
+        IB.ink(ctx, [body[0], body[1], [(body[1][0] + body[2][0]) / 2, (body[1][1] + body[2][1]) / 2 - hr * 0.25], body[2], body[3]], { closed: true, smooth: true, fill: tc, w, color: LINE, seed: sd + 3, grain: 0 });   // rounded over the shoulders
+        IB.oval(ctx, hq[0], hq[1], hr, hr, { fill: C.paper, w, color: LINE, n: 10, seed: sd + 4, grain: 0 });
       }
+      flush();
     }
+  };
+
+  /* bowl3d(ctx, map, opts) — the four stands round the pitch as one bowl: IB.stands3d along both touchlines and behind both goals, their fronts `gap` m (6) past the lines, mitred at the corners, the stands farthest from the lens drawn first. opts: gap, rows (14), cheer, k, colors, share, seed. */
+  IB.bowl3d = (ctx, map, o = {}) => {
+    const g6 = o.gap == null ? 6 : o.gap, X = PL + g6, Z = PW + g6, seed = o.seed || 3800, base = { rows: o.rows || 14, cheer: o.cheer, k: o.k, colors: o.colors, share: o.share };
+    const sides = [[[-X, Z], [X, Z]], [[X, -Z], [-X, -Z]], [[X, Z], [X, -Z]], [[-X, -Z], [-X, Z]]];
+    sides.map((ln, i) => ({ ln, i, z: map([(ln[0][0] + ln[1][0]) / 2, -4, (ln[0][1] + ln[1][1]) / 2])[2] })).sort((a, c) => c.z - a.z)
+      .forEach(({ ln, i }) => IB.stands3d(ctx, map, { ...base, from: ln[0], to: ln[1], mitre: [true, true], seed: seed + i * 37 }));
   };
 
   /* ---------- the broadcast ---------- */

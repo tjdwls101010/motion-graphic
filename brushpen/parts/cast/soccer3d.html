@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / soccer3d</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/figure3d.js"></script>
+<script src="../../kit/cast/athletes.js"></script>
+<script src="../../kit/cast/soccer3d.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 3D 선수의 축구 동작. 각 동작은 k(0..1, 그림마다 하나)의 함수이고 몇 개의 열쇠 포즈를 IB.mix3d로 잇는다. 슛 IB.kick3d(달려 들어와 디딤발, 다리를 뒤로, 맞는 장, 팔로스루, 착지; 공의 자리로 몸을 놓는다), 인사이드 패스(style side, power 0.5), 헤딩 IB.header3d와 점프 높이를 더하는 IB.lift3d, 골키퍼의 준비 IB.keeperSet3d와 다이빙 IB.dive3d, 오버헤드킥 IB.bicycle3d, 세리머니 IB.celebrate3d(날개, 주먹), 미끄러지기 IB.slide3d(무릎, 태클), 놓친 선수의 머리 감싸기 IB.despair3d(서서, 주저앉아), 경로를 따라 조깅에서 전력 질주로 달리는 IB.run3d(밟은 발이 미끄러지지 않게 위상을 거리에서 센다).
+   Motion notes: a 4 s loop on twos. Each move plays over 16 drawings (1.33 s) and holds its end for the rest: k = drawing / 16. Jumps ride a gravity parabola through IB.lift3d (a header 0.55 m up over 0.67 s, a keeper's dive 0.5 m, the overhead kick 0.75 m), so the top lands on the drawing of the contact. */
+const C = IB.C, PI = Math.PI, GRASS = '#cfe8cf';
+const look = (side, i, num, more = {}) => IB.athlete('soccer', side, i, { tall: 1.8, num, seed: 20 + num * 7, ground: GRASS, ...more });
+const hop = (k, k0, k1, top) => (k > k0 && k < k1 ? top * 4 * ((k - k0) / (k1 - k0)) * (1 - (k - k0) / (k1 - k0)) : 0);   // a parabola from k0 to k1 peaking at `top` m
+const CELLS = [
+  ['IB.kick3d: the shot', { off: [-2.5, -0.8, -4.2], y: -0.8, F: 1500 }, (k) => {
+    const p = IB.kick3d(k, { ball: [0, 0] }), ball = k < 0.5 ? p.ball : IB.ballPath({ p: p.ball, v: [26, -4, 1] }, (k - 0.5) * 1.33).p;
+    return { p, look: look('home', 0, 9), ball };
+  }],
+  ['IB.kick3d({ style: side, power: 0.5 })', { off: [1.6, -0.7, -4.4], y: -0.8, F: 1500 }, (k) => {
+    const p = IB.kick3d(k, { ball: [0, 0], style: 'side', power: 0.5 }), ball = k < 0.5 ? p.ball : IB.ballPath({ p: p.ball, v: [14, 0, 0] }, (k - 0.5) * 1.33).p;
+    return { p, look: look('away', 1, 6), ball };
+  }],
+  ['IB.header3d + IB.lift3d', { off: [-3.2, -0.2, -3.4], y: -1.5, F: 1400 }, (k) => {
+    const p = IB.lift3d(IB.header3d(k), hop(k, 0.22, 1, 0.55));
+    const j = IB.joints3d(p, { tall: 1.8 }), hd = j.head;
+    return { p, look: look('home', 7, 4), ball: k < 0.7 ? [hd[0] + 0.15 + (0.7 - k) * 6, hd[1] - 0.05 - (0.7 - k) * 1.5, hd[2]] : [hd[0] + 0.2 + (k - 0.7) * 5, hd[1] - 0.1 + (k - 0.7) * 1.2, hd[2] - (k - 0.7) * 2] };
+  }],
+  ['IB.keeperSet3d', { off: [3.0, -0.5, -3.6], y: -0.8, F: 1500 }, (k, d) => ({ p: { ...IB.keeperSet3d({ bounce: d % 4 < 2 ? 0 : 1 }), heading: -PI / 2 }, look: look('keeper', 2, 1) })],
+  ['IB.dive3d({ dir: 1, high: 0.6 })', { off: [0.4, -0.3, -6.2], y: -0.9, F: 1500, fix: [0.2, 1.0] }, (k) => {
+    const p = IB.dive3d(k, { dir: 1, high: 0.6 }), side = 2.1 * Math.max(0, Math.min(1, (k - 0.2) / 0.6));
+    return { p: { ...IB.lift3d(p, hop(k, 0.38, 0.95, 0.5)), heading: -PI / 2, at: [0, side] }, look: look('keeper', 2, 1) };
+  }],
+  ['IB.bicycle3d + IB.lift3d', { off: [0.2, -0.1, -5.0], y: -1.7, F: 1300 }, (k) => {
+    const p = IB.lift3d(IB.bicycle3d(k), hop(k, 0.05, 0.95, 0.75));
+    const j = IB.joints3d(p, { tall: 1.8 }), a = j.ankles[1];
+    return { p, look: look('home', 0, 9), ball: k < 0.55 ? [a[0] - 0.1 + (0.55 - k) * 5, a[1] - 0.12 + (0.55 - k) * 2, a[2]] : [a[0] - 0.2 - (k - 0.55) * 14, a[1] - (k - 0.55) * 1, a[2]] };
+  }],
+  ['IB.celebrate3d: wings (running), fists', { off: [-2.6, -0.4, -4.8], y: -1, F: 1500 }, (k, d) => {
+    const ph = (d % 8) / 8, wings = d % 48 < 24;
+    return { p: wings ? { ...IB.celebrate3d(ph, { kind: 'wings' }), at: [IB.strideLen({}) * ph, 0] } : IB.celebrate3d(k, { kind: 'fists' }), look: look('home', 0, 9) };
+  }],
+  ['IB.run3d: a path, jog to sprint, turning', { off: [-1.5, -0.5, -6.5], y: -0.9, F: 1300 }, (k, d) => {
+    const PATH = [[0, 0, 0], [1, 4, 0], [2.2, 12, 4], [3, 14.5, 4.2], [4, 14.5, 4.2]], p = IB.run3d(PATH, (d % 48) / 12);
+    return { p, look: look('away', 3, 8) };
+  }],
+  ['IB.despair3d: stand, crouch', { off: [-2.2, -0.6, -4.4], y: -0.8, F: 1500 }, (k, d) => ({ p: IB.despair3d(k * 1.5, { kind: d % 48 < 24 ? 'stand' : 'crouch' }), look: look('home', 3, 7) })],
+  ['IB.slide3d: knees, tackle', { off: [-1.8, -0.6, -4.6], y: -0.6, F: 1500 }, (k, d) => {
+    const knees = d % 48 < 24, u = Math.min(1, k);
+    return { p: { ...IB.slide3d(k, { kind: knees ? 'knees' : 'tackle' }), at: [-1.2 + 2.2 * (1 - (1 - u) * (1 - u)), 0] }, look: look(knees ? 'home' : 'away', knees ? 0 : 1, knees ? 9 : 6) };
+  }],
+];
+
+MG.scene({
+  title: 'cast / soccer3d',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.kick3d, IB.header3d, IB.lift3d, IB.keeperSet3d, IB.dive3d, IB.bicycle3d, IB.celebrate3d, IB.slide3d');
+    const c = SAMPLE.grid(CELLS.length, 4), d = Math.floor(IB.frame(t) / 2), k = Math.min(1, (d % 24) / 16);
+    CELLS.forEach(([label, lens, make], n) => {
+      const cell = c[n];
+      SAMPLE.cell(ctx, cell, [960 - cell[2], 560 - cell[3], cell[2] * 2, cell[3] * 2], () => {
+        const o = make(k, d), c0 = lens.fix || o.p.at, to = [c0[0], lens.y, c0[1]], from = [to[0] + lens.off[0], to[1] + lens.off[1], to[2] + lens.off[2]];
+        const m = IB.lens3d({ from, to, F: lens.F, at: [960, 560] });   // the camera follows the player (a fixed spot for the dive, which crosses the frame)
+        IB.pitch3d(ctx, m, { stripes: false });
+        const ball = o.ball, behind = ball && m(ball)[2] > m([o.p.at[0], -1, o.p.at[1]])[2];
+        if (ball && behind) IB.ball3d(ctx, m, ball, { spin: k * 12 });
+        IB.player3d(ctx, m, o.p, o.look);
+        if (ball && !behind) IB.ball3d(ctx, m, ball, { spin: k * 12 });
+      }, label);
+    });
+  },
+});
+</script>

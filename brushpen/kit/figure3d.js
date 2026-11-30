@@ -30,7 +30,7 @@
        feet       [[f, u, s, pitch, yaw], ...] each sole relative to the ground under the pelvis (u: height of the sole; pitch + is toe down, yaw + turns the toe out), or { w: [x, y, z] } an ankle at a world point
        hands      [[f, u, s], ...] each wrist relative to its shoulder in the spine's frame (so a lean carries the arms), or { w: [x, y, z] } a wrist at a world point (a ball held, a crossbar hung from)
        knees, elbows  optional [[f, u, s], ...]: the way each joint points (defaults: knees forward and a little out, elbows back, down and out)
-       hand       ['relax' | 'fist' | 'open', ...]       face  { eye: 'dot' | 'closed' | 'wide', mouth: 'flat' | 'smile' | 'open' | 'frown', brow: -1..1 }, over look.face */
+       hand       ['relax' | 'fist' | 'open', ...]       face  { eye: 'dot' | 'closed' | 'wide', mouth: 'flat' | 'smile' | 'open' | 'shout' | 'frown', brow: -1..1 }, over look.face */
   IB.stand3d = (tall = 1.8) => ({ at: [0, 0], heading: 0, hip: P.stand * tall, lean: 0, side: 0, twist: 0, head: [0, 0], feet: [[0.01 * tall, 0, 0.045 * tall, 0, 0.1], [0.01 * tall, 0, 0.045 * tall, 0, 0.1]], hands: [[0.012 * tall, -0.282 * tall, 0.035 * tall], [0.012 * tall, -0.282 * tall, 0.035 * tall]] });
 
   // two-bone IK in 3-D: the middle joint of a limb from A toward T with bones a and b, folding toward `pole`. Returns [joint, end]; T out of reach pulls the end in along the line.
@@ -260,7 +260,7 @@
         const m = face.mouth || 'flat';
         if (facing(0.9, -0.5, 0)) {
           const ml = pr(at(0.86, -0.52, 0.3)), mm = pr(at(0.95, m === 'smile' ? -0.6 : m === 'frown' ? -0.45 : -0.52, 0)), mr = pr(at(0.86, -0.52, -0.3));
-          if (m === 'open') IB.oval(ctx, mm[0], mm[1] + hr * 0.04, hr * 0.16, hr * 0.2, { fill: C.ink, w: 0, n: 8 });
+          if (m === 'open' || m === 'shout') { const k = m === 'shout' ? 1.7 : 1; IB.oval(ctx, mm[0], mm[1] + hr * 0.04 * k, hr * 0.16 * k, hr * 0.2 * k, { fill: C.ink, w: 0, n: 8 }); }   // a shout opens it 1.7 times as wide, for a close-up
           else IB.ink(ctx, [[ml[0], ml[1]], [mm[0], mm[1]], [mr[0], mr[1]]], { w: lw * 0.7, seed: sd + 31 });
         }
       };

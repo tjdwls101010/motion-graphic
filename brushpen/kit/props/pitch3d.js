@@ -137,7 +137,7 @@
       parts.push({ z: depth(fc, map(fc.c)[2]), draw: () => {
         for (let i = 0; i <= nu; i++) stroke(ctx, map, Array.from({ length: su }, (_, j) => push(fc.grid(i / nu, j / (su - 1)))), { w: lw, color: MESH, seed: seed + 50 + k * 200 + i, grain: 0 });
         for (let j = 0; j <= nv; j++) stroke(ctx, map, Array.from({ length: sv }, (_, i) => push(fc.grid(i / (sv - 1), j / nv))), { w: lw, color: MESH, seed: seed + 120 + k * 200 + j, grain: 0 });
-        if (fc.edge) stroke(ctx, map, fc.edge, { w: lw * 1.5, color: '#8a8a8a', seed: seed + 40 + k });
+        if (fc.edge) stroke(ctx, map, fc.edge, { w: lw * 1.5, color: '#8a8a8a', seed: seed + 40 + k, smooth: false });   // the side frame is two straight bars, not a hoop
       } });
     });
     return parts;

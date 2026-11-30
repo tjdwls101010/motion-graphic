@@ -43,7 +43,7 @@ cast/      캐릭터. 그림 함수와 함께 이름 붙은 포즈(POSE)와 동�
   cat.js      창가 고양이(IB.windowCat), 의자 위 고양이(IB.chairCat)
   athletes.js 공 경기 선수: 팀 유니폼(IB.KITS: 축구 home/away/keeper/ref, 농구 home/away), 얼굴 여덟(IB.PLAYERS), 입히기(IB.athlete)
   hoops3d.js  3D 농구 동작: 포즈와 함께 공의 세계 위치를 낸다(드리블 IB.dribble3d, 크로스오버 IB.crossover3d, 공 들기 IB.holdBall3d, 수비 자세 IB.guard3d, 가로채기 IB.poke3d, 점프슛 IB.jumpShot3d, 덩크 IB.dunk3d, 블록 IB.block3d, 넘어짐 IB.fall3d, 벤치 IB.sit3d, 환호 IB.roar3d·IB.cheer3d)
-  soccer3d.js 3D 축구 동작(공의 자리에 몸을 놓는 슛·패스 IB.kick3d, 경로를 따라 달리기 IB.run3d, 헤딩 IB.header3d, 골키퍼 IB.keeperSet3d·IB.dive3d, 오버헤드킥 IB.bicycle3d, 세리머니 IB.celebrate3d·IB.slide3d·IB.lift3d, 낙담 IB.despair3d)
+  soccer3d.js 3D 축구 동작(공의 자리에 몸을 놓는 슛·패스 IB.kick3d, 경로를 따라 달리기 IB.run3d, 헤딩 IB.header3d, 골키퍼 IB.keeperSet3d·IB.dive3d, 오버헤드킥 IB.bicycle3d, 세리머니 IB.celebrate3d·IB.slide3d·IB.lift3d, 낙담 IB.despair3d, 몸싸움 IB.jostle3d·IB.tug3d, 캐치 IB.catch3d, 스로 IB.throw3d, 첫 터치 IB.trap3d, 수비벽 IB.wall3d)
   dog.js      목줄을 맨 개 리그(IB.dog, 포즈 IB.dog.POSE·동작 IB.dog.MOVE), 걷기와 그 사이클 거리(IB.dogWalk, IB.dogWalkLen), 포즈 섞기(IB.dogMix), 처지는 목줄(IB.leash)
   closeup.js  철망 너머 두 얼굴(IB.boldFace, IB.worriedFace), 철망(IB.maskMesh), 인서트의 줌과 기울기(IB.closeup), 색(IB.MASK)
 props/     소품
@@ -60,7 +60,7 @@ props/     소품
   metaphor.js 막대(IB.bar), 깃발(IB.flag), 도미노(IB.domino, IB.dominoRest), 낭떠러지와 널빤지(IB.ledge, IB.plank)
   sports.js   공의 비행·바운드·구르기(IB.flight, 도착 지점과 시간에서 발사 속도 IB.aim), 축구공과 농구공(IB.soccerBall, IB.basketball), 빠른 공의 속도선(IB.ballTrail), 옆에서 본 축구 골대와 불룩해지는 그물(IB.soccerGoal), 농구 골대와 스위시 그물(IB.hoop), 관중석(IB.stands), 점수판과 7획 숫자(IB.scoreboard, IB.segDigits), 빈 광고판(IB.adBoards), 관중·광고판·잔디를 한 번에(IB.pitchside), 실내 경기장 배경(IB.courtside: 옅은 관중, 코트 옆 벽, 마루), 코너 플래그(IB.cornerFlag)
   court3d.js  3D 농구 코트(미터, 중앙이 원점): 코트를 겨누는 카메라(IB.courtView), 마루와 선(IB.court3d), 유리 백보드·휘는 림·그물(IB.basket3d), 농구공과 그림자(IB.basketball3d, IB.basketballShadow3d), 3D 비행(IB.ballFlight3d, IB.ballAim3d), 한 바퀴 관중석과 옅은 관중(IB.arena3d), 벤치(IB.bench3d), 중계 스코어 버그(IB.hoopsBug, IB.clockText)
-  pitch3d.js  3D 축구 경기장(미터): 한 점에 서서 다른 점을 겨누는 카메라(IB.lens3d), 잔디와 선(IB.pitch3d), 부푸는 그물의 골대(IB.goal3d, IB.goalParts3d), 축구공과 그림자(IB.ball3d, IB.ballShadow3d, 구르는 축 IB.rollAxis), 3D 비행과 바운드(IB.ballPath, IB.aim3d), 관중석과 한 그릇으로 잇기(IB.stands3d, IB.bowl3d), 광고판(IB.hoardings3d), 코너기(IB.cornerFlag3d), 중계 그래픽(IB.matchGfx)
+  pitch3d.js  3D 축구 경기장(미터): 한 점에 서서 다른 점을 겨누는 카메라(IB.lens3d), 잔디와 선(IB.pitch3d), 부푸는 그물의 골대(IB.goal3d, IB.goalParts3d), 축구공과 그림자(IB.ball3d, IB.ballShadow3d, 구르는 축 IB.rollAxis), 3D 비행과 바운드(IB.ballPath, IB.aim3d), 관중석과 한 그릇으로 잇기(IB.stands3d, IB.bowl3d), 광고판(IB.hoardings3d), 코너기(IB.cornerFlag3d), 중계 그래픽(IB.matchGfx), 휘는 공(IB.curl3d, IB.aimCurl3d), 해설 펜(IB.telestrate3d), 벤치(IB.dugout3d), 대기심 숫자판(IB.boardSign3d)
   racing.js   레이싱카(IB.racer: 미터 단위 3D 모델을 IB.space로 투영해 어느 각도로도, x·z·heading으로 트랙 위 위치와 드리프트, drs·lit·lift·off·nuts·glow), 같은 공간의 트랙(IB.trackStrip: 연석·벽·펜스, bend로 곡선, IB.trackPose), 등가속 주행(IB.drive), 출발 신호(IB.gantry), 정면 헬멧(IB.helmet), 온보드(IB.cockpit), 연기·불꽃·물보라(IB.tyreSmoke, IB.sparks, IB.spray), 체커기(IB.chequer), 옆에서 본 트랙(IB.trackside), 중계 그래픽(IB.broadcast)
   racing-corners.js  헤어핀과 시케인(IB.hairpin, IB.chicane), 미끄러진 타이어가 남기는 연기(IB.smokeTrail)
   racing-weather.js  빗속과 위에서 본 서킷: 트랙 공간과 차 놓기(IB.trackSpace, IB.carAt, IB.trackPath, IB.circuit), 물보라·비 신호등·렌즈 물방울·웅덩이(IB.wetSpray, IB.rainLight, IB.lensDrops, IB.trackPuddles), 그림자·타이어 자국·연기 구름(IB.carShadow, IB.tyreMarks, IB.smokeCloud), 정점 연석(IB.apexKerb), 피트 월과 깃발 단(IB.pitWall, IB.flagStand)

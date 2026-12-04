@@ -11,7 +11,7 @@
 
   const base = { h: 340, dir: 1, topKind: 'long' };
   IB.HEROES = {
-    flyer: { ...base, skin: C.skin[3], hair: 'short', top: C.bg, bottom: C.bg, shoe: C.navy, gloves: C.navy, suit: 'flyer', plates: { arm: 1, leg: 1, chest: 1, helmet: 1, visor: 1 }, emblem: 'chevron', seed: 11 },
+    flyer: { ...base, skin: C.skin[3], hair: 'short', top: C.bg, bottom: C.bg, shoe: C.navy, gloves: C.navy, suit: 'flyer', plates: { arm: 1, leg: 1, chest: 1, helmet: 1, visor: 1 }, emblem: 'chevron', seed: 11 },   // plates: arm and leg, or each of fore, upper, thigh, shin as 0 / 1 or [far, near]; chest 0 / 1; helmet 0..1 (closing); visor 0 / 1 (lit)
     warden: { ...base, skin: C.skin[1], hair: 'short', top: C.lavender, bottom: C.lavender, shoe: C.charcoal, gloves: C.charcoal, boots: C.charcoal, mask: 'band', belt: C.paper, emblem: 'bars', shield: 'arm', seed: 23 },
     dash: { ...base, skin: C.skin[0], hair: 'short', top: C.mint, bottom: C.mint, shoe: C.paper, mask: 'cowl', emblem: 'slash', face: { eye: 'shades', mouth: 'flat' }, seed: 37 },
     anvil: { ...base, skin: C.skin[4], hair: 'pony', top: C.yellow, bottom: C.yellow, shoe: C.charcoal, gloves: C.charcoal, boots: C.charcoal, gauntlet: C.charcoal, cape: C.bg, belt: C.charcoal, emblem: 'anvil', seed: 41 },
@@ -119,6 +119,8 @@
   };
   const lerp2 = (p, q, u) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u)];
 
+  // is plate `kind` on limb i: plates.fore / upper / thigh / shin (a number, or [far, near]) win over plates.arm / leg
+  const on = (plates, kind, i) => { const v = plates[kind] != null ? plates[kind] : plates[kind === 'fore' || kind === 'upper' ? 'arm' : 'leg']; return Array.isArray(v) ? v[i] : v; };
   /* the costume's layers, called by IB.figure through look.wear */
   const wear = (ctx, part, i, J) => {
     const L = J.look, P = J.pose, h = J.h, d = J.d, lw = J.lw, ghost = L.ghost || null, sd = (L.seed || 1) + 500, at = frame(J);
@@ -130,20 +132,21 @@
     }
     if (part === 'leg') {
       const Lg = J.legs[i];
-      if (plates && plates.leg) {
-        IB.armourPlate(ctx, 'thigh', [Lg.root, Lg.k], { h, lw, seed: sd + 10 + i * 4, ghost });
-        IB.armourPlate(ctx, 'shin', [Lg.k, Lg.e], { h, lw, seed: sd + 12 + i * 4, ghost });
+      if (plates && (on(plates, 'thigh', i) || on(plates, 'shin', i))) {
+        if (on(plates, 'thigh', i)) IB.armourPlate(ctx, 'thigh', [Lg.root, Lg.k], { h, lw, seed: sd + 10 + i * 4, ghost });
+        if (on(plates, 'shin', i)) IB.armourPlate(ctx, 'shin', [Lg.k, Lg.e], { h, lw, seed: sd + 12 + i * 4, ghost });
       } else if (L.boots) { const p = platePts(Lg.k, Lg.e, 0.58, 1.02, 0.074 * h, 0.064 * h); IB.ink(ctx, p.pts, { closed: true, fill: ghost || L.boots, w: lw, seed: sd + 10 + i }); }
       if (L.suit === 'flyer') {
         const ux = Lg.e[0] - Lg.k[0], uy = Lg.e[1] - Lg.k[1], n = Math.hypot(ux, uy) || 1, heel = [Lg.e[0] + (ux / n) * 0.045 * h - d * 0.03 * h, Lg.e[1] + (uy / n) * 0.045 * h];
         IB.ink(ctx, [[heel[0] - 0.022 * h, heel[1] - 0.008 * h], [heel[0] + 0.022 * h, heel[1] - 0.008 * h], [heel[0] + 0.03 * h, heel[1] + 0.02 * h], [heel[0] - 0.03 * h, heel[1] + 0.02 * h]], { closed: true, smooth: false, fill: ghost || C.charcoal, w: lw * 0.8, seed: sd + 20 + i });   // the heel nozzle
-        if (P.thrust > 0 && !ghost) IB.thrust(ctx, [heel[0], heel[1] + 0.022 * h], Math.atan2(uy, ux), { len: P.thrust * 0.42 * h, w: 0.07 * h, k: (P.k || 0) + i * 3, lw: lw * 0.85, seed: sd + 30 + i * 50 });
+        if (P.thrust > 0 && !ghost) IB.thrust(ctx, [heel[0], heel[1] + 0.022 * h], Math.atan2(uy, ux), { len: P.thrust * 0.42 * h, w: 0.07 * h, k: (P.k || 0) + i * 3, lw: lw * 0.85, seed: sd + 30 + i * 50, floor: P.floor });
       }
       return;
     }
     if (part === 'arm') {
       const A = J.arms[i];
-      if (plates && plates.arm) { IB.armourPlate(ctx, 'upper', [J.sh, A.el], { h, lw, seed: sd + 40 + i * 4, ghost }); IB.armourPlate(ctx, 'fore', [A.el, A.e], { h, lw, seed: sd + 42 + i * 4, ghost }); }
+      if (plates && on(plates, 'upper', i)) IB.armourPlate(ctx, 'upper', [J.sh, A.el], { h, lw, seed: sd + 40 + i * 4, ghost });
+      if (plates && on(plates, 'fore', i)) IB.armourPlate(ctx, 'fore', [A.el, A.e], { h, lw, seed: sd + 42 + i * 4, ghost });
       if (L.gauntlet) {
         const p = platePts(A.el, A.e, 0.3, 1.0, 0.07 * h, 0.082 * h);
         IB.ink(ctx, p.pts, { closed: true, fill: ghost || L.gauntlet, w: lw, seed: sd + 50 + i });
@@ -155,15 +158,15 @@
     }
     if (part === 'torso') {
       if (plates && plates.chest) IB.armourPlate(ctx, 'chest', { hip: J.hip, lean: J.lean, d, h }, { h, lw, seed: sd + 70, ghost });
-      const belt = L.belt || (L.suit === 'flyer' ? C.mustard : null);
+      const belt = L.belt || (plates && plates.chest ? C.mustard : null);
       if (belt) IB.ink(ctx, [at(0.07, -0.08), at(0.07, 0.082), at(0.028, 0.08), at(0.028, -0.078)], { closed: true, smooth: false, fill: ghost || belt, w: lw * 0.8, seed: sd + 72 });
-      if (L.emblem && !ghost) drawEmblem(ctx, L.emblem, at(T * 0.68, 0.028), 0.03 * h, J.lean * d, d, lw, sd + 74);
+      if (L.emblem && !ghost && (!plates || plates.chest)) drawEmblem(ctx, L.emblem, at(T * 0.68, 0.028), 0.03 * h, J.lean * d, d, lw, sd + 74);
       return;
     }
     if (part === 'head') drawHead(ctx, J, L, ghost);
   };
 
-  /* hero(ctx, pose, look, only) — one of IB.HEROES (or a look built on one) drawn by IB.figure with its costume. Pose extras the costume reads: thrust (0..1, the flyer's boot flames, 0.42 h at 1), k (the drawing number, so the flames flicker on twos), shield ('arm' | 'hand' | 'back' | null: where the warden's shield is in this drawing; null once it has been thrown), shieldRot, wind ([x, y] blowing the cape, in h a drawing) and wave (the cape hem's ripple). Returns what IB.figure returns. */
+  /* hero(ctx, pose, look, only) — one of IB.HEROES (or a look built on one) drawn by IB.figure with its costume. Pose extras the costume reads: thrust (0..1, the flyer's boot flames, 0.42 h at 1), floor (a y the flames splash on), k (the drawing number, so the flames flicker on twos), shield ('arm' | 'hand' | 'back' | null: where the warden's shield is in this drawing; null once it has been thrown), shieldRot, wind ([x, y] blowing the cape, in h a drawing) and wave (the cape hem's ripple). Returns what IB.figure returns. */
   IB.hero = (ctx, pose, look, only) => IB.figure(ctx, pose, { ...look, wear }, only);
 
   /* heroGhost(ctx, pose, look, opts) — an after-image of a hero in one flat colour (opts.color, a pale tint of the suit): the whole figure, costume and all, as one silhouette with no inner lines, so a run of them reads as the trail of a dash. Draw the oldest first, behind the hero. */

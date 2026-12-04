@@ -1,0 +1,121 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>heroes / armour-suit-up</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../../kit/cast/heroes.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 갑옷 입기: 흰 속옷 차림의 비행사가 팔을 벌리면 남색 판이 화면 밖에서 두 장 걸러 날아와 팔뚝, 어깨, 정강이, 허벅지, 가슴에 차례로 물리고, 헬멧이 뒤에서 넘어와 앞판이 내려 닫히고 면갑에 불이 들어온다. 부츠의 불꽃이 켜지고, 웅크렸다가 떠오른다. 원본에 없는 창작 장면이다. 전달하는 생각: 준비는 한 조각씩 맞물려 완성된다.
+   Motion notes: 10 s. The flyer (h 340) stands on a pad under a grey gantry; plates are the kit's IB.armourPlate drawn at the bone they will sit on, offset by what is left of the way. A plate flies in on twos in four drawings, closing 1, 0.55, 0.22, 0.06 of the way, and clamps on the fifth: two drawings of burst lines round it, the limb jerks a drawing (the hand pushed 0.1 rad down, the open hand closing into a fist), a 6-8 px jolt on ones. Shots: (1) 0-1.5 s a wide (w 1500 pushing to 1380): he breathes in (chin down a drawing, up past level a drawing), steps out and raises his arms in two drawings plus one past them. (2) 1.5-3.5 s a medium (w 760) on the arms, panning down to the legs at 2.6 s (10 frames): the forearms (near from the right, far from the left four frames later), the shoulders from above, the shins from below, the thighs from the sides, two frames apart in each pair, each set landing as the one before clamps so the beat is never still and never doubled. (3) 3.5-5 s a closer medium (w 640) on the chest: the shell comes in from the right turning 0.8 rad and clamps with a 14 px jolt; he rocks back 0.07 rad and settles, the chevron on. (4) 5-6.5 s a close-up of the head (w 420): a smile, the back shell swings up over the crown from behind the neck in three drawings, the faceplate slides down in three, a 10 px jolt, a hold, and the visor lights (yellow burst a drawing). (5) 6.5-10 s a low wide (w 1300): arms down, a crouch with the heel flames lit (0.25 then 0.45 of 0.42 h) held 0.6 s with dust rolling off the pad, the push (flames full, 20 px jolt), and he rises at 2400 px/s² while the camera follows his smooth height a few frames late and stops at y 200, so he leaves through the top of the frame and his white exhaust hangs over the pad (puffs where the nozzle was, aging over 14 drawings). Colours: navy plates with mustard trim, the yellow flames and lamp; the undersuit, pad and gantry white and grey. */
+const C = IB.C, PI = Math.PI, FLOOR = 880, X = 960, HZ = IB.HEROES, H = HZ.flyer.h;
+const PADTOP = FLOOR - 22, MV = IB.hero.MOVE;
+
+/* ---------- the plates: [kind, side (0 far, 1 near), first drawing in flight, start offset, turn] ---------- */
+const ARR = [
+  ['fore', 1, 38, [640, -60], 1.6], ['fore', 0, 42, [-620, -40], -1.4],
+  ['upper', 1, 50, [260, -560], 2.0], ['upper', 0, 52, [-280, -560], -1.8],
+  ['shin', 1, 62, [520, 330], 1.2], ['shin', 0, 64, [-520, 330], -1.2],
+  ['thigh', 1, 70, [620, 120], 1.4], ['thigh', 0, 72, [-620, 120], -1.4],
+  ['chest', 1, 88, [560, -40], 0.8],
+];
+const WAY = [1, 0.55, 0.22, 0.06];   // of the way left, a drawing each; on from the fifth
+const clampAt = (a) => a[2] + 8;
+const onFrom = (kind, i) => { const a = ARR.find((r) => r[0] === kind && r[1] === i); return a ? clampAt(a) : 0; };
+const HELM = [[0, 0], [124, 0.12], [126, 0.24], [128, 0.35], [134, 0.6], [136, 0.85], [138, 1]], VISOR = 146;
+const lookAt = (f) => ({ ...HZ.flyer, plates: {
+  fore: [f >= onFrom('fore', 0) ? 1 : 0, f >= onFrom('fore', 1) ? 1 : 0], upper: [f >= onFrom('upper', 0) ? 1 : 0, f >= onFrom('upper', 1) ? 1 : 0],
+  shin: [f >= onFrom('shin', 0) ? 1 : 0, f >= onFrom('shin', 1) ? 1 : 0], thigh: [f >= onFrom('thigh', 0) ? 1 : 0, f >= onFrom('thigh', 1) ? 1 : 0],
+  chest: f >= onFrom('chest', 1) ? 1 : 0, helmet: IB.held(HELM, f), visor: f >= VISOR ? 1 : 0 } });
+
+/* ---------- the acting ---------- */
+const R0 = { hip: [0, 0.004], feet: [[0.05, 0, 0], [-0.04, 0, 0]], hands: [{ a: PI / 2 - 0.12, l: 0.27 }, { a: PI / 2 + 0.06, l: 0.27 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat' } };
+const S = (more = {}) => ({ hip: [0, 0.01], lean: 0, feet: [[0.1, 0, 0], [-0.09, 0, 0]], hands: [{ a: 0.62, l: 0.27 }, { a: 0.42, l: 0.285 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'flat', brow: 0.6 }, ...more });
+const G2 = ['grip', 'grip'];
+const ACT = [
+  [0, R0], [12, { ...R0, nod: 0.12, hip: [0, 0.012] }], [16, { ...R0, nod: -0.08, hip: [0, -0.004] }], [20, R0],
+  [26, S({ hands: [{ a: 1.0, l: 0.27 }, { a: 0.85, l: 0.27 }], hip: [0, 0.015] })], [28, S({ hands: [{ a: 0.5, l: 0.27 }, { a: 0.3, l: 0.285 }] })], [30, S()],
+  [46, S({ hands: [{ a: 0.62, l: 0.27 }, { a: 0.55, l: 0.285 }], hand: ['open', 'grip'] })], [48, S({ hand: ['open', 'grip'] })],
+  [50, S({ hands: [{ a: 0.74, l: 0.27 }, { a: 0.42, l: 0.285 }], hand: G2 })], [52, S({ hand: G2 })],
+  [58, S({ hand: G2, hip: [0, 0.022], lean: 0.02 })], [60, S({ hand: G2, hip: [0, 0.026], lean: 0.02 })], [62, S({ hand: G2 })],
+  [70, S({ hand: G2, hip: [0, 0.02] })], [72, S({ hand: G2, hip: [0, 0.024] })], [74, S({ hand: G2 })],
+  [78, S({ hand: G2, hip: [0, 0.02] })], [80, S({ hand: G2, hip: [0, 0.024] })], [82, S({ hand: G2 })],
+  [96, S({ hand: G2, lean: -0.07, nod: -0.06, hip: [-0.01, 0.015] })], [98, S({ hand: G2, lean: 0.02 })], [100, S({ hand: G2 })],
+  [122, S({ hand: G2, face: { eye: 'dot', mouth: 'smile', brow: 0.4 } })],
+  [148, { ...S({ hand: G2 }), hands: [{ a: 1.05, l: 0.27 }, { a: 0.95, l: 0.27 }] }],
+  [150, { ...S({ hand: G2 }), hip: [0, 0.008], hands: [{ a: PI / 2 - 0.2, l: 0.27 }, { a: PI / 2 + 0.12, l: 0.27 }], feet: [[0.08, 0, 0], [-0.07, 0, 0]] }],
+  [160, MV.liftoff[1][1]], [164, MV.liftoff[2][1]], [180, MV.liftoff[3][1]], [184, MV.liftoff[4][1]],
+  [204, { hip: [0, 0], lean: 0.7, nod: -0.3, feet: [{ a: PI / 2 + 0.55, l: 0.5, pitch: 0.8 }, { a: PI / 2 + 0.7, l: 0.49, pitch: 0.8 }], hands: [{ a: 0.2, l: 0.27 }, { a: PI / 2 + 0.6, l: 0.27 }], hand: ['grip', 'open'], thrust: 1 }],
+  [206, { hip: [0, 0], lean: 1.3, nod: -0.55, feet: [{ a: PI - 0.12, l: 0.5, pitch: 0.9 }, { a: PI - 0.02, l: 0.49, pitch: 0.9 }], hands: [{ a: -0.35, l: 0.285 }, { a: PI - 0.25, l: 0.27 }], hand: ['grip', 'open'], thrust: 1 }],
+];
+/* the flight: straight up at 2400 px/s² from the push, levelling off from f 206 (the rise slows to 260 px/s) and away to the right at 1800 px/s² */
+const UP = 184, LEVEL = 206, alt2 = (f) => { const t = Math.max(0, f - UP) / 24, tl = (LEVEL - UP) / 24; return t <= tl ? 1200 * t * t : 1200 * tl * tl + 260 * (t - tl); };
+const away = (f) => (f <= LEVEL ? 0 : 900 * ((f - LEVEL) / 24) ** 2);
+const anchor = (f) => [X + away(f), PADTOP - alt2(f)];
+const poseAt = (f) => { const k = Math.floor(f / 2), g = k * 2; return IB.heroPose(lookAt(f), anchor(g), { ...IB.held(ACT, f), k, floor: g <= UP ? PADTOP : null }); };
+const flyer = (f) => ({ ...poseAt(f), prev: f >= 2 ? poseAt(f - 2) : undefined });
+
+const HEADY = PADTOP - 0.562 * H - 0.313 * H;
+const SHOTS = [
+  [0, { at: [960, 640], w: 1500 }],
+  [2, { at: [960, 630], w: 1380 }, 'push', 34],
+  [36, { at: [1010, 610], w: 760 }, 'cut'],
+  [62, { at: [975, 760], w: 760 }, 'pan', 10],
+  [84, { at: [990, 640], w: 640 }, 'cut'],
+  [120, { at: [1000, HEADY + 12], w: 420 }, 'cut'],
+  [156, { at: [960, 640], w: 1300 }, 'cut'],
+  [186, (f) => ({ at: [960, MG.clamp(PADTOP - alt2(f - 2) - 60, -300, 640)], w: 1300 }), 'cut'],
+];
+
+const JOLT = ARR.map((a) => [clampAt(a), a[0] === 'chest' ? 14 : 7]).concat([[138, 10], [180, 20]]);
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { flyer: { ...poseAt(f), k: 0, plates: lookAt(f).plates } }; };
+
+MG.scene({
+  title: 'heroes / armour-suit-up',
+  duration: 10, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), k = Math.floor(f / 2), raw = Math.floor(t * 24);
+    IB.film(ctx, IB.shot(SHOTS, raw, { jolt: JOLT }), (ctx) => {
+      IB.suitGantry(ctx, [X, FLOOR], { h: 640, w: 700 });
+      IB.smear(ctx, X, FLOOR - 9, 900, { h: 14, seed: 4 });
+      IB.launchPad(ctx, [X, FLOOR], { w: 440 });
+      // the exhaust hangs where the nozzle was
+      if (f > UP) {   // a puff every 16 px of the path the heels took, aged by the frames since they passed
+        const puffs = []; let last = null;
+        for (let g = UP; g < f - 1; g += 0.25) {
+          const a = anchor(g), u = MG.clamp((g - LEVEL + 2) / 4, 0, 1), nz = [a[0] - 0.5 * H * u, a[1] - 10 - 0.32 * H * u];   // the heels swing from under him to behind him as he levels
+          if (!last || Math.hypot(nz[0] - last[0], nz[1] - last[1]) > 16) { puffs.push({ x: nz[0] + MG.hash(3900, puffs.length) * 14 - 7, y: nz[1], age: Math.min(0.99, (f - g) / 30) }); last = nz; }
+        }
+        IB.jetTrail(ctx, puffs, { r0: 18 });
+      }
+      IB.dustBurst(ctx, [X, PADTOP], tt - 162 / 24, { w: 300, n: 4, life: 0.7, r0: 16 });
+      IB.dustBurst(ctx, [X, PADTOP], tt - 180 / 24, { w: 520, n: 5, life: 1.2, r0: 26 });
+      const p = flyer(f), look = lookAt(f), j = IB.hero(ctx, p, look);
+      // the plates still on their way, and the clamps
+      ARR.forEach((a) => {
+        const [kind, i, f0, off, turn] = a, n = (f - f0) / 2, cf = clampAt(a);
+        const bone = kind === 'chest' ? { hip: j.hip, lean: p.lean, d: 1, h: H } : kind === 'fore' ? [j.elbows[i], j.hands[i]] : kind === 'upper' ? [j.sh, j.elbows[i]] : kind === 'thigh' ? [IB.joints(p, look).roots[i], j.knees[i]] : [j.knees[i], j.feet[i]];
+        if (n >= 0 && n < 4) IB.armourPlate(ctx, kind, bone, { off: [off[0] * WAY[n], off[1] * WAY[n]], turn: turn * WAY[n], h: H, seed: 3600 + kind.length * 7 + i });
+        const b = IB.drawn(tt, cf / 24);
+        if (b >= 0 && b < 2) {
+          const c = kind === 'chest' ? [j.hip[0] + 0.03 * H, j.hip[1] - 0.15 * H] : [(bone[0][0] + bone[1][0]) / 2, (bone[0][1] + bone[1][1]) / 2];
+          IB.burst(ctx, c, { n: 6, a0: -PI / 2 + 0.3, da: PI / 3, r0: 30 + b * 14, r1: 50 + b * 18, w: 2.6, seed: 3700 + cf + b });
+        }
+      });
+      if (f >= 138 && f < 142) IB.burst(ctx, j.headAt, { n: 7, a0: -PI, da: PI / 6, r0: 30 + (f - 138) * 5, r1: 44 + (f - 138) * 6, w: 2.2, seed: 3800 + f });   // the helmet shuts
+      if (f >= VISOR && f < VISOR + 2) IB.ricochet(ctx, [j.headAt[0] + 0.05 * H, j.headAt[1] - 0.01 * H], { k: 1, s: 0.45, a: 0, spread: 0.8, seed: 3850 });   // the visor lights
+    });
+  },
+});
+</script>

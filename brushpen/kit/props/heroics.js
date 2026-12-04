@@ -1,15 +1,24 @@
-/* props/heroics.js — the effects and the set of a superhero team-up in the brush-pen look, for the team in cast/heroes.js: boot thruster flames and the jet trail they leave (IB.thrust, IB.jetTrail), a kite shield that is carried, thrown flat and spinning, and the sparks of its ricochet (IB.kiteShield, IB.ricochet), what a hard landing does to the ground (IB.groundCrack, IB.debris, IB.dustBurst, IB.shockRing, IB.skidMark), the speed lines of a dash or a fall (IB.speedLines), a city rooftop with its parapet edge, water tank and mast (IB.rooftop, IB.waterTower, IB.antenna), a street lamp that bends, a brick wall that chips and a camera drone (IB.streetLamp, IB.brickWall, IB.drone), a broken overpass and a bus tipped off it (IB.overpass, IB.tippedBus, IB.busPoint). Effects stay inside the palette: flame and sparks are yellow round a paper core with an ink edge, smoke and dust are white puffs, never red. Effects are drawings: the scene re-rolls them every drawing (k) on twos. New, not measured: sizes are set against a hero of h 340. Needs ink.js, time.js, marks.js and props/traffic.js; adds to the global IB. */
+/* props/heroics.js — the effects and the set of a superhero team-up in the brush-pen look, for the team in cast/heroes.js: boot thruster flames and the jet trail they leave (IB.thrust, IB.jetTrail), a kite shield that is carried, thrown flat and spinning, and the sparks of its ricochet (IB.kiteShield, IB.ricochet), what a hard landing does to the ground (IB.groundCrack, IB.debris, IB.dustBurst, IB.shockRing, IB.skidMark), the speed lines of a dash or a fall (IB.speedLines), a city rooftop with its parapet edge, water tank and mast (IB.rooftop, IB.waterTower, IB.antenna), a street lamp that bends, a brick wall that chips and a camera drone (IB.streetLamp, IB.brickWall, IB.drone), the flyer's launch pad and suit-up gantry (IB.launchPad, IB.suitGantry), a broken overpass and a bus tipped off it (IB.overpass, IB.tippedBus, IB.busPoint). Effects stay inside the palette: flame and sparks are yellow round a paper core with an ink edge, smoke and dust are white puffs, never red. Effects are drawings: the scene re-rolls them every drawing (k) on twos. New, not measured: sizes are set against a hero of h 340. Needs ink.js, time.js, marks.js and props/traffic.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const GREY = '#d9d9d9', STONE = '#e6e2d6';
   const rot = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
   const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
 
-  /* thrust(ctx, at, ang, opts) — a thruster flame from a nozzle at `at` blowing along ang (rad; PI / 2 straight down). opts.len its length and opts.w its width at the nozzle (px), k the drawing (re-roll it every drawing: the tongue's ragged edge and length change, ±14 %), lw the outline. A yellow tongue with a ragged tail in an ink edge round a paper core, and one or two loose licks past its tip. len 0 draws nothing. */
+  /* thrust(ctx, at, ang, opts) — a thruster flame from a nozzle at `at` blowing along ang (rad; PI / 2 straight down). opts.len its length and opts.w its width at the nozzle (px), k the drawing (re-roll it every drawing: the tongue's ragged edge and length change, ±14 %), lw the outline. A yellow tongue with a ragged tail in an ink edge round a paper core, and one or two loose licks past its tip. opts.floor (a y) stops a flame that reaches the ground there: it is cut at the floor and what is left of it splashes out both ways along it. len 0 draws nothing. */
   IB.thrust = (ctx, at, ang, o = {}) => {
     const { len = 120, w = 34, k = 0, lw = 2.6, seed = 1500 } = o;
     if (len <= 1) return;
     const r = MG.rng(seed + k * 31), L = len * (0.88 + r() * 0.26), P = (x, y) => add(at, rot([x, y], ang));
+    const fl = o.floor, over = fl == null ? 0 : at[1] + Math.sin(ang) * L - fl;
+    if (over > 0) {   // a flame on the ground: cut at the floor, the rest splashed sideways
+      const sp = Math.min(over, L) * 0.8;
+      for (const sd of [-1, 1]) IB.ink(ctx, [[at[0] + sd * w * 0.3, fl - 2], [at[0] + sd * (w * 0.6 + sp * 0.5), fl - w * 0.45], [at[0] + sd * (w * 0.6 + sp), fl - w * 0.12 - (r() * w * 0.2)], [at[0] + sd * (w * 0.5 + sp * 0.7), fl], [at[0], fl]], { closed: true, fill: C.yellow, w: lw, seed: seed + k + 40 + sd });
+      ctx.save(); ctx.beginPath(); ctx.rect(at[0] - 2000, fl - 4000, 4000, 4000); ctx.clip();
+      IB.thrust(ctx, at, ang, { ...o, floor: null });
+      ctx.restore();
+      return;
+    }
     const jag = () => 0.75 + r() * 0.5;
     const outer = [[0, -w * 0.5], [L * 0.22, -w * 0.62 * jag()], [L * 0.48, -w * 0.42 * jag()], [L * 0.7, -w * 0.26 * jag()], [L * 0.84, -w * 0.12], [L, (r() - 0.5) * w * 0.3], [L * 0.8, w * 0.16], [L * 0.62, w * 0.34 * jag()], [L * 0.38, w * 0.5 * jag()], [L * 0.16, w * 0.6], [0, w * 0.5]];
     IB.ink(ctx, outer.map(([x, y]) => P(x, y)), { closed: true, fill: C.yellow, w: lw, seed: seed + k, wob: 0.6 });
@@ -238,6 +247,31 @@
       IB.shade(ctx, cx - 22, cy - 24, 46, 24, { from: 'top', alpha: 0.6, seed: seed + 7 });
       for (let i = 0; i < 6; i++) { const t = (i / 6) * 2 * PI + r() * 0.5, L = (40 + r() * 50) * chipK; if (L > 4) IB.ink(ctx, [[cx + Math.cos(t) * 22, cy + Math.sin(t) * 20], [cx + Math.cos(t + 0.2) * (22 + L * 0.5), cy + Math.sin(t + 0.2) * (20 + L * 0.5)], [cx + Math.cos(t) * (22 + L), cy + Math.sin(t) * (20 + L)]], { w: lw * 0.7, smooth: false, seed: seed + 20 + i }); }
     }
+  };
+
+  /* launchPad(ctx, [x, floor], opts) — the flyer's pad: a low white slab w px wide seen side on with a charcoal lip, three charcoal chevrons pointing up along its face and graphite under its edge. Stand the figure on its top (floor - 22). */
+  IB.launchPad = (ctx, [x, y], o = {}) => {
+    const { w = 420, lw = 3, seed = 3200 } = o, top = y - 22;
+    IB.ink(ctx, [[x - w / 2, y], [x - w / 2 + 18, top], [x + w / 2 - 18, top], [x + w / 2, y]], { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    IB.seg(ctx, x - w / 2 + 18, top + 5, x + w / 2 - 18, top + 5, { w: lw * 1.6, color: C.charcoal, seed: seed + 1 });
+    for (const dx of [-0.28, 0, 0.28]) { const cx = x + dx * w; IB.ink(ctx, [[cx - 16, y - 3], [cx, top + 10], [cx + 16, y - 3]], { w: lw * 0.9, smooth: false, color: C.charcoal, seed: seed + 2 + dx * 10 }); }
+    IB.shade(ctx, x - w / 2, y - 10, w, 10, { from: 'bottom', alpha: 0.5, seed: seed + 5 });
+    return top;
+  };
+
+  /* suitGantry(ctx, [x, floor], opts) — the frame the flyer suits up in: two grey pipe posts h px tall either side of x (w apart) joined by a beam, a lamp hanging from the beam's middle and an empty clamp arm folded at each post's top. lit 1 lights the lamp. Draw it behind the figure. */
+  IB.suitGantry = (ctx, [x, y], o = {}) => {
+    const { h = 560, w = 640, lw = 3, lit = 1, seed = 3250 } = o, top = y - h, P = { w: 16, edge: lw * 0.85, fill: GREY };
+    for (const s of [-1, 1]) {
+      IB.box(ctx, x + s * w / 2 - 34, y - 26, 68, 26, { fill: GREY, w: lw, seed: seed + s });
+      IB.tube(ctx, [[x + s * w / 2, y - 24], [x + s * w / 2, top]], { ...P, seed: seed + 3 + s });
+      IB.tube(ctx, [[x + s * w / 2, top + 70], [x + s * (w / 2 - 70), top + 110], [x + s * (w / 2 - 92), top + 150]], { ...P, w: 12, seed: seed + 6 + s });   // a folded clamp arm
+      IB.ink(ctx, [[x + s * (w / 2 - 80), top + 146], [x + s * (w / 2 - 104), top + 156], [x + s * (w / 2 - 96), top + 172]], { w: lw, seed: seed + 9 + s });
+    }
+    IB.tube(ctx, [[x - w / 2 - 20, top], [x + w / 2 + 20, top]], { ...P, w: 22, seed: seed + 12 });
+    IB.seg(ctx, x, top + 10, x, top + 60, { w: lw * 0.8, seed: seed + 13 });
+    IB.ink(ctx, [[x - 34, top + 84], [x - 18, top + 58], [x + 18, top + 58], [x + 34, top + 84]], { closed: true, smooth: false, fill: GREY, w: lw, seed: seed + 14 });
+    IB.ink(ctx, IB.ellipse(x, top + 84, 26, 9, 10), { closed: true, fill: lit ? C.yellow : C.paper, w: lw * 0.8, seed: seed + 15 });
   };
 
   /* drone(ctx, at, opts) — a small camera drone side on: a white shell with a charcoal band, two arms and the blur of two rotors (they alternate between two drawings with k), a camera ball under it with a yellow lens. rot tips it (rad); hit 1 breaks it: the near rotor gone, the shell cracked and its lens dark. s scales it (1: 150 px across). */

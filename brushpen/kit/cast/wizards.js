@@ -37,19 +37,29 @@
 
   /* robe(ctx, pose, look, j) — the skirt of a robe over the legs IB.figure has just drawn (j: what it returned): from the waist it falls over both knees and hangs straight down from them to robeLen of the way to the ankle (0.6 for a pupil, 1 to the shin for a teacher), so it splits round a lunge and drapes off the knees of a rider; a crease from the fork, a trim band at the hem. blow (px) pushes the hem back in a wind. */
   const robe = (ctx, pose, look, j) => {
-    const h = look.h, d = look.dir || 1, at = frame(pose, look), lw = look.lw || IB.figLine(h), hip = pose.hip;
+    const h = look.h, d = look.dir || 1, at = frame(pose, look), lw = look.lw || IB.figLine(h), hip = pose.hip, sd = (look.seed || 1) + 300;
     const fw = (p) => (p[0] - hip[0]) * d, X = (f) => hip[0] + f * d;
     const ks = j.knees.slice().sort((a, b) => fw(a) - fw(b)), kB = ks[0], kF = ks[1], low = Math.max(...j.feet.map((p) => p[1]));
     const len = 0.1 + 0.08 * (look.robeLen == null ? 0.6 : look.robeLen), blow = pose.blow || 0;
     const hemY = Math.min(Math.max(kF[1], kB[1]) + len * h, low - 0.02 * h, hip[1] + 0.62 * h);
-    const back = Math.min(fw(kB) - 0.06 * h, fw(at(-0.04, -0.09)));
-    const pts = [at(0.08, -0.079), at(-0.04, -0.092), [X(back), Math.max(kB[1], hip[1] + 0.05 * h)], [X(back - 0.02 * h) - blow * d, hemY], [X((back + fw(kF)) / 2) - blow * d * 0.6, hemY + 0.012 * h], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY], [X(fw(kF) + 0.055 * h), kF[1]], at(-0.04, 0.09), at(0.08, 0.081)];
-    IB.ink(ctx, pts, { closed: true, fill: look.robe || look.top, w: 0, seed: (look.seed || 1) + 300, wob: 0.6 });
-    IB.ink(ctx, pts, { w: lw, seed: (look.seed || 1) + 300, wob: 0.6, taper: false });   // outlined down the back, round the hem and up the front only: no seam across the waist, so body and skirt are one robe
-    const fork = at(-0.07, 0.01), mid = [X((back + fw(kF)) / 2 + 0.01 * h) - blow * d * 0.5, hemY - 0.01 * h];
-    IB.ink(ctx, [fork, [MG.lerp(fork[0], mid[0], 0.5), MG.lerp(fork[1], mid[1], 0.5) + 0.01 * h], mid], { w: lw * 0.7, seed: (look.seed || 1) + 301, color: look.robe === C.charcoal ? '#9a9a9a' : C.ink });
-    if (look.trim) IB.ink(ctx, [[X(back - 0.02 * h) - blow * d, hemY - 0.03 * h], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY - 0.03 * h], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY - 0.004 * h], [X((back + fw(kF)) / 2) - blow * d * 0.6, hemY + 0.006 * h], [X(back - 0.02 * h) - blow * d, hemY - 0.004 * h]], { closed: true, fill: look.trim, w: lw * 0.8, seed: (look.seed || 1) + 302, smooth: false });
-    return [at(-0.04, 0.09), [X(fw(kF) + 0.055 * h), kF[1]], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY]];   // the open front edge from the hip down, for the band
+    const back = Math.min(fw(kB) - 0.06 * h, fw(at(-0.04, -0.09))), front = fw(kF) + 0.085 * h;   // the hem flares a little past the front knee
+    // the skirt parts at the hem between the legs: a V whose mouth widens with the stride, so the legs read under the cloth
+    const spread = fw(kF) - fw(kB), m = (fw(kB) + fw(kF)) / 2, g = MG.clamp(0.03 * h + 0.25 * spread, 0.03 * h, 0.08 * h), split = Math.min(0.075 * h, (hemY - hip[1]) * 0.3);
+    const hx = (f, k) => X(f) - blow * d * k;
+    const hemB = [hx(back - 0.02 * h, 1), hemY], gapB = [hx(m - g / 2, 0.6), hemY + 0.008 * h], gapTop = [hx(m, 0.55), hemY - split], hemFY = Math.min(hemY, kF[1] + (len - 0.04) * h), gapF = [hx(m + g / 2, 0.5), MG.lerp(hemY, hemFY, 0.5) + 0.008 * h], hemF = [hx(front, 0.3), hemFY];   // a knee lifted high lifts the front of the hem with it, so the shin shows
+    const pts = [at(0.08, -0.079), at(-0.04, -0.092), [X(back), Math.max(kB[1], hip[1] + 0.05 * h)], hemB, gapB, gapTop, gapF, hemF, [X(fw(kF) + 0.055 * h), kF[1]], at(-0.04, 0.09), at(0.08, 0.081)];
+    IB.ink(ctx, pts, { closed: true, fill: look.robe || look.top, w: 0, seed: sd, wob: 0.6 });
+    IB.ink(ctx, pts, { w: lw, seed: sd, wob: 0.6, taper: false });   // outlined down the back, round the hem and up the front only: no seam across the waist, so body and skirt are one robe
+    const fold = look.robe === C.charcoal ? '#9a9a9a' : C.ink, fork = at(-0.07, 0.01);
+    IB.ink(ctx, [fork, [MG.lerp(fork[0], gapTop[0], 0.5), MG.lerp(fork[1], gapTop[1], 0.5) + 0.01 * h], gapTop], { w: lw * 0.7, seed: sd + 1, color: fold });   // the crease down to the parting
+    // a knee raised in front (astride a broom, a leg swung over it) pushes the cloth: a fold from the hip over the thigh to the knee
+    const kn = j.knees[1];
+    if (fw(kn) > 0.1 * h && kn[1] < hip[1] + 0.18 * h) IB.ink(ctx, [at(-0.02, 0.03), [MG.lerp(hip[0], kn[0], 0.55), MG.lerp(hip[1], kn[1], 0.55) - 0.025 * h], [kn[0] - 0.01 * h * d, kn[1] - 0.025 * h]], { w: lw * 0.8, seed: sd + 3, color: fold });
+    if (look.trim) {   // the hem band, broken by the parting
+      const band = (p, q, sd2) => IB.ink(ctx, [[p[0], p[1] - 0.03 * h], [q[0], q[1] - 0.03 * h], [q[0], q[1] - 0.004 * h], [p[0], p[1] - 0.004 * h]], { closed: true, fill: look.trim, w: lw * 0.8, seed: sd2, smooth: false });
+      band(hemB, gapB, sd + 2); band(gapF, hemF, sd + 4);
+    }
+    return [at(-0.04, 0.09), [X(fw(kF) + 0.055 * h), kF[1]], hemF];   // the open front edge from the hip down, for the band
   };
 
   /* the hood lying on the back: a soft cowl of the robe's cloth from the collar down between the shoulder blades, its opening a crescent of the lining (look.lining, else the trim colour) at the top and a crease where it folds; drawn before the figure so the shoulders cover its root */
@@ -176,7 +186,7 @@
     recoil: [[0, P.shock], [2, P.stagger], [4, P.caught], [6, P.caughtPast], [8, mix(P.caughtPast, P.steady, 0.5)], [10, P.steady]],
     /* wobble: a rider on IB.rideOn losing the broom's line, as ride states { tilt (added to the broom's angle), lean, legs, grip, face }: nose up, nose down, kicking out, clutching, steady. */
     wobble: [[0, { tilt: 0, legs: 'tuck', face: { mouth: 'flat', brow: 0.5 } }], [2, { tilt: -0.28, lean: -0.22, legs: 'dangle', face: { eye: 'wide', mouth: 'open', brow: -1 } }], [4, { tilt: 0.22, lean: 0.12, legs: 'kick', face: { eye: 'wide', mouth: 'open', brow: -1 } }], [6, { tilt: -0.16, lean: -0.1, legs: 'kick', face: { eye: 'wide', mouth: 'flat', brow: -1 } }], [8, { tilt: 0.1, lean: 0.06, legs: 'dangle', face: { eye: 'wide', mouth: 'flat', brow: -0.5 } }], [10, { tilt: 0, legs: 'tuck', face: { mouth: 'flat', brow: 0.5 } }]],
-    /* mount: standing over a broom held at the hip (broom: [dx, dy, a] of its binding in body units, as the figure faces): hold it out, swing the near leg over, astride, crouch, push off on the toes. */
-    mount: [[0, { hip: [0, 0], feet: [[0.04, 0, 0], [-0.036, 0, 0]], hands: [{ a: 0.9, l: 0.24 }, { a: 0.75, l: 0.26 }], hand: ['grip', 'grip'], broom: [-0.18, 0.46, -0.05] }], [2, { hip: [-0.01, 0.01], lean: 0.08, feet: [[0.06, 0, 0], [-0.04, 0.16, 0.6]], hands: [{ a: 1.0, l: 0.22 }, { a: 0.85, l: 0.24 }], hand: ['grip', 'grip'], knee: [1, 1], broom: [-0.18, 0.44, -0.05] }], [4, { hip: [0, 0.03], lean: 0.12, feet: [[0.08, 0, 0], [-0.09, 0, 0]], hands: [{ a: 0.95, l: 0.24 }, { a: 0.8, l: 0.26 }], hand: ['grip', 'grip'], broom: [-0.16, 0.43, -0.08] }], [6, { hip: [0.01, 0.09], lean: 0.3, nod: 0.05, feet: [[0.08, 0, 0], [-0.09, 0, 0]], hands: [{ a: 0.75, l: 0.22 }, { a: 0.6, l: 0.24 }], hand: ['grip', 'grip'], broom: [-0.15, 0.37, -0.08] }], [8, { hip: [0.02, -0.02], lean: 0.22, feet: [[0.08, 0.03, 0.7], [-0.09, 0.04, 0.8]], hands: [{ a: 0.9, l: 0.23 }, { a: 0.75, l: 0.25 }], hand: ['grip', 'grip'], broom: [-0.15, 0.47, -0.12] }]],
+    /* mount: standing over a broom held at the hip (broom: [dx, dy, a] of its binding in body units, as the figure faces): hold it out, swing the near leg up over the handle (the knee high in front, pushing the robe), astride, crouch, push off on the toes. */
+    mount: [[0, { hip: [0, 0], feet: [[0.04, 0, 0], [-0.036, 0, 0]], hands: [{ a: 0.9, l: 0.24 }, { a: 0.75, l: 0.26 }], hand: ['grip', 'grip'], broom: [-0.18, 0.46, -0.05] }], [2, { hip: [-0.015, 0.012], lean: -0.04, feet: [[0.06, 0, 0], [0.13, 0.3, -0.15]], hands: [{ a: 1.0, l: 0.22 }, { a: 0.85, l: 0.24 }], hand: ['grip', 'grip'], knee: [1, 1], broom: [-0.18, 0.44, -0.05] }], [4, { hip: [0, 0.03], lean: 0.12, feet: [[0.08, 0, 0], [-0.09, 0, 0]], hands: [{ a: 0.95, l: 0.24 }, { a: 0.8, l: 0.26 }], hand: ['grip', 'grip'], broom: [-0.16, 0.43, -0.08] }], [6, { hip: [0.01, 0.09], lean: 0.3, nod: 0.05, feet: [[0.08, 0, 0], [-0.09, 0, 0]], hands: [{ a: 0.75, l: 0.22 }, { a: 0.6, l: 0.24 }], hand: ['grip', 'grip'], broom: [-0.15, 0.37, -0.08] }], [8, { hip: [0.02, -0.02], lean: 0.22, feet: [[0.08, 0.03, 0.7], [-0.09, 0.04, 0.8]], hands: [{ a: 0.9, l: 0.23 }, { a: 0.75, l: 0.25 }], hand: ['grip', 'grip'], broom: [-0.15, 0.47, -0.12] }]],
   };
 })(window);

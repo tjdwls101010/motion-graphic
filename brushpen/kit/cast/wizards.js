@@ -73,8 +73,8 @@
     ctx.restore();
   };
 
-  /* wizard(ctx, pose, look) — draw one robed pupil or teacher: hood, the far arm, legs, body and head (IB.figure's far pass), the robe's skirt over the legs, the front band, the hat, then the wand and the near arm, so the near fist closes over the wand. pose is a rig pose (IB.wizardPose or IB.rideOn build one); its face may also say arch: true, one brow arched high over the eye (leave the rig's brow out). It may carry wand: { i (hand, 1 near), a (angle as the figure faces), len }, broom: { at, ang, len, flutter } (drawn behind everything: the rider's legs and robe cover it), blow (px the hem trails in a wind). Returns IB.figure's joints plus tip (the wand's tip, or null) and broom (what IB.broom returned). */
-  IB.wizard = (ctx, pose, look) => {
+  /* wizard(ctx, pose, look) — draw one robed pupil or teacher: hood, the far arm, legs, body and head (IB.figure's far pass), the robe's skirt over the legs, the front band, the hat, then the wand and the near arm, so the near fist closes over the wand. pose is a rig pose (IB.wizardPose or IB.rideOn build one); its face may also say arch: true, one brow arched high over the eye (leave the rig's brow out). It may carry wand: { i (hand, 1 near), a (angle as the figure faces), len }, broom: { at, ang, len, flutter } (drawn behind everything: the rider's legs and robe cover it), blow (px the hem trails in a wind). between(j), if given, is called with the far pass's joints just before the near arm is drawn: draw there whatever the near fist holds (a ladle, a vial), so the fist closes over it. Returns IB.figure's joints plus tip (the wand's tip, or null) and broom (what IB.broom returned). */
+  IB.wizard = (ctx, pose, look, between) => {
     const h = look.h, lw = look.lw || IB.figLine(h), lk = { ...look, face: pose.face || look.face }, out = { tip: null, broom: null };
     if (pose.broom) out.broom = IB.broom(ctx, pose.broom.at, { ang: pose.broom.ang, len: pose.broom.len || 0.78 * h, bristle: 0.3 * h, spread: h / 300, flutter: pose.broom.flutter || 0, lw: lw * 0.9, seed: (look.seed || 1) + 400 });
     const wg = pose.wand ? IB.wandGrip(pose, look) : null, wl = pose.wand && pose.wand.len ? pose.wand.len : 0.26 * h;
@@ -87,6 +87,7 @@
     if (look.hat === 'point') inHead(ctx, j, pose, look, (s) => hat(ctx, look, lw / s, pose.prev ? MG.clamp(((pose.prev.lean || 0) - (pose.lean || 0)) * 40, -8, 8) : 0));
     if (lk.face && lk.face.arch) inHead(ctx, j, pose, look, (s) => IB.ink(ctx, [[7, -7.5], [10, -10.5], [14, -11.2], [17.5, -9]], { w: (lw / s) * 0.85, seed: (look.seed || 1) + 350 }));   // one brow arched high over the eye: a teacher's doubt
     if (wg && pose.wand.i !== 0) drawWand();
+    if (between) between(j);
     IB.figure(ctx, pose, lk, 'near');
     return { ...j, ...out };
   };

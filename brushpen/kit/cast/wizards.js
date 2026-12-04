@@ -1,0 +1,177 @@
+/* cast/wizards.js — the pupils and teachers of a school for young witches and wizards, drawn on the side-view rig (IB.figure) in a newly designed uniform: a plain robe over trousers, its hood and the band down its front and round its hem in the wearer's own palette colour (the only colour a pupil carries), and for a teacher a long robe of one colour and a soft pointed hat that flops back. Nothing here is from any book or film: no house colours, crests, scars or glasses. Also here: how a wand sits in a fist, a face blackened by a spell gone off in it, the poses of wand work as numbers (IB.wizardPose), a rider on a broom (IB.rideOn), and their named moves (IB.wizard.MOVE). Needs ink.js, marks.js, figure.js and props/magic.js; adds to the global IB. */
+(function (g) {
+  const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
+
+  /* WIZARDS — looks for IB.wizard: the rig's look (IB.figure) plus robe (its colour), trim (hood lining, front band and hem band), hat ('point' for a teacher), hatFill. Pupils are children: h 0.74 of the teacher beside them with headK 1.25 (STYLE.md "아이"). Use as { ...IB.WIZARDS.hero, h, dir, seed }. */
+  IB.WIZARDS = {
+    teacher: { skin: C.skin[0], top: C.lavender, topKind: 'long', bottom: C.ink, shoe: C.ink, hair: 'bun', hairColor: '#8a8a8a', robe: C.lavender, trim: C.paper, robeLen: 1, hat: 'point', hatFill: C.lavender },
+    master: { skin: C.skin[3], top: C.sky, topKind: 'long', bottom: C.ink, shoe: C.ink, hair: 'short', hairColor: '#8a8a8a', robe: C.sky, trim: C.paper, robeLen: 1, hat: 'point', hatFill: C.sky },
+    hero: { skin: C.skin[1], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'pony', headK: 1.25, robe: C.charcoal, trim: C.yellow },
+    friend: { skin: C.skin[4], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'curly', headK: 1.25, robe: C.charcoal, trim: C.mint },
+    swot: { skin: C.skin[2], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'bun', headK: 1.25, robe: C.charcoal, trim: C.sky },
+    rival: { skin: C.skin[3], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'short', headK: 1.25, robe: C.charcoal, trim: C.lavender },
+  };
+
+  /* the body frame of a pose: the point u x h up the spine and f x h forward of the hip */
+  const frame = (pose, look) => {
+    const h = look.h, d = look.dir || 1, lean = pose.lean || 0, sx = Math.sin(lean) * d, sy = -Math.cos(lean), fx = Math.cos(lean) * d, fy = Math.sin(lean);
+    return (u, f) => [pose.hip[0] + sx * u * h + fx * f * h, pose.hip[1] + sy * u * h + fy * f * h];
+  };
+  /* headAt(pose, look) — the centre of the head IB.figure will draw for this pose, without drawing it: where a spell goes off in a face, where a close-up frames (the same sum as the rig's: up the spine, a larger head riding higher, a nod pushing it forward). */
+  IB.headAt = (pose, look) => { const F = IB.FIG; return frame(pose, look)(F.torso + F.neck + ((look.headK || 1) - 1) * F.head * 0.8, 0.016 + (pose.nod || 0) * 0.03); };
+  /* run draw() in the head's own units (radius 21, facing +x), turned exactly as IB.figure turns the head of this pose, including the one-drawing lag from pose.prev */
+  const inHead = (ctx, j, pose, look, draw) => {
+    const F = IB.FIG, h = look.h, d = look.dir || 1, prev = pose.prev, lean = pose.lean || 0;
+    const ang = lean * 0.5 + (pose.nod || 0) + (prev ? ((prev.lean || 0) - lean) * 0.5 + ((prev.nod || 0) - (pose.nod || 0)) * 0.5 : 0), s = (F.head * h * (look.headK || 1)) / 21;
+    ctx.save(); ctx.translate(j.headAt[0], j.headAt[1]); ctx.rotate(ang * d); ctx.scale(s * d, s);
+    draw(s);
+    ctx.restore();
+  };
+
+  /* wandGrip(pose, look) — where the fist of the hand that holds the wand is (pose.wand.i: 0 far, 1 near) and which way its wand points, solved with the rig's own IK so it matches the drawn arm: { grip, ang }. pose.wand.a is the wand's angle as the figure faces (0 forward, -π/2 up). */
+  IB.wandGrip = (pose, look) => {
+    const F = IB.FIG, h = look.h, d = look.dir || 1, w = pose.wand, i = w.i == null ? 1 : w.i, j = IB.joints(pose, look), el = (pose.elbow || [1, 1])[i];
+    const [elbow, wrist] = IB.ik(j.sh, pose.hands[i], F.upper * h, F.fore * h, d * el), L = Math.hypot(wrist[0] - elbow[0], wrist[1] - elbow[1]) || 1;
+    return { grip: [wrist[0] + ((wrist[0] - elbow[0]) / L) * 0.026 * h, wrist[1] + ((wrist[1] - elbow[1]) / L) * 0.026 * h], ang: d === 1 ? w.a : PI - w.a };
+  };
+
+  /* robe(ctx, pose, look, j) — the skirt of a robe over the legs IB.figure has just drawn (j: what it returned): from the waist it falls over both knees and hangs straight down from them to robeLen of the way to the ankle (0.6 for a pupil, 1 to the shin for a teacher), so it splits round a lunge and drapes off the knees of a rider; a crease from the fork, a trim band at the hem. blow (px) pushes the hem back in a wind. */
+  const robe = (ctx, pose, look, j) => {
+    const h = look.h, d = look.dir || 1, at = frame(pose, look), lw = look.lw || IB.figLine(h), hip = pose.hip;
+    const fw = (p) => (p[0] - hip[0]) * d, X = (f) => hip[0] + f * d;
+    const ks = j.knees.slice().sort((a, b) => fw(a) - fw(b)), kB = ks[0], kF = ks[1], low = Math.max(...j.feet.map((p) => p[1]));
+    const len = 0.1 + 0.08 * (look.robeLen == null ? 0.6 : look.robeLen), blow = pose.blow || 0;
+    const hemY = Math.min(Math.max(kF[1], kB[1]) + len * h, low - 0.02 * h, hip[1] + 0.62 * h);
+    const back = Math.min(fw(kB) - 0.06 * h, fw(at(-0.04, -0.09)));
+    const pts = [at(0.08, -0.079), at(-0.04, -0.092), [X(back), Math.max(kB[1], hip[1] + 0.05 * h)], [X(back - 0.02 * h) - blow * d, hemY], [X((back + fw(kF)) / 2) - blow * d * 0.6, hemY + 0.012 * h], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY], [X(fw(kF) + 0.055 * h), kF[1]], at(-0.04, 0.09), at(0.08, 0.081)];
+    IB.ink(ctx, pts, { closed: true, fill: look.robe || look.top, w: lw, seed: (look.seed || 1) + 300, wob: 0.6 });
+    const fork = at(-0.07, 0.01), mid = [X((back + fw(kF)) / 2 + 0.01 * h) - blow * d * 0.5, hemY - 0.01 * h];
+    IB.ink(ctx, [fork, [MG.lerp(fork[0], mid[0], 0.5), MG.lerp(fork[1], mid[1], 0.5) + 0.01 * h], mid], { w: lw * 0.7, seed: (look.seed || 1) + 301, color: look.robe === C.charcoal ? '#9a9a9a' : C.ink });
+    if (look.trim) IB.ink(ctx, [[X(back - 0.02 * h) - blow * d, hemY - 0.03 * h], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY - 0.03 * h], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY - 0.004 * h], [X((back + fw(kF)) / 2) - blow * d * 0.6, hemY + 0.006 * h], [X(back - 0.02 * h) - blow * d, hemY - 0.004 * h]], { closed: true, fill: look.trim, w: lw * 0.8, seed: (look.seed || 1) + 302, smooth: false });
+  };
+
+  /* the hood hanging down the back, lined in the trim colour: drawn before the figure so the shoulders cover its root */
+  const hood = (ctx, pose, look) => {
+    const F = IB.FIG, at = frame(pose, look), lw = look.lw || IB.figLine(look.h), T = F.torso;
+    IB.ink(ctx, [at(T + 0.025, -0.02), at(T + 0.02, -0.085), at(T - 0.04, -0.118), at(T - 0.11, -0.1), at(T - 0.13, -0.06), at(T - 0.07, -0.04)], { closed: true, fill: look.robe || look.top, w: lw, seed: (look.seed || 1) + 310 });
+    IB.ink(ctx, [at(T + 0.005, -0.065), at(T - 0.035, -0.092), at(T - 0.09, -0.083), at(T - 0.1, -0.06), at(T - 0.06, -0.055)], { closed: true, fill: look.trim || C.paper, w: lw * 0.7, seed: (look.seed || 1) + 311 });
+  };
+
+  /* the band down the robe's open front, in the trim colour */
+  const band = (ctx, pose, look) => {
+    const F = IB.FIG, at = frame(pose, look), lw = look.lw || IB.figLine(look.h), T = F.torso;
+    IB.ink(ctx, [at(T + 0.012, 0.02), at(T - 0.03, 0.058), at(T * 0.55, 0.079), at(0.06, 0.08), at(0.06, 0.06), at(T * 0.55, 0.058), at(T - 0.035, 0.036), at(T + 0.0, 0.002)], { closed: true, fill: look.trim || C.paper, w: lw * 0.75, seed: (look.seed || 1) + 320 });
+  };
+
+  /* a soft pointed hat on the head, in head units: a wide brim tipped back and a cone whose tip flops back; flop (px of head units) swings the tip a little, from pose.prev's trail */
+  const hat = (ctx, look, lw, flop) => {
+    const fill = look.hatFill || C.lavender, w = lw, sd = (look.seed || 1) + 330;
+    ctx.save(); ctx.translate(0, -7);   // it sits high on the crown, so the brows show under the brim
+    IB.ink(ctx, [[-22, -18], [-14, -44], [-10, -66], [-22 - flop, -88], [-40 - flop * 1.4, -86], [-26 - flop * 0.6, -80], [-1, -62], [8, -40], [14, -22]], { closed: true, fill, w, seed: sd });
+    IB.ink(ctx, IB.ellipse(-4, -20, 40, 8.5, 18).map(([x, y]) => [x, y + (x + 4) * 0.12]), { closed: true, fill, w, seed: sd + 1 });
+    IB.ink(ctx, [[-20, -24], [12, -26], [11, -32], [-18, -31]], { closed: true, smooth: false, fill: look.trim || C.paper, w: w * 0.8, seed: sd + 2 });
+    ctx.restore();
+  };
+
+  /* wizard(ctx, pose, look) — draw one robed pupil or teacher: hood, the far arm, legs, body and head (IB.figure's far pass), the robe's skirt over the legs, the front band, the hat, then the wand and the near arm, so the near fist closes over the wand. pose is a rig pose (IB.wizardPose or IB.rideOn build one); its face may also say arch: true, one brow arched high over the eye (leave the rig's brow out). It may carry wand: { i (hand, 1 near), a (angle as the figure faces), len }, broom: { at, ang, len, flutter } (drawn behind everything: the rider's legs and robe cover it), blow (px the hem trails in a wind). Returns IB.figure's joints plus tip (the wand's tip, or null) and broom (what IB.broom returned). */
+  IB.wizard = (ctx, pose, look) => {
+    const h = look.h, lw = look.lw || IB.figLine(h), lk = { ...look, face: pose.face || look.face }, out = { tip: null, broom: null };
+    if (pose.broom) out.broom = IB.broom(ctx, pose.broom.at, { ang: pose.broom.ang, len: pose.broom.len || 0.78 * h, bristle: 0.3 * h, spread: h / 300, flutter: pose.broom.flutter || 0, lw: lw * 0.9, seed: (look.seed || 1) + 400 });
+    const wg = pose.wand ? IB.wandGrip(pose, look) : null, wl = pose.wand && pose.wand.len ? pose.wand.len : 0.26 * h;
+    const drawWand = () => { out.tip = IB.wand(ctx, wg.grip, wg.ang, { len: wl, w: Math.max(3.5, 0.02 * h), lw: lw * 0.75, seed: (look.seed || 1) + 340 }); };
+    if (wg && (pose.wand.i === 0)) drawWand();
+    hood(ctx, pose, look);
+    const j = IB.figure(ctx, pose, lk, 'far');
+    robe(ctx, pose, look, j);
+    band(ctx, pose, look);
+    if (look.hat === 'point') inHead(ctx, j, pose, look, (s) => hat(ctx, look, lw / s, pose.prev ? MG.clamp(((pose.prev.lean || 0) - (pose.lean || 0)) * 40, -8, 8) : 0));
+    if (lk.face && lk.face.arch) inHead(ctx, j, pose, look, (s) => IB.ink(ctx, [[7, -7.5], [10, -10.5], [14, -11.2], [17.5, -9]], { w: (lw / s) * 0.85, seed: (look.seed || 1) + 350 }));   // one brow arched high over the eye: a teacher's doubt
+    if (wg && pose.wand.i !== 0) drawWand();
+    IB.figure(ctx, pose, lk, 'near');
+    return { ...j, ...out };
+  };
+
+  /* soot(ctx, j, pose, look, opts) — a face a spell has just gone off in: graphite stippled thick over the face from the front, the eye a paper ring round its dot, the hair standing up in spikes, and (k 0-5, on twos) two wisps of smoke climbing off the crown. Draw it right after IB.wizard with what it returned. opts: k, eye ('closed' for a blink or a grin; the soot covers the rig's own eye), mouth ('grin': a paper grin that shows in the black), seed. */
+  IB.soot = (ctx, j, pose, look, o = {}) => {
+    const { k = 99, seed = 2300 } = o, lw = look.lw || IB.figLine(look.h);
+    inHead(ctx, j, pose, look, (s) => {
+      const w = lw / s, col = look.hairColor || C.ink;
+      for (let i = 0; i < 7; i++) { const a = -2.6 + i * 0.32, r0 = 22, r1 = 33 + (i % 2) * 7; IB.ink(ctx, [[-4 + Math.cos(a) * r0, -6 + Math.sin(a) * r0], [-4 + Math.cos(a + 0.12) * r1, -6 + Math.sin(a + 0.12) * r1], [-4 + Math.cos(a + 0.2) * (r0 + 1), -6 + Math.sin(a + 0.2) * (r0 + 1)]], { closed: true, smooth: false, fill: col, w: w * 0.8, seed: seed + i }); }
+      ctx.save(); ctx.beginPath(); [[-2, -21], [14, -15], [19, -3], [27, 3], [19, 7], [16, 17], [2, 22], [-6, 20]].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.clip();
+      IB.shade(ctx, -6, -24, 36, 48, { from: 'right', alpha: 0.95, reach: 0.9, seed: seed + 20 });
+      IB.shade(ctx, -6, -24, 36, 48, { from: 'right', alpha: 0.7, reach: 1.4, seed: seed + 21 });
+      ctx.restore();
+      IB.oval(ctx, 12, -4, 4.8, 4.4, { fill: C.paper, w: 0, seed: seed + 30, n: 8 });
+      if (o.eye === 'closed') IB.ink(ctx, [[8, -4], [12, -2], [16, -4]], { w: w * 0.8, seed: seed + 32 });
+      else IB.oval(ctx, 12.6, -4, 2.1, 2.1, { fill: C.ink, w: 0, seed: seed + 31, n: 6 });
+      if (o.mouth === 'grin') IB.ink(ctx, [[8, 8], [13, 10.5], [19, 8], [17, 13.5], [12, 15]], { closed: true, fill: C.paper, w: w * 0.7, seed: seed + 33 });   // a white grin in a black face
+      if (k >= 0 && k <= 5) for (let i = 0; i < 2; i++) IB.smoke(ctx, [-8 + i * 14, -30], { k, seed: seed + 40 + i * 9 + k * 3 });
+    });
+  };
+
+  /* wizardPose(spec, at, look) — a standing pose from a spec in body units, so the same numbers stand anyone anywhere: at = [x, floor]; spec { hip: [dx, dy] (x h from a standing hip over x, + forward and down), lean, nod, feet: [[dx, lift, pitch], [dx, lift, pitch]] (x h from x on the floor, far first; a planted foot keeps its dx while the hip moves), hands: [{ a, l }, { a, l }] (reach from the shoulder as IB.posed takes it), hand, face, wand: { i, a, len }, elbow, knee }. */
+  IB.wizardPose = (spec, [x, floor], look) => {
+    const F = IB.FIG, h = look.h, d = look.dir || 1, s = IB.stand(x, floor, look), hp = spec.hip || [0, 0];
+    const feet = (spec.feet || [[0.04, 0, 0], [-0.036, 0, 0]]).map(([dx, lift = 0, pitch = 0]) => [x + dx * h * d, floor - F.ankle * h - lift * h - IB.footLift(pitch, h), pitch]);
+    let hands = spec.hands || [{ a: 1.45, l: 0.27 }, { a: 1.3, l: 0.27 }], broom = null;
+    if (spec.broom) {   // a broom held in both fists: the handle's binding at [dx, dy] (x h from x and up from the floor), its handle at a as the figure faces; the fists close on it 0.36 h and 0.28 h ahead of the binding
+      const [bx, by, a] = spec.broom, A = d === 1 ? a : PI - a, at = [x + bx * h * d, floor - by * h];
+      broom = { at, ang: A, flutter: 0 };
+      hands = [IB.polar(at, A, 0.36 * h), IB.polar(at, A, 0.28 * h)];
+    }
+    const p = IB.posed(look, { ...spec, hip: [s.hip[0] + hp[0] * h * d, s.hip[1] + hp[1] * h], feet, hands });
+    if (broom) p.broom = broom;
+    return p;
+  };
+
+  /* rideOn(look, seat, ang, state) — a rider astride a broom whose handle passes under the hips at `seat` and runs forward at ang (as the figure faces: 0 level, negative nose up): the hip just above the handle, the body bent over it (lean 0.4 plus the broom's own tilt), both fists on the handle 0.2 h and 0.27 h ahead, the shins tucked back under (legs 'tuck'), hanging (legs 'dangle') or kicking out (legs 'kick', a wobble). state { lean (more), nod, legs, grip: false (let go: hands thrown up), face, flutter, len }. The broom's binding sits 0.14 h behind the seat. Returns a rig pose with its broom, ready for IB.wizard. */
+  IB.rideOn = (look, seat, ang, st = {}) => {
+    const h = look.h, d = look.dir || 1, A = d === 1 ? ang : PI - ang, c = Math.cos(A), s = Math.sin(A);
+    const on = (u, n) => [seat[0] + c * u * h - s * n * h * d, seat[1] + s * u * h + c * n * h * d];
+    const lean = 0.4 + ang + (st.lean || 0), hip = on(0, -0.035);
+    const legs = st.legs || 'tuck', feetA = legs === 'kick' ? [[0.45, 0.46], [2.3, 0.44]] : legs === 'dangle' ? [[1.15, 0.46], [1.35, 0.46]] : [[1.75, 0.42], [2.05, 0.4]];
+    const hands = st.grip === false ? [{ a: -1.9, l: 0.27 }, { a: -1.5, l: 0.27 }] : [on(0.27, 0), on(0.2, 0)];
+    const pose = IB.posed(look, { hip, lean, nod: st.nod || 0, feet: feetA.map(([a, l]) => ({ a: a + ang, l, pitch: legs === 'tuck' ? 0.5 : 0.2 })), hands, hand: st.grip === false ? ['open', 'open'] : ['grip', 'grip'], face: st.face, knee: legs === 'tuck' ? [1, 1] : [1, 1] });
+    pose.broom = { at: on(-0.14, 0), ang: A, len: (st.len || 0.78) * h, flutter: st.flutter || 0 };
+    pose.blow = st.blow == null ? 0.05 * h : st.blow * h;
+    return pose;
+  };
+
+  /* POSE and MOVE: wand work as specs for IB.wizardPose (frames on twos from each move's first drawing, for a figure of any size facing either way). The far hand hangs unless the move uses it. */
+  const hang = { a: 1.42, l: 0.27 }, W = (a, i = 1) => ({ i, a });
+  const P = {
+    stand: { hip: [0, 0], lean: 0, feet: [[0.04, 0, 0], [-0.036, 0, 0]], hands: [hang, { a: 1.2, l: 0.27 }], hand: ['relax', 'grip'], wand: W(1.0) },
+    ready: { hip: [0.005, 0.004], lean: 0.04, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [hang, { a: 0.35, l: 0.2 }], hand: ['relax', 'grip'], wand: W(-0.55) },
+    wind: { hip: [-0.012, 0.004], lean: -0.06, nod: -0.04, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.3, l: 0.25 }, { a: -1.35, l: 0.25 }], hand: ['relax', 'grip'], wand: W(-2.3) },
+    loop: { hip: [0, 0.004], lean: 0.0, nod: -0.02, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.35, l: 0.26 }, { a: -0.7, l: 0.27 }], hand: ['relax', 'grip'], wand: W(-1.3) },
+    swish: { hip: [0.012, 0.008], lean: 0.08, nod: 0.04, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.5, l: 0.26 }, { a: 0.15, l: 0.285 }], hand: ['relax', 'grip'], wand: W(0.35) },
+    flick: { hip: [0.016, 0.006], lean: 0.1, nod: 0.02, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.55, l: 0.26 }, { a: -0.3, l: 0.285 }], hand: ['relax', 'grip'], wand: W(-0.85) },
+    flickPast: { hip: [0.02, 0.006], lean: 0.12, nod: 0.0, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.55, l: 0.26 }, { a: -0.42, l: 0.285 }], hand: ['relax', 'grip'], wand: W(-1.1) },
+    point: { hip: [0.014, 0.006], lean: 0.08, nod: 0.02, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.5, l: 0.26 }, { a: -0.25, l: 0.28 }], hand: ['relax', 'grip'], wand: W(-0.6) },
+    coil: { hip: [-0.035, 0.03], lean: -0.1, nod: -0.04, feet: [[0.16, 0.03, 0.2], [-0.11, 0, 0]], hands: [{ a: 0.6, l: 0.22 }, { a: -1.9, l: 0.24 }], hand: ['open', 'grip'], wand: W(-2.5) },
+    lunge: { hip: [0.08, 0.05], lean: 0.24, nod: -0.06, feet: [[0.26, 0, 0], [-0.11, 0, 0.35]], hands: [{ a: 2.7, l: 0.25 }, { a: -0.06, l: 0.285 }], hand: ['open', 'grip'], wand: W(-0.06) },
+    lungePast: { hip: [0.095, 0.058], lean: 0.29, nod: -0.04, feet: [[0.26, 0, 0], [-0.11, 0, 0.4]], hands: [{ a: 2.85, l: 0.25 }, { a: 0.02, l: 0.285 }], hand: ['open', 'grip'], wand: W(0.02) },
+    braced: { hip: [0.075, 0.05], lean: 0.18, nod: -0.04, feet: [[0.26, 0, 0], [-0.11, 0, 0.35]], hands: [{ a: 2.5, l: 0.24 }, { a: -0.1, l: 0.285 }], hand: ['grip', 'grip'], wand: W(-0.1) },
+    shock: { hip: [-0.03, 0.01], lean: -0.22, nod: -0.12, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: -1.6, l: 0.25 }, { a: -1.2, l: 0.27 }], hand: ['open', 'grip'], wand: W(-2.6), face: { eye: 'wide', mouth: 'open', brow: -1 } },
+    stagger: { hip: [-0.09, 0.02], lean: -0.26, nod: -0.06, feet: [[0.07, 0.0, -0.3], [-0.2, 0.06, 0]], hands: [{ a: -2.1, l: 0.25 }, { a: -1.7, l: 0.27 }], hand: ['open', 'open'], wand: W(-2.9), face: { eye: 'wide', mouth: 'open', brow: -1 } },
+    caught: { hip: [-0.13, 0.04], lean: -0.14, nod: 0.02, feet: [[0.0, 0, 0], [-0.22, 0, 0]], hands: [{ a: 2.0, l: 0.26 }, { a: 0.9, l: 0.26 }], hand: ['open', 'open'], wand: W(-2.9), face: { eye: 'wide', mouth: 'flat', brow: -1 } },
+    caughtPast: { hip: [-0.145, 0.05], lean: -0.2, nod: 0.04, feet: [[0.0, 0, 0], [-0.22, 0, 0]], hands: [{ a: 2.2, l: 0.26 }, { a: 1.0, l: 0.26 }], hand: ['open', 'open'], wand: W(-2.9), face: { eye: 'wide', mouth: 'flat', brow: -1 } },
+    steady: { hip: [-0.12, 0.035], lean: -0.04, nod: 0.06, feet: [[0.0, 0, 0], [-0.22, 0, 0]], hands: [{ a: 1.5, l: 0.27 }, { a: 1.2, l: 0.27 }], hand: ['relax', 'open'], wand: W(-2.9), face: { eye: 'dot', mouth: 'flat', brow: 0.3 } },
+  };
+  IB.wizard.POSE = P;
+  const mix = (a, b, u) => ({ ...(u < 0.5 ? a : b), hip: [MG.lerp(a.hip[0], b.hip[0], u), MG.lerp(a.hip[1], b.hip[1], u)], lean: MG.lerp(a.lean || 0, b.lean || 0, u), nod: MG.lerp(a.nod || 0, b.nod || 0, u), hands: a.hands.map((p, i) => ({ a: MG.lerp(p.a, b.hands[i].a, u), l: MG.lerp(p.l, b.hands[i].l, u) })), wand: { ...b.wand, a: MG.lerp(a.wand.a, b.wand.a, u) } });
+  /* MOVE (frames from each move's first drawing, on twos):
+       flick   ready → wind the wand back over the shoulder → loop it over → swish down → flick the tip up → past it → point (held). 14 frames.
+       cast    ready → coil (front foot up, wand cocked behind the head) → lunge (front foot planted 0.26 h ahead, wand thrust level) → past it → braced (held while a beam pours out). 10 frames.
+       recoil  braced or ready → shock (thrown back upright, hands up) → stagger (the back foot steps back off the floor) → caught (planted, arms out) → past it → steady. 14 frames.
+     The specs carry the wand angle: the wand turns through the same drawings as the arm. */
+  IB.wizard.MOVE = {
+    flick: [[0, P.ready], [2, mix(P.ready, P.wind, 0.6)], [4, P.wind], [6, P.loop], [8, P.swish], [10, P.flick], [12, P.flickPast], [14, P.point]],
+    cast: [[0, P.ready], [2, P.coil], [4, mix(P.coil, P.lunge, 0.7)], [6, P.lunge], [8, P.lungePast], [10, P.braced]],
+    recoil: [[0, P.shock], [2, P.stagger], [4, P.caught], [6, P.caughtPast], [8, mix(P.caughtPast, P.steady, 0.5)], [10, P.steady]],
+    /* wobble: a rider on IB.rideOn losing the broom's line, as ride states { tilt (added to the broom's angle), lean, legs, grip, face }: nose up, nose down, kicking out, clutching, steady. */
+    wobble: [[0, { tilt: 0, legs: 'tuck', face: { mouth: 'flat', brow: 0.5 } }], [2, { tilt: -0.28, lean: -0.22, legs: 'dangle', face: { eye: 'wide', mouth: 'open', brow: -1 } }], [4, { tilt: 0.22, lean: 0.12, legs: 'kick', face: { eye: 'wide', mouth: 'open', brow: -1 } }], [6, { tilt: -0.16, lean: -0.1, legs: 'kick', face: { eye: 'wide', mouth: 'flat', brow: -1 } }], [8, { tilt: 0.1, lean: 0.06, legs: 'dangle', face: { eye: 'wide', mouth: 'flat', brow: -0.5 } }], [10, { tilt: 0, legs: 'tuck', face: { mouth: 'flat', brow: 0.5 } }]],
+    /* mount: standing over a broom held at the hip (broom: [dx, dy, a] of its binding in body units, as the figure faces): hold it out, swing the near leg over, astride, crouch, push off on the toes. */
+    mount: [[0, { hip: [0, 0], feet: [[0.04, 0, 0], [-0.036, 0, 0]], hands: [{ a: 0.9, l: 0.24 }, { a: 0.75, l: 0.26 }], hand: ['grip', 'grip'], broom: [-0.18, 0.46, -0.05] }], [2, { hip: [-0.01, 0.01], lean: 0.08, feet: [[0.06, 0, 0], [-0.04, 0.16, 0.6]], hands: [{ a: 1.0, l: 0.22 }, { a: 0.85, l: 0.24 }], hand: ['grip', 'grip'], knee: [1, 1], broom: [-0.18, 0.44, -0.05] }], [4, { hip: [0, 0.03], lean: 0.12, feet: [[0.08, 0, 0], [-0.09, 0, 0]], hands: [{ a: 0.95, l: 0.24 }, { a: 0.8, l: 0.26 }], hand: ['grip', 'grip'], broom: [-0.16, 0.43, -0.08] }], [6, { hip: [0.01, 0.09], lean: 0.3, nod: 0.05, feet: [[0.08, 0, 0], [-0.09, 0, 0]], hands: [{ a: 0.75, l: 0.22 }, { a: 0.6, l: 0.24 }], hand: ['grip', 'grip'], broom: [-0.15, 0.37, -0.08] }], [8, { hip: [0.02, -0.02], lean: 0.22, feet: [[0.08, 0.03, 0.7], [-0.09, 0.04, 0.8]], hands: [{ a: 0.9, l: 0.23 }, { a: 0.75, l: 0.25 }], hand: ['grip', 'grip'], broom: [-0.15, 0.47, -0.12] }]],
+  };
+})(window);

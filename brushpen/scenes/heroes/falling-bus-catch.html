@@ -1,0 +1,171 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>heroes / falling-bus-catch</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/people.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../../kit/cast/heroes.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 떨어지는 버스: 끊어진 고가 끝에서 버스가 미끄러져 떨어진다. 속도의 사람이 그 아래 사람 셋을 한 장에 건너편으로 옮기고, 힘의 사람이 달려와 버스 앞머리를 머리 위로 받아 바닥이 갈라지고, 비행사가 내려앉는 뒤꽁무니를 불꽃으로 받친다. 붙잡은 채 한 박자 멈췄다가 둘이 함께 버스를 길에 내려놓으면 구해진 사람들이 환호한다. 원본에 없는 창작 장면이다. 전달하는 생각: 각자의 힘이 한 물건의 다른 끝을 맡을 때 무거운 것도 내려놓을 수 있다.
+   Motion notes: 13 s on a larger stage (street y 1100, the overpass deck at y 380 ending in a break at x 700), heroes h 340, the bus is props/traffic.js at 0.7 (770 px long) in sky blue so it reads apart from the yellow suit. The bus is a machine on ones until it is caught, then it is carried and moves with the hands that hold it (on twos, on threes while it is lowered). Shots: (1) 0-2 s a wide (w 2100): the bus skids along the deck with its wheels locked (exhaust-white tyre smoke on twos), stops with its front wheels on the last of the deck and its nose over the break, creaks (shake arcs on twos) and goes over at 1.67 s, starting to dip; three people below. (2) 2-2.33 s a medium on the people (w 1100): they look up (a drawing), the speedster's streak crosses them right to left (ghosts and speed lines) and the next drawing they are gone. (3) 2.33-2.83 s the wide: the speedster skids in under the deck with the three set down dizzy (shake arcs), the bus falls (its centre drops 214 px on a square curve while it carries on 626 px to the right and its nose dips 0.5 rad), the strongwoman sprints in from the right in four drawings and plants. (4) 2.83 s the catch: a punch-in to w 900 with a 26 px jolt; the floor cracks under her (0.4, 0.8, 1), stones fly, her knees give 0.07 h a drawing past the hold and push back; the rear starts to swing down (0.5 to 0.58 rad over 0.5 s). (5) 3.25 s an ease out to w 1500: the flyer comes in low from the left on his flames and gets his hands under the rear corner at 3.42 s (12 px jolt); the hold: 1.3 s with nothing moving but his flames. (6) 5.33-7.33 s the lowering together, on threes (heavy): 16 drawings take the bus from 0.58 rad to level and her hands from overhead to a squat while he sinks with the rear, which never passes inside the deck's end; the wheels touch at 7.33 s (thud, dust, a 14 px jolt, the bus rocks two drawings). (7) 7.33-13 s the wide (w 2000): the flyer lands and cuts his flames (and later turns to the people and nods: down, a drawing past it, back), she stands and claps the dust off her hands twice, the rescued three cheer on twos (two drawings, staggered a drawing apart) for 2 s and hold their arms up; the speedster grins. Colours: the three suits (yellow, navy with mustard, mint) and the sky-blue bus; the people in charcoal and white. */
+const C = IB.C, PI = Math.PI, FLOOR = 1100, DECK = 380, BREAK = 700, HZ = IB.HEROES, H = 340, S = 0.7, B = IB.BUS;
+const AY = FLOOR - IB.FIG.ankle * H, HY = FLOOR - 0.566 * H;
+const rot = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+const HOLD = [B.len / 2 * S, 100 * S];   // where the hands hold the bus: low on its front face, in the bus's own px from its centre
+const ROADC = (B.r - 6 + B.ht / 2) * S;   // the body's centre above the wheels' road
+
+/* ---------- the strongwoman: runs in, catches, holds, lowers ---------- */
+const AX = 1500, AL = { ...HZ.anvil, h: H, dir: -1 };
+const CATCH = 68, SET = 176;
+const RL = IB.runLen(AL) / 8;
+const anvilHold = (hold, bend, more = {}) => {   // feet planted either side of AX, the hands on the hold point; the hips sink with `bend` (h)
+  const hip = [AX + 0.02 * H, HY + bend * H];
+  return IB.posed(AL, { hip, lean: -0.1 + bend * 0.9, nod: -0.3 + bend * 1.2, feet: [[AX - 0.13 * H, AY, 0], [AX + 0.12 * H, AY, 0]], hands: [[hold[0] - 6, hold[1]], [hold[0] + 6, hold[1] + 2]], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'open', brow: 1 }, ...more });
+};
+/* the bus's state after the catch: [frame, angle, the hold point's height] — on twos, then on threes while it is lowered */
+const BT = [[CATCH, 0.5, 0], [CATCH + 2, 0.52, 18], [CATCH + 4, 0.53, 6], [76, 0.55, 8], [80, 0.58, 10]];
+const LOWER0 = 128;
+for (let n = 1; n <= 16; n++) { const u = n / 16, e = u * u * (3 - 2 * u); BT.push([LOWER0 + n * 3, 0.58 * (1 - e), 10 + e * 1]); }
+const handsY0 = (() => { const p = anvilHold([AX, 0], 0); return IB.joints(p, AL).sh[1] - 0.27 * H; })();   // the hold point's height with her arms straight up
+const FINAL_HOLDY = FLOOR - ROADC + HOLD[1];   // the hold point once the bus stands on its wheels
+const busHeld = (f) => {   // { a, hold }: the bus's angle and the stage point her hands hold
+  const r = IB.heldRow(BT, f, BT[0]), a = r[1], k = MG.clamp((f - LOWER0) / (SET - LOWER0), 0, 1), e = k * k * (3 - 2 * k);
+  const y = MG.lerp(handsY0 + r[2], FINAL_HOLDY, f >= LOWER0 ? IB.held(BT.slice(5).map(([g], i) => [g, (i + 1) / 16]), f) : 0);
+  return { a: f >= SET ? 0 : a, hold: [AX - 0.005 * H, f >= SET ? FINAL_HOLDY : y] };
+};
+const bendFor = (holdY) => MG.clamp((holdY - handsY0) / H * 0.9, 0, 0.36);
+const ANVIL = [];
+for (let n = 0; n < 4; n++) ANVIL.push([60 + n * 2, { run: AX + (4 - n) * RL + 0.05 * H, ph: (0.1 + n / 8) % 1 }]);
+const anvilAt = (f) => {
+  if (f < 60) return null;
+  if (f < 66) { const r = IB.held(ANVIL, f); return IB.run(r.run, FLOOR, AL, r.ph); }
+  if (f < CATCH) return anvilHold([AX, handsY0 + 30], 0.05, { hands: [{ a: -PI / 2 - 0.25, l: 0.25 }, { a: -PI / 2 - 0.05, l: 0.26 }], face: { eye: 'wide', mouth: 'open', brow: 1 } });   // planted, arms going up
+  if (f < SET) { const b = busHeld(f); return anvilHold(b.hold, f === CATCH || f === CATCH + 1 ? 0.07 : bendFor(b.hold[1]) + (f < CATCH + 4 ? 0.04 : 0)); }
+  const STANDA = { ...IB.heroPose(AL, [AX, FLOOR], IB.hero.POSE.stand) };
+  if (f < 180) return anvilHold(busHeld(SET).hold, bendFor(FINAL_HOLDY) - 0.04, { face: { eye: 'dot', mouth: 'flat' } });
+  if (f < 190) return IB.heroPose(AL, [AX + 0.04 * H, FLOOR], { hip: [0, 0.02], lean: 0.05, feet: [[0.1, 0, 0], [-0.13, 0, 0]], hands: [{ a: PI / 2 - 0.2, l: 0.26 }, { a: PI / 2 + 0.1, l: 0.26 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'smile' } });
+  const clap = f >= 196 && f < 204 ? Math.floor((f - 196) / 2) % 2 : -1;   // two claps: hands apart, together, apart, together, a drawing each
+  if (clap >= 0) return IB.heroPose(AL, [AX + 0.04 * H, FLOOR], { hip: [0, 0.01], feet: [[0.1, 0, 0], [-0.13, 0, 0]], hands: clap ? [[0.17, 0.66], [0.19, 0.66]] : [[0.12, 0.7], [0.22, 0.62]], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'smile' } });
+  return { ...STANDA, hip: [STANDA.hip[0] + 0.04 * H * -1, STANDA.hip[1]], feet: STANDA.feet.map(([x, y, p]) => [x - 0.04 * H, y, p]), hands: STANDA.hands.map(([x, y]) => [x - 0.04 * H, y]), face: { eye: 'dot', mouth: 'smile' } };
+};
+
+/* ---------- the bus ---------- */
+const LAUNCH = 40, CAT = (() => { const a = 0.5, h0 = [AX - 0.005 * H, handsY0], o = rot(HOLD, a); return { a, c: [h0[0] - o[0], h0[1] - o[1]] }; })();
+const busAt = (f, raw) => {
+  if (raw < LAUNCH) { const u = raw / LAUNCH; return { c: [Math.min(480, -420 + 900 * Math.min(1, 1.35 * (1 - 0.6 * (1 - u) ** 2))), DECK - ROADC], a: 0 }; }   // skids to a stop with its front wheels on the last of the deck and its nose over the break
+  if (raw < CATCH) { const u = (raw - LAUNCH) / (CATCH - LAUNCH); return { c: [480 + (CAT.c[0] - 480) * u, DECK - ROADC + (CAT.c[1] - DECK + ROADC) * u * u], a: CAT.a * Math.pow(u, 1.5) }; }
+  const b = busHeld(f), o = rot(HOLD, b.a), set = f >= SET && f < SET + 4 ? [0, -0.02, 0.01, 0][f - SET] : 0;
+  return { c: [b.hold[0] - o[0], b.hold[1] - o[1]], a: b.a + set };
+};
+const rearOf = (b) => { const o = rot([-B.len / 2 * S, B.ht / 2 * S], b.a); return [b.c[0] + o[0], b.c[1] + o[1]]; };
+
+/* ---------- the flyer: comes in low from the left, holds the rear corner, sinks with it, lands ---------- */
+const FL = { ...HZ.flyer, h: H, dir: 1 }, FIN = 80;
+const flyerAt = (f, k) => {
+  if (f < 74) return null;
+  if (f < FIN) { const u = (f - 74) / 6, b = busAt(FIN, FIN), r = rearOf(b), p = [MG.lerp(-200, r[0] - 0.05 * H, 1 - (1 - u) ** 2), MG.lerp(r[1] + 260, r[1] + 0.47 * H, u)];   // in low and fast
+    return IB.posed(FL, { hip: p, lean: 0.9 - u * 0.7, nod: -0.3, feet: [{ a: PI - 0.4, l: 0.5, pitch: 0.8 }, { a: PI - 0.25, l: 0.49, pitch: 0.8 }], hands: [{ a: -0.6, l: 0.27 }, { a: -0.9, l: 0.27 }], hand: ['open', 'open'], thrust: 1, k }); }
+  const landed = f >= SET + 10, b = busAt(Math.min(f, SET), Math.min(f, SET)), r = rearOf(b);
+  if (!landed) {
+    const hip = [r[0] - 0.05 * H, Math.min(r[1] + 0.47 * H, HY)], onFloor = hip[1] >= HY - 1;
+    return IB.posed(FL, { hip, lean: 0.05, nod: -0.25, feet: onFloor ? [[hip[0] + 0.05 * H, AY, 0], [hip[0] - 0.06 * H, AY, 0]] : [{ a: PI / 2 + 0.1, l: 0.5, pitch: 0.8 }, { a: PI / 2 + 0.2, l: 0.49, pitch: 0.7 }], hands: [[r[0] - 6, r[1] + 4], [r[0] + 8, r[1] + 6]], hand: ['open', 'open'], thrust: onFloor ? 0 : f < FIN + 2 ? 1 : 0.7, k, floor: FLOOR, face: { eye: 'dot', mouth: 'flat' } });
+  }
+  if (f < 228) return { ...IB.heroPose(FL, [r[0] - 0.05 * H, FLOOR], { ...IB.hero.POSE.stand, nod: -0.06 }) };
+  const FLb = { ...FL, dir: -1 }, nod = f < 232 ? -0.04 : f < 236 ? 0.16 : f < 238 ? 0.2 : 0.05;   // turns to the people and nods: down, past it, back up a little
+  return { ...IB.heroPose(FLb, [r[0] - 0.05 * H, FLOOR], { ...IB.hero.POSE.stand, nod }), dir: -1 };
+};
+
+/* ---------- the people and the speedster ---------- */
+const PL = [IB.PASSERSBY[1], IB.PASSERSBY[4], IB.PASSERSBY[6]].map((p, i) => ({ ...p, h: 320, dir: i === 1 ? -1 : 1, seed: 70 + i * 13 }));
+const SPOT = [1180, 1310, 1430], SAFE = [210, 330, 455];
+const personAt = (i, f) => {
+  const L = PL[i];
+  if (f < 54) { const up = f >= 46; return { look: L, p: IB.posed(L, { ...IB.stand(SPOT[i], FLOOR, L), nod: up ? -0.45 : 0.05, hands: [{ a: PI / 2 - 0.1, l: 0.27 }, up ? { a: -0.6, l: 0.2 } : { a: PI / 2 + 0.1, l: 0.27 }], hand: ['relax', up ? 'open' : 'relax'], face: up ? { eye: 'wide', mouth: 'open' } : { eye: 'dot', mouth: 'flat' } }) }; }
+  if (f < 56) return null;
+  const Ls = { ...L, dir: 1 }, base = IB.stand(SAFE[i], FLOOR, Ls);
+  if (f < 70) return { look: Ls, p: IB.posed(Ls, { ...base, lean: i === 1 ? -0.1 : 0.12, nod: 0.25, hands: [{ a: PI / 2 + 0.3, l: 0.26 }, { a: PI / 2 - 0.3, l: 0.26 }], face: { eye: 'closed', mouth: 'flat' } }), dizzy: true };
+  const cheer = f >= 186 + i * 2 && f < 234 + i * 2 ? Math.floor((f - 186 - i * 2) / 2) % 2 : f >= 234 + i * 2 ? 1 : -1;
+  if (cheer >= 0) return { look: Ls, p: IB.posed(Ls, { ...base, hip: [base.hip[0], base.hip[1] + (cheer ? -0.01 : 0.03) * 320], nod: -0.2, hands: [{ a: -PI / 2 - (cheer ? 0.35 : 0.6), l: 0.28 }, { a: -PI / 2 + (cheer ? 0.25 : 0.5), l: 0.28 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'open' } }) };
+  return { look: Ls, p: IB.posed(Ls, { ...base, nod: f >= 80 ? -0.15 : 0, hands: [{ a: PI / 2 - 0.1, l: 0.27 }, { a: PI / 2 + 0.1, l: 0.27 }], face: { eye: 'wide', mouth: 'open' } }) };
+};
+const DL = { ...HZ.dash, h: H };
+const SKID = [[56, 640, 0], [58, 585, 2], [60, 560, 4], [64, 556, 6]];
+const dashAt = (f) => {
+  if (f < 50) return null;
+  if (f < 54) { const x = f < 52 ? 1600 : 1150; return { p: IB.run(x, FLOOR, { ...DL, dir: -1 }, ((f / 2) % 4) / 4), look: { ...DL, dir: -1 }, ghosts: 4, x }; }
+  if (f < 56) return { p: IB.run(820, FLOOR, { ...DL, dir: -1 }, 0.5), look: { ...DL, dir: -1 }, ghosts: 4, x: 820 };
+  const r = IB.heldRow(SKID, f, SKID[0]), sp = IB.hero.MOVE.skid.find(([k]) => k === r[2])[1];
+  const look = { ...DL, dir: -1 };
+  if (f >= 200) return { p: IB.heroPose({ ...DL, dir: 1 }, [556, FLOOR], { ...IB.hero.POSE.stand, face: { eye: 'shades', mouth: 'smile' } }), look: { ...DL, dir: 1 } };
+  return { p: IB.heroPose(look, [r[1], FLOOR], sp), look, ghosts: f < 58 ? 2 : f < 60 ? 1 : 0, x: r[1] };
+};
+
+/* ---------- the camera ---------- */
+const SHOTS = [
+  [0, { at: [960, 560], w: 2100 }],
+  [48, { at: [1300, 860], w: 1100 }, 'cut'],
+  [56, { at: [960, 570], w: 2100 }, 'cut'],
+  [CATCH, { at: [1430, 820], w: 900 }, 'snap'],
+  [78, { at: [1150, 700], w: 1500 }, 'ease', 10],
+  [96, { at: [1090, 720], w: 1600 }, 'cut'],
+  [LOWER0, { at: [1120, 760], w: 1500 }, 'ease', 30],
+  [SET + 8, { at: [960, 650], w: 2000 }, 'cut'],
+  [230, { at: [900, 700], w: 1800 }, 'ease', 40],
+];
+const JOLT = [[CATCH, 26], [FIN, 12], [SET, 14]];
+
+const still = (p) => p && { ...p, k: 0, prev: undefined };
+const heavy = (t) => { const f2 = IB.frame(IB.twos(t)), raw = Math.floor(t * 24 + 1e-6); return f2 >= LOWER0 && f2 < SET ? Math.floor(raw / 3) * 3 : f2; };   // the lowering is heavy: on threes
+IB.actors = (t) => { const f2 = IB.frame(IB.twos(t)), f = heavy(t), d = dashAt(f2), p0 = personAt(0, f2), p1 = personAt(1, f2), p2 = personAt(2, f2); return { anvil: still(anvilAt(f)), flyer: still(flyerAt(f, 0)), dash: d && still(d.p), p0: p0 && p0.p, p1: p1 && p1.p, p2: p2 && p2.p }; };
+IB.actors.step = { anvil: 3, flyer: 3 };
+
+MG.scene({
+  title: 'heroes / falling-bus-catch',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f2 = IB.frame(tt), raw = Math.floor(t * 24), k = Math.floor(f2 / 2);
+    const f = heavy(t);
+    IB.film(ctx, IB.shot(SHOTS, raw, { jolt: JOLT }), (ctx) => {
+      IB.overpass(ctx, [-600, BREAK], DECK, { piers: [40], ground: FLOOR });
+      IB.smear(ctx, 960, FLOOR - 9, 2400, { h: 14, seed: 6 });
+      if (f >= CATCH) IB.groundCrack(ctx, [AX, FLOOR - 4], { w: 200, k: [0.4, 0.8, 1][Math.min(2, (f - CATCH) / 2)] || 1, seed: 5100 });
+      // the bus: skidding (smoke off the locked wheels on twos), falling, held
+      const b = busAt(f, raw);
+      if (raw < 26) IB.billow(ctx, [0, 1, 2].map((j) => ({ x: b.c[0] - 400 - j * 44 - ((k + j) % 2) * 8, y: DECK - 22 - j * 8, r: 18 + j * 6, age: 0.2 + j * 0.25 })), { lw: 2.2, seed: 5200 + k });   // tyre smoke off the locked wheels, behind the bus while it skids
+      if (raw >= LAUNCH && raw < CATCH) IB.speedLines(ctx, [b.c[0], b.c[1] - 160], -PI / 2 + 0.3, { k, n: 5, len: 200, spread: 500, gap: 120 });
+      // the people, and the speedster's dash, under the deck and the bus
+      [0, 1, 2].forEach((i) => { const q = personAt(i, f2); if (!q) return; IB.figure(ctx, q.p, q.look); if (q.dizzy) IB.shake(ctx, q.p.hip[0], q.p.hip[1] - 260, 30, { a: -PI / 2, n: 3, seed: 5300 + i + k * 3 }); });
+      const d = dashAt(f2);
+      if (d) {
+        for (let g = d.ghosts || 0; g >= 1; g--) IB.heroGhost(ctx, IB.run(d.x + g * 110, FLOOR, d.look, (((k - g) % 4) + 4) % 4 / 4), d.look, { color: ['#e8f7e7', '#dcf3db', '#cfefce', '#c4ecc3'][g - 1] });
+        if (d.ghosts) IB.speedLines(ctx, [d.x + 120, d.p.hip[1] - 60], PI, { k, n: 7, len: 300, spread: 300, gap: 60 });
+        IB.hero(ctx, d.p, d.look);
+      }
+      IB.dustBurst(ctx, [600, FLOOR], tt - 56 / 24, { w: 220, n: 5, life: 0.6, side: -1, r0: 14 });
+      const fl = flyerAt(f, k);
+      if (fl) IB.hero(ctx, fl, { ...FL, dir: fl.dir || 1 });
+      IB.tippedBus(ctx, b.c, b.a, { s: S, fill: C.sky, seed: 5400 });
+      if (f >= 26 && f < LAUNCH) IB.shake(ctx, b.c[0] + 400, DECK - 150, 30, { a: -0.3, n: 3, seed: 5250 + k });   // the creak of a bus teetering on the edge
+      const an = anvilAt(f);
+      if (an) IB.hero(ctx, { ...an, wind: f >= CATCH ? [-0.3, 0] : [0.8, 0], wave: k }, AL);
+      // the catch, the set-down
+      IB.debris(ctx, [AX, FLOOR - 6], tt - CATCH / 24, { n: 9, v: 950, floor: FLOOR - 2, seed: 5500 });
+      IB.dustBurst(ctx, [AX, FLOOR], tt - CATCH / 24, { w: 320, n: 5, life: 0.7, r0: 20 });
+      const c = IB.drawn(tt, CATCH / 24);
+      if (c >= 0 && c < 2) IB.burst(ctx, [AX, handsY0 - 30], { n: 6, a0: -PI + 0.3, da: 0.5, r0: 60 + c * 20, r1: 100 + c * 24, w: 3.2, seed: 5600 + c });
+      IB.dustBurst(ctx, [b.c[0], FLOOR], tt - SET / 24, { w: 520, n: 5, life: 0.8, r0: 30 });
+    });
+  },
+});
+</script>

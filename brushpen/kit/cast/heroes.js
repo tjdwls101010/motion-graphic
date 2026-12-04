@@ -169,11 +169,13 @@
   /* hero(ctx, pose, look, only) — one of IB.HEROES (or a look built on one) drawn by IB.figure with its costume. Pose extras the costume reads: thrust (0..1, the flyer's boot flames, 0.42 h at 1), floor (a y the flames splash on), k (the drawing number, so the flames flicker on twos), shield ('arm' | 'hand' | 'back' | null: where the warden's shield is in this drawing; null once it has been thrown), shieldRot, wind ([x, y] blowing the cape, in h a drawing) and wave (the cape hem's ripple). Returns what IB.figure returns. */
   IB.hero = (ctx, pose, look, only) => IB.figure(ctx, pose, { ...look, wear }, only);
 
-  /* heroGhost(ctx, pose, look, opts) — an after-image of a hero in one flat colour (opts.color, a pale tint of the suit): the whole figure, costume and all, as one silhouette with no inner lines, so a run of them reads as the trail of a dash. Draw the oldest first, behind the hero. */
+  /* heroGhost(ctx, pose, look, opts) — an after-image of a hero: the whole figure, costume and all, in one pale tint. opts.fade 1, 2, 3 is how far back in the trail it is: the fill is the suit colour mixed 55, 70, 82 % toward the stage, the outline a step darker than the fill and thinner each step (0.7, 0.5, 0.32 of the hero's line), so two or three of them read as clean drawings fading out behind him rather than a blob. Without fade, opts.color draws a flat silhouette with no inner lines. Draw the oldest first, behind the hero (and behind anyone the dash passes, so they stay clear in front). */
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mixC = (a, b, t) => { const p = hex(a), q = hex(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   IB.heroGhost = (ctx, pose, look, o = {}) => {
-    const col = o.color || '#dcf3db', keep = C.ink;
-    C.ink = col;   // the rig's outlines and the face are drawn in C.ink: tint them for this one figure and put the ink back
-    try { IB.figure(ctx, { ...pose, prev: undefined, thrust: 0 }, { ...look, skin: col, top: col, bottom: col, shoe: col, gloves: col, hairColor: col, hat: col, cape: col, ghost: col, wear }); }
+    const g = o.fade, base = look.top || C.mint;
+    const col = g ? mixC(base, C.bg, [0.55, 0.7, 0.82][g - 1]) : o.color || '#dcf3db', edge = g ? mixC(mixC(base, C.ink, 0.3), C.bg, [0.35, 0.55, 0.72][g - 1]) : col, keep = C.ink;
+    C.ink = edge;   // the rig's outlines and the face are drawn in C.ink: tint them for this one figure and put the ink back
+    try { IB.figure(ctx, { ...pose, prev: undefined, thrust: 0 }, { ...look, lw: g ? IB.figLine(look.h) * [0.7, 0.5, 0.32][g - 1] : look.lw, skin: col, top: col, bottom: col, shoe: col, gloves: col, hairColor: col, hat: col, cape: col, ghost: col, wear }); }
     finally { C.ink = keep; }
   };
 

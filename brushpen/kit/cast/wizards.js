@@ -124,12 +124,12 @@
     return p;
   };
 
-  /* rideOn(look, seat, ang, state) — a rider astride a broom whose handle passes under the hips at `seat` and runs forward at ang (as the figure faces: 0 level, negative nose up): the hip just above the handle, the body bent over it (lean 0.4 plus the broom's own tilt), both fists on the handle 0.2 h and 0.27 h ahead, the shins tucked back under (legs 'tuck'), hanging (legs 'dangle') or kicking out (legs 'kick', a wobble). state { lean (more), nod, legs, grip: false (let go: hands thrown up), face, flutter, len }. The broom's binding sits 0.14 h behind the seat. Returns a rig pose with its broom, ready for IB.wizard. */
+  /* rideOn(look, seat, ang, state) — a rider astride a broom whose handle passes under the hips at `seat` and runs forward at ang (as the figure faces: 0 level, negative nose up): the hip just above the handle, the body bent over it (lean 0.4 plus the broom's own tilt), both fists on the handle 0.2 h and 0.27 h ahead, the shins tucked back under (legs 'tuck'), hanging (legs 'dangle') or kicked out in front (legs 'kick', a wobble). state { lean (more), nod, legs, grip: false (let go: hands thrown up), face, flutter, len }. The broom's binding sits 0.14 h behind the seat. Returns a rig pose with its broom, ready for IB.wizard. */
   IB.rideOn = (look, seat, ang, st = {}) => {
     const h = look.h, d = look.dir || 1, A = d === 1 ? ang : PI - ang, c = Math.cos(A), s = Math.sin(A);
     const on = (u, n) => [seat[0] + c * u * h - s * n * h * d, seat[1] + s * u * h + c * n * h * d];
     const lean = 0.4 + ang + (st.lean || 0), hip = on(0, -0.035);
-    const legs = st.legs || 'tuck', feetA = legs === 'kick' ? [[0.45, 0.46], [2.3, 0.44]] : legs === 'dangle' ? [[1.15, 0.46], [1.35, 0.46]] : [[1.75, 0.42], [2.05, 0.4]];
+    const legs = st.legs || 'tuck', feetA = legs === 'kick' ? [[0.3, 0.46], [0.85, 0.45]] : legs === 'dangle' ? [[1.15, 0.46], [1.35, 0.46]] : [[1.75, 0.42], [2.05, 0.4]];
     const hands = st.grip === false ? [{ a: -1.9, l: 0.27 }, { a: -1.5, l: 0.27 }] : [on(0.27, 0), on(0.2, 0)];
     const pose = IB.posed(look, { hip, lean, nod: st.nod || 0, feet: feetA.map(([a, l]) => ({ a: a + ang, l, pitch: legs === 'tuck' ? 0.5 : 0.2 })), hands, hand: st.grip === false ? ['open', 'open'] : ['grip', 'grip'], face: st.face, knee: legs === 'tuck' ? [1, 1] : [1, 1] });
     pose.broom = { at: on(-0.14, 0), ang: A, len: (st.len || 0.78) * h, flutter: st.flutter || 0 };

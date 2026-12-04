@@ -16,7 +16,7 @@
 <script src="../../kit/camera.js"></script>
 <script>
 /* 떨어지는 버스: 끊어진 고가 끝에서 버스가 미끄러져 떨어진다. 속도의 사람이 그 아래 사람 셋을 한 장에 건너편으로 옮기고, 힘의 사람이 달려와 버스 앞머리를 머리 위로 받아 바닥이 갈라지고, 비행사가 내려앉는 뒤꽁무니를 불꽃으로 받친다. 붙잡은 채 한 박자 멈췄다가 둘이 함께 버스를 길에 내려놓으면 구해진 사람들이 환호한다. 원본에 없는 창작 장면이다. 전달하는 생각: 각자의 힘이 한 물건의 다른 끝을 맡을 때 무거운 것도 내려놓을 수 있다.
-   Motion notes: 13 s on a larger stage (street y 1100, the overpass deck at y 380 ending in a break at x 700), heroes h 340, the bus is props/traffic.js at 0.7 (770 px long) in sky blue so it reads apart from the yellow suit. The bus is a machine on ones until it is caught, then it is carried and moves with the hands that hold it (on twos, on threes while it is lowered). Shots: (1) 0-2 s a wide (w 2100): the bus skids along the deck with its wheels locked (exhaust-white tyre smoke on twos), stops with its front wheels on the last of the deck and its nose over the break, creaks (shake arcs on twos) and goes over at 1.67 s, starting to dip; three people below. (2) 2-2.33 s a medium on the people (w 1100): they look up (a drawing), the speedster crosses them right to left in two drawings, each with three after-images 150 px apart fading in tint and line (IB.heroGhost fade 1-3) and speed lines, all drawn behind the three so they stay clear; the next drawing they are gone. (3) 2.33-2.83 s the wide: the speedster skids in under the deck with the three set down dizzy (shake arcs), the bus falls (its centre drops 214 px on a square curve while it carries on 626 px to the right and its nose dips 0.5 rad), the strongwoman sprints in from the right in four drawings and plants. (4) 2.83 s the catch: a punch-in to w 900 with a 26 px jolt; the floor cracks under her (0.4, 0.8, 1), stones fly, her knees give 0.07 h a drawing past the hold and push back; the rear starts to swing down (0.5 to 0.58 rad over 0.5 s). (5) 3.25 s an ease out to w 1500: the flyer comes in low from the left on his flames and gets his hands under the rear corner at 3.42 s (12 px jolt); the hold: 1.3 s with nothing moving but his flames. (6) 5.33-7.33 s the lowering together, on threes (heavy): 16 drawings take the bus from 0.58 rad to level and her hands from overhead to a squat while he sinks with the rear, which never passes inside the deck's end; the wheels touch at 7.33 s (thud, dust, a 14 px jolt, the bus rocks two drawings). (7) 7.33-13 s the wide (w 2000): the flyer lands and cuts his flames (and later turns to the people and nods: down, a drawing past it, back), she stands and claps the dust off her hands twice, the rescued three cheer on twos (two drawings, staggered a drawing apart) for 2 s and hold their arms up; the speedster grins. Colours: the three suits (yellow, navy with mustard, mint) and the sky-blue bus; the people in charcoal and white. */
+   Motion notes: 10.5 s on a larger stage (street y 1100, the overpass deck at y 380 ending in a break at x 700), heroes h 340, the bus is props/traffic.js at 0.7 (770 px long) in sky blue so it reads apart from the yellow suit. The bus is a machine on ones until it is caught, then it is carried and moves with the hands that hold it (on twos, on threes while it is lowered). Shots: (1) 0-2 s a wide (w 2100): the bus skids along the deck with its wheels locked (exhaust-white tyre smoke on twos), stops with its front wheels on the last of the deck and its nose over the break, creaks (shake arcs on twos) and goes over at 1.67 s, starting to dip; three people below. (2) 2-2.33 s a medium on the people (w 1100): they look up (a drawing), the speedster crosses them right to left in two drawings, each with three after-images 150 px apart fading in tint and line (IB.heroGhost fade 1-3) and speed lines, all drawn behind the three so they stay clear; the next drawing they are gone. (3) 2.33-2.83 s the wide: the speedster skids in under the deck with the three set down dizzy (shake arcs), the bus falls (its centre drops 214 px on a square curve while it carries on 626 px to the right and its nose dips 0.5 rad), the strongwoman sprints in from the right in four drawings and plants. (4) 2.83 s the catch: a punch-in to w 900 with a 26 px jolt; the floor cracks under her (0.4, 0.8, 1), stones fly, her knees give 0.07 h a drawing past the hold and push back; the rear starts to swing down (0.5 to 0.58 rad over 0.5 s). (5) 3.25 s an ease out to w 1500: the flyer comes in low from the left on his flames and gets his hands under the rear corner at 3.42 s (12 px jolt); the hold: 1.3 s with nothing moving but his flames. (6) 5.33-7.33 s the lowering together, on threes (heavy): 16 drawings take the bus from 0.58 rad to level and her hands from overhead to a squat while he sinks with the rear, which never passes inside the deck's end; the wheels touch at 7.33 s (thud, dust, a 14 px jolt, the bus rocks two drawings). (7) 7.67-8.92 s a medium on her (w 760): she stands and claps the dust off her gauntlets three times, a drawing apart and a drawing together, a small white puff off her hands on each together, then fists on hips with a grin. (8) 8.92-10.5 s a medium wide on the rescued (w 1300): the three cheer on twos (two drawings, staggered a drawing apart) and then hold their arms up, the speedster grins, the flyer turns to them and nods (down, a drawing past it, back). The poster (0.72 of the length, 7.56 s) is the bus just set down between the two of them. A 5 s closing wide was cut: nothing in it moved but the cheering. Colours: the three suits (yellow, navy with mustard, mint) and the sky-blue bus; the people in charcoal and white. */
 const C = IB.C, PI = Math.PI, FLOOR = 1100, DECK = 380, BREAK = 700, HZ = IB.HEROES, H = 340, S = 0.7, B = IB.BUS;
 const AY = FLOOR - IB.FIG.ankle * H, HY = FLOOR - 0.566 * H;
 const rot = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
@@ -45,6 +45,7 @@ const busHeld = (f) => {   // { a, hold }: the bus's angle and the stage point h
 const bendFor = (holdY) => MG.clamp((holdY - handsY0) / H * 0.9, 0, 0.36);
 const ANVIL = [];
 for (let n = 0; n < 4; n++) ANVIL.push([60 + n * 2, { run: AX + (4 - n) * RL + 0.05 * H, ph: (0.1 + n / 8) % 1 }]);
+const CLAP0 = 188, clapAt = (f) => (f >= CLAP0 && f < CLAP0 + 12 ? Math.floor((f - CLAP0) / 2) % 2 : -1);
 const anvilAt = (f) => {
   if (f < 60) return null;
   if (f < 66) { const r = IB.held(ANVIL, f); return IB.run(r.run, FLOOR, AL, r.ph); }
@@ -52,8 +53,8 @@ const anvilAt = (f) => {
   if (f < SET) { const b = busHeld(f); return anvilHold(b.hold, f === CATCH || f === CATCH + 1 ? 0.07 : bendFor(b.hold[1]) + (f < CATCH + 4 ? 0.04 : 0)); }
   const STANDA = { ...IB.heroPose(AL, [AX, FLOOR], IB.hero.POSE.stand) };
   if (f < 180) return anvilHold(busHeld(SET).hold, bendFor(FINAL_HOLDY) - 0.04, { face: { eye: 'dot', mouth: 'flat' } });
-  if (f < 190) return IB.heroPose(AL, [AX + 0.04 * H, FLOOR], { hip: [0, 0.02], lean: 0.05, feet: [[0.1, 0, 0], [-0.13, 0, 0]], hands: [{ a: PI / 2 - 0.2, l: 0.26 }, { a: PI / 2 + 0.1, l: 0.26 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'smile' } });
-  const clap = f >= 196 && f < 204 ? Math.floor((f - 196) / 2) % 2 : -1;   // two claps: hands apart, together, apart, together, a drawing each
+  if (f < 188) return IB.heroPose(AL, [AX + 0.04 * H, FLOOR], { hip: [0, 0.02], lean: 0.05, feet: [[0.1, 0, 0], [-0.13, 0, 0]], hands: [{ a: PI / 2 - 0.2, l: 0.26 }, { a: PI / 2 + 0.1, l: 0.26 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'smile' } });
+  const clap = clapAt(f);   // three claps to knock the dust off her gauntlets: apart, together, a drawing each
   if (clap >= 0) return IB.heroPose(AL, [AX + 0.04 * H, FLOOR], { hip: [0, 0.01], feet: [[0.1, 0, 0], [-0.13, 0, 0]], hands: clap ? [[0.17, 0.66], [0.19, 0.66]] : [[0.12, 0.7], [0.22, 0.62]], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'smile' } });
   return { ...STANDA, hip: [STANDA.hip[0] + 0.04 * H * -1, STANDA.hip[1]], feet: STANDA.feet.map(([x, y, p]) => [x - 0.04 * H, y, p]), hands: STANDA.hands.map(([x, y]) => [x - 0.04 * H, y]), face: { eye: 'dot', mouth: 'smile' } };
 };
@@ -79,8 +80,8 @@ const flyerAt = (f, k) => {
     const hip = [r[0] - 0.05 * H, Math.min(r[1] + 0.47 * H, HY)], onFloor = hip[1] >= HY - 1;
     return IB.posed(FL, { hip, lean: 0.05, nod: -0.25, feet: onFloor ? [[hip[0] + 0.05 * H, AY, 0], [hip[0] - 0.06 * H, AY, 0]] : [{ a: PI / 2 + 0.1, l: 0.5, pitch: 0.8 }, { a: PI / 2 + 0.2, l: 0.49, pitch: 0.7 }], hands: [[r[0] - 6, r[1] + 4], [r[0] + 8, r[1] + 6]], hand: ['open', 'open'], thrust: onFloor ? 0 : f < FIN + 2 ? 1 : 0.7, k, floor: FLOOR, face: { eye: 'dot', mouth: 'flat' } });
   }
-  if (f < 228) return { ...IB.heroPose(FL, [r[0] - 0.05 * H, FLOOR], { ...IB.hero.POSE.stand, nod: -0.06 }) };
-  const FLb = { ...FL, dir: -1 }, nod = f < 232 ? -0.04 : f < 236 ? 0.16 : f < 238 ? 0.2 : 0.05;   // turns to the people and nods: down, past it, back up a little
+  if (f < 222) return { ...IB.heroPose(FL, [r[0] - 0.05 * H, FLOOR], { ...IB.hero.POSE.stand, nod: -0.06 }) };
+  const FLb = { ...FL, dir: -1 }, nod = f < 226 ? -0.04 : f < 230 ? 0.16 : f < 232 ? 0.2 : 0.05;   // turns to the people and nods: down, past it, back up a little
   return { ...IB.heroPose(FLb, [r[0] - 0.05 * H, FLOOR], { ...IB.hero.POSE.stand, nod }), dir: -1 };
 };
 
@@ -118,8 +119,8 @@ const SHOTS = [
   [78, { at: [1150, 700], w: 1500 }, 'ease', 10],
   [96, { at: [1090, 720], w: 1600 }, 'cut'],
   [LOWER0, { at: [1120, 760], w: 1500 }, 'ease', 30],
-  [SET + 8, { at: [960, 650], w: 2000 }, 'cut'],
-  [230, { at: [900, 700], w: 1800 }, 'ease', 40],
+  [184, { at: [AX - 30, 870], w: 760 }, 'cut'],
+  [214, { at: [470, 810], w: 1300 }, 'cut'],
 ];
 const JOLT = [[CATCH, 26], [FIN, 12], [SET, 14]];
 
@@ -130,7 +131,7 @@ IB.actors.step = { anvil: 3, flyer: 3 };
 
 MG.scene({
   title: 'heroes / falling-bus-catch',
-  duration: 13, ref: null, fps: 24,
+  duration: 10.5, ref: null, fps: 24,
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
@@ -158,13 +159,15 @@ MG.scene({
       IB.tippedBus(ctx, b.c, b.a, { s: S, fill: C.sky, seed: 5400 });
       if (f >= 26 && f < LAUNCH) IB.shake(ctx, b.c[0] + 400, DECK - 150, 30, { a: -0.3, n: 3, seed: 5250 + k });   // the creak of a bus teetering on the edge
       const an = anvilAt(f);
-      if (an) IB.hero(ctx, { ...an, wind: f >= CATCH ? [-0.3, 0] : [0.8, 0], wave: k }, AL);
+      if (an) { const ja = IB.hero(ctx, { ...an, wind: f >= CATCH ? [-0.3, 0] : [0.8, 0], wave: k }, AL);
+        if (clapAt(f) === 1) { const c = [(ja.hands[0][0] + ja.hands[1][0]) / 2, (ja.hands[0][1] + ja.hands[1][1]) / 2], n = (f - CLAP0) / 4; IB.billow(ctx, [{ x: c[0] - 10, y: c[1] - 14, r: 12, age: 0.3 }, { x: c[0] + 12, y: c[1] - 22, r: 9, age: 0.4 }, { x: c[0] - 2, y: c[1] - 34, r: 7, age: 0.55 }], { lw: 2, seed: 5800 + n * 7 }); }   // the dust she knocks off
+      }
       // the catch, the set-down
       IB.debris(ctx, [AX, FLOOR - 6], tt - CATCH / 24, { n: 9, v: 950, floor: FLOOR - 2, seed: 5500 });
       IB.dustBurst(ctx, [AX, FLOOR], tt - CATCH / 24, { w: 320, n: 5, life: 0.7, r0: 20 });
       const c = IB.drawn(tt, CATCH / 24);
       if (c >= 0 && c < 2) IB.burst(ctx, [AX, handsY0 - 30], { n: 6, a0: -PI + 0.3, da: 0.5, r0: 60 + c * 20, r1: 100 + c * 24, w: 3.2, seed: 5600 + c });
-      IB.dustBurst(ctx, [b.c[0], FLOOR], tt - SET / 24, { w: 520, n: 5, life: 0.8, r0: 30 });
+      IB.dustBurst(ctx, [b.c[0], FLOOR], tt - SET / 24, { w: 520, life: 0.6, r0: 30 });
     });
   },
 });

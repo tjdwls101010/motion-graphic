@@ -214,17 +214,17 @@
     if (blink) IB.burst(ctx, [x, top - 40], { n: 6, a0: 0, da: PI / 3, r0: 16, r1: 28, w: 2, seed: seed + 23 });
   };
 
-  /* streetLamp(ctx, [x, ground], opts) — a plain street lamp: a grey pole on a foot, a curved arm and a flat lamp head. opts.h its height; bend (rad) tips the pole above the dent at hitAt (a height on the pole, 0..1) where something struck it (a crimp is drawn there once bend is not 0); lit 1 lights the lamp yellow. Returns the pole's point at hitAt height, before the bend. */
+  /* streetLamp(ctx, [x, ground], opts) — a plain street lamp: a grey pole on a foot, a curved arm and a flat lamp head. opts.h its height; bend (rad) tips the pole above the dent at hitAt (a height on the pole, 0..1) where something struck it (a crimp is drawn there once bend is not 0); lit 1 lights the lamp yellow; flip -1 points its arm to the left. Returns the pole's point at hitAt height, before the bend. */
   IB.streetLamp = (ctx, [x, y], o = {}) => {
-    const { h = 600, bend = 0, hitAt = 0.55, lit = 0, lw = 3, seed = 2800 } = o, hy = y - h * hitAt, P = (p) => (bend ? add([x, hy], rot([p[0] - x, p[1] - hy], bend)) : p);
+    const { h = 600, bend = 0, hitAt = 0.55, lit = 0, lw = 3, seed = 2800, flip = 1 } = o, F = flip, hy = y - h * hitAt, P = (p) => (bend ? add([x, hy], rot([p[0] - x, p[1] - hy], bend)) : p);
     IB.box(ctx, x - 22, y - 36, 44, 36, { fill: GREY, w: lw, seed: seed + 1 });
     IB.tube(ctx, [[x, y - 34], [x, hy]], { w: 18, edge: lw, fill: GREY, seed: seed + 2 });
-    const top = y - h, arm = [[x, hy], [x, top + 30], [x + 10, top], [x + 50, top - 8], [x + 110, top - 4]].map(P);
+    const top = y - h, arm = [[x, hy], [x, top + 30], [x + F * 10, top], [x + F * 50, top - 8], [x + F * 110, top - 4]].map(P);
     IB.tube(ctx, arm, { w: 14, edge: lw, fill: GREY, seed: seed + 3, smooth: true });
-    const head = [[x + 84, top - 12], [x + 168, top - 4], [x + 160, top + 14], [x + 92, top + 12]].map(P);
+    const head = [[x + F * 84, top - 12], [x + F * 168, top - 4], [x + F * 160, top + 14], [x + F * 92, top + 12]].map(P);
     IB.ink(ctx, head, { closed: true, smooth: false, fill: GREY, w: lw, seed: seed + 4 });
-    IB.ink(ctx, [[x + 98, top + 12], [x + 156, top + 14], [x + 140, top + 26], [x + 108, top + 24]].map(P), { closed: true, smooth: false, fill: lit ? C.yellow : C.paper, w: lw * 0.8, seed: seed + 5 });
-    if (bend) IB.ink(ctx, [[x - 10, hy - 8], [x + 4, hy], [x - 8, hy + 8]], { w: lw * 0.8, seed: seed + 6 });
+    IB.ink(ctx, [[x + F * 98, top + 12], [x + F * 156, top + 14], [x + F * 140, top + 26], [x + F * 108, top + 24]].map(P), { closed: true, smooth: false, fill: lit ? C.yellow : C.paper, w: lw * 0.8, seed: seed + 5 });
+    if (bend) { const cs = bend < 0 ? -1 : 1; IB.ink(ctx, [[x - 10 * cs, hy - 8], [x + 4 * cs, hy], [x - 8 * cs, hy + 8]], { w: lw * 0.8, seed: seed + 6 }); }   // the crimp, on the side the pole folds away from
     return [x, hy];
   };
 

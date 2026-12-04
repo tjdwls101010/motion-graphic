@@ -1,0 +1,148 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>heroes / rooftop-team-up</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../../kit/cast/heroes.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 옥상의 집결: 갑옷 비행사가 부츠 불꽃을 줄이며 내려앉고, 속도의 사람이 잔상을 끌고 미끄러져 서고, 힘의 사람이 바닥을 깨며 세 점으로 떨어지고, 방패의 사람이 옥상 난간을 넘어 올라온다. 넷이 나란히 서면 카메라가 그 앞을 돌아 지나간다. 원본에 없는 창작 장면이다. 전달하는 생각: 따로 오던 넷이 한 줄에 서는 순간 팀이 된다.
+   Motion notes: 12 s, a city roof seen side on (roof floor y 860, the drop past the corner at x 1580 with a 96 px parapet), heroes h 340 (line 3 px at 1x), all four acting on twos, the camera on ones. Shots: (1) 0-1.9 s the flyer comes down from above the frame on his boot flames, the camera tilting down with him (a view that reads his smooth altitude, not his drawings); framed at w 1250 so he is 0.27 of the frame; he brakes (altitude 760 px x (1 - f / 30)^2), the flames shortening as the roof comes up so they never go through it, touches down at 1.25 s (knees 0.06 h, then 0.09 h past them) as the flames cut and the dust rolls out both ways. (2) 1.9-3.75 s a medium: the speedster arrives as one drawing of a run with four after-images and speed lines, then skids 160 px in five drawings that close 70, 45, 23, 10 px (leaning back on the front heel, arms flung back), pitches forward past upright when the feet stop, settles; the flyer turns round to him. (3) 3.75-6.25 s a wide (w 1450): both look up, the strongwoman drops in three drawings (speed lines on the last two), hits in a three-point landing at 4.25 s: punch-in to w 1000 with a 26 px jolt, the crater's cracks run 0.4, 0.8, 1 over three drawings, nine stones fly and land, a floor shock ring grows over three drawings, the others flinch a drawing later; the landing is held dead still 0.83 s, she rises in four drawings, the camera eases back. (4) 6.25-8.33 s a medium on the corner: the shield-bearer's hands are on the parapet's coping, he hangs, pulls up, gets a foot on the coping, crouches on it, hops down 200 px into a crouch, stands, turns and swings the shield from his back onto his arm. (5) 8.33-12 s the circling move: the rig is side-view, so the circle is two passes along the line-up at a low medium (w 1000, the dutch tilt turning from -0.03 to 0.03 rad) on the stage as built, a cut to the same stage mirrored (positions x -> 1920 - x, everyone facing the other way) where the camera carries on the same way across them, then an ease out to a low wide (w 1350, the floor near the bottom of the frame, the mast and the tank in the top) held to the end. As the camera passes each one there is a small beat so the line-up is not a still: the speedster bounces on his toes, the flyer lifts his chin, the shield-bearer raises the shield a touch, the strongwoman drives a fist into her palm (a drawing past it, then held). Only the cape and the mast light move in the holds (the cape on twos in a wind from behind, three drawings; the light on ones, a machine). Colours: the four suits (navy with mustard, lavender, mint, yellow); everything else white and ink. */
+const C = IB.C, PI = Math.PI, FLOOR = 860, EDGE = 1580, HZ = IB.HEROES, H = HZ.flyer.h;
+const AY = FLOOR - IB.FIG.ankle * H, COPING = FLOOR - 96 - 14;
+const X = { dash: 570, anvil: 815, flyer: 1060, warden: 1340 };
+const ST = IB.hero.POSE, MV = IB.hero.MOVE;
+
+/* a row: [frame, { who, at, sp, dir }] built with IB.heroPose; a raw pose for the climb */
+const R = (f, who, at, sp, dir = 1) => [f, { who, at, sp, dir }];
+const build = (r, k) => (!r ? null : r.raw ? { ...r.raw, k, dir: r.dir } : { ...IB.heroPose({ ...HZ[r.who], dir: r.dir }, r.at, { ...r.sp, k }), dir: r.dir });
+const actor = (table) => (f) => { const k = Math.floor(f / 2), p = build(IB.held(table, f), k); if (!p) return null; const q = f >= 2 ? build(IB.held(table, f - 2), k) : null; return { ...p, prev: q && q.dir === p.dir ? q : undefined }; };
+
+/* ---------- 1. the flyer comes down ---------- */
+const alt = (f) => 760 * Math.pow(1 - MG.clamp(f / 30, 0, 1), 2);
+const FLY = [];
+for (let f = 0; f < 30; f += 2) FLY.push(R(f, 'flyer', [X.flyer, FLOOR - alt(f)], { ...ST.hover, thrust: Math.min(1, (alt(f) + 20) / 150) }));   // the flames shorten as the roof comes up under them, never through it
+FLY.push(
+  R(30, 'flyer', [X.flyer, FLOOR], { hip: [0, 0.06], lean: 0.08, nod: 0.08, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: PI / 2 - 0.7, l: 0.27 }, { a: PI / 2 + 0.55, l: 0.27 }], hand: ['open', 'open'] }),
+  R(32, 'flyer', [X.flyer, FLOOR], { hip: [0, 0.09], lean: 0.12, nod: 0.12, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: PI / 2 - 0.5, l: 0.27 }, { a: PI / 2 + 0.4, l: 0.27 }], hand: ['open', 'open'] }),
+  R(34, 'flyer', [X.flyer, FLOOR], { hip: [0, 0.05], lean: 0.06, nod: 0.05, feet: [[0.08, 0, 0], [-0.07, 0, 0]], hands: [{ a: PI / 2 - 0.3, l: 0.27 }, { a: PI / 2 + 0.25, l: 0.27 }], hand: ['relax', 'relax'] }),
+  R(38, 'flyer', [X.flyer, FLOOR], { hip: [0, 0.015], lean: -0.02, nod: -0.04, feet: [[0.1, 0, 0], [-0.09, 0, 0]], hands: [[0.06, 0.58], [0.0, 0.58]], hand: ['grip', 'grip'] }),
+  R(42, 'flyer', [X.flyer, FLOOR], ST.stand),
+  R(58, 'flyer', [X.flyer, FLOOR], { ...ST.stand, nod: 0.02 }, -1),            // turns round to the speedster
+  R(98, 'flyer', [X.flyer, FLOOR], { ...ST.stand, nod: -0.4, face: { eye: 'wide', mouth: 'flat' } }, -1),   // looks up
+  R(104, 'flyer', [X.flyer, FLOOR], { hip: [0.02, 0.04], lean: 0.25, nod: 0.25, feet: [[0.1, 0, 0], [-0.09, 0, 0]], hands: [{ a: -0.9, l: 0.22 }, { a: -1.1, l: 0.2 }], hand: ['grip', 'grip'] }, -1),   // flinches
+  R(108, 'flyer', [X.flyer, FLOOR], { ...ST.stand, nod: 0.05 }, -1),
+  R(158, 'flyer', [X.flyer, FLOOR], { ...ST.stand, nod: -0.05 }, 1),           // turns to the edge
+  R(224, 'flyer', [X.flyer, FLOOR], { ...ST.stand, nod: -0.16 }),                // chin up as the camera passes
+);
+
+/* ---------- 2. the speedster skids in ---------- */
+const SK = [[50, 420, 0], [52, 490, 0], [54, 535, 2], [56, 558, 2], [58, 568, 4], [62, 570, 6]];   // [frame, x, row of MOVE.skid]
+const skidRow = (r) => MV.skid.find(([k]) => k === r)[1];
+const DASH = [[0, null], R(48, 'dash', [330, FLOOR], { ...IB.run(0, FLOOR, HZ.dash, 0.1), hip: [0, 0.03], lean: 0.45, feet: [[0.2, 0.02, -0.2], [-0.24, 0.12, 0.9]], hands: [{ a: PI + 0.6, l: 0.25 }, { a: 0.3, l: 0.24 }], hand: ['grip', 'grip'] })];
+SK.forEach(([f, x, r]) => DASH.push(R(f, 'dash', [x, FLOOR], skidRow(r))));
+DASH.push(R(74, 'dash', [X.dash, FLOOR], ST.stand), R(98, 'dash', [X.dash, FLOOR], { ...ST.stand, nod: -0.4, face: { eye: 'shades', mouth: 'open' } }),
+  R(104, 'dash', [X.dash, FLOOR], { hip: [-0.02, 0.05], lean: 0.2, nod: 0.3, feet: [[0.1, 0, 0], [-0.1, 0, 0]], hands: [{ a: -0.6, l: 0.2 }, { a: -0.9, l: 0.2 }], hand: ['open', 'open'], face: { eye: 'shades', mouth: 'flat' } }),
+  R(108, 'dash', [X.dash, FLOOR], { ...ST.stand, face: { eye: 'shades', mouth: 'smile' } }),
+  R(210, 'dash', [X.dash, FLOOR], { ...ST.stand, hip: [0, 0.035], lean: 0.05, face: { eye: 'shades', mouth: 'smile' } }),   // an impatient bounce on the toes
+  R(212, 'dash', [X.dash, FLOOR], { ...ST.stand, hip: [0, -0.012], feet: [[0.1, 0.01, 0.4], [-0.09, 0.01, 0.4]], face: { eye: 'shades', mouth: 'smile' } }),
+  R(214, 'dash', [X.dash, FLOOR], { ...ST.stand, face: { eye: 'shades', mouth: 'smile' } }));
+const ghostsAt = (f) => (f === 48 || f === 49 ? 4 : f < 50 ? 0 : f < 52 ? 3 : f < 54 ? 2 : f < 56 ? 1 : 0);
+
+/* ---------- 3. the strongwoman drops in ---------- */
+const HIT = 102;
+const ANVIL = [[0, null], R(96, 'anvil', [X.anvil, FLOOR - 900], MV.land[0][1]), R(98, 'anvil', [X.anvil, FLOOR - 520], { ...MV.land[0][1], wind: [0, -3] }), R(100, 'anvil', [X.anvil, FLOOR - 230], { ...MV.land[0][1], wind: [0, -3] })];
+ANVIL.push(...IB.play(MV.land.slice(1).map(([k, s]) => [k - 2, { who: 'anvil', at: [X.anvil, FLOOR], sp: s, dir: 1 }]), HIT));
+ANVIL.push(...IB.play(MV.rise.slice(1).map(([k, s]) => [k - 2, { who: 'anvil', at: [X.anvil, FLOOR], sp: s, dir: 1 }]), 124));
+const PALM = (dy) => ({ hip: [0, dy], lean: 0.05, nod: 0.03, feet: [[0.1, 0, 0], [-0.09, 0, 0]], hands: [[0.17, 0.75], [0.19, 0.74]], hand: ['open', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 1 } });
+ANVIL.push(R(244, 'anvil', [X.anvil, FLOOR], PALM(0.015)), R(246, 'anvil', [X.anvil, FLOOR], PALM(0.035)), R(248, 'anvil', [X.anvil, FLOOR], PALM(0.02)));   // a fist into the palm as the camera comes round
+
+/* ---------- 4. the shield-bearer climbs over the parapet ---------- */
+const WL = { ...HZ.warden, dir: -1 }, wp = (hip, lean, feet, hands, more = {}) => ({ raw: IB.posed(WL, { hip, lean, feet, hands, hand: ['grip', 'grip'], shield: 'back', ...more }), dir: -1 });
+const LAND = 1350, WAY = AY;
+const WARD = [[0, null],
+  [150, wp([1655, 905], 0.12, [{ a: PI / 2 + 0.25, l: 0.5, pitch: 0.4 }, { a: PI / 2 + 0.05, l: 0.5, pitch: 0.5 }], [[1568, COPING + 4], [1582, COPING + 6]], { nod: -0.25 })],
+  [156, wp([1628, 852], 0.3, [{ a: PI / 2 + 0.3, l: 0.48, pitch: 0.5 }, [1598, 965, -0.4]], [[1568, COPING + 4], [1582, COPING + 6]], { nod: -0.1, face: { eye: 'closed', mouth: 'flat', brow: 1 } })],
+  [160, wp([1604, 790], 0.75, [{ a: PI / 2 + 0.35, l: 0.46, pitch: 0.5 }, [1598, 885, -0.5]], [[1548, COPING + 2], [1558, COPING + 4]], { nod: 0.15, face: { eye: 'closed', mouth: 'flat', brow: 1 } })],
+  [164, wp([1588, 722], 0.95, [[1622, 800, 0.4], [1576, COPING - 0.05 * 340, 0.1]], [[1535, COPING], [1545, COPING]], { nod: 0.25 })],
+  [170, wp([1575, 640], 0.5, [[1585, COPING - 0.05 * 340, 0], [1548, COPING - 0.05 * 340, 0]], [{ a: 1.1, l: 0.22 }, { a: 0.9, l: 0.24 }], { nod: 0.1, face: { eye: 'dot', mouth: 'flat', brow: 1 } })],
+  [174, wp([1470, 640], 0.1, [{ a: PI / 2 + 0.6, l: 0.36, pitch: 0.6 }, { a: PI / 2 - 0.3, l: 0.42, pitch: 0.4 }], [{ a: -0.8, l: 0.26 }, { a: PI + 0.9, l: 0.26 }], { hand: ['open', 'open'], nod: -0.1 })],
+  [176, wp([LAND + 10, AY - 0.36 * 340], 0.55, [[LAND - 40, WAY, 0], [LAND + 45, WAY, 0.6]], [{ a: 0.9, l: 0.24 }, { a: 1.3, l: 0.24 }], { nod: 0.2 })],
+  [178, wp([LAND + 10, AY - 0.4 * 340], 0.45, [[LAND - 40, WAY, 0], [LAND + 45, WAY, 0.5]], [{ a: 0.9, l: 0.24 }, { a: 1.2, l: 0.24 }], { nod: 0.15 })],
+  [184, wp([LAND, AY - 0.5 * 340], 0.08, [[LAND - 30, WAY, 0], [LAND + 30, WAY, 0]], [{ a: PI / 2 - 0.2, l: 0.27 }, { a: PI / 2 + 0.15, l: 0.27 }], { nod: 0 })],
+  R(190, 'warden', [LAND, FLOOR], { ...ST.stand, hands: [[0.02, 0.6], { a: -PI / 2 - 0.9, l: 0.22 }], hand: ['grip', 'grip'], shield: 'back', nod: 0.05 }),
+  R(192, 'warden', [LAND, FLOOR], { ...ST.stand, hands: [[0.02, 0.6], { a: -0.3, l: 0.27 }], hand: ['grip', 'grip'], shield: 'hand' }),
+  R(194, 'warden', [LAND, FLOOR], { ...ST.standShield, shieldRot: -0.15 }),
+  R(198, 'warden', [LAND, FLOOR], ST.standShield),
+  R(240, 'warden', [LAND, FLOOR], { ...ST.standShield, nod: -0.08, shieldRot: -0.1 }),
+];
+
+/* ---------- 5. the line-up, and its mirror ---------- */
+const MIRROR = 236, CAPE_WIND = (f) => (f >= 200 ? [IB.loop(f, [-0.35, -0.6, -0.45], 2), 0] : [0, 0]);
+const flyer = actor(FLY), dash = actor(DASH), anvil = actor(ANVIL), warden = actor(WARD);
+
+const SHOTS = [
+  [0, (f) => ({ at: [1060, MG.clamp(FLOOR - alt(f) - 150, 300, 640)], w: 1250 })],
+  [46, { at: [760, 665], w: 1150 }, 'cut'],
+  [90, { at: [830, 620], w: 1450 }, 'cut'],
+  [HIT, { at: [815, 700], w: 1000 }, 'snap'],
+  [130, { at: [830, 640], w: 1400 }, 'ease', 18],
+  [150, { at: [1430, 770], w: 1050 }, 'cut'],
+  [200, { at: [560, 690], w: 1000, tilt: -0.03 }, 'cut'],
+  [202, { at: [1340, 690], w: 1000, tilt: 0.03 }, 'ease', 34],
+  [MIRROR, { at: [580, 690], w: 1000, tilt: -0.03 }, 'cut'],
+  [238, { at: [1350, 700], w: 1000, tilt: 0.02 }, 'ease', 24],
+  [262, { at: [965, 550], w: 1350 }, 'ease', 16],
+];
+const JOLT = [[HIT, 26]];
+
+const still = (p) => p && { ...p, k: 0, prev: undefined };   // the flames' flicker is an effect, not a new drawing of the actor
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { flyer: still(flyer(f)), dash: still(dash(f)), anvil: still(anvil(f)), warden: still(warden(f)) }; };
+
+MG.scene({
+  title: 'heroes / rooftop-team-up',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), k = Math.floor(f / 2), raw = Math.floor(t * 24), mir = raw >= MIRROR;
+    IB.film(ctx, IB.shot(SHOTS, raw, { jolt: JOLT }), (ctx) => {
+      if (mir) { ctx.translate(1920, 0); ctx.scale(-1, 1); }   // the far side of the line-up: the same stage mirrored (no words on it to read backwards)
+      IB.rooftop(ctx, [-600, EDGE], FLOOR, { parapet: 96 });
+      IB.waterTower(ctx, [300, FLOOR], { h: 500 });
+      IB.antenna(ctx, [1205, FLOOR], { h: 560, blink: Math.floor(raw / 18) % 2 });
+      IB.smear(ctx, 760, FLOOR - 9, 1700, { h: 14, seed: 3 });
+      // the dash's skid and the landing's crater lie on the floor, under the feet
+      if (f >= 50) IB.skidMark(ctx, [400, Math.min(X.dash + 70, (SK.filter(([g]) => g <= f).pop() || [0, 420])[1] + 70)], FLOOR - 2);
+      if (f >= HIT) IB.groundCrack(ctx, [X.anvil + 20, FLOOR - 4], { w: 190, k: [0.4, 0.8, 1][Math.min(2, (f - HIT) / 2)], seed: 1950 });
+      if (f >= HIT && f < HIT + 6) IB.shockRing(ctx, [X.anvil, FLOOR - 2], { r: 150 + (f - HIT) * 45, sy: 0.2, k: (f - HIT) / 2 });   // on the floor, behind the feet
+      const ws = warden(f), fy = flyer(f), da = dash(f), an = anvil(f);
+      // after-images first, behind everyone
+      const ng = ghostsAt(f);
+      for (let g = ng; g >= 1; g--) IB.heroGhost(ctx, { ...IB.run(da.hip[0] - g * 95, FLOOR, HZ.dash, ((k - g) % 4 + 4) % 4 / 4), lean: 0.4 }, HZ.dash, { color: ['#e8f7e7', '#dcf3db', '#cfefce', '#c4ecc3'][g - 1] || '#e8f7e7' });
+      if (ng) IB.speedLines(ctx, [da.hip[0] - 60, da.hip[1] - 40], 0, { k, n: 7, len: 260, spread: 300, gap: 60 });
+      if (ws) IB.hero(ctx, ws, { ...HZ.warden, dir: ws.dir });
+      if (fy) IB.hero(ctx, fy, { ...HZ.flyer, dir: fy.dir });
+      if (da) IB.hero(ctx, da, { ...HZ.dash, dir: da.dir });
+      if (an) {
+        if (f >= 98 && f < HIT) IB.speedLines(ctx, [X.anvil, an.hip[1] - 260], PI / 2, { k, n: 5, len: 300, spread: 180, gap: 40 });
+        IB.hero(ctx, { ...an, wind: f < HIT ? [0, -3] : CAPE_WIND(f), wave: k }, { ...HZ.anvil, dir: an.dir });
+      }
+      // the touch-downs: dust, stones, the ring
+      IB.dustBurst(ctx, [X.flyer, FLOOR], tt - 26 / 24, { w: 280, life: 0.8 });
+      IB.dustBurst(ctx, [610, FLOOR], tt - 56 / 24, { w: 200, n: 5, life: 0.6, side: 1, r0: 13 });
+      IB.dustBurst(ctx, [X.anvil, FLOOR], tt - HIT / 24, { w: 340, n: 5, life: 0.7, r0: 22 });
+      IB.debris(ctx, [X.anvil + 20, FLOOR - 6], tt - HIT / 24, { n: 9, v: 1000, floor: FLOOR - 2, seed: 2010 });
+      if (f >= 176 && f < 182) IB.dustBurst(ctx, [LAND, FLOOR], tt - 176 / 24, { w: 220, n: 5, life: 0.5, r0: 12 });
+    });
+  },
+});
+</script>

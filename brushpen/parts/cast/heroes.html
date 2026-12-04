@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / heroes</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../../kit/cast/heroes.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 이 저장소가 새로 지은 히어로 넷 IB.HEROES(flyer, warden, dash, anvil)를 IB.hero로 그렸다. 슈트는 한 색이고 망토·갑옷·가면은 리그의 look.wear 층에 입힌다. 윗줄은 넷의 파워 스탠스(IB.hero.POSE.stand, IB.heroPose)와 공중의 flyer(hover, 부츠 불꽃 thrust가 2프레임마다 바뀜)다. 아랫줄은 착지 자세 crouch3, 방패를 든 ready, 슈트를 입는 flyer(맨 슈트 위로 판이 날아와 물리는 IB.armourPlate, 헬멧이 닫힘), dash의 잔상(IB.heroGhost), 펀치의 스미어(IB.punchSmear)다. 키 340 px 와이드 크기. */
+const C = IB.C, FLOOR = 900, HZ = IB.HEROES, PI = Math.PI;
+const NAMES = ['flyer', 'warden', 'dash', 'anvil'];
+MG.scene({
+  title: 'cast / heroes',
+  duration: 3, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, `IB.HEROES (${Object.keys(IB.HEROES).join(', ')}), IB.hero, IB.heroPose, IB.hero.POSE, IB.heroGhost, IB.armourPlate, IB.punchSmear (cast/heroes.js)`);
+    const c = SAMPLE.grid(10, 5), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
+    const cell = (i, label, draw) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, FLOOR], c[i][2], c[i][3], 30), () => { IB.smear(ctx, 960, FLOOR - 9, 200, { h: 14, seed: 9 + i }); draw(); }, label);
+    NAMES.forEach((n, i) => cell(i, `${n} · POSE.stand`, () => IB.hero(ctx, IB.heroPose(HZ[n], [960, FLOOR], IB.hero.POSE.stand), HZ[n])));
+    cell(4, 'flyer · POSE.hover, thrust 1', () => IB.hero(ctx, IB.heroPose(HZ.flyer, [960, FLOOR - 150], { ...IB.hero.POSE.hover, thrust: 1, k }), HZ.flyer));
+    cell(5, 'anvil · POSE.crouch3', () => IB.hero(ctx, IB.heroPose(HZ.anvil, [930, FLOOR], IB.hero.POSE.crouch3), HZ.anvil));
+    cell(6, 'warden · POSE.ready', () => IB.hero(ctx, IB.heroPose(HZ.warden, [930, FLOOR], IB.hero.POSE.ready), HZ.warden));
+    cell(7, 'flyer suit-up · IB.armourPlate', () => {
+      const u = Math.min(1, (f % 48) / 30), look = { ...HZ.flyer, plates: { arm: 0, leg: 1, chest: 0, helmet: Math.max(0, u * 2 - 1), visor: u >= 1 ? 1 : 0 } };
+      const j = IB.hero(ctx, IB.heroPose(look, [960, FLOOR], { ...IB.hero.POSE.stand, hands: [{ a: 0.5, l: 0.27 }, { a: 0.35, l: 0.285 }], hand: ['open', 'open'] }), look);
+      const left = 1 - Math.min(1, u * 1.6);
+      IB.armourPlate(ctx, 'fore', [j.elbows[1], j.hands[1]], { off: [260 * left, -120 * left], turn: 1.2 * left, seed: 3500 });
+      IB.armourPlate(ctx, 'chest', { hip: j.hip, lean: 0, d: 1, h: 340 }, { off: [-220 * left, -40 * left], turn: -0.6 * left, seed: 3510 });
+    });
+    cell(8, 'dash · IB.heroGhost ×3', () => {
+      for (let g = 3; g >= 1; g--) IB.heroGhost(ctx, IB.run(960 - g * 70, FLOOR, HZ.dash, (((k - g) % 4) + 4) % 4 / 4), HZ.dash, { color: ['#e6f7e5', '#d7f1d6', '#c9ecc8'][g - 1] });
+      IB.hero(ctx, IB.run(960, FLOOR, HZ.dash, (k % 4) / 4), HZ.dash);
+    });
+    cell(9, 'anvil · IB.punchSmear', () => {
+      const look = HZ.anvil, p = IB.heroPose(look, [900, FLOOR], IB.hero.MOVE.punch[2][1]), j = IB.joints(p, look);
+      IB.punchSmear(ctx, j.sh, [j.sh[0] - 40, j.sh[1] + 30], p.hands[1], { fill: C.yellow, w: 30 });
+      IB.hero(ctx, p, look);
+    });
+  },
+});
+</script>

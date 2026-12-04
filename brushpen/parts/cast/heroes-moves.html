@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / heroes-moves</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../../kit/cast/heroes.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 히어로 팀의 MOVE 일곱(IB.hero.MOVE의 land, rise, throw, catch, liftoff, skid, punch)을 되풀이해 보인다. 모두 2프레임 단위 [프레임, 스펙] 표이고 IB.heroPose로 한 자리에 세운다. 스펙의 hip·손발은 키 h에 대한 비율이다. throw의 14프레임(스미어)에서 방패가 손을 떠나고, punch의 6프레임은 스미어 그림이다. */
+const C = IB.C, FLOOR = 900, HZ = IB.HEROES, M = IB.hero.MOVE;
+const ROW = [['land', 'anvil'], ['rise', 'anvil'], ['throw', 'warden'], ['catch', 'warden'], ['liftoff', 'flyer'], ['skid', 'dash'], ['punch', 'anvil']];
+MG.scene({
+  title: 'cast / heroes-moves',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, `IB.hero.MOVE (${Object.keys(IB.hero.MOVE).join(', ')}) through IB.heroPose (cast/heroes.js)`);
+    const c = SAMPLE.grid(8, 4), f = IB.frame(IB.twos(t));
+    ROW.forEach(([mv, who], i) => {
+      const look = HZ[who], sp = SAMPLE.cycle(f, M[mv], 18), lift = mv === 'liftoff' && sp === M.liftoff[4][1] ? 60 : 0;
+      SAMPLE.cell(ctx, c[i], SAMPLE.window([960, FLOOR], c[i][2], c[i][3], 30), () => {
+        IB.smear(ctx, 960, FLOOR - 9, 220, { h: 14, seed: 9 + i });
+        const p = IB.heroPose(look, [930, FLOOR - lift], { ...sp, k: Math.floor(f / 2) });
+        if (sp.smear) { const j = IB.joints(p, look); IB.punchSmear(ctx, j.sh, [j.sh[0] - 30, j.sh[1] + 40], p.hands[1], { fill: look.top }); }
+        IB.hero(ctx, p, look);
+      }, `MOVE.${mv} · ${who}`);
+    });
+  },
+});
+</script>

@@ -1,0 +1,101 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>jets / dogfight-high-g-turn</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../../kit/props/jets.js"></script>
+<script src="../../kit/cast/aviators.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 고기동 선회전: 회색 21번기가 짙은 42번기에게 꼬리를 물린 채 7g로 선회한다. 조종사는 중력에 눌린 얼굴로 뒤를 돌아보고, 날개 위로 증기가 피어오르며 플레어가 두 발씩 터진다. 42번기가 앞을 겨누는 순간 21번기가 기수를 하늘로 세워 속도를 버리고, 쫓던 쪽이 그 밑으로 지나쳐 나가며 쫓기던 쪽이 뒤에 붙는다. 원본에 없는 창작 장면이다. 전달하는 생각: 이기는 쪽은 더 빨리 도는 쪽이 아니라 먼저 속도를 버리는 쪽이다.
+   Motion notes: 12 s, eight shots on hard cuts, every lens an IB.lens3d in world metres flying with the jets. Both jets run one world turning circle (R 588 m, 200 m/s, 0.34 rad/s: 7 g, bank 82°); the attacker sits 0.30 rad (176 m) behind on a 25 m tighter circle with its nose 0.06 rad ahead (lead). Attitudes come from the path's own velocity. Machines and lenses on ones; pilots, flares, vapour, flames on twos. 0-2.25 s over the attacker's shoulder (34 m behind it, the lens rolled 70% with its bank): the target small ahead inside the turn, both drawing wingtip trails. 2.25 s the hunted pilot head-on: g rises to 0.85 over three drawings, he turns his head to check behind (0.9), sweat, shake marks. 3.5 s alongside the hunted jet from inside the turn: vapour over the wings and off the LEX, a flare pair every 0.25 s from 3.75 s (thrown 25 m/s down and 15 m/s out, tau 0.6 s, burning 1.4 s), the clouds below rushing past. 5.25 s the attacker's pilot, visor down, pulling lead. 6 s over the attacker's shoulder again: the hunted jet pulls 62 m inside the circle and 30 m up (a cone of vapour) and falls back 0.52 rad in 2.4 s, so the attacker slides outside it and overshoots; the lens widens (F 1600 to 1000) and its aim rises half way to the hunted jet as it comes back over the canopy, cut as it fills the top of the frame. 7.75 s the hunted pilot over the top, looking up through the canopy at 0.95 g-strain, the whole picture rolling from 0.42 to -0.1 rad on ones (IB.shot tilt, framed 1.2x so no edge shows), then the eyes go wide and lock on. 8.5 s over the hunted pilot's shoulder: the roles turned, the attacker small ahead popping flares, the camera rolling with the pull (a push-in or a swing onto the target lost one jet or the other off the frame). 11 s the same pilot head-on again, the strain gone from his brows, eyes calm on the target; held. Colours: the grey jet's navy, the dark jet's lavender, the flares' and afterburners' yellow and mustard. */
+const C = IB.C, PI = Math.PI;
+const R = 588, V = 200, W = V / R, BANK = Math.atan((V * V) / (R * 9.81));
+const T1 = 5.4, T2 = 8.4, GAP0 = 0.3, GAP1 = -0.15;
+const ss = (u) => { const v = MG.clamp(u, 0, 1); return v * v * (3 - 2 * v); };
+const SHOT = [[0, 'chaseA'], [54, 'faceH'], [84, 'side'], [126, 'faceA'], [144, 'reverse'], [186, 'over'], [204, 'chaseH'], [264, 'faceEnd']];
+const HERO = { color: '#cfd3d7', accent: C.navy, num: '21', seed: 5100 }, BANDIT = { color: '#6a6e74', accent: C.lavender, num: '42', seed: 5300, helmet: C.lavender };
+
+/* ---------- the two paths on one world circle (y up is negative) ---------- */
+const onCircle = (th, r, y) => [r * Math.sin(th), y, -r * Math.cos(th)];
+const banditAt = (t) => onCircle(W * t, R - 25, 0);
+const gapAt = (t) => GAP0 + (GAP1 - GAP0) * ss((t - T1) / (T2 - T1));
+const bumpAt = (t) => (t > T1 && t < T2 ? Math.sin(PI * (t - T1) / (T2 - T1)) : 0);   // the reversal: 0 .. 1 .. 0
+const heroAt = (t) => onCircle(W * t + gapAt(t), R - 62 * bumpAt(t), -30 * bumpAt(t));   // it pulls 62 m inside the attacker's circle and 30 m up while it bleeds off speed
+const attOf = (path, t, bank, lead = 0) => {
+  const a = path(t - 0.02), b = path(t + 0.02), v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  return { yaw: Math.atan2(v[2], v[0]) + lead, pitch: Math.atan2(-v[1], Math.hypot(v[0], v[2])), bank };
+};
+const heroAtt = (t) => attOf(heroAt, t, BANK + 0.45 * bumpAt(t)) ;
+const banditAtt = (t) => attOf(banditAt, t, BANK, 0.06);
+const frameOf = (who, t) => (who === 'hero' ? IB.jetFrame(heroAt(t), heroAtt(t)) : IB.jetFrame(banditAt(t), banditAtt(t)));
+
+/* ---------- what each jet is doing ---------- */
+const heroLook = (t, k) => ({ ...HERO, pos: heroAt(t), att: heroAtt(t), burner: 1, k, vapour: t > 2 && t < T1 ? 0.9 : t >= T1 && t < T1 + 1.6 ? 1 : 0.5, cone: t >= 6.0 && t < 6.75 ? 0.9 : 0, stab: t >= T1 && t < T2 ? 0.35 : 0.2, trails: 0.5 });
+const banditLook = (t, k) => ({ ...BANDIT, pos: banditAt(t), att: banditAtt(t), burner: 1, k, vapour: t > 9 ? 0.8 : 0.5, stab: 0.2, trails: 0.5 });
+// flares: pairs every 0.25 s, from the hero 3.75-4.75 s and from the bandit 9.5-10.5 s; each thrown down and out of the belly with the jet's own speed
+const FLARES = [...[0, 1, 2, 3, 4].map((i) => ({ who: 'hero', t0: 3.75 + i * 0.25 })), ...[0, 1, 2, 3, 4].map((i) => ({ who: 'bandit', t0: 9.5 + i * 0.25 }))];
+const flaresAt = (tt) => {
+  const out = [];
+  FLARES.forEach((fl, n) => {
+    if (tt <= fl.t0) return;
+    const path = fl.who === 'hero' ? heroAt : banditAt, a = path(fl.t0 - 0.02), b = path(fl.t0 + 0.02), v = [(b[0] - a[0]) / 0.04, (b[1] - a[1]) / 0.04, (b[2] - a[2]) / 0.04], body = frameOf(fl.who, fl.t0), o = body([0, 0, 0]);
+    [-1, 1].forEach((sd) => { const p0 = body([-4, 0.7, sd * 0.9]), d = body([-1, 25, sd * 15]); out.push({ p0, v0: [v[0] + d[0] - o[0], v[1] + d[1] - o[1], v[2] + d[2] - o[2]], t: tt - fl.t0, seed: 5700 + n * 7 + sd }); });
+  });
+  return out;
+};
+const trailOf = (who, t, sd) => { const pts = []; for (let i = 24; i >= 1; i--) { const tt = t - i * 0.06; pts.push(frameOf(who, tt)([-3.4, 0.14, 6 * sd])); } return pts; };
+// clouds: a broken deck 420-540 m under the circle
+const CLOUDS = Array.from({ length: 30 }, (_, i) => { const r = MG.rng(40 + i), a = (i / 30) * 2 * PI + r() * 0.2, rr = R + (r() - 0.5) * 1100; return { at: [rr * Math.sin(a), 420 + r() * 120, -rr * Math.cos(a)], size: 110 + r() * 90, seed: 6000 + i * 7 }; });
+
+/* ---------- lenses ---------- */
+const chase = (who, t, back = 36, up = 11, rollK = 0.7, F = 1600, aim = 6) => {
+  const body = frameOf(who, t), att = who === 'hero' ? heroAtt(t) : banditAtt(t);
+  return IB.lens3d({ from: body([-back, -up, 0]), to: body([150, aim, 0]), F, roll: att.bank * rollK, at: [960, 540] });
+};
+const LENS = {
+  chaseA: (t) => chase('bandit', t, 36, 11, 0.7, 1450 + 200 * (t / 2.25)),   // a slow push on the hunt
+  reverse: (t) => {   // from outside the circle, turning with the hunted jet: it holds the middle of the frame while the attacker comes up from behind, slides past between it and the lens, and overshoots
+    const th = W * t + gapAt(t), h = heroAt(t);
+    return IB.lens3d({ from: onCircle(th - 0.03, R + 210, -24), to: [h[0], h[1] + 16, h[2]], F: 4100, at: [1000, 540] });
+  },
+  chaseH: (t) => chase('hero', t),
+  side: (t) => { const body = frameOf('hero', t); return IB.lens3d({ from: body([-9, -24, 7]), to: body([-1.5, 0, 0]), F: 1300, roll: -0.35, at: [960, 540] }); },
+};
+const PILOT = {
+  faceH: [[54, { g: 0.3, eyes: 'tense', look: [0, -0.2] }], [58, { g: 0.6, eyes: 'tense', look: [0.3, -0.3] }], [62, { g: 0.85, eyes: 'squint', look: [0.6, -0.4], turn: 0.45 }], [64, { g: 0.85, eyes: 'squint', look: [0.9, -0.5], turn: 0.9 }], [66, { g: 0.85, eyes: 'tense', look: [1, -0.5], turn: 0.95 }], [76, { g: 0.85, eyes: 'tense', look: [0.5, -0.3], turn: 0.5 }], [78, { g: 0.85, eyes: 'squint', look: [0, -0.2], turn: 0 }]],
+  faceA: [[126, { g: 0.5, visor: true, accent: C.lavender, breath: 0 }], [130, { g: 0.6, visor: true, accent: C.lavender, breath: 1 }], [134, { g: 0.65, visor: true, accent: C.lavender, breath: 2 }], [138, { g: 0.65, visor: true, accent: C.lavender, breath: 0 }]],
+  faceEnd: [[264, { g: 0.25, eyes: 'tense', look: [0.1, -0.35] }], [268, { g: 0.1, eyes: 'calm', look: [0.15, -0.35] }], [270, { g: 0, eyes: 'calm', look: [0.15, -0.3] }]],
+  over: [[186, { g: 0.95, eyes: 'squint', look: [0, -1], roll: -0.12 }], [190, { g: 0.95, eyes: 'tense', look: [0, -1], roll: -0.12 }], [194, { g: 0.7, eyes: 'wide', look: [-0.3, -0.7], roll: -0.06 }], [196, { g: 0.6, eyes: 'tense', look: [-0.4, -0.5], turn: -0.25 }]],
+};
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)), sh = IB.held(SHOT, f); return { pilot: PILOT[sh] ? IB.held(PILOT[sh], f) : null, flares: flaresAt(IB.twos(t)).length }; };
+
+MG.scene({
+  title: 'jets / dogfight-high-g-turn',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = Math.floor(t * 24 + 1e-6), tc = f / 24, tt = IB.twos(t), d = IB.frame(tt), k = Math.floor(d / 2), shot = IB.held(SHOT, f);
+    const cams = [[0, { at: [960, 540], w: 1920 }], [186, { at: [960, 560], w: 1600, tilt: 0.42 }, 'cut'], [186, { at: [960, 560], w: 1600, tilt: -0.1 }, 'ease', 18], [204, { at: [960, 540], w: 1920 }, 'cut']];
+    IB.film(ctx, IB.shot(cams, f, { jolt: [[144 + 3, 10]] }), (ctx) => {
+      if (PILOT[shot]) { const p = IB.held(PILOT[shot], d); IB.pilotFace(ctx, [960, 600], { s: 1.18, frame: true, accent: C.navy, k, ...p }); return; }
+      const map = LENS[shot](tc);
+      CLOUDS.forEach((c) => IB.cloudBank(ctx, map, c));
+      const jets = [['hero', heroLook(tc, k)], ['bandit', banditLook(tc, k)]].map(([who, o]) => ({ who, o, z: map(o.pos)[2] })).sort((a, b) => b.z - a.z);
+      jets.forEach(({ who }) => [-1, 1].forEach((sd) => IB.jetTrail(ctx, map, trailOf(who, tc, sd), { w: 0.5, seed: (who === 'hero' ? 5800 : 5850) + sd })));
+      IB.flares(ctx, map, flaresAt(tt));
+      jets.forEach(({ o }) => IB.fighter(ctx, { map, ...o }));
+    });
+  },
+});
+</script>

@@ -294,10 +294,10 @@
       if (!pts.every((p) => p[2] > -f * 0.85)) return;
       const head = pts[pts.length - 1], U = (map.U * f) / (f + head[2]);
       const smoke = pts.slice(0, -1).filter((_, i) => fl.t * (1 - i / 14) < 3);
-      if (smoke.length > 1) IB.ink(ctx, smoke, { w: Math.max(1.2, 0.9 * U), color: '#b9b9b9', seed: sd, taper: true, wob: 1.4 });
+      if (smoke.length > 1) IB.ink(ctx, smoke, { w: MG.clamp(0.9 * U, 1.2, 26), color: '#b9b9b9', seed: sd, taper: true, wob: 1.4 });
       if (fl.t < burn) {
-        const r = MG.rng(sd + Math.round(fl.t * 12)), R = Math.max(4, 1.6 * U) * (1 - 0.35 * (fl.t / burn));
-        for (let i = 0; i < 6; i++) { const a = r() * Math.PI * 2, l = R * (1.4 + r() * 1.2); IB.seg(ctx, head[0] + Math.cos(a) * R * 0.6, head[1] + Math.sin(a) * R * 0.6, head[0] + Math.cos(a) * l, head[1] + Math.sin(a) * l, { w: Math.max(1, R * 0.22), color: C.mustard, wob: 0, seed: sd + 10 + i }); }
+        const r = MG.rng(sd + Math.round(fl.t * 12)), R = MG.clamp(0.7 * U, 4, 34) * (1 - 0.35 * (fl.t / burn));
+        for (let i = 0; i < 6; i++) { const a = r() * Math.PI * 2, l = R * (1.5 + r() * 0.9); IB.seg(ctx, head[0] + Math.cos(a) * R * 0.6, head[1] + Math.sin(a) * R * 0.6, head[0] + Math.cos(a) * l, head[1] + Math.sin(a) * l, { w: Math.max(1, R * 0.22), color: C.mustard, wob: 0, seed: sd + 10 + i }); }
         IB.oval(ctx, head[0], head[1], R, R, { fill: C.yellow, w: Math.max(1, R * 0.18), color: C.mustard, n: 10, seed: sd + 20 });
         IB.oval(ctx, head[0], head[1], R * 0.45, R * 0.45, { fill: C.paper, w: 0, n: 8, seed: sd + 21 });
       }

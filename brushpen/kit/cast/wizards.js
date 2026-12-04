@@ -41,13 +41,14 @@
     const fw = (p) => (p[0] - hip[0]) * d, X = (f) => hip[0] + f * d;
     const ks = j.knees.slice().sort((a, b) => fw(a) - fw(b)), kB = ks[0], kF = ks[1], low = Math.max(...j.feet.map((p) => p[1]));
     const len = 0.1 + 0.08 * (look.robeLen == null ? 0.6 : look.robeLen), blow = pose.blow || 0;
-    const hemY = Math.min(Math.max(kF[1], kB[1]) + len * h, low - 0.02 * h, hip[1] + 0.62 * h);
+    const seated = hip[1] > low - 0.3 * h, hemY = seated ? low - 0.02 * h : Math.min(Math.max(kF[1], kB[1]) + len * h, low - 0.02 * h, hip[1] + 0.62 * h);   // sitting on the ground the skirt falls off the knees to the floor
     const back = Math.min(fw(kB) - 0.06 * h, fw(at(-0.04, -0.09))), front = fw(kF) + 0.085 * h;   // the hem flares a little past the front knee
     // the skirt parts at the hem between the legs: a V whose mouth widens with the stride, so the legs read under the cloth
     const spread = fw(kF) - fw(kB), m = (fw(kB) + fw(kF)) / 2, g = MG.clamp(0.03 * h + 0.25 * spread, 0.03 * h, 0.08 * h), split = Math.min(0.075 * h, (hemY - hip[1]) * 0.3);
     const hx = (f, k) => X(f) - blow * d * k;
-    const hemB = [hx(back - 0.02 * h, 1), hemY], gapB = [hx(m - g / 2, 0.6), hemY + 0.008 * h], gapTop = [hx(m, 0.55), hemY - split], hemFY = Math.min(hemY, kF[1] + (len - 0.04) * h), gapF = [hx(m + g / 2, 0.5), MG.lerp(hemY, hemFY, 0.5) + 0.008 * h], hemF = [hx(front, 0.3), hemFY];   // a knee lifted high lifts the front of the hem with it, so the shin shows
-    const pts = [at(0.08, -0.079), at(-0.04, -0.092), [X(back), Math.max(kB[1], hip[1] + 0.05 * h)], hemB, gapB, gapTop, gapF, hemF, [X(fw(kF) + 0.055 * h), kF[1]], at(-0.04, 0.09), at(0.08, 0.081)];
+    const hemB = [hx(back - 0.02 * h, 1), hemY], gapB = [hx(m - g / 2, 0.6), hemY + 0.008 * h], gapTop = [hx(m, 0.55), hemY - split], hemFY = seated ? hemY : Math.min(hemY, kF[1] + (len - 0.04) * h), gapF = [hx(m + g / 2, 0.5), MG.lerp(hemY, hemFY, 0.5) + 0.008 * h], hemF = [hx(front, 0.3), hemFY];   // a knee lifted high lifts the front of the hem with it, so the shin shows
+    const knee = seated ? [X(fw(kF) + 0.045 * h), kF[1] - 0.045 * h] : [X(fw(kF) + 0.055 * h), kF[1]];   // seated, the cloth lies over the top of the raised thighs
+    const pts = [at(0.08, -0.079), at(-0.04, -0.092), [X(back), Math.max(kB[1], hip[1] + 0.05 * h)], hemB, gapB, gapTop, gapF, hemF, knee].concat(seated ? [] : [at(-0.04, 0.09)], [at(0.08, 0.081)]);
     IB.ink(ctx, pts, { closed: true, fill: look.robe || look.top, w: 0, seed: sd, wob: 0.6 });
     IB.ink(ctx, pts, { w: lw, seed: sd, wob: 0.6, taper: false });   // outlined down the back, round the hem and up the front only: no seam across the waist, so body and skirt are one robe
     const fold = look.robe === C.charcoal ? '#9a9a9a' : C.ink, fork = at(-0.07, 0.01);
@@ -59,7 +60,7 @@
       const band = (p, q, sd2) => IB.ink(ctx, [[p[0], p[1] - 0.03 * h], [q[0], q[1] - 0.03 * h], [q[0], q[1] - 0.004 * h], [p[0], p[1] - 0.004 * h]], { closed: true, fill: look.trim, w: lw * 0.8, seed: sd2, smooth: false });
       band(hemB, gapB, sd + 2); band(gapF, hemF, sd + 4);
     }
-    return [at(-0.04, 0.09), [X(fw(kF) + 0.055 * h), kF[1]], hemF];   // the open front edge from the hip down, for the band
+    return (seated ? [] : [at(-0.04, 0.09)]).concat([knee, hemF]);   // the open front edge from the hip down, for the band
   };
 
   /* the hood lying on the back: a soft cowl of the robe's cloth from the collar down between the shoulder blades, its opening a crescent of the lining (look.lining, else the trim colour) at the top and a crease where it folds; drawn before the figure so the shoulders cover its root */

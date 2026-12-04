@@ -14,7 +14,7 @@
 <script src="../../kit/cast/heroes.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 출연진 견본: 이 저장소가 새로 지은 히어로 넷 IB.HEROES(flyer, warden, dash, anvil)를 IB.hero로 그렸다. 슈트는 한 색이고 망토·갑옷·가면은 리그의 look.wear 층에 입힌다. 윗줄은 넷의 파워 스탠스(IB.hero.POSE.stand, IB.heroPose)와 공중의 flyer(hover, 부츠 불꽃 thrust가 2프레임마다 바뀜)다. 아랫줄은 착지 자세 crouch3, 방패를 든 ready, 슈트를 입는 flyer(맨 슈트 위로 판이 날아와 물리는 IB.armourPlate, 헬멧이 닫힘), dash의 잔상(IB.heroGhost), 펀치의 스미어(IB.punchSmear)다. 키 340 px 와이드 크기. */
+/* 출연진 견본: 이 저장소가 새로 지은 히어로 넷 IB.HEROES(flyer, warden, dash, anvil)를 IB.hero로 그렸다. 슈트는 한 색이고 망토·갑옷·가면은 리그의 look.wear 층에 입힌다. 윗줄은 넷의 파워 스탠스(IB.hero.POSE.stand, 방패잡이는 방패를 옆에 든 standShield, IB.heroPose)와 공중의 flyer(hover, 부츠 불꽃 thrust가 2프레임마다 바뀜)다. 아랫줄은 착지 자세 crouch3, 방패를 든 ready, 슈트를 입는 flyer(맨 슈트 위로 판이 날아와 물리는 IB.armourPlate, 헬멧이 닫힘), dash의 잔상(IB.heroGhost), 펀치의 스미어(IB.punchSmear)다. 키 340 px 와이드 크기. */
 const C = IB.C, FLOOR = 900, HZ = IB.HEROES, PI = Math.PI;
 const NAMES = ['flyer', 'warden', 'dash', 'anvil'];
 MG.scene({
@@ -26,7 +26,7 @@ MG.scene({
     SAMPLE.title(ctx, `IB.HEROES (${Object.keys(IB.HEROES).join(', ')}), IB.hero, IB.heroPose, IB.hero.POSE, IB.heroGhost, IB.armourPlate, IB.punchSmear (cast/heroes.js)`);
     const c = SAMPLE.grid(10, 5), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
     const cell = (i, label, draw) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, FLOOR], c[i][2], c[i][3], 30), () => { IB.smear(ctx, 960, FLOOR - 9, 200, { h: 14, seed: 9 + i }); draw(); }, label);
-    NAMES.forEach((n, i) => cell(i, `${n} · POSE.stand`, () => IB.hero(ctx, IB.heroPose(HZ[n], [960, FLOOR], IB.hero.POSE.stand), HZ[n])));
+    NAMES.forEach((n, i) => { const pose = n === 'warden' ? 'standShield' : 'stand'; cell(i, `${n} · POSE.${pose}`, () => IB.hero(ctx, IB.heroPose(HZ[n], [960, FLOOR], IB.hero.POSE[pose]), HZ[n])); });
     cell(4, 'flyer · POSE.hover, thrust 1', () => IB.hero(ctx, IB.heroPose(HZ.flyer, [960, FLOOR - 150], { ...IB.hero.POSE.hover, thrust: 1, k }), HZ.flyer));
     cell(5, 'anvil · POSE.crouch3', () => IB.hero(ctx, IB.heroPose(HZ.anvil, [930, FLOOR], IB.hero.POSE.crouch3), HZ.anvil));
     cell(6, 'warden · POSE.ready', () => IB.hero(ctx, IB.heroPose(HZ.warden, [930, FLOOR], IB.hero.POSE.ready), HZ.warden));

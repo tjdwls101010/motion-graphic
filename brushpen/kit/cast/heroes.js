@@ -70,10 +70,14 @@
     if (L.suit === 'flyer') {
       const k = clamp(L.plates && L.plates.helmet != null ? L.plates.helmet : 1, 0, 1);
       if (k > 0) {
-        const back = HELMET.filter(([x]) => x <= 8), face = [[6, -23], [14, -21], [23, -9], [26, 4], [23, 16], [10, 24], [4, 24], [2, 4]];
-        ctx.save(); ctx.translate(-8, 20); ctx.rotate(-(1 - k) * 1.5); ctx.translate(8, -20);   // the back shell swings up over the crown from behind the neck
-        IB.ink(ctx, back.concat([[8, 24], [8, -22]]), { closed: true, fill: ghost || C.navy, w, seed: sd });
-        IB.ink(ctx, [[-20, -14], [-6, -24], [8, -23]], { w: w * 1.2, color: ghost || C.mustard, seed: sd + 1 });   // crest
+        const face = [[6, -23], [14, -21], [23, -9], [26, 4], [23, 16], [10, 24], [4, 24], [2, 4]];
+        // the back shell: a cap over the crown and the back of the skull down to the nape, its front edge one clean seam
+        const back = [[6, -23], [-3, -26], [-18, -19], [-25, -4], [-19, 14], [-8, 24], [6, 24], [3, 12], [1, 2], [3, -12]], seam = [[6, -23], [3, -12], [1, 2], [3, 12], [6, 24]];
+        const u = 1 - k;
+        ctx.save(); ctx.translate(-u * 16, u * 12); ctx.translate(-8, 20); ctx.rotate(-u * 0.55); ctx.translate(8, -20);   // rides up from behind the neck, turning only a little, so it reads as a shell all the way
+        IB.ink(ctx, back, { closed: true, fill: ghost || C.navy, w, seed: sd });
+        if (u > 0 && !ghost) IB.ink(ctx, seam.map(([x, y]) => [x - 2.2, y]), { w: w * 1.1, color: C.charcoal, seed: sd + 6, taper: false });   // its lining, seen along the open edge
+        IB.ink(ctx, [[-20, -14], [-6, -24], [5, -23]], { w: w * 1.2, color: ghost || C.mustard, seed: sd + 1 });   // crest
         ctx.restore();
         if (k > 0.35) {   // the faceplate slides down over the face in the second half
           const dy = -(1 - (k - 0.35) / 0.65) * 34;

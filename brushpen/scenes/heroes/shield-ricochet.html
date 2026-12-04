@@ -15,7 +15,7 @@
 <script src="../../kit/camera.js"></script>
 <script>
 /* 방패 튕기기: 방패의 사람이 몸을 감아 방패를 던지면, 방패가 가로등을 때려 휘게 하고, 벽 모서리를 찍고, 떠 있던 드론을 떨어뜨린 뒤 그의 손으로 돌아온다. 받는 손이 밀렸다 서고, 드론이 연기를 끌며 바닥에 박힌다. 원본에 없는 창작 장면이다. 전달하는 생각: 각을 읽으면 한 번 던진 것이 세 번 맞히고 돌아온다.
-   Motion notes: 10 s, a street side on (floor y 900), the shield-bearer h 340 at x 420 facing right, a lamp post at 1000 (440 px, its arm pointing back toward him, its head clear of the shield's first lob), a brick wall whose end stands at x 1500, a camera drone hovering at [1240, 215] (above the shield's lob) (a machine: it bobs 6 px on ones). Shots: (1) 0-2.5 s a wide (w 1650): he stands ready, the drone dips its nose at him, his brow drops, his weight shifts. (2) 2.5-3.6 s a medium (w 900) on him: the wind-up in two drawings (the shield taken off the arm into the hand, then the arm wrapped back behind him and the body coiled back 0.18 rad), held 0.75 s, the release as one smear drawing, the follow-through a drawing past it with the back foot up, settled. (3) 3.6-4.75 s a wide (w 1650) on the whole path: the shield flies on twos, flat (its face squashed to 0.3) and spinning 0.9 rad a frame with two whirl arcs, along four arched legs timed 12, 6, 6, 8 frames (about 1500 px/s), every bounce turning it back the way a hard thing would: off the wall's end (sparks for three drawings, a chip whose cracks run in two drawings, a few stones, a 12 px jolt) back up to the left into the drone's belly (sparks, 16 px jolt, the drone breaks: one rotor gone, it is knocked up and left and drops under 500 px/s², spinning 6 rad/s, trailing smoke that is gone in 18 frames), on into the lamp pole's right side (the pole folds left 0.22, 0.16, 0.19, 0.18 rad and its lamp flickers out on ones) and down home. (4) 4.75-6.25 s a close-up of the catch (w 600): the open hand waits a beat, the shield comes in from the upper right, the hit pushes the arm and the body back two drawings (an 18 px jolt and a clang burst), past it, and settles with the shield on the arm. (5) 6.25-10 s a wide (w 1500): the drone hits the floor in front of him (thud, stones, a 10 px jolt) and smokes: one IB.billow mass, a puff born every drawing that climbs 260 px over 56 frames, slowing, drifting 90 px and growing from 14 to 64 px, so the column widens and leans as it rises; he looks at it, turns away and walks half a cycle (6 drawings, 23.8 px each), stops on a planted foot and holds while the smoke climbs. Colours: the lavender suit and shield, the yellow sparks and lamp; the street white, grey and ink. */
+   Motion notes: 8 s, a street side on (floor y 900), the shield-bearer h 340 at x 420 facing right, a lamp post at 1000 (440 px, its arm pointing back toward him, its head clear of the shield's first lob), a brick wall whose end stands at x 1500, a camera drone hovering at [1240, 215] (above the shield's lob) (a machine: it bobs 6 px on ones). Shots: (1) 0-2.5 s a wide (w 1650): he stands ready, the drone dips its nose at him, his brow drops, his weight shifts. (2) 2.5-3.6 s a medium (w 900) on him: the wind-up in two drawings (the shield taken off the arm into the hand, then the arm wrapped back behind him and the body coiled back 0.18 rad), held 0.75 s, the release as one smear drawing, the follow-through a drawing past it with the back foot up, settled. (3) 3.6-4.75 s a wide (w 1650) on the whole path: the shield flies on twos, flat (its face squashed to 0.3) and spinning 0.9 rad a frame with two whirl arcs, along four arched legs timed 12, 6, 6, 8 frames (about 1500 px/s), every bounce turning it back the way a hard thing would: off the wall's end (sparks for three drawings, a chip whose cracks run in two drawings, a few stones, a 12 px jolt) back up to the left into the drone's belly (sparks, 16 px jolt, the drone breaks: one rotor gone, it is knocked up and left and drops under 500 px/s², spinning 6 rad/s, trailing smoke that is gone in 18 frames), on into the lamp pole's right side (the pole folds left 0.22, 0.16, 0.19, 0.18 rad and its lamp flickers out on ones) and down home. (4) 4.75-6.25 s a close-up of the catch (w 600): the open hand waits a beat, the shield comes in from the upper right, the hit pushes the arm and the body back two drawings (an 18 px jolt and a clang burst), past it, and settles with the shield on the arm. (5) 6.25-7.08 s a wide (w 1500): the drone hits the floor right on the cut, in front of him (thud, stones, a 10 px jolt) and smokes: one IB.billow mass, a puff born every drawing that climbs 260 px over 56 frames, slowing, drifting 90 px and growing from 14 to 64 px, so the column widens and leans as it rises; he lowers the shield to his side and glances down at it. (6) 7.08-8 s a close-up of his face and the shield (w 560): one nod, down, a drawing past it, back up with a smile, held to the end. The poster (0.72 of the length, 5.75 s) is the held catch. A walk-off in the wide was cut: 4 s of a small figure leaving said less than the nod. Colours: the lavender suit and shield, the yellow sparks and lamp; the street white, grey and ink. */
 const C = IB.C, PI = Math.PI, FLOOR = 900, HZ = IB.HEROES, H = HZ.warden.h, W = HZ.warden, MV = IB.hero.MOVE, ST = IB.hero.POSE;
 const HX = 420, LAMP = 1000, WALL = 1500, DRONE = [1240, 215];
 
@@ -29,12 +29,10 @@ const ACT = [
 // the throw's rows land at 62, 66 (the wind-up, held), the release at 86 (T0), 88, 90, 94
 [[62, 1], [66, 2], [T0, 3], [88, 4], [90, 5], [94, 6]].forEach(([f, r]) => ACT.push(R(f, MV.throw[r][1])));
 ACT.push(...MV.catch.map(([k, s]) => R(CATCH - 4 + (k ? k + 2 : 0), s)));   // the hand out at 114, the hit at 118, past it 120, back 122, settled 124
-ACT.push(R(170, { ...MV.catch[4][1], nod: 0.12, face: { eye: 'dot', mouth: 'flat', brow: 0.4 } }));
-ACT.push(R(186, { ...ST.standShield, nod: 0.05, face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }));
-const WALK0 = 198, WLK = IB.walkLen({ ...W, dir: -1 }) / 12;
-const walkAt = (n) => ({ raw: { ...IB.walk(HX - n * WLK, FLOOR, { ...W, dir: -1 }, (1 / 3 + n / 12) % 1), shield: 'arm' }, dir: -1 });
-ACT.push([196, { raw: { ...IB.heroPose({ ...W, dir: -1 }, [HX, FLOOR], ST.standShield) }, dir: -1 }]);
-for (let n = 0; n <= 6; n++) ACT.push([WALK0 + n * 2, walkAt(n)]);
+// the end: he glances at the wreck as it lands, then, in the close-up, one nod (down, a drawing past it, back up with a smile) and holds
+const SET = { ...ST.standShield, shieldRot: 0.05 };   // the shield lowered to his side, so the close-up sees his face
+ACT.push(R(156, { ...SET, nod: 0.12, face: { eye: 'dot', mouth: 'flat', brow: 0.4 } }));
+ACT.push(R(174, { ...SET, nod: 0.26, face: { eye: 'closed', mouth: 'flat', brow: 0.4 } }), R(176, { ...SET, nod: 0.4, face: { eye: 'closed', mouth: 'flat', brow: 0.4 } }), R(180, { ...SET, nod: -0.02, face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }));
 const build = (r, k) => (r.raw ? { ...r.raw, k, dir: r.dir } : { ...IB.heroPose({ ...W, dir: r.dir }, [r.x, FLOOR], { ...r.sp, k }), dir: r.dir });
 const hero = (f) => { const k = Math.floor(f / 2), p = build(IB.held(ACT, f), k), q = f >= 2 ? build(IB.held(ACT, f - 2), k) : null; return { ...p, prev: q && q.dir === p.dir ? q : undefined }; };
 
@@ -85,7 +83,7 @@ const SHOTS = [
   [T0, { at: [1000, 540], w: 1650 }, 'cut'],
   [112, { at: [catchPt[0] - 70, catchPt[1] - 20], w: 600 }, 'cut'],
   [150, { at: [880, 600], w: 1500 }, 'cut'],
-  [204, { at: [800, 610], w: 1440 }, 'ease', 30],
+  [170, { at: [500, 650], w: 560 }, 'cut'],
 ];
 const JOLT = HITS.map(([f, , , a]) => [f, a]).concat([[CATCH, 18], [DLAND, 10]]);
 
@@ -93,7 +91,7 @@ IB.actors = (t) => { const f = IB.frame(IB.twos(t)), s = shieldAt(f); return { w
 
 MG.scene({
   title: 'heroes / shield-ricochet',
-  duration: 10, ref: null, fps: 24,
+  duration: 8, ref: null, fps: 24,
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);

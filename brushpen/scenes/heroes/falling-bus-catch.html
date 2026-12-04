@@ -167,7 +167,7 @@ MG.scene({
       IB.dustBurst(ctx, [AX, FLOOR], tt - CATCH / 24, { w: 320, n: 5, life: 0.7, r0: 20 });
       const c = IB.drawn(tt, CATCH / 24);
       if (c >= 0 && c < 2) IB.burst(ctx, [AX, handsY0 - 30], { n: 6, a0: -PI + 0.3, da: 0.5, r0: 60 + c * 20, r1: 100 + c * 24, w: 3.2, seed: 5600 + c });
-      IB.dustBurst(ctx, [b.c[0], FLOOR], tt - SET / 24, { w: 520, life: 0.6, r0: 30 });
+      IB.dustBurst(ctx, [b.c[0], FLOOR], tt - SET / 24, { w: 520, life: 0.45, r0: 30 });
     });
   },
 });

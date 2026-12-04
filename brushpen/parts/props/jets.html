@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / jets</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/props/jets.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 함재 전투기 IB.fighter 한 대를 여러 각도와 상태로 본다. 미터 단위의 작은 3D 모델을 IB.world로 투영해 면마다 붓펜으로 그린 것이라, 같은 기체가 옆, 위, 아래, 뒤, 정면에서 보이고 기울고 구르고 든다. 첫 칸은 한 바퀴 도는 기체다.
+   Motion notes: 4 s loop on twos; the turntable turns 2PI in 4 s; the roll cell rolls a full turn; the burner and vapour are redrawn every drawing (k). */
+const C = IB.C, PI = Math.PI, ctxRef = { c: null };
+const V = (o) => ({ at: [960, 640], f: 2400, s: 0.42, look: 0.16, ...o });
+const CELLS = [
+  ['turntable (yaw)', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: (k / 48) * PI * 2, look: 0.3 }), k })],
+  ['on deck: gear, hook, flaps down', (k) => { const L = IB.world(V({ look: 0.08 })), lens = (p) => L([p[0] - 120, p[1], p[2]]); lens.f = L.f; lens.U = L.U; IB.carrier(ctxRef.c, lens, { island: false, sea: false, lw: 2 }); IB.fighter(ctxRef.c, { map: lens, pos: [120, -IB.FIGHTER.wheel, 0], gear: 1, hook: 1, flap: 1, k }); }],
+  ['3/4 front, high', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: -0.7, look: 0.45 }), num: '07', accent: C.mustard, k })],
+  ['3/4 behind, full afterburner', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: PI / 2 - 0.7, look: 0.12, f: 1400 }), burner: 1, k })],
+  ['banked 80°, pulling: vapour', (k) => { const att = { bank: -1.4, pitch: 0.15 }, L = IB.world(V({ yaw: 0.35, look: 0.2 })), body = IB.jetFrame([0, 0, 0], att); IB.jetTrail(ctxRef.c, L, [body([-60, 0, 0]), body([-12, 0, 0])]); IB.fighter(ctxRef.c, { map: L, att, vapour: 1, stab: 0.3, trails: 0.6, burner: 1, k }); }],
+  ['roll (bank 0 .. 2PI)', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: 0.5, look: 0.15 }), att: { bank: (k / 48) * PI * 2 }, k })],
+  ['from below, gear down', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: 0.3, look: -0.5 }), gear: 1, hook: 1, k })],
+  ['vapour cone, 3/4 front low', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: -0.9, look: 0.05, f: 1600 }), cone: 1, k, color: '#5b5f64', accent: C.lavender, num: '42' })],
+];
+MG.scene({
+  title: 'props / jets',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'fighter: one 3-D model, any attitude (props/jets.js)');
+    const c = SAMPLE.grid(CELLS.length, 4), k = Math.round(IB.twos(t) * 12);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, 640], (c[i][2] * 1300) / c[i][3], 1300, 650), () => draw(k), label));
+  },
+});
+</script>

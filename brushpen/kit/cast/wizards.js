@@ -124,7 +124,7 @@
     });
   };
 
-  /* wizardPose(spec, at, look) — a standing pose from a spec in body units, so the same numbers stand anyone anywhere: at = [x, floor]; spec { hip: [dx, dy] (x h from a standing hip over x, + forward and down), lean, nod, feet: [[dx, lift, pitch], [dx, lift, pitch]] (x h from x on the floor, far first; a planted foot keeps its dx while the hip moves), hands: [{ a, l }, { a, l }] (reach from the shoulder as IB.posed takes it), hand, face, wand: { i, a, len }, elbow, knee }. */
+  /* wizardPose(spec, at, look) — a standing pose from a spec in body units, so the same numbers stand anyone anywhere: at = [x, floor]; spec { hip: [dx, dy] (x h from a standing hip over x, + forward and down), lean, nod, feet: [[dx, lift, pitch], [dx, lift, pitch]] (x h from x on the floor, far first; a planted foot keeps its dx while the hip moves), hands: [{ a, l }, { a, l }] (reach from the shoulder as IB.posed takes it), hand, face, wand: { i, a, len }, elbow, knee, clutch (true: the far fist grips the wand hand's wrist, whatever hands[0] says) }. */
   IB.wizardPose = (spec, [x, floor], look) => {
     const F = IB.FIG, h = look.h, d = look.dir || 1, s = IB.stand(x, floor, look), hp = spec.hip || [0, 0];
     const feet = (spec.feet || [[0.04, 0, 0], [-0.036, 0, 0]]).map(([dx, lift = 0, pitch = 0]) => [x + dx * h * d, floor - F.ankle * h - lift * h - IB.footLift(pitch, h), pitch]);
@@ -136,6 +136,11 @@
     }
     const p = IB.posed(look, { ...spec, hip: [s.hip[0] + hp[0] * h * d, s.hip[1] + hp[1] * h], feet, hands });
     if (broom) p.broom = broom;
+    if (spec.clutch) {   // the far fist clamped round the wrist of the wand hand, just behind its fist along the forearm: both arms on the wand, the strain of holding a spell
+      const sh = IB.joints(p, look).sh, w = p.hands[1], L = Math.hypot(w[0] - sh[0], w[1] - sh[1]) || 1;
+      p.hands = [[w[0] - ((w[0] - sh[0]) / L) * 0.05 * h, w[1] - ((w[1] - sh[1]) / L) * 0.05 * h + 0.008 * h], w];
+      p.hand = ['grip', (p.hand || [])[1] || 'grip'];
+    }
     return p;
   };
 
@@ -166,7 +171,7 @@
     coil: { hip: [-0.035, 0.03], lean: -0.1, nod: -0.04, feet: [[0.16, 0.03, 0.2], [-0.11, 0, 0]], hands: [{ a: 0.6, l: 0.22 }, { a: -1.9, l: 0.24 }], hand: ['open', 'grip'], wand: W(-2.5) },
     lunge: { hip: [0.08, 0.05], lean: 0.24, nod: -0.06, feet: [[0.26, 0, 0], [-0.11, 0, 0.35]], hands: [{ a: 2.7, l: 0.25 }, { a: -0.06, l: 0.285 }], hand: ['open', 'grip'], wand: W(-0.06) },
     lungePast: { hip: [0.095, 0.058], lean: 0.29, nod: -0.04, feet: [[0.26, 0, 0], [-0.11, 0, 0.4]], hands: [{ a: 2.85, l: 0.25 }, { a: 0.02, l: 0.285 }], hand: ['open', 'grip'], wand: W(0.02) },
-    braced: { hip: [0.075, 0.05], lean: 0.18, nod: -0.04, feet: [[0.26, 0, 0], [-0.11, 0, 0.35]], hands: [{ a: 2.5, l: 0.24 }, { a: -0.1, l: 0.285 }], hand: ['grip', 'grip'], wand: W(-0.1) },
+    braced: { hip: [0.075, 0.05], lean: 0.18, nod: -0.04, feet: [[0.26, 0, 0], [-0.11, 0, 0.35]], hands: [{ a: 2.5, l: 0.24 }, { a: -0.1, l: 0.285 }], hand: ['grip', 'grip'], wand: W(-0.1), clutch: true },
     shock: { hip: [-0.03, 0.01], lean: -0.22, nod: -0.12, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: -1.6, l: 0.25 }, { a: -1.2, l: 0.27 }], hand: ['open', 'grip'], wand: W(-2.6), face: { eye: 'wide', mouth: 'open', brow: -1 } },
     stagger: { hip: [-0.09, 0.02], lean: -0.26, nod: -0.06, feet: [[0.07, 0.0, -0.3], [-0.2, 0.06, 0]], hands: [{ a: -2.1, l: 0.25 }, { a: -1.7, l: 0.27 }], hand: ['open', 'open'], wand: W(-2.9), face: { eye: 'wide', mouth: 'open', brow: -1 } },
     caught: { hip: [-0.13, 0.04], lean: -0.14, nod: 0.02, feet: [[0.0, 0, 0], [-0.22, 0, 0]], hands: [{ a: 2.0, l: 0.26 }, { a: 0.9, l: 0.26 }], hand: ['open', 'open'], wand: W(-2.9), face: { eye: 'wide', mouth: 'flat', brow: -1 } },
@@ -177,12 +182,12 @@
   const mix = (a, b, u) => ({ ...(u < 0.5 ? a : b), hip: [MG.lerp(a.hip[0], b.hip[0], u), MG.lerp(a.hip[1], b.hip[1], u)], lean: MG.lerp(a.lean || 0, b.lean || 0, u), nod: MG.lerp(a.nod || 0, b.nod || 0, u), hands: a.hands.map((p, i) => ({ a: MG.lerp(p.a, b.hands[i].a, u), l: MG.lerp(p.l, b.hands[i].l, u) })), wand: { ...b.wand, a: MG.lerp(a.wand.a, b.wand.a, u) } });
   /* MOVE (frames from each move's first drawing, on twos):
        flick   ready → wind the wand back over the shoulder → loop it over → swish down → flick the tip up → past it → point (held). 14 frames.
-       cast    ready → coil (front foot up, wand cocked behind the head) → lunge (front foot planted 0.26 h ahead, wand thrust level) → past it → braced (held while a beam pours out). 10 frames.
+       cast    ready → coil (front foot up, wand cocked behind the head) → lunge (front foot planted 0.26 h ahead, wand thrust level, the free arm flung back) → past it → the free fist swinging down past the hip → braced, the free fist clamped on the wand wrist (held while a beam pours out). 12 frames.
        recoil  braced or ready → shock (thrown back upright, hands up) → stagger (the back foot steps back off the floor) → caught (planted, arms out) → past it → steady. 14 frames.
      The specs carry the wand angle: the wand turns through the same drawings as the arm. */
   IB.wizard.MOVE = {
     flick: [[0, P.ready], [2, mix(P.ready, P.wind, 0.6)], [4, P.wind], [6, P.loop], [8, P.swish], [10, P.flick], [12, P.flickPast], [14, P.point]],
-    cast: [[0, P.ready], [2, P.coil], [4, mix(P.coil, P.lunge, 0.7)], [6, P.lunge], [8, P.lungePast], [10, P.braced]],
+    cast: [[0, P.ready], [2, P.coil], [4, mix(P.coil, P.lunge, 0.7)], [6, P.lunge], [8, P.lungePast], [10, { ...P.braced, clutch: false, hands: [{ a: 1.3, l: 0.2 }, P.braced.hands[1]], hand: ['grip', 'grip'] }], [12, P.braced]],
     recoil: [[0, P.shock], [2, P.stagger], [4, P.caught], [6, P.caughtPast], [8, mix(P.caughtPast, P.steady, 0.5)], [10, P.steady]],
     /* wobble: a rider on IB.rideOn losing the broom's line, as ride states { tilt (added to the broom's angle), lean, legs, grip, face }: nose up, nose down, kicking out, clutching, steady. */
     wobble: [[0, { tilt: 0, legs: 'tuck', face: { mouth: 'flat', brow: 0.5 } }], [2, { tilt: -0.28, lean: -0.22, legs: 'dangle', face: { eye: 'wide', mouth: 'open', brow: -1 } }], [4, { tilt: 0.22, lean: 0.12, legs: 'kick', face: { eye: 'wide', mouth: 'open', brow: -1 } }], [6, { tilt: -0.16, lean: -0.1, legs: 'kick', face: { eye: 'wide', mouth: 'flat', brow: -1 } }], [8, { tilt: 0.1, lean: 0.06, legs: 'dangle', face: { eye: 'wide', mouth: 'flat', brow: -0.5 } }], [10, { tilt: 0, legs: 'tuck', face: { mouth: 'flat', brow: 0.5 } }]],

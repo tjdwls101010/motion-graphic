@@ -111,15 +111,21 @@
     }
   };
 
-  /* dustBurst(ctx, at, dt, opts) — a ring of dust kicked out along the floor from `at` = [x, floor] dt s ago (a landing, a lift-off, the end of a skid): puffs rolling out both ways (opts.side: 0 both, 1 right, -1 left) to w px, growing and thinning, gone after life s. One IB.billow cloud per side. */
+  /* dustBurst(ctx, at, dt, opts) — a bank of dust rolling out along the floor from `at` = [x, floor] dt s ago (a landing, a lift-off, the end of a skid): on each side (opts.side: 0 both, 1 right, -1 left) one IB.billow cloud whose front runs out to w px on an ease-out, its puffs never further apart than half their radius so the cloud is one outline with graphite under it, the near end (the oldest dust) fraying first and the whole bank gone after life s. r0 is the puff size at the source; puffs grow to 1.8 x and swell toward the front, and a second, smaller row rides on the first so the bank is a mound, not a string. */
   IB.dustBurst = (ctx, [x, y], dt, o = {}) => {
-    const { w = 260, n = 4, life = 0.9, side = 0, r0 = 26, lw = 2.4, seed = 2100 } = o;
+    const { w = 260, life = 0.9, side = 0, r0 = 26, lw = 2.4, seed = 2100 } = o;
     if (dt < 0 || dt >= life) return;
-    const u = dt / life, out = 1 - Math.pow(1 - Math.min(1, u * 1.6), 2);
+    const u = dt / life, out = 1 - Math.pow(1 - Math.min(1, u * 1.6), 2), front = w * (0.2 + 0.8 * out);
     for (const sd of side ? [side] : [-1, 1]) {
       const puffs = [];
-      for (let i = 0; i < n; i++) { const f = (i + 1) / n; puffs.push({ x: x + sd * (w * 0.15 + w * 0.85 * f * out), y: y - r0 * (0.5 + 0.4 * f) * (1 + u) - 6 * i * u, r: r0 * (0.7 + 0.5 * f) * (1 + 0.8 * u), age: Math.min(0.99, u * (0.7 + 0.5 * f)) }); }
-      IB.billow(ctx, puffs.reverse(), { lw, seed: seed + (sd > 0 ? 0 : 50) });
+      let d = w * 0.06, i = 0;
+      while (d < front && i < 40) {
+        const f = d / Math.max(1, front), r = r0 * (0.75 + 0.55 * f) * (1 + 0.8 * u), age = Math.min(0.97, u * (1.15 - 0.55 * f));
+        puffs.push({ x: x + sd * d, y: y - r * 0.72 - 4 * u * (1 - f), r, age });
+        if (i % 2 === 1 && f > 0.25) puffs.push({ x: x + sd * (d - r * 0.3), y: y - r * 1.35, r: r * 0.62, age: Math.min(0.97, age + 0.1) });   // the top of the mound
+        d += r * 0.5; i++;
+      }
+      IB.billow(ctx, puffs.sort((a, b) => b.age - a.age), { lw, seed: seed + (sd > 0 ? 0 : 50) });
     }
   };
 

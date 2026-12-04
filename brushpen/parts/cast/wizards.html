@@ -43,10 +43,10 @@ MG.scene({
       }
       const j = IB.wizard(ctx, pose, lk);
       if (col && j.tip && ff >= 8) IB.spark(ctx, j.tip, { k: ff >> 1, r: 11, color: col });
-    }, name === 'recoil' ? 'MOVE.recoil + IB.wandGrip' : 'MOVE.' + name));
+    }, name === 'recoil' ? 'recoil + IB.wandGrip' : 'MOVE.' + name));
     // the teacher's raised brow, and a blackened face
     const lt = who('teacher', 940), pt = IB.wizardPose({ ...IB.wizard.POSE.stand, nod: -0.06, face: { mouth: 'flat', arch: true } }, [940, FLOOR], lt), ht = IB.headAt(pt, lt);   // a close-up framed on the head the rig will draw
-    SAMPLE.cell(ctx, c[9], [ht[0] - 90, ht[1] - 110, 200, (200 * c[9][3]) / c[9][2]], () => IB.wizard(ctx, pt, lt), 'face.arch, IB.headAt');
+    SAMPLE.cell(ctx, c[9], [ht[0] - 110, ht[1] - 130, 260, (260 * c[9][3]) / c[9][2]], () => IB.wizard(ctx, pt, lt), 'face.arch, IB.headAt');
     SAMPLE.cell(ctx, c[10], [810, 500, 300, (300 * c[10][3]) / c[10][2]], () => { const lk = who('hero', 960), p = IB.wizardPose({ ...IB.wizard.POSE.steady, face: { eye: 'dot', mouth: 'flat', brow: 0.3 } }, [1010, FLOOR], lk), j = IB.wizard(ctx, p, lk); IB.soot(ctx, j, p, lk, { k: (f >> 1) % 8 }); }, 'IB.soot');
     // a broom: mounting it, then riding with a wobble
     SAMPLE.cell(ctx, c[11], win(11), () => {

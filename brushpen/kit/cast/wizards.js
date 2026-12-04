@@ -2,10 +2,10 @@
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
 
-  /* WIZARDS — looks for IB.wizard: the rig's look (IB.figure) plus robe (its colour), trim (hood lining, front band and hem band), hat ('point' for a teacher), hatFill. Pupils are children: h 0.74 of the teacher beside them with headK 1.25 (STYLE.md "아이"). Use as { ...IB.WIZARDS.hero, h, dir, seed }. */
+  /* WIZARDS — looks for IB.wizard: the rig's look (IB.figure) plus robe (its colour), trim (front band, hem band and, unless lining says otherwise, the hood's lining), hat ('point' for a teacher), hatFill. Pupils are children: h 0.74 of the teacher beside them with headK 1.25 (STYLE.md "아이"). Use as { ...IB.WIZARDS.hero, h, dir, seed }. */
   IB.WIZARDS = {
-    teacher: { skin: C.skin[0], top: C.lavender, topKind: 'long', bottom: C.ink, shoe: C.ink, hair: 'bun', hairColor: '#8a8a8a', robe: C.lavender, trim: C.paper, robeLen: 1, hat: 'point', hatFill: C.lavender },
-    master: { skin: C.skin[3], top: C.sky, topKind: 'long', bottom: C.ink, shoe: C.ink, hair: 'short', hairColor: '#8a8a8a', robe: C.sky, trim: C.paper, robeLen: 1, hat: 'point', hatFill: C.sky },
+    teacher: { skin: C.skin[0], top: C.lavender, topKind: 'long', bottom: C.ink, shoe: C.ink, hair: 'bun', hairColor: '#8a8a8a', robe: C.lavender, trim: C.paper, lining: C.charcoal, robeLen: 1, hat: 'point', hatFill: C.lavender },
+    master: { skin: C.skin[3], top: C.sky, topKind: 'long', bottom: C.ink, shoe: C.ink, hair: 'short', hairColor: '#8a8a8a', robe: C.sky, trim: C.paper, lining: C.charcoal, robeLen: 1, hat: 'point', hatFill: C.sky },
     hero: { skin: C.skin[1], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'pony', headK: 1.25, robe: C.charcoal, trim: C.yellow },
     friend: { skin: C.skin[4], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'curly', headK: 1.25, robe: C.charcoal, trim: C.mint },
     swot: { skin: C.skin[2], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'bun', headK: 1.25, robe: C.charcoal, trim: C.sky },
@@ -44,23 +44,28 @@
     const hemY = Math.min(Math.max(kF[1], kB[1]) + len * h, low - 0.02 * h, hip[1] + 0.62 * h);
     const back = Math.min(fw(kB) - 0.06 * h, fw(at(-0.04, -0.09)));
     const pts = [at(0.08, -0.079), at(-0.04, -0.092), [X(back), Math.max(kB[1], hip[1] + 0.05 * h)], [X(back - 0.02 * h) - blow * d, hemY], [X((back + fw(kF)) / 2) - blow * d * 0.6, hemY + 0.012 * h], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY], [X(fw(kF) + 0.055 * h), kF[1]], at(-0.04, 0.09), at(0.08, 0.081)];
-    IB.ink(ctx, pts, { closed: true, fill: look.robe || look.top, w: lw, seed: (look.seed || 1) + 300, wob: 0.6 });
+    IB.ink(ctx, pts, { closed: true, fill: look.robe || look.top, w: 0, seed: (look.seed || 1) + 300, wob: 0.6 });
+    IB.ink(ctx, pts, { w: lw, seed: (look.seed || 1) + 300, wob: 0.6, taper: false });   // outlined down the back, round the hem and up the front only: no seam across the waist, so body and skirt are one robe
     const fork = at(-0.07, 0.01), mid = [X((back + fw(kF)) / 2 + 0.01 * h) - blow * d * 0.5, hemY - 0.01 * h];
     IB.ink(ctx, [fork, [MG.lerp(fork[0], mid[0], 0.5), MG.lerp(fork[1], mid[1], 0.5) + 0.01 * h], mid], { w: lw * 0.7, seed: (look.seed || 1) + 301, color: look.robe === C.charcoal ? '#9a9a9a' : C.ink });
     if (look.trim) IB.ink(ctx, [[X(back - 0.02 * h) - blow * d, hemY - 0.03 * h], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY - 0.03 * h], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY - 0.004 * h], [X((back + fw(kF)) / 2) - blow * d * 0.6, hemY + 0.006 * h], [X(back - 0.02 * h) - blow * d, hemY - 0.004 * h]], { closed: true, fill: look.trim, w: lw * 0.8, seed: (look.seed || 1) + 302, smooth: false });
+    return [at(-0.04, 0.09), [X(fw(kF) + 0.055 * h), kF[1]], [X(fw(kF) + 0.07 * h) - blow * d * 0.3, hemY]];   // the open front edge from the hip down, for the band
   };
 
-  /* the hood hanging down the back, lined in the trim colour: drawn before the figure so the shoulders cover its root */
+  /* the hood lying on the back: a soft cowl of the robe's cloth from the collar down between the shoulder blades, its opening a crescent of the lining (look.lining, else the trim colour) at the top and a crease where it folds; drawn before the figure so the shoulders cover its root */
   const hood = (ctx, pose, look) => {
-    const F = IB.FIG, at = frame(pose, look), lw = look.lw || IB.figLine(look.h), T = F.torso;
-    IB.ink(ctx, [at(T + 0.025, -0.02), at(T + 0.02, -0.085), at(T - 0.04, -0.118), at(T - 0.11, -0.1), at(T - 0.13, -0.06), at(T - 0.07, -0.04)], { closed: true, fill: look.robe || look.top, w: lw, seed: (look.seed || 1) + 310 });
-    IB.ink(ctx, [at(T + 0.005, -0.065), at(T - 0.035, -0.092), at(T - 0.09, -0.083), at(T - 0.1, -0.06), at(T - 0.06, -0.055)], { closed: true, fill: look.trim || C.paper, w: lw * 0.7, seed: (look.seed || 1) + 311 });
+    const F = IB.FIG, at = frame(pose, look), lw = look.lw || IB.figLine(look.h), T = F.torso, sd = (look.seed || 1) + 310;
+    IB.ink(ctx, [at(T + 0.03, -0.01), at(T + 0.035, -0.07), at(T - 0.0, -0.108), at(T - 0.07, -0.104), at(T - 0.15, -0.078), at(T - 0.09, -0.05), at(T - 0.03, -0.03)], { closed: true, fill: look.robe || look.top, w: lw, seed: sd });
+    IB.ink(ctx, [at(T + 0.028, -0.035), at(T + 0.022, -0.078), at(T - 0.02, -0.098), at(T - 0.06, -0.094), at(T - 0.03, -0.07), at(T + 0.005, -0.05)], { closed: true, fill: look.lining || look.trim || C.charcoal, w: lw * 0.7, seed: sd + 1 });   // the opening, showing the lining
+    IB.ink(ctx, [at(T - 0.05, -0.075), at(T - 0.12, -0.078)], { w: lw * 0.7, seed: sd + 2 });   // the crease where it lies folded
   };
 
-  /* the band down the robe's open front, in the trim colour */
-  const band = (ctx, pose, look) => {
-    const F = IB.FIG, at = frame(pose, look), lw = look.lw || IB.figLine(look.h), T = F.torso;
-    IB.ink(ctx, [at(T + 0.012, 0.02), at(T - 0.03, 0.058), at(T * 0.55, 0.079), at(0.06, 0.08), at(0.06, 0.06), at(T * 0.55, 0.058), at(T - 0.035, 0.036), at(T + 0.0, 0.002)], { closed: true, fill: look.trim || C.paper, w: lw * 0.75, seed: (look.seed || 1) + 320 });
+  /* the band along the robe's open front, in the trim colour, one unbroken strip from the collar down the chest, over the hip and down the skirt's front edge to the hem (skirt: what robe returned), with an ink line on its inner side, so it reads as the edge of an open robe and not as a strap */
+  const band = (ctx, pose, look, skirt) => {
+    const F = IB.FIG, at = frame(pose, look), h = look.h, d = look.dir || 1, lw = look.lw || IB.figLine(h), T = F.torso, sd = (look.seed || 1) + 320;
+    const edge = (k) => [at(T + 0.012, 0.02 - k), at(T - 0.03, 0.058 - k), at(T * 0.55, 0.079 - k), at(0.06, 0.08 - k)].concat(skirt.map(([x, y], i) => [x - (k + (i === 0 ? 0 : 0.002)) * h * d, y - (i === skirt.length - 1 ? 0.006 * h : 0)]));
+    IB.ink(ctx, edge(0.014), { w: 0.024 * h, color: look.trim || C.paper, grain: 0, taper: false, seed: sd });
+    IB.ink(ctx, edge(0.027), { w: lw * 0.6, taper: false, seed: sd + 1 });
   };
 
   /* a soft pointed hat on the head, in head units: a wide brim tipped back and a cone whose tip flops back; flop (px of head units) swings the tip a little, from pose.prev's trail */
@@ -82,8 +87,7 @@
     if (wg && (pose.wand.i === 0)) drawWand();
     hood(ctx, pose, look);
     const j = IB.figure(ctx, pose, lk, 'far');
-    robe(ctx, pose, look, j);
-    band(ctx, pose, look);
+    band(ctx, pose, look, robe(ctx, pose, look, j));
     if (look.hat === 'point') inHead(ctx, j, pose, look, (s) => hat(ctx, look, lw / s, pose.prev ? MG.clamp(((pose.prev.lean || 0) - (pose.lean || 0)) * 40, -8, 8) : 0));
     if (lk.face && lk.face.arch) inHead(ctx, j, pose, look, (s) => IB.ink(ctx, [[7, -7.5], [10, -10.5], [14, -11.2], [17.5, -9]], { w: (lw / s) * 0.85, seed: (look.seed || 1) + 350 }));   // one brow arched high over the eye: a teacher's doubt
     if (wg && pose.wand.i !== 0) drawWand();

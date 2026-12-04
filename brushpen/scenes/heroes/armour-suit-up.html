@@ -91,13 +91,13 @@ MG.scene({
       IB.smear(ctx, X, FLOOR - 9, 900, { h: 14, seed: 4 });
       IB.launchPad(ctx, [X, FLOOR], { w: 440 });
       // the exhaust hangs where the nozzle was
-      if (f > UP) {   // a puff every 16 px of the path the heels took, aged by the frames since they passed
+      if (f > UP) {   // a puff every 8 px of the path the heels took, aged by the frames since they passed
         const puffs = []; let last = null;
         for (let g = UP; g < f - 1; g += 0.25) {
           const a = anchor(g), u = MG.clamp((g - LEVEL + 2) / 4, 0, 1), nz = [a[0] - 0.5 * H * u, a[1] - 10 - 0.32 * H * u];   // the heels swing from under him to behind him as he levels
-          if (!last || Math.hypot(nz[0] - last[0], nz[1] - last[1]) > 16) { puffs.push({ x: nz[0] + MG.hash(3900, puffs.length) * 14 - 7, y: nz[1], age: Math.min(0.99, (f - g) / 30) }); last = nz; }
+          if (!last || Math.hypot(nz[0] - last[0], nz[1] - last[1]) > 8) { puffs.push({ x: nz[0] + MG.hash(3900, puffs.length) * 14 - 7, y: nz[1], age: Math.min(0.99, (f - g) / 30) }); last = nz; }
         }
-        IB.jetTrail(ctx, puffs, { r0: 18 });
+        IB.jetTrail(ctx, puffs, { r0: 24 });
       }
       IB.dustBurst(ctx, [X, PADTOP], tt - 162 / 24, { w: 300, n: 4, life: 0.7, r0: 16 });
       IB.dustBurst(ctx, [X, PADTOP], tt - 180 / 24, { w: 520, n: 5, life: 1.2, r0: 26 });

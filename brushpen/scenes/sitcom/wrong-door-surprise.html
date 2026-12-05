@@ -1,0 +1,219 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sitcom / wrong-door-surprise</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/friends6.js"></script>
+<script src="../../kit/sets/hangout.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 불 끈 거실의 소파와 부엌 조리대 뒤에 숨은 다섯 친구가 문이 열리고 불이 켜지자 일제히 튀어나와 외치지만, 장바구니를 든 사람은 맞은편 집 이웃이고 그가 놀라 장 본 것을 쏟는 사이 진짜 생일인 친구가 그 등 뒤 문간에 나타난다. 원본에 없는 창작 장면이다. 전달하는 생각: 준비한 깜짝 파티는 늘 엉뚱한 사람에게 먼저 터진다.
+   Motion notes: 13.5 s, 324 frames, seven shots (IB.shot, on ones); actors and effects on twos. The flat's living room as a three-walled set (IB.stageBox, back line y 800): the front door in the back wall right (IB.flatDoor, opening x 1390-1620, threshold y 806, a switch left of its frame), the grey sofa (IB.sofaFront, floor 890, back top 637) with curls, bun and cap crouched behind it (floor 846), the kitchen counter left (IB.kitchenRun base, floor 842, top 652) with beard and bob crouched behind it (floor 818); each crouch is lowered until the eye sits 12 px over the cover. A low table with the cake in front, bunting across the top, a floor lamp. The dark is IB.roomDark over the stage with holes of light: the strip under the door (two gaps cross it on twos from 30 to 38: feet outside), then the lit doorway and its wedge on the floor.
+   0 the dark wide (w 1250): only the five eyes (drawn 2.3 times the rig's eye so they carry) (IB.friendEye) and the strip; each blinks once (a closed drawing) at its own time; 30-38 the feet; 40, 42, 44, 46, 48 the eyes snap to the door (side 1, wide) one after another; 46-52 the lock clicks (IB.ringMarks in paper beside the knob, k on twos). 60 a medium on the sofa's three eyes (w 560): bun and cap glance at each other (64, side -1 / 1), nod twice on fours (68, 76), back to the door (82). 84 a medium on the door (w 900): it swings open on twos (0.3, 0.7, 1.04, 1), the light falls in as a wedge, the neighbour (IB.FRIENDS.neighbour, h 345) backlit as a silhouette (IB.friendSilhouette) with a grocery bag; he steps in (96, 98, 100: a step on the two drawings either side of a passing one), reaches for the switch (104 up, 106 on it) and the lights come on with a hard cut to light at 108 (he is in colour, hand on the switch). 110 the wide (w 1400): the five leap out from cover on IB.friend.MOVE.surprise placed at 108 (crouch, a stretched drawing 4 frames in, the top of the jump past the cheer 6, landed 8, the cheer 10, each landing in their own cheer: a V, hands by the face, a fist pump, arms flung wide, hands up close), and curls's bubble (IB.bubble) from 118 to 146. 146 a medium on the neighbour (w 820): a blank stare for six frames, then the start (a 12 px jolt of the camera at 152): arms thrown up past themselves (152), the bag flung (it falls from his hands to the floor, landing 164), five groceries thrown out of it on twos under gravity (2200 px/s², each its own launch and spin, landing 166-172), bouncing once where they hit and lying still from 176; his hand to his chest (164). 180 a medium on the five (w 860): still in their cheer, the smiles fall one by one (186 curls, 188 bun, 190 cap, 192 bob, 194 beard: mouth flat, eyes wide) and hold dead still to 214: the reaction beat before the laugh. 214 the wide again, pushing in slowly (w 1400 to 1260 over 48 frames from 230): lanky (h 385, the birthday friend) walks into the lit doorway behind the neighbour (222-232, IB.walk on twos clipped to the opening), stops, lifts a small cake box and waves (238-250); the five snap their eyes to him two frames apart (240-248) and the neighbour turns round to look up at him (248, one turn drawing between); curls's facepalm (IB.friend.MOVE.facepalm, 262) and cap's slow clap (IB.friend.MOVE.slowClap, 262: claps on 268, 280, 292); dead still from 296 to the end. Colours: dark shots carry none but the paper light; the lit wide holds the five tops, the cake's lavender and the bunting's yellow (the ensemble exception); the neighbour's medium holds his charcoal and the groceries' yellow and mint. */
+const C = IB.C, PI = Math.PI, F6 = IB.FRIENDS;
+const DOOR_X = 1260, DOOR_FLOOR = 806, SOFA_FLOOR = 890, BEHIND = 846, COUNTER_FLOOR = 842, BEHIND_COUNTER = 818, TABLE_FLOOR = 955;
+const SOFA_TOP = 637, COUNTER_TOP = 652, SWITCH = [1222, 548];
+const LIGHTS = 108, OPEN0 = 84;
+const L = {
+  curls: { ...F6.curls, dir: 1 }, bun: { ...F6.bun, dir: 1 }, cap: { ...F6.cap, dir: 1 },
+  beard: { ...F6.beard, dir: 1 }, bob: { ...F6.bob, dir: 1 }, lanky: { ...F6.lanky, dir: -1 }, neighbour: { ...F6.neighbour, dir: -1 },
+};
+const HIDE = { curls: [700, BEHIND, SOFA_TOP], bun: [842, BEHIND, SOFA_TOP], cap: [972, BEHIND, SOFA_TOP], beard: [318, BEHIND_COUNTER, COUNTER_TOP], bob: [478, BEHIND_COUNTER, COUNTER_TOP] };
+const FIVE = ['curls', 'bun', 'cap', 'beard', 'bob'];
+const P = IB.friend.POSE, M = IB.friend.MOVE;
+
+/* crouchFor(name) — the crouch lowered (or raised) so the eye sits 12 px over that friend's cover */
+const CROUCH = {};
+FIVE.forEach((n) => {
+  const [x, floor, top] = HIDE[n], lk = L[n], p = IB.friendPose(lk, [x, floor], P.crouch), eye = IB.friendFace(p, lk, [12, -4]);
+  CROUCH[n] = { ...P.crouch, hip: [P.crouch.hip[0], P.crouch.hip[1] + (top - 12 - eye[1]) / lk.h] };
+});
+const SURPRISE = M.surprise.map(([fr, sp]) => [fr, fr === 0 ? null : sp]);   // the crouch row is each one's own
+const look = (sp, more) => ({ ...sp, ...more, face: { ...(sp.face || {}), ...(more.face || {}) } });
+
+/* ---------- the five ---------- */
+const BLINK = { curls: 12, bun: 22, cap: 6, beard: 16, bob: 26 }, SNAP = { curls: 40, bun: 42, cap: 44, beard: 46, bob: 48 }, FALL = { curls: 186, bun: 188, cap: 190, bob: 192, beard: 194 }, TURN = { curls: 240, bun: 242, cap: 244, bob: 246, beard: 248 };
+/* each one's own cheer once landed, so five V's do not read as one stamp: curls the plain V, bun both hands open by her face, cap a fist pump, beard arms flung wide, bob hands up and close */
+const CHEER = { curls: [{ a: -2.25, l: 0.27 }, { a: -0.4, l: 0.27 }], bun: [{ a: -1.3, l: 0.17 }, { a: -0.95, l: 0.17 }], cap: [{ a: -0.4, l: 0.17 }, { a: -1.55, l: 0.285 }], beard: [{ a: -2.2, l: 0.27 }, { a: -0.75, l: 0.27 }], bob: [{ a: -1.75, l: 0.24 }, { a: -1.45, l: 0.24 }] };
+const CHEER_HAND = { cap: ['grip', 'grip'] };
+function hiderSpec(n, f) {
+  const cr = CROUCH[n];
+  if (f < LIGHTS) {
+    let sp = look(cr, { side: 0.2, face: { eye: 'dot', mouth: 'smile', brow: 0.4 } });
+    if (f >= BLINK[n] && f < BLINK[n] + 2) sp = look(sp, { face: { eye: 'closed' } });
+    if (f >= SNAP[n]) sp = look(cr, { side: 1, face: { eye: 'wide', mouth: 'smile', brow: 0.8 } });
+    if (f >= 60 && f < 84 && (n === 'bun' || n === 'cap')) {   // bun and cap glance at each other and nod twice: ready
+      const g = f < 64 ? 0 : f < 68 ? 1 : f < 72 ? 2 : f < 76 ? 1 : f < 80 ? 2 : f < 82 ? 1 : 0;
+      if (g) sp = look(cr, { side: n === 'bun' ? 1 : -1, nod: g === 2 ? -0.1 : -0.3, face: { eye: 'wide', mouth: 'smile', brow: 1 } });
+    }
+    return sp;
+  }
+  const k = f - LIGHTS, row = IB.held(SURPRISE, k) || cr, mine = k >= 8 && CHEER[n] ? { hands: CHEER[n], hand: CHEER_HAND[n] || ['open', 'open'] } : {};
+  let sp = { ...row, ...mine };
+  if (f >= FALL[n]) sp = look({ ...P.cheer, ...mine }, { face: { eye: 'wide', mouth: 'flat', brow: 0.6 } });
+  if (f >= TURN[n]) sp = look({ ...P.cheer, ...mine }, { nod: -0.04, side: 1, face: { eye: 'wide', mouth: 'open', brow: 1 } });
+  if (n === 'curls' && f >= 262) sp = look(IB.held(M.facepalm, f - 262), {});
+  if (n === 'cap' && f >= 262) sp = look(IB.held(M.slowClap, f - 262), {});
+  return sp;
+}
+const LOW = { beard: 0.12, bob: 0.1 };   // the counter is lower cover than the sofa's back: those behind it jump and stand with their knees bent out of sight
+const hiderOn = (n, f) => { const sp = hiderSpec(n, f); return IB.friendPose(L[n], [HIDE[n][0], HIDE[n][1]], f >= LIGHTS && LOW[n] ? { ...sp, hip: [(sp.hip || [0, 0])[0], (sp.hip || [0, 0])[1] + LOW[n]] } : sp); };
+
+/* ---------- the neighbour ---------- */
+const NB = L.neighbour, NX0 = 1410, NX1 = 1322;
+const BAG_HANDS = [[0.1, 0.56], [0.12, 0.6]];
+const NEIGH = [
+  [86, { ...P.stand, hands: BAG_HANDS, hand: ['grip', 'grip'] }],
+  [96, { hip: [-0.06, 0.012], lean: 0.05, feet: [[0.04, 0], [-0.2, 0.03, 0.5]], hands: BAG_HANDS, hand: ['grip', 'grip'], at: NX0 }],
+  [98, { hip: [-0.17, 0.02], lean: 0.06, feet: [[-0.06, 0.06, 0.2], [-0.25, 0, -0.2]], hands: BAG_HANDS, hand: ['grip', 'grip'], at: NX0 }],
+  [100, { ...P.stand, hands: BAG_HANDS, hand: ['grip', 'grip'], at: NX1 }],
+  [104, { ...P.stand, lean: 0.12, hands: [BAG_HANDS[0], { a: -0.35, l: 0.25 }], hand: ['grip', 'open'], at: NX1 }],
+  [106, { ...P.stand, lean: 0.16, hands: [BAG_HANDS[0], SWITCH], hand: ['grip', 'point'], at: NX1, face: { eye: 'dot', mouth: 'flat' } }],
+  [LIGHTS, { ...P.stand, lean: 0.16, hands: [BAG_HANDS[0], SWITCH], hand: ['grip', 'point'], at: NX1, face: { eye: 'dot', mouth: 'flat' } }],
+  [112, { ...P.stand, lean: 0.04, nod: -0.06, hands: BAG_HANDS, hand: ['grip', 'grip'], at: NX1, face: { eye: 'dot', mouth: 'flat', brow: 0 } }],
+  [152, { hip: [0.03, -0.02], lean: -0.2, nod: -0.24, feet: [[0.06, 0.03, 0.5], [-0.05, 0], ], hands: [{ a: -1.9, l: 0.27 }, { a: -1.3, l: 0.27 }], hand: ['open', 'open'], at: NX1, face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  [154, { hip: [0.02, -0.01], lean: -0.14, nod: -0.18, feet: [[0.05, 0], [-0.05, 0]], hands: [{ a: -1.8, l: 0.26 }, { a: -1.2, l: 0.26 }], hand: ['open', 'open'], at: NX1, face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  [164, { ...P.stand, lean: -0.06, nod: -0.08, hands: [[0.05, 0.47], [0.07, 0.64]], hand: ['relax', 'open'], at: NX1, face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  [168, { ...P.stand, lean: -0.04, nod: -0.04, hands: [[0.05, 0.47], [0.07, 0.63]], hand: ['relax', 'open'], at: NX1, face: { eye: 'wide', mouth: 'flat', brow: 0.8 } }],
+  [244, { ...P.stand, lean: -0.04, nod: -0.12, hands: [[0.05, 0.47], [0.07, 0.63]], hand: ['relax', 'open'], at: NX1, face: { eye: 'wide', mouth: 'flat', brow: 0.8 } }],
+  [246, { ...P.stand, lean: 0, nod: -0.2, hands: [[0.03, 0.5], [0.0, 0.5]], at: NX1, turn: 1, face: { eye: 'closed', mouth: 'flat', brow: 0.4 } }],
+  [248, { ...P.stand, lean: -0.08, nod: -0.36, hands: [[0.03, 0.5], { a: -0.3, l: 0.14 }], hand: ['relax', 'open'], at: NX1, turn: 1, face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  [252, { ...P.stand, lean: -0.06, nod: -0.32, hands: [[0.03, 0.5], { a: -0.3, l: 0.14 }], hand: ['relax', 'open'], at: NX1, turn: 1, face: { eye: 'wide', mouth: 'flat', brow: 0.8 } }],
+];
+const neighLook = (f) => (IB.held(NEIGH, f).turn ? { ...NB, dir: 1 } : NB);
+const neighOn = (f) => { const sp = IB.held(NEIGH, f); return IB.friendPose(neighLook(f), [sp.at || NX0, DOOR_FLOOR], sp); };
+
+/* the groceries: the bag falls from his hands, its contents are thrown out on twos */
+const THROW = 152, GRAV = 2200;
+const ITEMS = [['lemon', -300, -560, 7], ['apple', 200, -620, -6], ['loaf', -90, -680, 4], ['can', 300, -420, -9], ['eggs', -420, -300, 5]];
+function itemAt(i, f) {   // [x, y, rot] of grocery i on drawing f, or null before the throw
+  if (f < THROW) return null;
+  const [, vx, vy, spin] = ITEMS[i], x0 = NX1 - 20, y0 = DOOR_FLOOR - 0.7 * NB.h, floor = DOOR_FLOOR + 20 + i * 9 - 10;
+  const tHit = (-vy + Math.sqrt(vy * vy + 2 * GRAV * (floor - y0))) / GRAV, t = (f - THROW) / 24;
+  if (t < tHit) return [x0 + vx * t, y0 + vy * t + 0.5 * GRAV * t * t, spin * t];
+  const tb = t - tHit, vb = -0.28 * (vy + GRAV * tHit), tb1 = (-2 * vb) / GRAV;   // one small bounce, then lying still
+  const xs = x0 + vx * tHit, rs = spin * tHit;
+  if (tb < tb1) return [xs + vx * 0.3 * tb, floor + vb * tb + 0.5 * GRAV * tb * tb, rs + spin * 0.3 * tb];
+  return [xs + vx * 0.3 * tb1, floor, rs + spin * 0.3 * tb1];
+}
+function bagAt(f, p) {   // the grocery bag: in his arms, then dropped straight down to land on its side at his feet (164)
+  if (f < THROW) return { at: [(p.hands[0][0] + p.hands[1][0]) / 2 - 8, (p.hands[0][1] + p.hands[1][1]) / 2 + 46], rot: 0, spill: false };
+  const y0 = DOOR_FLOOR - 0.6 * NB.h + 46, t = (f - THROW) / 24, y = Math.min(DOOR_FLOOR + 12, y0 - 120 * t + 0.5 * GRAV * t * t);
+  return { at: [NX1 - 30 - 60 * Math.min(t, 0.5), y], rot: y >= DOOR_FLOOR + 12 ? -1.45 : -(f - THROW) * 0.14, spill: true };
+}
+
+/* ---------- lanky, the birthday friend ---------- */
+const LK = L.lanky, LX1 = 1452, STEP = IB.walkLen(LK, 0.18) / 12;
+function lankyOn(f) {
+  if (f < 222) return null;
+  if (f < 232) { const n = (f - 222) / 2, x = LX1 + (5 - n) * STEP; return IB.walk(x, DOOR_FLOOR, LK, (1 / 3 + n / 12) % 1, { stride: 0.18 }); }
+  const base = (sp) => IB.friendPose(LK, [LX1, DOOR_FLOOR], { feet: [[0.05, 0], [-0.06, 0]], ...sp });
+  if (f < 238) return base({ hands: [[0.08, 0.5], { a: 0.6, l: 0.22 }], hand: ['grip', 'relax'], face: { eye: 'dot', mouth: 'smile', brow: 0.4 } });
+  const wave = [{ a: -1.5, l: 0.25 }, { a: -1.15, l: 0.25 }][Math.floor((f - 238) / 4) % 2];
+  if (f < 252) return base({ lean: -0.02, nod: -0.06, hands: [[0.12, 0.62], wave], hand: ['grip', 'open'], face: { eye: 'dot', mouth: 'smile', brow: 0.8 } });
+  return base({ lean: -0.02, nod: 0.04, side: 1, hands: [[0.12, 0.62], { a: -0.55, l: 0.19 }], hand: ['grip', 'open'], face: { eye: 'dot', mouth: 'flat', brow: 1 } });
+}
+
+/* ---------- the door and the dark ---------- */
+const doorOpen = (f) => (f < OPEN0 ? 0 : IB.inbetween([0.3, 0.7, 1.04, 1], Math.floor((f - OPEN0) / 2)));
+function holesAt(f, d) {   // where the light gets into the dark room
+  if (f < OPEN0) {   // the strip under the door, cut by two feet that cross it outside and stop at 38
+    const n = Math.min(Math.max(f - 30, 0), 8), feet = f >= 30 ? [DOOR_X + 236 - n * 14, DOOR_X + 270 - n * 14].filter((x) => x < DOOR_X + 250) : [];
+    const out = []; let x0 = DOOR_X - 20;
+    [...feet, DOOR_X + 262].forEach((c, i, all) => { const x1 = i === all.length - 1 ? c : c - 10; if (x1 > x0 + 4) out.push([[x0, DOOR_FLOOR - 3], [x1, DOOR_FLOOR - 3], [x1 + 6, DOOR_FLOOR + 7], [x0 - 6, DOOR_FLOOR + 7]]); x0 = c + 10; });
+    return out;
+  }
+  const e = d.edge, R = DOOR_X + 230;
+  return [[[e, d.opening[1]], [R, d.opening[1]], [R, DOOR_FLOOR], [e, DOOR_FLOOR]], [[e, DOOR_FLOOR], [R, DOOR_FLOOR], [R - 120, 1100], [e - 520, 1100]]];
+}
+
+/* ---------- actors and the camera ---------- */
+const g2 = (t) => IB.frame(IB.twos(t));
+const withPrev = (fn, f, cuts) => { const p = fn(f); if (!p) return p; const q = f >= 2 && !cuts.includes(f) ? fn(f - 2) : null; return q ? { ...p, prev: q } : p; };
+IB.actors = (t) => {
+  const f = g2(t), out = {};
+  FIVE.forEach((n) => (out[n] = withPrev((g) => hiderOn(n, g), f, [LIGHTS])));
+  out.neighbour = f >= 86 ? withPrev(neighOn, f, [86, 246]) : null;
+  out.lanky = withPrev(lankyOn, f, [222]);
+  out.door = doorOpen(f);
+  out.groceries = ITEMS.map((_, i) => itemAt(i, f));
+  return out;
+};
+const WIDE = { at: [860, 640], w: 1400 };
+const SHOTS = [
+  [0, { at: [900, 640], w: 1250 }],
+  [60, { at: [840, 640], w: 540 }, 'cut'],
+  [84, { at: [1290, 580], w: 860 }, 'cut'],
+  [110, WIDE, 'cut'],
+  [146, { at: [NX1 - 40, 610], w: 820 }, 'cut'],
+  [180, { at: [660, 575], w: 860 }, 'cut'],
+  [214, WIDE, 'cut'],
+  [230, { at: [890, 650], w: 1260 }, 'push', 48],
+];
+
+MG.scene({
+  title: 'sitcom / wrong-door-surprise',
+  duration: 13.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const fr = IB.frame(t), f = g2(t), A = IB.actors(t), lit = f >= LIGHTS;
+    IB.film(ctx, IB.shot(SHOTS, fr, { jolt: [[152, 12]] }), (ctx, cam) => {
+      const lw = Math.min(3, 9 / cam.s), lk = (n, base = L[n]) => ({ ...base, lw: Math.min(IB.figLine(base.h), 9 / cam.s) });
+      // the room, back to front
+      IB.stageBox(ctx, { x0: 150, x1: 1600, back: 800, front: 1180, top: -300, lw: lw * 0.75 });
+      IB.pennants(ctx, [230, 330], [1180, 320], { sag: 50, n: 10, lw: lw * 0.8 });
+      const d = IB.flatDoor(ctx, [DOOR_X, DOOR_FLOOR], { open: A.door, layer: 'hall', lw });
+      // whoever is in the doorway, clipped to it while they stand in the hall
+      const inDoor = (draw) => { ctx.save(); IB.clipRect(ctx, [d.opening[0], d.opening[1] - 40, d.opening[2], d.opening[3] + 60]); draw(); ctx.restore(); };
+      if (A.lanky) inDoor(() => { IB.smear(ctx, LX1, DOOR_FLOOR - 4, 160, { h: 10, seed: 51 }); drawLanky(ctx, A.lanky, lk('lanky'), f); });
+      const neighInHall = A.neighbour && f < 96;
+      if (neighInHall && lit) inDoor(() => drawNeighbour(ctx, A.neighbour, lk('neighbour', neighLook(f)), f, false));
+      IB.flatDoor(ctx, [DOOR_X, DOOR_FLOOR], { open: A.door, layer: 'door', lw });
+      IB.lightSwitch(ctx, SWITCH, { on: lit, lw: lw * 0.8 });
+      IB.floorLamp(ctx, [1128, 870], { h: 400, lit, lw });
+      IB.smear(ctx, 1128, 866, 90, { h: 10, seed: 52 });
+      if (A.neighbour && f >= 96 && lit) { IB.smear(ctx, NX1, DOOR_FLOOR - 2, 170, { h: 10, seed: 53 }); drawNeighbour(ctx, A.neighbour, lk('neighbour', neighLook(f)), f, false); }
+      // the five behind their cover
+      ['beard', 'bob'].forEach((n) => IB.friend(ctx, A[n], lk(n)));
+      IB.smear(ctx, 400, COUNTER_FLOOR - 4, 480, { h: 12, seed: 54 });
+      IB.kitchenRun(ctx, [400, COUNTER_FLOOR], { layer: 'base', w: 400, hobX: 110, lw });
+      ['curls', 'bun', 'cap'].forEach((n) => IB.friend(ctx, A[n], lk(n)));
+      IB.smear(ctx, 860, SOFA_FLOOR - 4, 600, { h: 14, seed: 55 });
+      IB.sofaFront(ctx, [850, SOFA_FLOOR], { w: 500, fill: '#d4d4d4', lw });
+      IB.smear(ctx, 870, TABLE_FLOOR - 4, 330, { h: 12, seed: 56 });
+      const tb = IB.lowTable(ctx, [870, TABLE_FLOOR], { w: 260, lw });
+      IB.birthdayCake(ctx, [870, tb.top + 2], { s: 0.75, lw: lw * 0.85 });
+      // the groceries on the floor and in the air
+      if (lit) {
+        const b = bagAt(f, A.neighbour);
+        if (f >= THROW) IB.groceryBag(ctx, b.at, { rot: b.rot, spill: true, s: 0.75, lw: lw * 0.85 });
+        A.groceries.forEach((it, i) => it && IB.grocery(ctx, ITEMS[i][0], [it[0], it[1]], { rot: it[2], s: 0.9, lw: lw * 0.85, seed: 4450 + i * 9 }));
+      }
+      if (!lit) {
+        // the dark: black over everything but the light, then the eyes and whoever stands in the light
+        IB.roomDark(ctx, { holes: holesAt(f, d) });
+        if (A.neighbour) { const s = IB.friendSilhouette(lk('neighbour')); if (f < 96) inDoor(() => drawNeighbour(ctx, A.neighbour, s, f, true)); else drawNeighbour(ctx, A.neighbour, s, f, true); }
+        FIVE.forEach((n) => IB.friendEye(ctx, A[n], L[n], { r: cam.s < 2 ? 2.3 : 1.5 }));   // larger in the wide, so five eyes carry in a black frame
+        if (f >= 46 && f < 54) IB.ringMarks(ctx, [DOOR_X + 200, 560], { k: (f >> 1) % 2, r: 22, gap: 9, span: 0.9, color: C.paper, w: lw * 0.8 });
+      }
+      IB.bubble(ctx, ['서프라이즈!'], t, IB.T(118 / 2), { tip: IB.friendFace(A.curls, L.curls, [30, 6]), x: A.curls.hip[0] + 150, y: A.curls.hip[1] - 330, until: IB.T(146 / 2), px: 44 });
+    });
+  },
+});
+function drawNeighbour(ctx, p, look, f, dark) {
+  const j = IB.friend(ctx, p, look, 'far');
+  if (f < THROW) { const b = bagAt(f, p); IB.groceryBag(ctx, b.at, { s: 0.75, lw: 2.4, fill: dark ? C.ink : C.paper, tips: dark ? C.ink : C.mint }); }
+  IB.friend(ctx, p, look, 'near');
+}
+function drawLanky(ctx, p, look, f) {
+  const j = IB.friend(ctx, p, look, 'far');
+  if (f >= 232) IB.takeawayBox(ctx, [j.hands[0][0] + 4, j.hands[0][1] + 34], { s: 0.6, lw: 2.2 });
+  IB.friend(ctx, p, look, 'near');
+}
+</script>

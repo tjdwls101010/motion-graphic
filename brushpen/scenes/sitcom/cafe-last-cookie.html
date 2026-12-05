@@ -1,0 +1,245 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sitcom / cafe-last-cookie</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/friends6.js"></script>
+<script src="../../kit/sets/hangout.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 모퉁이 카페의 소파 자리에서 여섯 친구가 접시에 하나 남은 쿠키를 동시에 알아보고, 말없이 눈빛만 오가다 두 손이 동시에 뻗어 멈춘 사이 셋째가 아래에서 솟아 쿠키를 채 가지만, 입으로 받으려고 던진 쿠키는 등 뒤 친구의 커피잔에 빠지고 모두가 그대로 굳는다. 원본에 없는 창작 장면이다. 전달하는 생각: 마지막 하나를 두고 벌이는 신경전의 승자는 아무도 아니다.
+   Motion notes: 13.5 s, 324 frames, nine shots (IB.shot, on ones); actors on twos. A three-walled café set (IB.stageBox, back line y 800) seen from the missing fourth wall: the big window left, the counter right (cap stands at it, h 304), the mint sofa (IB.sofaFront, floor 900, seat at 807) with curls (h 322, facing right) and lanky (h 385, facing left) sat at its two ends turned to each other, bun (h 316) and beard (h 360) standing behind it at either end, bob (h 334) in the armchair front right with her mug (IB.armchairSide, floor 960), and the low table (IB.lowTable, floor 960, top 852) with one cookie on the plate between curls and lanky (their hips 185 and 185 px from it, so their knees clear it; sliding 0.1 h forward on the seat and leaning 0.58 they reach it with 10 px to spare). Heights stagger as a pyramid round the plate so the six never overlap: bun's head 560 and beard's 518 high in the middle behind the sofa, curls 690 and lanky 668 lower at its ends, cap 584 at the counter right, bob 734 front right.
+   0-58 the wide (w 1800): chatter (lanky's hand on twos, bun's laugh nods on fours, beard and bob sip), then frame 30 curls's eyes drop to the plate and the notice ripples round the room two frames apart (32 lanky, 34 bun, 36 beard, 38 cap; bob, eyes shut over her mug, never does); dead still from 40, and the camera pushes in from 40 to 58 (w 1800 to 1500). 58 a close-up on curls (w 520): the squint (lid 0.5) on the cookie, then the eyes come up to lanky (66, side 1, brow down), held. 82 the reverse on lanky (w 560): the same, his pupil to her at 90, lid 0.45. 104 bun (w 560): her eyes dart cookie, curls, lanky, cookie on fours, a hand to her mouth. 128 beard (w 600): the mug comes down from his lips on threes (128, 131, 134), his eyes narrow. 146 bob (w 540): a blissful sip, eyes shut: the contrast beat. 160 the hands (w 760 on the plate): both lean back a drawing (160), lunge (164 half, 166 a drawing past, 168 home), the hands freeze 40 px apart over the cookie; 176 both look up at each other and hold 12 frames; 188 cap rises from below the table's front (he crawled over in the cuts) in two drawings, 192 his hand up, 194 grabs it, 196 holds it up by his face; 202 the two look down at the empty plate, 208 they turn their eyes to him. 214 a medium on cap and bob (w 980): cap kneeling up holds it high a drawing past (216), grins at them (220), flicks it up (226) with his head thrown back and the mouth open (228); the cookie flies on twos from his hand up 113 px and back over his head to bob's mug (a parabola peaking at 0.45 of its 18 frames, 9 drawings turning 0.9 rad each), his teeth snap on nothing (236), his eyes follow it back (240, side -1); it lands in the mug at 246 (IB.coffeeSplash 246, 248, 250) and stays there half sunk, its top showing over the rim while bob still sips with her eyes shut, which open wide at 248. 262 the reaction close-up on bob (w 500): she lowers the mug and looks down into it (264), dead still 10 frames, then her eyes come slowly up to cap (276, lid 0.5, brow down) and hold a full second. 300 the wide (w 1800): the group freeze: curls and lanky still half reaching, cap kneeling with his empty hand up, bun with a hand at her mouth, beard's facepalm (IB.friend.MOVE.facepalm from 300, home by 308), dead still from 308 to the end. Colours: the wide holds the six tops and the green sofa (the ensemble exception); a close-up holds one top and the green, the cookie's mustard is too small to count. */
+const C = IB.C, PI = Math.PI, F6 = IB.FRIENDS;
+const SOFA_FLOOR = 900, FRONT = 960, BACK_FLOOR = 860, COUNTER_FLOOR = 840, KNEEL_FLOOR = 1004;
+const PLATE = [905, 852];
+const L = {
+  curls: { ...F6.curls, dir: 1 }, lanky: { ...F6.lanky, dir: -1 }, bun: { ...F6.bun, dir: 1 },
+  beard: { ...F6.beard, dir: -1 }, cap: { ...F6.cap, dir: -1 }, bob: { ...F6.bob, dir: -1 },
+};
+const AT = { curls: [720, SOFA_FLOOR], lanky: [1090, SOFA_FLOOR], bun: [826, BACK_FLOOR], beard: [988, BACK_FLOOR], cap: [1505, COUNTER_FLOOR], capKneel: [1012, KNEEL_FLOOR], bob: [1300, FRONT] };
+const SEAT_Y = 807, sofaSeat = (lk) => (SOFA_FLOOR - SEAT_Y) / lk.h;
+const P = IB.friend.POSE;
+
+/* pose(name, spec) — a friend's pose on their own spot; spec.at moves the spot, spec.reach puts the near hand on a stage point. */
+function pose(name, spec, at = AT[name]) {
+  const lk = L[name], p = IB.friendPose(lk, at, spec);
+  if (spec.reach) p.hands[1] = spec.reach;
+  if (spec.reach0) p.hands[0] = spec.reach0;
+  if (spec.toFace) p.hands[1] = IB.friendFace(p, lk, spec.toFace);   // a hand at a point of the face (head units)
+  return p;
+}
+
+/* ---------- curls and lanky, sat at the two ends of the sofa ---------- */
+const SITC = (sp) => ({ ...P.sofa, seat: sofaSeat(L.curls), ...sp }), SITL = (sp) => ({ ...P.sofa, seat: sofaSeat(L.lanky), ...sp });
+const HAND_C = [886, 840], HAND_L = [926, 838];   // the two hands frozen over the cookie, 40 px apart
+const CURLS = [
+  [0, SITC({ lean: -0.04, face: { eye: 'dot', mouth: 'smile', brow: 0.4 } })],
+  [30, SITC({ lean: 0.02, nod: 0.3, side: 0.4, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } })],
+  [58, SITC({ lean: 0.04, nod: 0.32, side: 0.5, lid: 0.5, face: { eye: 'dot', mouth: 'flat', brow: -0.4 } })],
+  [66, SITC({ lean: 0.04, nod: 0.18, side: 1, lid: 0.5, face: { eye: 'dot', mouth: 'flat', brow: -1 } })],
+  [160, SITC({ lean: -0.06, nod: 0.12, side: 1, lid: 0.3, hands: [[0.2, 0.34], [0.12, 0.42]], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat', brow: -1 } })],
+  [164, SITC({ hip: [0.05, 0], lean: 0.36, nod: 0.14, side: 0.6, reach: [826, 820], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -1 } })],
+  [166, SITC({ hip: [0.1, 0], lean: 0.62, nod: 0.18, side: 0.6, reach: [892, 842], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -1 } })],
+  [168, SITC({ hip: [0.1, 0], lean: 0.58, nod: 0.16, side: 0.6, reach: HAND_C, hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -1 } })],
+  [176, SITC({ hip: [0.1, 0], lean: 0.58, nod: -0.06, side: 1, lid: 0.45, reach: HAND_C, hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat', brow: -1 } })],
+  [202, SITC({ hip: [0.1, 0], lean: 0.58, nod: 0.26, side: 0.6, reach: HAND_C, hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [208, SITC({ hip: [0.1, 0], lean: 0.56, nod: 0.1, side: 1, reach: HAND_C, hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -0.6 } })],
+  [248, SITC({ hip: [0.1, 0], lean: 0.54, nod: -0.06, side: 1, reach: HAND_C, hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+];
+const LANKY = [
+  [0, SITL({ lean: -0.02, hands: [[0.2, 0.34], { a: -0.6, l: 0.2 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'open', brow: 0.6 } })],
+  [4, SITL({ lean: -0.02, hands: [[0.2, 0.34], { a: -0.3, l: 0.22 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'smile', brow: 0.6 } })],
+  [8, SITL({ lean: -0.02, hands: [[0.2, 0.34], { a: -0.75, l: 0.21 }], hand: ['relax', 'point'], face: { eye: 'dot', mouth: 'open', brow: 0.8 } })],
+  [14, SITL({ lean: -0.02, hands: [[0.2, 0.34], { a: -0.4, l: 0.21 }], hand: ['relax', 'open'], face: { eye: 'closed', mouth: 'smile', brow: 0.6 } })],
+  [22, SITL({ lean: -0.04, hands: [[0.2, 0.34], [0.17, 0.35]], face: { eye: 'dot', mouth: 'smile', brow: 0.4 } })],
+  [32, SITL({ lean: 0.02, nod: 0.32, side: 0.4, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } })],
+  [82, SITL({ lean: 0.04, nod: 0.3, side: 0.5, lid: 0.3, face: { eye: 'dot', mouth: 'flat', brow: -0.3 } })],
+  [90, SITL({ lean: 0.04, nod: 0.16, side: 1, lid: 0.45, face: { eye: 'dot', mouth: 'flat', brow: -1 } })],
+  [160, SITL({ lean: -0.06, nod: 0.12, side: 1, lid: 0.3, hands: [[0.2, 0.34], [0.12, 0.42]], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat', brow: -1 } })],
+  [164, SITL({ hip: [0.05, 0], lean: 0.36, nod: 0.14, side: 0.6, reach: [988, 818], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -1 } })],
+  [166, SITL({ hip: [0.1, 0], lean: 0.6, nod: 0.18, side: 0.6, reach: [918, 842], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -1 } })],
+  [168, SITL({ hip: [0.1, 0], lean: 0.56, nod: 0.16, side: 0.6, reach: HAND_L, hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -1 } })],
+  [176, SITL({ hip: [0.1, 0], lean: 0.56, nod: -0.08, side: 1, lid: 0.45, reach: HAND_L, hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat', brow: -1 } })],
+  [202, SITL({ hip: [0.1, 0], lean: 0.56, nod: 0.28, side: 0.6, reach: HAND_L, hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [208, SITL({ hip: [0.1, 0], lean: 0.56, nod: 0.2, side: -0.8, reach: HAND_L, hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -0.6 } })],
+  [248, SITL({ hip: [0.1, 0], lean: 0.52, nod: 0.02, side: -1, reach: HAND_L, hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+];
+
+/* ---------- bun and beard, behind the sofa ---------- */
+const BUN = [
+  [0, { ...P.stand, lean: 0.12, hands: [[0.05, 0.47], [0.1, 0.5]], face: { eye: 'closed', mouth: 'open', brow: 0.6 } }],
+  [4, { ...P.stand, lean: -0.04, nod: -0.22, hands: [[0.05, 0.47], [0.1, 0.5]], face: { eye: 'closed', mouth: 'open', brow: 0.8 } }],
+  [8, { ...P.stand, lean: 0.12, nod: 0.06, hands: [[0.05, 0.47], [0.1, 0.5]], face: { eye: 'closed', mouth: 'open', brow: 0.6 } }],
+  [12, { ...P.stand, lean: -0.04, nod: -0.22, hands: [[0.05, 0.47], [0.1, 0.5]], face: { eye: 'closed', mouth: 'open', brow: 0.8 } }],
+  [16, { ...P.stand, lean: 0.12, nod: 0.04, hands: [[0.05, 0.47], [0.1, 0.5]], face: { eye: 'dot', mouth: 'smile', brow: 0.6 } }],
+  [34, { ...P.stand, lean: 0.16, nod: 0.36, side: 0.6, hands: [[0.05, 0.47], [0.1, 0.5]], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } }],
+  [104, { ...P.stand, lean: 0.16, nod: 0.36, side: 0.6, hands: [[0.05, 0.47], [0.05, 0.6]], toFace: [20, 22], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } }],
+  [108, { ...P.stand, lean: 0.16, nod: 0.18, side: 0.2, hands: [[0.05, 0.47], [0.05, 0.6]], toFace: [20, 22], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } }],
+  [112, { ...P.stand, lean: 0.16, nod: 0.14, side: 1, hands: [[0.05, 0.47], [0.05, 0.6]], toFace: [20, 22], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } }],
+  [116, { ...P.stand, lean: 0.16, nod: 0.36, side: 0.6, hands: [[0.05, 0.47], [0.05, 0.6]], toFace: [20, 22], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } }],
+  [120, { ...P.stand, lean: 0.16, nod: 0.18, side: 0.2, hands: [[0.05, 0.47], [0.05, 0.6]], toFace: [20, 22], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } }],
+  [124, { ...P.stand, lean: 0.16, nod: 0.14, side: 1, hands: [[0.05, 0.47], [0.05, 0.6]], toFace: [20, 22], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } }],
+  [202, { ...P.stand, lean: 0.2, nod: 0.3, side: 0.8, hands: [[0.05, 0.47], [0.05, 0.6]], toFace: [20, 22], hand: ['relax', 'grip'], face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  [248, { ...P.stand, lean: 0.14, nod: 0.12, side: 1, hands: [[0.05, 0.47], [0.05, 0.6]], toFace: [22, 12], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+];
+const MUG_LIPS = { a: -0.7, l: 0.15 }, MUG_CHEST = { a: -0.1, l: 0.17 };
+const BEARD = [
+  [0, { ...P.stand, lean: 0.06, hands: [[0.05, 0.47], MUG_CHEST], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }],
+  [10, { ...P.stand, lean: -0.02, nod: -0.1, hands: [[0.05, 0.47], MUG_LIPS], hand: ['relax', 'grip'], face: { eye: 'closed', mouth: 'flat' } }],
+  [24, { ...P.stand, lean: 0.06, hands: [[0.05, 0.47], MUG_CHEST], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }],
+  [36, { ...P.stand, lean: 0.12, nod: 0.36, side: 0.5, hands: [[0.05, 0.47], MUG_CHEST], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.2 } }],
+  [120, { ...P.stand, lean: 0.04, nod: -0.04, side: 0.6, hands: [[0.05, 0.47], MUG_LIPS], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0 } }],
+  [128, { ...P.stand, lean: 0.06, nod: 0.12, side: 0.7, lid: 0.25, hands: [[0.05, 0.47], { a: -0.5, l: 0.16 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: -0.4 } }],
+  [131, { ...P.stand, lean: 0.08, nod: 0.22, side: 0.8, lid: 0.45, hands: [[0.05, 0.47], { a: -0.3, l: 0.165 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: -0.8 } }],
+  [134, { ...P.stand, lean: 0.1, nod: 0.3, side: 0.8, lid: 0.55, hands: [[0.05, 0.47], MUG_CHEST], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: -1 } }],
+  [202, { ...P.stand, lean: 0.14, nod: 0.34, side: 0.8, hands: [[0.05, 0.47], MUG_CHEST], hand: ['relax', 'grip'], face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  [248, { ...P.stand, lean: 0.1, nod: 0.22, side: 1, hands: [[0.05, 0.47], MUG_CHEST], hand: ['relax', 'grip'], face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  ...IB.play(IB.friend.MOVE.facepalm, 300).slice(1).map(([fr, sp]) => [fr, { ...sp, hands: [MUG_CHEST, sp.hands[1]], hand: ['grip', sp.hand[1]] }]),   // the mug goes to the far hand
+];
+
+/* ---------- cap: at the counter, then kneeling up in front of the table ---------- */
+const CAP_STAND = [
+  [0, { ...P.stand, lean: 0.02, hands: [[0.05, 0.47], { a: 0.2, l: 0.22 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }],
+  [38, { ...P.stand, lean: 0.06, nod: 0.2, side: 0.8, hands: [[0.05, 0.47], { a: 0.2, l: 0.22 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } }],
+];
+const K = (sp) => ({ hip: [0, 0.27], lean: 0.08, nod: 0, feet: [[-0.24, 0.035, 2.8], [-0.27, 0.035, 2.8]], hands: [[0.08, 0.3], [0.1, 0.3]], hand: ['relax', 'relax'], ...sp });   // up on both knees, the shins flat behind
+const CAP_KNEEL = [
+  [188, K({ hip: [0, 0.38], lean: 0.3, nod: 0.1, side: 0.6, face: { eye: 'dot', mouth: 'smile', brow: 0.8 } })],
+  [190, K({ hip: [0, 0.31], lean: 0.24, nod: 0.06, side: 0.6, face: { eye: 'dot', mouth: 'smile', brow: 0.8 } })],
+  [192, K({ lean: 0.3, nod: 0.04, side: 0.6, reach: [920, 818], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'smile', brow: 0.8 } })],
+  [194, K({ lean: 0.3, nod: 0.06, side: 0.6, reach: [906, 840], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0.8 } })],
+  [196, K({ lean: 0.1, nod: -0.04, side: 0.6, hands: [[0.08, 0.3], { a: -1.15, l: 0.2 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 1 } })],
+  [214, K({ lean: -0.06, nod: -0.16, hands: [[0.08, 0.3], { a: -1.55, l: 0.27 }], hand: ['relax', 'grip'], face: { eye: 'closed', mouth: 'open', brow: 1 } })],
+  [216, K({ lean: -0.1, nod: -0.22, hands: [[0.08, 0.3], { a: -1.62, l: 0.285 }], hand: ['relax', 'grip'], face: { eye: 'closed', mouth: 'open', brow: 1 } })],
+  [218, K({ lean: -0.08, nod: -0.18, hands: [[0.08, 0.3], { a: -1.58, l: 0.28 }], hand: ['relax', 'grip'], face: { eye: 'closed', mouth: 'open', brow: 1 } })],
+  [220, K({ lean: -0.04, nod: -0.04, side: 1, hands: [[0.08, 0.3], { a: -1.4, l: 0.26 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 1 } })],
+  [224, K({ lean: 0.06, nod: 0.04, hands: [[0.08, 0.3], { a: -0.75, l: 0.2 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0.8 } })],
+  [226, K({ lean: -0.08, nod: -0.3, hands: [[0.08, 0.3], { a: -1.75, l: 0.27 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'open', brow: 1 } })],
+  [228, K({ lean: -0.16, nod: -0.5, hands: [[0.08, 0.3], { a: -1.9, l: 0.26 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'open', brow: 1 } })],
+  [236, K({ lean: -0.14, nod: -0.44, hands: [[0.08, 0.3], { a: -1.6, l: 0.2 }], hand: ['relax', 'open'], face: { eye: 'closed', mouth: 'flat', brow: -0.6 } })],
+  [240, K({ lean: -0.1, nod: -0.26, side: -1, hands: [[0.08, 0.3], { a: -1.4, l: 0.22 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat', brow: 0.6 } })],
+  [244, K({ lean: -0.02, nod: 0.08, side: -1, hands: [[0.08, 0.3], { a: -1.4, l: 0.22 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [248, K({ lean: 0.0, nod: 0.18, side: -1, hands: [[0.08, 0.3], { a: -1.25, l: 0.23 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+];
+
+/* ---------- bob, in the armchair with her mug ---------- */
+const BOB_SEAT = 0.25, MUGC = (sp) => ({ ...P.sofaMug, seat: BOB_SEAT, ...sp });
+const SIP = MUGC({ lean: -0.08, nod: -0.16, hands: [[0.15, 0.52], [0.13, 0.55]], face: { eye: 'closed', mouth: 'flat' } });
+const BOB = [
+  [0, MUGC({ face: { eye: 'dot', mouth: 'smile', brow: 0.3 } })],
+  [12, SIP], [26, MUGC({ face: { eye: 'closed', mouth: 'smile', brow: 0.3 } })],
+  [146, MUGC({ face: { eye: 'closed', mouth: 'smile', brow: 0.3 } })],
+  [150, SIP],
+  [232, SIP],
+  [248, { ...SIP, lean: -0.12, nod: -0.24, face: { eye: 'wide', mouth: 'flat', brow: 1 } }],
+  [264, MUGC({ lean: 0.04, nod: 0.42, hands: [[0.16, 0.46], [0.15, 0.47]], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } })],
+  [276, MUGC({ lean: 0.02, nod: 0.22, side: 0.8, lid: 0.25, hands: [[0.16, 0.46], [0.15, 0.47]], face: { eye: 'dot', mouth: 'flat', brow: -0.4 } })],
+  [278, MUGC({ lean: 0.02, nod: 0.12, side: 1, lid: 0.5, hands: [[0.16, 0.46], [0.15, 0.47]], face: { eye: 'dot', mouth: 'flat', brow: -1 } })],
+];
+
+/* ---------- the cookie ---------- */
+const TOSS = 228, LAND = 246, FROM = [992, 724];
+const g2 = (t) => IB.frame(IB.twos(t));
+function cookieAt(f, capPose) {   // where the cookie is on drawing f: on the plate, in cap's hand, flying, or gone into the mug
+  if (f < 194) return { at: [PLATE[0] + 2, PLATE[1] - 14], flat: true };
+  if (f < TOSS) { return { at: [capPose.hands[1][0] - 6, capPose.hands[1][1] - 14], rot: 0.3 }; }
+  if (f < LAND) {   // thrown up past his head and falling into the mug: x even, y a parabola peaking 113 px up at u 0.45
+    const u = (f - TOSS) / (LAND - TOSS), to = bobMugRim(LAND), a = (to[1] - 6 - FROM[1]) / 0.1, b = -0.9 * a;
+    return { at: [MG.lerp(FROM[0], to[0], u), FROM[1] + b * u + a * u * u], rot: (f - TOSS) * 0.45 };
+  }
+  return null;
+}
+
+/* ---------- reading the tables ---------- */
+const prevOf = (fn, f, cuts) => { const p = fn(f); return f >= 2 && !cuts.includes(f) ? { ...p, prev: fn(f - 2) } : p; };
+const curlsOn = (f) => pose('curls', IB.held(CURLS, f)), lankyOn = (f) => pose('lanky', IB.held(LANKY, f));
+const bunOn = (f) => pose('bun', IB.held(BUN, f)), beardOn = (f) => pose('beard', IB.held(BEARD, f));
+const capOn = (f) => (f < 188 ? pose('cap', IB.held(CAP_STAND, f)) : pose('cap', IB.held(CAP_KNEEL, f), AT.capKneel));
+const bobOn = (f) => pose('bob', IB.held(BOB, f));
+function bobMugRim(f) { const p = bobOn(f); return [p.hands[1][0] - 12, p.hands[1][1] - 34]; }
+IB.actors = (t) => {
+  const f = g2(t);
+  return {
+    curls: prevOf(curlsOn, f, []), lanky: prevOf(lankyOn, f, []), bun: prevOf(bunOn, f, []), beard: prevOf(beardOn, f, []),
+    cap: prevOf(capOn, f, [188]), bob: prevOf(bobOn, f, []), cookie: cookieAt(f, capOn(f)),
+  };
+};
+
+/* ---------- the camera ---------- */
+const head = (name, f) => IB.friendHeadAt(({ curls: curlsOn, lanky: lankyOn, bun: bunOn, beard: beardOn, cap: capOn, bob: bobOn })[name](f), L[name]);
+const HC = head('curls', 70), HL = head('lanky', 92), HB = head('bun', 110), HBe = head('beard', 136), HBo = head('bob', 150), HBo2 = head('bob', 270);
+const WIDE = { at: [1010, 700], w: 1260 }, CU = 380, CY = 60;
+const SHOTS = [
+  [0, WIDE],
+  [40, { at: [960, 720], w: 1080 }, 'push', 18],
+  [58, { at: [HC[0] + 34, HC[1] + CY], w: CU }, 'cut'],
+  [82, { at: [HL[0] - 34, HL[1] + CY], w: CU }, 'cut'],
+  [104, { at: [HB[0] + 50, HB[1] + 70], w: 540 }, 'cut'],   // bun over curls's shoulder: a two-shot
+  [128, { at: [HBe[0] - 34, HBe[1] + CY], w: CU }, 'cut'],
+  [146, { at: [HBo[0] - 34, HBo[1] + CY], w: CU }, 'cut'],
+  [160, { at: [915, 708], w: 720 }, 'cut'],
+  [214, { at: [1120, 760], w: 860 }, 'cut'],
+  [262, { at: [HBo2[0] - 34, HBo2[1] + CY - 20], w: CU }, 'cut'],
+  [300, { at: [1000, 730], w: 1140 }, 'cut'],
+];
+
+MG.scene({
+  title: 'sitcom / cafe-last-cookie',
+  duration: 13.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const fr = IB.frame(t), f = g2(t), A = IB.actors(t);
+    IB.film(ctx, IB.shot(SHOTS, fr), (ctx, cam) => {
+      // lines follow the shot size up to a medium; closer than that they stop at 9 px on screen
+      const lw = Math.min(3, 9 / cam.s), lk = (n) => ({ ...L[n], lw: Math.min(IB.figLine(L[n].h), 9 / cam.s) });
+      // the set, back to front
+      IB.stageBox(ctx, { x0: 60, x1: 1960, back: 800, front: 1180, top: -300, lw: lw * 0.75 });
+      IB.cafeWindow(ctx, [400, 800], { w: 600, h: 430, sill: 290, lw });
+      IB.cafeCounter(ctx, [1600, COUNTER_FLOOR], { layer: 'wall', w: 700, machine: 110, pastry: 110, lw });
+      IB.smear(ctx, 1600, COUNTER_FLOOR - 6, 820, { h: 12, seed: 41, alpha: 0.6 });
+      if (f < 188) IB.smear(ctx, AT.cap[0], COUNTER_FLOOR + 22, 150, { h: 12, seed: 42 });
+      IB.cafeCounter(ctx, [1600, COUNTER_FLOOR], { layer: 'counter', w: 700, machine: 110, pastry: 110, lw });
+      [1450, 1740].forEach((x, i) => IB.pendant(ctx, [x, 330], { top: -400, lit: true, lw, seed: 3300 + i * 10 }));
+      if (f < 188) IB.friend(ctx, A.cap, lk('cap'));
+      // behind the sofa
+      IB.friend(ctx, A.bun, lk('bun'));
+      IB.friend(ctx, A.beard, lk('beard'), 'far');
+      const bh = A.beard.hands[f >= 302 ? 0 : 1];
+      IB.mug(ctx, [bh[0] - 8, bh[1] + 16], { dir: -1, coffee: true, lw: lw * 0.8, seed: 3780 });
+      IB.friend(ctx, A.beard, lk('beard'), 'near');
+      IB.smear(ctx, 900, SOFA_FLOOR - 4, 640, { h: 14, seed: 43 });
+      IB.sofaFront(ctx, [900, SOFA_FLOOR], { w: 560, lw });
+      IB.friend(ctx, A.curls, lk('curls'));
+      IB.friend(ctx, A.lanky, lk('lanky'));
+      // the table, the plate and the cookie
+      IB.smear(ctx, 905, FRONT - 4, 340, { h: 12, seed: 44 });
+      IB.lowTable(ctx, [905, FRONT], { w: 250, lw });
+      IB.cookiePlate(ctx, PLATE, { n: 0, lw: lw * 0.85, seed: 3721 });
+      const ck = A.cookie;
+      if (ck && f < 194) IB.cookie(ctx, ck.at, { flat: true, r: 12, lw: lw * 0.8 });
+      // cap, up on his knees in front of the table
+      if (f >= 188) {
+        IB.smear(ctx, AT.capKneel[0] + 40, KNEEL_FLOOR - 4, 220, { h: 12, seed: 45 });
+        IB.friend(ctx, A.cap, lk('cap'));
+      }
+      if (ck && f >= 194) IB.cookie(ctx, ck.at, { r: 12, rot: ck.rot || 0, lw: lw * 0.8 });
+      // bob in the armchair, her mug
+      IB.smear(ctx, 1320, FRONT - 4, 300, { h: 12, seed: 46 });
+      IB.armchairSide(ctx, AT.bob[0], FRONT, L.bob.h, -1, { layer: 'back', lw });
+      IB.friend(ctx, A.bob, lk('bob'));
+      IB.armchairSide(ctx, AT.bob[0], FRONT, L.bob.h, -1, { layer: 'arm', lw });
+      const mugAt = [A.bob.hands[1][0] - 12, A.bob.hands[1][1] + 2], tip = A.bob.nod < -0.1 ? -0.3 : 0;
+      if (f >= LAND + 4) IB.cookie(ctx, [mugAt[0] + 8 + Math.sin(tip) * 34, mugAt[1] - 34], { r: 12, rot: 0.5, lw: lw * 0.8 });   // the cookie, sunk to half its height in the coffee
+      const rim = IB.mug(ctx, mugAt, { dir: -1, coffee: true, rot: tip, lw: lw * 0.8, seed: 3770 });
+      if (f >= LAND && f < LAND + 6) IB.coffeeSplash(ctx, rim, { k: (f - LAND) / 2 });
+    });
+  },
+});
+</script>

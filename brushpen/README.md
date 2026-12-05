@@ -51,6 +51,7 @@ cast/      캐릭터. 그림 함수와 함께 이름 붙은 포즈(POSE)와 동�
   noirfolk.js 새로 만든 누아르의 사람(IB.NOIR: 형사·도둑·금고털이·망보기, 입히기 IB.noir, 포즈 IB.noirPose), 모자·청진기·떨어진 장갑(IB.fedora, IB.stethoscope, IB.droppedGlove), MOVE(도약, 착지 구르기, 다이얼, 질주, 미끄러짐, 넘기, 대치)
   inmates.js  새로 만든 교도소 드라마의 사람(IB.INMATES: 수감자 여섯·교도관 셋·심사위원 셋, 입히기 IB.inmate, 포즈 IB.inmatePose, 줄 서 걷기 IB.shuffle, 걷다 서기 IB.stroll, 손 놓기 IB.holdAt, 맞잡은 손 IB.foldedHands), MOVE(돌보기, 감싸기, 기다리기, 도장 들기·찍기, 나서기)
   voyagers.js 새로 만든 여객선의 승객과 선원 열둘(IB.VOYAGERS, 입히기 IB.voyager, IB.voyagerLook, 모자 IB.voyagerHat, 포즈 IB.voyagerPose, 걷기 IB.voyagerWalk), 밤의 옷 IB.nightLook, 입김 IB.seaBreath, 여행 가방 IB.valise, 스케치북 IB.sketchbook, 손 인서트 IB.handInsert, MOVE(모자 흔들기, 종, 줄 당기기, 손 뻗기, 스케치, 쟁반)
+  friends6.js 새로 디자인한 시트콤의 친구 여섯과 이웃(IB.FRIENDS, 입히기 IB.friend, 포즈 IB.friendPose, IB.friendHeadAt, IB.friendFace), 어둠 속 눈과 실루엣(IB.friendEye, IB.friendSilhouette), 물 뿜기(IB.spitSpray), 하이파이브(IB.highFive), 단체 포옹(IB.groupHug), MOVE(두 번 보기, 뿜기, 느린 박수, 이마 짚기, 튀어나오기, 하이파이브)
   dog.js      목줄을 맨 개 리그(IB.dog, 포즈 IB.dog.POSE·동작 IB.dog.MOVE), 걷기와 그 사이클 거리(IB.dogWalk, IB.dogWalkLen), 포즈 섞기(IB.dogMix), 처지는 목줄(IB.leash)
   closeup.js  철망 너머 두 얼굴(IB.boldFace, IB.worriedFace), 철망(IB.maskMesh), 인서트의 줌과 기울기(IB.closeup), 색(IB.MASK)
 props/     소품
@@ -86,6 +87,7 @@ props/     소품
   weather.js  장마다 새로 뿌리는 비(IB.rain, 우산 지붕 아래는 마름), 빗방울(IB.raindrop), 비구름(IB.rainCloud), 펴지는 우산(IB.umbrella), 고인 물(IB.waterPuddle), 바퀴가 쳐 올리는 물벽(IB.wheelSplash)
 sets/      배경 세트. 조각은 props를 쓰고 배치는 세트의 데이터다. `layer`로 나눠 그려서 배우가 그 사이에 선다
   city.js     도시와 경기장(IB.stadiumCity, IB.stadium, IB.tower, IB.roofBlock)
+  hangout.js  시트콤 세트(트인 넷째 벽의 세 벽 무대 IB.stageBox, 어두운 방 IB.roomDark): 카페(IB.cafeWindow, IB.pendant, IB.cafeCounter, IB.sofaFront, IB.armchairSide, IB.pouf, IB.lowTable, IB.cookie, IB.cookiePlate, IB.mug, IB.coffeeSplash), 집(IB.flatDoor, IB.lightSwitch, IB.doorbell, IB.floorLamp, IB.pennants, IB.birthdayCake, IB.kitchenRun, IB.sashRail, IB.sashWindow, IB.smokeAlarm, IB.ringMarks, IB.fryPan, IB.serveTray, IB.takeawayBag, IB.takeawayBox, IB.dinnerPlate, IB.diningTable, IB.diningChairSide, IB.waterGlass, IB.groceryBag, IB.grocery)
   street.js   금융가 거리(IB.financeStreet, IB.windowGrid)
   corridor.js 원근 복도(IB.corridor)
   facade.js   건물 정면의 두 창과 방(IB.apartmentFacade, IB.windowFrame, IB.sashAndSill)

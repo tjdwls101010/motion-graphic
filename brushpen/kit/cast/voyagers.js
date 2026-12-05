@@ -108,9 +108,9 @@
     ctx.restore();
   };
 
-  /* sketchbook(ctx, at, opts) — a sketchbook held open at `at` (the middle of its spine's foot), tipped by ang (rad): a charcoal cover and a paper page facing the viewer, with a drawing on it in pencil lines (lines: how many of its strokes are drawn so far, of 9: a waiter balancing a stack of trays, for the gag in the salon; face: 'away' shows only the cover's back). s (1: 150 px wide), lw, seed. */
+  /* sketchbook(ctx, at, opts) — a sketchbook held open at `at` (the middle of its spine's foot), tipped by ang (rad): a charcoal cover and a paper page facing the viewer, with a drawing on it in pencil lines (lines: how many of its strokes are drawn so far, of 13: a waiter balancing a stack of trays with a dome, a pot and two glasses on them, for the gag in the salon; face: 'away' shows only the cover's back). s (1: 150 px wide), lw, seed. */
   IB.sketchbook = (ctx, [x, y], o = {}) => {
-    const { ang = 0, s = 1, lines = 9, face = 'page', seed = 9850 } = o, lw = o.lw || 3, W = 150 * s, H = 110 * s;
+    const { ang = 0, s = 1, lines = 13, face = 'page', seed = 9850 } = o, lw = o.lw || 3, W = 150 * s, H = 110 * s;
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
     IB.ink(ctx, [[-6 * s, 4 * s], [W + 6 * s, 4 * s], [W + 6 * s, -H - 4 * s], [-6 * s, -H - 4 * s]], { closed: true, smooth: false, fill: C.charcoal, w: lw, seed });
     if (face === 'page') {
@@ -118,6 +118,7 @@
       const S = [   // a waiter in pencil, a few lines: body, head, legs, arm up, three trays and their cups
         [[0.42, 0.85], [0.45, 0.45]], [[0.48, 0.38], [0.48, 0.38]], [[0.45, 0.6], [0.36, 0.9]], [[0.45, 0.6], [0.55, 0.9]], [[0.46, 0.5], [0.6, 0.35], [0.62, 0.28]],
         [[0.5, 0.26], [0.76, 0.24]], [[0.54, 0.17], [0.78, 0.15]], [[0.56, 0.08], [0.74, 0.06]], [[0.3, 0.6], [0.36, 0.52]],
+        [[0.56, 0.25], [0.6, 0.19], [0.68, 0.18], [0.72, 0.24]], [[0.58, 0.15], [0.62, 0.1], [0.7, 0.1], [0.73, 0.14]], [[0.6, 0.06], [0.62, 0.0], [0.64, 0.06]], [[0.69, 0.05], [0.71, -0.01], [0.73, 0.05]],
       ];
       S.slice(0, lines).forEach((pts, i) => { const P = pts.map(([u, v]) => [u * W, -H + v * H]); if (i === 1) IB.oval(ctx, P[0][0], P[0][1] - 4 * s, 7 * s, 7 * s, { w: lw * 0.45, color: GREY, seed: seed + 10 + i }); else IB.ink(ctx, P, { w: lw * 0.45, color: GREY, seed: seed + 10 + i }); });
     }
@@ -209,13 +210,20 @@
     [0.35, 0.65].forEach((u, k) => { const top = at(0.0, MG.lerp(-0.06, 0.07, u)), bot = [MG.lerp(pts[2][0], pts[5][0], u), MG.lerp(pts[2][1], pts[5][1], u) - 0.02 * h]; IB.ink(ctx, [top, [MG.lerp(top[0], bot[0], 0.6), MG.lerp(top[1], bot[1], 0.6)], bot], { w: lw * 0.55, color: fold, seed: sd + 2 + k }); });
   };
 
-  /* voyager(ctx, pose, look, between) — draw one voyager: IB.figure with the look's hat (unless pose.hatIn says a hand holds it: 0 far, 1 near; pose.hatRot turns it; pose.hatOff leaves the head bare), skirt, jacket front, neckwear, facial hair, an officer's cuff rings, a waiter's cloth, and what the hands carry (pose.case: a suitcase in that hand, caseRot swings it; pose.pencil: a pencil). between(j) runs between the far pass and the near arm (a sketchbook held at the chest, a tray on the near palm under the fingers). Returns what IB.figure returns. */
-  IB.voyager = (ctx, pose, look, between) => {
+  /* voyager(ctx, pose, look, between, only) — draw one voyager: IB.figure with the look's hat (unless pose.hatIn says a hand holds it: 0 far, 1 near; pose.hatRot turns it; pose.hatOff leaves the head bare), skirt, jacket front, neckwear, facial hair, an officer's cuff rings, a waiter's cloth, and what the hands carry (pose.case: a suitcase in that hand, caseRot swings it; pose.pencil: a pencil). between(j) runs between the far pass and the near arm (a sketchbook held at the chest, a tray on the near palm under the fingers). only: 'far' draws the far pass and between, 'near' the near arm alone, so two people can sit at one table with the cloth over both their knees and both their near hands on top. Returns what IB.figure returns. */
+  IB.voyager = (ctx, pose, look, between, only) => {
     const lk = { ...look, wear: wear(look) };
-    const j = IB.figure(ctx, pose, lk, 'far');
-    if (between) between(j);
-    IB.figure(ctx, pose, lk, 'near');
+    const j = only === 'near' ? null : IB.figure(ctx, pose, lk, 'far');
+    if (between && only !== 'near') between(j);
+    if (only !== 'far') IB.figure(ctx, pose, lk, 'near');
     return j;
+  };
+
+  /* voyagerWalk(x, floor, look, ph, spec, opts) — a walk (IB.walk's legs at phase ph, opts.stride) carrying a spec: its hands ({ a, l } or [dx, up] as IB.voyagerPose takes them), hand, face, lean and nod added to the walk's, hip [dx, dy] added, and tilt (a tipped floor: the walker stays plumb), plus what passes through (hatIn, case, pencil). A waiter carrying a tray shuffles on it with a short stride (0.08). */
+  IB.voyagerWalk = (x, floor, look, ph, spec = {}, o = {}) => {
+    const h = look.h, d = look.dir || 1, w = IB.walk(x, floor, look, ph, o), tilt = spec.tilt || 0, hp = spec.hip || [0, 0];
+    const hands = spec.hands ? spec.hands.map((v) => (Array.isArray(v) ? [x + v[0] * h * d, floor - v[1] * h] : v.p ? v.p : v)) : w.hands;
+    return IB.posed(look, { ...w, ...spec, hip: [w.hip[0] + hp[0] * h * d - Math.sin(tilt) * 0.5 * h, w.hip[1] + hp[1] * h], lean: (w.lean || 0) + (spec.lean || 0) - tilt * d, nod: (w.nod || 0) + (spec.nod || 0), feet: w.feet, hands });
   };
 
   /* voyagerPose(spec, at, look) — a pose from a spec in body units, so the same numbers stand anyone anywhere: at = [x, floor]; spec { hip: [dx, dy] (x h from a standing hip, + forward and down), lean, nod, feet: [[dx, lift, pitch], ...] (x h from x on the floor, far first) or { p: [x, y] } (a stage point), hands: { a, l } (reach from the shoulder, as IB.posed takes it), [dx, up] (x h from [x, floor]) or { p: [x, y] }, tilt (rad: the floor is tipped by this much in the frame it is drawn in, and the person stands plumb on it: the spine leans by -tilt and the hips move over the feet), and hand, face, knee, elbow, hatIn, hatRot, hatOff, case, caseRot, pencil, which pass through }. The look's stoop adds to the lean. */
@@ -255,6 +263,9 @@
     /* reaching a hand across a gap */
     reachOut: { hip: [0.03, 0.02], lean: 0.2, nod: 0.06, feet: [[0.1, 0, 0], [-0.08, 0, 0.2]], hands: [{ a: 2.2, l: 0.26 }, { a: 0.12, l: 0.285 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -0.6 } },
     reachFar: { hip: [0.06, 0.03], lean: 0.32, nod: 0.08, feet: [[0.14, 0, 0], [-0.1, 0.03, 0.6]], hands: [{ a: 2.5, l: 0.26 }, { a: 0.3, l: 0.285 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: -0.8 } },
+    /* seated on a chair of IB.SEAT height (0.335 h): the hips at the seat, the feet forward on the floor, the hands forward at table height; catchPlate slaps the near hand flat on the table 0.27 h ahead */
+    seat: { hip: [0, 0.227], lean: 0.04, feet: [[0.26, 0, 0], [0.2, 0, 0]], hands: [{ a: 0.2, l: 0.23 }, { a: 0.3, l: 0.23 }], hand: ['relax', 'relax'] },
+    catchPlate: { hip: [0.01, 0.227], lean: 0.22, nod: 0.1, feet: [[0.26, 0, 0], [0.2, 0, 0]], hands: [{ a: 0.5, l: 0.22 }, { a: 0.45, l: 0.285 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: -1 } },
     /* sketching: the book held at the chest by the far hand, the pencil hand moving in small strokes */
     sketchA: { hip: [0, 0.004], lean: 0.08, nod: 0.18, feet: FEET, hands: [{ a: 0.5, l: 0.2 }, { a: 0.35, l: 0.2 }], hand: ['grip', 'grip'], pencil: 1, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } },
     sketchB: { hip: [0, 0.004], lean: 0.08, nod: 0.18, feet: FEET, hands: [{ a: 0.5, l: 0.2 }, { a: 0.48, l: 0.21 }], hand: ['grip', 'grip'], pencil: 1, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } },

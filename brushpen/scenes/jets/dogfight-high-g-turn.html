@@ -98,7 +98,7 @@ MG.scene({
       const jets = [['hero', heroLook(tc, k)], ['bandit', banditLook(tc, k)]].map(([who, o]) => ({ who, o, z: map(o.pos)[2] })).sort((a, b) => b.z - a.z), zNear = jets[1].z;
       // clouds and the jets far to near: a bank nearer than a jet passes in front of it
       [...CLOUDS.map((c) => ({ z: map(c.at)[2], draw: () => IB.cloudBank(ctx, map, c) })), ...jets.map((j) => ({ z: j.z, draw: () => {
-        [-1, 1].forEach((sd) => IB.jetTrail(ctx, map, trailOf(j.who, tc, sd), { w: 0.5, seed: (j.who === 'hero' ? 5800 : 5850) + sd }));
+        [-1, 1].forEach((sd) => IB.contrail(ctx, map, trailOf(j.who, tc, sd), { w: 0.5, seed: (j.who === 'hero' ? 5800 : 5850) + sd }));
         if (j === jets[1]) { IB.airWisps(ctx, map, { at: eye, dir: flowAt(tc), cell: 70, reach: 2, zmin: zNear }); IB.flares(ctx, map, flaresAt(tt)); }
         if (!(shot === 'sight' && j.who === 'hero')) IB.fighter(ctx, { map, ...j.o });   // the sights shot is from the hunter's own nose
       } }))].sort((a, b) => b.z - a.z).forEach((e) => e.draw());

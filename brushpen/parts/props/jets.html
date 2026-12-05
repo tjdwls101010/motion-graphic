@@ -20,7 +20,7 @@ const CELLS = [
   ['on deck: gear, hook, flaps down', (k) => { const L = IB.world(V({ look: 0.08 })), lens = (p) => L([p[0] - 120, p[1], p[2]]); lens.f = L.f; lens.U = L.U; IB.carrier(ctxRef.c, lens, { island: false, sea: false, lw: 2 }); IB.fighter(ctxRef.c, { map: lens, pos: [120, -IB.FIGHTER.wheel, 0], gear: 1, hook: 1, flap: 1, k }); }],
   ['3/4 front, high', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: -0.7, look: 0.45 }), num: '07', accent: C.mustard, k })],
   ['3/4 behind, full afterburner', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: PI / 2 - 0.7, look: 0.12, f: 1400 }), burner: 1, k })],
-  ['banked 80°, pulling: vapour', (k) => { const att = { bank: -1.4, pitch: 0.15 }, L = IB.world(V({ yaw: 0.35, look: 0.2 })), body = IB.jetFrame([0, 0, 0], att); IB.jetTrail(ctxRef.c, L, [body([-60, 0, 0]), body([-12, 0, 0])]); IB.fighter(ctxRef.c, { map: L, att, vapour: 1, stab: 0.3, trails: 0.6, burner: 1, k }); }],
+  ['banked 80°, pulling: vapour', (k) => { const att = { bank: -1.4, pitch: 0.15 }, L = IB.world(V({ yaw: 0.35, look: 0.2 })), body = IB.jetFrame([0, 0, 0], att); IB.contrail(ctxRef.c, L, [body([-60, 0, 0]), body([-12, 0, 0])]); IB.fighter(ctxRef.c, { map: L, att, vapour: 1, stab: 0.3, trails: 0.6, burner: 1, k }); }],
   ['roll (bank 0 .. 2PI)', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: 0.5, look: 0.15 }), att: { bank: (k / 48) * PI * 2 }, k })],
   ['from below, gear down', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: 0.3, look: -0.5 }), gear: 1, hook: 1, k })],
   ['vapour cone, 3/4 front low', (k) => IB.fighter(ctxRef.c, { ...V({ yaw: -0.9, look: 0.05, f: 1600 }), cone: 1, k, color: '#5b5f64', accent: C.lavender, num: '42' })],

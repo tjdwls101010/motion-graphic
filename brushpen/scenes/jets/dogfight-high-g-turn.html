@@ -63,7 +63,7 @@ const chase = (who, t, back = 68, up = 16, rollK = 0.7, F = 2500, aim = -3) => {
   return IB.lens3d({ from: body([-back, -up, 0]), to: body([150, aim, 0]), F, roll: att.bank * rollK, at: [960, 430] });
 };
 const LENS = {
-  chaseA: (t) => chase('bandit', t, 50, 13, 0.7, 2000 + 250 * (t / 2.25)),   // a slow push on the hunt
+  chaseA: (t) => chase('bandit', t, 72, 17, 0.7, 2800 + 300 * (t / 2.25)),   // a slow push on the hunt
   reverse: (t) => {   // 75 m outside the hunted jet, turning with it and a little below: it holds the frame while the attacker comes up from behind, slides past between it and the lens, and overshoots
     const th = W * t + gapAt(t), h = heroAt(t), r = R - 62 * bumpAt(t);
     return IB.lens3d({ from: onCircle(th - 0.05, R + 75, h[1] * 0.5 + 6), to: [h[0], h[1] * 0.5 + 4, h[2]], F: 1900, at: [1000, 540] });   // level with the middle of the two, so the attacker passing under stays in frame

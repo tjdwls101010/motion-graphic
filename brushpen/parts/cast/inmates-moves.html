@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / inmates-moves</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 교도소 사람들의 연기. 줄 서서 발을 끄는 걸음(IB.shuffle), 싹에 물을 주는 무릎 꿇은 노인(MOVE.tend, 양철 컵), 비를 막아 몸을 굽히는 노인(MOVE.shelter), 벤치에서 시계를 올려다보는 기다림(MOVE.wait), 도장을 들었다 내리찍는 심사위원(MOVE.stampUp, stampDown), 문턱에서 머뭇거리다 내딛는 걸음(MOVE.stepOut, 종이 봉투), 세탁 통에 몸을 만 채 숨을 참는 젊은이(POSE.hide, 부푼 볼과 땀), 긴 막대를 든 교도관(IB.holdAt의 주먹), 무릎 사이에 맞잡고 엄지를 비비는 손의 인서트(IB.foldedHands)다.
+   Motion notes: every move on twos, played from its first row and held 18 frames before it repeats (SAMPLE.cycle); the shuffle is 12 drawings a cycle at IB.walkLen(look, 0.07) / 12 a drawing; the folded hands rub on twos for 16 frames, then hold dead still, then squeeze. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES, MV = IB.inmate.MOVE, PO = IB.inmate.POSE;
+const look = (n, dir = 1) => ({ ...IN[n], dir });
+MG.scene({
+  title: 'cast / inmates-moves',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.inmate.MOVE (tend, shelter, wait, stampUp, stampDown, stepOut), IB.shuffle, IB.holdAt, IB.foldedHands');
+    const c = SAMPLE.grid(10, 5, { gap: 16 }), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
+    const cell = (i, label, draw, at = [960, FLOOR]) => SAMPLE.cell(ctx, c[i], SAMPLE.window(at, 520, 400, 24), () => { IB.smear(ctx, at[0], at[1] - 9, 220, { h: 12, seed: 9 + i }); draw(); }, label);
+    cell(0, 'shuffle · stroll (starts, stops)', () => { const L = look('knit'), n = f % 72; const B = look('curly'), m = k % 24; IB.inmate(ctx, IB.shuffle(700 + m * IB.walkLen(B, 0.07) / 12, FLOOR, B, (m % 12) / 12), B); IB.inmate(ctx, IB.stroll(L, [880, FLOOR], 8, 22, n, { shuffle: true }).pose, L); });
+    cell(1, 'MOVE.tend · cup', () => { const L = look('elder'), sp = SAMPLE.cycle(f, MV.tend); IB.crackShoot(ctx, [1040, FLOOR], { grow: 0.3, wet: sp.pour ? 1 : 0 }); IB.inmate(ctx, IB.inmatePose(L, [930, FLOOR], { ...sp, pourTo: FLOOR - 4, k }), L); });
+    cell(2, 'MOVE.shelter', () => { const L = look('elder'), sp = SAMPLE.cycle(f, MV.shelter, 30); IB.crackShoot(ctx, [1040, FLOOR], { grow: 0.45 }); IB.inmate(ctx, IB.inmatePose(L, [930, FLOOR], sp), L); });
+    cell(3, 'MOVE.wait · bench', () => { const L = look('lean'); IB.prisonBench(ctx, [960, FLOOR], { w: 260 }); IB.inmate(ctx, IB.inmatePose(L, [930, FLOOR], SAMPLE.cycle(f, MV.wait)), L); });
+    cell(4, 'POSE.hide · in a cut-away bin', () => { const L = look('kid'); IB.laundryCart(ctx, [960, FLOOR], { cut: true, layer: 'back' }); IB.inmate(ctx, IB.inmatePose(L, [930, FLOOR - 34], { ...PO.hide, sweat: k % 4 < 2 }), L); IB.heapOver(ctx, [960, FLOOR], { breathe: k % 2 ? 3 : 0 }); IB.laundryCart(ctx, [960, FLOOR], { cut: true, layer: 'front', heap: 0 }); });
+    cell(5, 'MOVE.stampUp then stampDown', () => { const L = look('chair', -1), up = MV.stampUp, dn = IB.play(MV.stampDown, 22), sp = SAMPLE.cycle(f, up.concat(dn), 12); IB.prisonBench(ctx, [990, FLOOR], { w: 120, back: true, dir: -1 }); IB.inmate(ctx, IB.inmatePose(L, [990, FLOOR], sp), L); });
+    cell(6, 'MOVE.stepOut · bag', () => { const L = look('released'), sp = SAMPLE.cycle(f, MV.stepOut, 12); IB.inmate(ctx, IB.inmatePose(L, [880, FLOOR], { ...sp, hold: 'bag', hands: [sp.hands ? sp.hands[0] : [0.03, 0.5], [0.06, 0.5]] }), L); });
+    cell(7, 'holdAt (marked) · pole', () => { const L = look('guard'); const p = IB.inmatePose(L, [840, FLOOR], { hip: [0, 0.02], lean: 0.12, feet: [[0.14, 0, 0], [-0.1, 0, 0.2]], hands: [{ a: 0.1, l: 0.24 }, { a: -0.25 + (k % 4 < 2 ? 0 : 0.1), l: 0.27 }], hand: ['grip', 'grip'], hold: 'pole', holdA: -0.22 }); IB.inmate(ctx, p, L); const g = IB.holdAt(p, L); IB.burst(ctx, g.grip, { n: 4, a0: g.ang - 2.2, da: 0.4, r0: 30, r1: 44, w: 1.8, seed: 70 }); });
+    SAMPLE.cell(ctx, SAMPLE.span(c, 8, 9), [0, 0, 1920, 1080], () => { const n = f % 72, rub = n < 16 ? (k % 2) : n < 48 ? 0.5 : 0.5; IB.foldedHands(ctx, [960, 560], { rub, squeeze: n >= 48 ? 1 : 0, skin: IN.lean.skin }); }, 'foldedHands · rub on twos, hold, squeeze');
+  },
+});
+</script>

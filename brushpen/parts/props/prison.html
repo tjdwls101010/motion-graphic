@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / prison</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 교도소의 감방과 운동장. 문이 미끄러지는 감방 창살(IB.cellFront), 두 층의 감방 줄을 옆에서 본 것(IB.cellblock, 위층 통로와 난간), 운동장 철조망 울타리(IB.yardFence: 옅은 마름모 철망과 위의 가시철사 IB.razorWire), 탐조등을 선으로만 그린 감시탑(IB.guardTower), 날짜를 긁어 센 낮은 담(IB.yardWall), 시멘트 틈에서 자라는 초록 싹과 꽃(IB.crackShoot), 물을 붓는 양철 컵(IB.tinCup)이다.
+   Motion notes: 4 s loop. The cell door slides on ones (an ease over 20 frames, held, back); the searchlight's beam sweeps on ones; the tally gains a mark every 24 frames, the last one drawn on; the shoot grows through its stages on twos (0 → 1, then the bud, then the flower opening); the cup pours on twos with drops that are new every drawing. */
+const C = IB.C, PI = Math.PI, FLOOR = 900;
+MG.scene({
+  title: 'props / prison',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.cellFront, IB.cellblock, IB.yardFence, IB.razorWire, IB.guardTower, IB.yardWall, IB.crackShoot, IB.tinCup (props/prison.js)');
+    const c = SAMPLE.grid(6, 3), f = Math.floor(t * 24 + 1e-6), tf = IB.frame(IB.twos(t)), k = Math.floor(tf / 2);
+    const ease = (u) => u * u * (3 - 2 * u), slide = f < 20 ? 0 : f < 40 ? ease((f - 20) / 20) : f < 70 ? 1 : f < 90 ? 1 - ease((f - 70) / 20) : 0;
+    SAMPLE.cell(ctx, c[0], SAMPLE.window([960, FLOOR], 590, 446, 20), () => { IB.smear(ctx, 960, FLOOR - 9, 420, { h: 12, seed: 3 }); IB.cellFront(ctx, [810, FLOOR], { open: slide }); }, `cellFront · open ${slide.toFixed(2)} (on ones)`);
+    SAMPLE.cell(ctx, c[1], [380, 0, 1300, 983], () => { IB.smear(ctx, 1000, FLOOR - 9, 1200, { h: 12, seed: 4 }); IB.cellblock(ctx, [400, FLOOR], { n: 3, open: (tier, i) => (tier === 0 && i === 1 ? slide : 0) }); }, 'cellblock · n 3, tiers 2');
+    SAMPLE.cell(ctx, c[2], [560, 60, 900, 680], () => { const a = PI - 0.35 - 0.35 * Math.sin((f / 96) * 2 * PI); IB.guardTower(ctx, [1200, FLOOR - 140], { beam: { a, len: 700, half: 0.09 } }); }, 'guardTower · beam swept on ones');
+    SAMPLE.cell(ctx, SAMPLE.span(c, 3, 4), [200, 260, 1240, 683], () => { IB.smear(ctx, 820, FLOOR - 9, 1200, { h: 12, seed: 5 }); IB.yardFence(ctx, [220, 1420, FLOOR], { ht: 520 }); IB.yardWall(ctx, [300, 760, FLOOR], { tally: 3 + Math.floor(f / 24), fresh: Math.min(1, (f % 24) / 12) }); IB.razorWire(ctx, [880, 1380, FLOOR - 20], { r: 20 }); }, 'yardFence · yardWall · tally · razorWire (on its own, on the ground)');
+    SAMPLE.cell(ctx, c[5], SAMPLE.window([960, FLOOR], 590, 446, 30), () => {
+      const g = tf < 48 ? tf / 48 : 1, bud = tf >= 48 && tf < 64 ? 1 : 0, fl = tf >= 64 ? Math.min(1, (tf - 64) / 16) : 0, pour = tf < 40 ? 1 : 0;
+      IB.smear(ctx, 960, FLOOR - 9, 360, { h: 12, seed: 6 });
+      IB.crackShoot(ctx, [960, FLOOR], { grow: g, bud, flower: fl, wet: pour, sway: k % 2 ? 0.03 : -0.02 });
+      IB.tinCup(ctx, [1060, FLOOR - 250], { tip: pour ? 1.25 : 0, dir: -1, pour, to: FLOOR - 4, k });
+    }, 'crackShoot · grow, bud, flower · tinCup pour');
+  },
+});
+</script>

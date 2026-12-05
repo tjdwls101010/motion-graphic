@@ -15,7 +15,9 @@
        latecomer  light grey suit, yellow straw boater with a navy band, a bow tie
        sailor     navy jersey, charcoal knitted cap, no hair showing under it
        elder      an old woman in charcoal, white hair in a bun, a small charcoal hat, a stoop
-       porter     grey jacket and flat cap, white shirt */
+       porter     grey jacket and flat cap, white shirt
+       stoker     a fireman of the stokehold: a white singlet (bare arms), charcoal trousers, a charcoal flat cap, a grey sweat rag round his neck
+       trimmer    the other stoker: a white singlet, charcoal trousers, bald with a black moustache, broader and shorter */
   IB.VOYAGERS = {
     deckhand: { skin: C.skin[1], top: C.navy, topKind: 'tee', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: C.charcoal, neck: 'kerchief', neckColor: C.yellow, jacket: 'jersey' },
     sketcher: { skin: C.skin[0], top: C.bg, topKind: 'long', bottom: C.lavender, skirt: C.lavender, shoe: C.ink, hair: 'bun', hairColor: C.charcoal, hat: 'lady', hatColor: C.paper, ribbon: C.lavender, neck: 'high', tall: 0.95 },
@@ -29,6 +31,8 @@
     sailor: { skin: C.skin[3], top: C.navy, topKind: 'long', bottom: C.ink, shoe: C.ink, hair: 'short', hat: 'knit', hatColor: C.charcoal, jacket: 'jersey', tall: 1.02 },
     elder: { skin: C.skin[1], top: C.charcoal, topKind: 'long', bottom: C.charcoal, skirt: C.charcoal, shoe: C.ink, hair: 'bun', hairColor: C.paper, hat: 'lady', hatColor: C.charcoal, ribbon: GREY, neck: 'high', tall: 0.9, stoop: 0.1, hatK: 0.7 },
     porter: { skin: C.skin[4], top: GREYC, topKind: 'long', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: GREYC, jacket: 'single', tall: 0.98 },
+    stoker: { skin: C.skin[2], top: C.bg, topKind: 'tank', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: C.charcoal, neck: 'kerchief', neckColor: GREYC, tall: 1.02 },
+    trimmer: { skin: C.skin[4], top: C.bg, topKind: 'tank', bottom: C.charcoal, shoe: C.ink, hair: 'bald', tache: C.ink, tall: 0.96 },
   };
   /* nightLook(look) — the same person drawn for a night shot, where nothing is filled dark (STYLE.md: the night is line-work, graphite and a few pale lights): every garment, hat, ribbon, scarf and shoe becomes the stage grey inside its ink outline, skin paper-white, buttons and cuff rings plain; the hair, beard and moustache keep their colour, so the person still reads by them. */
   IB.nightLook = (look) => ({ ...look, night: true, top: C.bg, bottom: C.bg, skirt: look.skirt ? C.bg : undefined, hatColor: C.bg, ribbon: C.bg, neckColor: C.bg, socks: look.socks ? C.bg : undefined, shoe: C.bg, skin: C.paper, cuffs: look.cuffs ? C.bg : undefined, buttons: C.bg });
@@ -281,16 +285,39 @@
     sketchA: { hip: [0, 0.004], lean: 0.08, nod: 0.18, feet: FEET, hands: [{ a: 0.5, l: 0.2 }, { a: 0.35, l: 0.2 }], hand: ['grip', 'grip'], pencil: 1, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } },
     sketchB: { hip: [0, 0.004], lean: 0.08, nod: 0.18, feet: FEET, hands: [{ a: 0.5, l: 0.2 }, { a: 0.48, l: 0.21 }], hand: ['grip', 'grip'], pencil: 1, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } },
   };
+  /* the stokehold: shovelling coal into a furnace ahead. A stoking spec's hands come from the shovel (IB.shovel): the D-handle in the far fist at [gx, gup] (x h from [x, floor], forward as the stoker faces), the shaft leaving it at `a` (rad below forward) through the near fist `gap` x h further down; load: the blade carries coal. The feet stay planted wide, the far foot forward toward the fire, and the back heel lifts on the throw. */
+  const SFEET = [[0.2, 0, 0], [-0.13, 0, 0]], WORK = { eye: 'dot', mouth: 'flat', brow: 0.8 };
+  const sh = (hip, lean, nod, gx, gup, a, gap, extra = {}) => ({ hip, lean, nod, feet: SFEET, hands: [[gx, gup], [gx + Math.cos(a) * gap, gup - Math.sin(a) * gap]], hand: ['grip', 'grip'], face: WORK, ...extra });
+  Object.assign(P, {
+    stokeReady: sh([0, 0.1], 0.4, 0.1, 0.02, 0.45, 0.45, 0.13),
+    stokeDig: sh([-0.04, 0.2], 0.7, 0.05, 0.08, 0.36, 0.45, 0.1),
+    stokeScoop: sh([0.0, 0.21], 0.72, 0.05, 0.12, 0.32, 0.5, 0.1, { face: { eye: 'closed', mouth: 'flat', brow: 1 } }),
+    stokeLift: sh([-0.02, 0.12], 0.4, 0.1, 0.04, 0.42, 0.2, 0.14, { load: 1 }),
+    stokeWind: sh([-0.08, 0.08], 0.12, 0.02, -0.2, 0.48, 0.12, 0.15, { load: 1, face: { eye: 'dot', mouth: 'flat', brow: 1 } }),
+    stokeThrow: sh([0.12, 0.05], 0.3, 0.12, 0.1, 0.5, -0.05, 0.17, { load: 1, feet: [[0.2, 0, 0], [-0.13, 0, 0.35]], face: { eye: 'dot', mouth: 'open', brow: 1 } }),
+    stokeOver: sh([0.17, 0.06], 0.36, 0.14, 0.22, 0.52, -0.12, 0.17, { feet: [[0.2, 0, 0], [-0.13, 0, 0.45]], face: { eye: 'closed', mouth: 'open', brow: 1 } }),
+    stokeBack: sh([0.06, 0.08], 0.35, 0.1, 0.12, 0.5, 0.3, 0.14),
+    /* wiping the brow with the near forearm, the shovel stood upright on its blade in the far fist */
+    wipeRest: { hip: [0, 0.01], lean: 0.05, feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.24, 0.53], { a: 1.35, l: 0.27 }], hand: ['grip', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } },
+    wipeUp: { hip: [0, 0.008], lean: -0.04, nod: -0.12, feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.24, 0.53], [-0.03, 0.9]], hand: ['grip', 'relax'], face: { eye: 'closed', mouth: 'flat', brow: 0.6 } },
+    wipeAcross: { hip: [-0.005, 0.008], lean: -0.08, nod: -0.22, feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.24, 0.53], [0.035, 0.92]], hand: ['grip', 'relax'], face: { eye: 'closed', mouth: 'open', brow: 0.6 } },
+    wipeFlick: { hip: [0.005, 0.012], lean: 0.08, nod: 0.06, feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.24, 0.53], [0.2, 0.7]], hand: ['grip', 'open'], face: { eye: 'dot', mouth: 'open', brow: 0.2 } },
+  });
   IB.voyager.POSE = P;
   const mix = (a, b, u) => ({ ...(u < 0.5 ? a : b), hip: [MG.lerp((a.hip || [0, 0])[0], (b.hip || [0, 0])[0], u), MG.lerp((a.hip || [0, 0])[1], (b.hip || [0, 0])[1], u)], lean: MG.lerp(a.lean || 0, b.lean || 0, u), nod: MG.lerp(a.nod || 0, b.nod || 0, u), hands: a.hands.map((p, i) => (p.a != null && b.hands[i].a != null ? { a: MG.lerp(p.a, b.hands[i].a, u), l: MG.lerp(p.l, b.hands[i].l, u) } : u < 0.5 ? p : b.hands[i])) });
   IB.voyager.mix = mix;
+  /* mixS — mix for specs whose hands are [dx, up] points (the stoking and wiping specs): the points go part of the way too, and the feet with them. */
+  const mixS = (a, b, u) => ({ ...mix(a, b, u), hands: a.hands.map((p, i) => (Array.isArray(p) && Array.isArray(b.hands[i]) ? [MG.lerp(p[0], b.hands[i][0], u), MG.lerp(p[1], b.hands[i][1], u)] : mix(a, b, u).hands[i])), feet: (a.feet || FEET).map((f, i) => f.map((v, j) => MG.lerp(v, ((b.feet || FEET)[i] || f)[j], u))) });
   /* MOVE (frames from each move's first drawing, on twos):
        waveHat   the hand up to the brim → the hat lifted off (head bare) → waved out → in → out → in → held up. 14 frames; play waveLoop after it to keep waving (8 frames a wave).
        ringBell  reach up to the lanyard → grip → pull down → past it → let it ride back up (a stroke of the bell is the pull: strike on the 'past' drawing, frame 6). 10 frames; play it three times for three bells.
        haul      hand over hand on a rope: A, an in-between, B, an in-between. 8 frames, loop it.
        reach     stand → lean out with the near hand open → further → past it, up on the back toe → back to the furthest held. 10 frames.
        sketch    two small pencil strokes, 4 frames, loop it.
-       trayRoll  carrying through one roll: tray → thrown forward → a step to catch it → thrown back → caught → tray. 22 frames. */
+       trayRoll  carrying through one roll: tray → thrown forward → a step to catch it → thrown back → caught → tray. 22 frames.
+       stoke     one shovelful at a working pace: ready → down into the heap → scoop (the blade pushed in) → lift (loaded) → wound back, held a drawing → thrown at the mouth → past it, up on the back toe (the coal leaves here, frame 16) → back. 24 frames, loop it.
+       stokeFast the same at full speed: no ready, no held wind-up. 16 frames (the coal leaves on frame 10), loop it.
+       wipe      the near forearm up to the brow → drawn across it, held → flicked out and down (sweat flies on frame 12) → rest. 16 frames. */
   IB.voyager.MOVE = {
     waveHat: [[0, P.stand], [2, mix(P.stand, P.hatReach, 0.6)], [4, P.hatReach], [6, P.hatLift], [8, P.waveOut], [10, P.waveIn], [12, P.waveOut], [14, P.waveIn]],
     waveLoop: [[0, P.waveOut], [2, mix(P.waveOut, P.waveIn, 0.5)], [4, P.waveIn], [6, mix(P.waveIn, P.waveOut, 0.5)]],
@@ -298,6 +325,9 @@
     haul: [[0, P.haulA], [2, mix(P.haulA, P.haulB, 0.5)], [4, P.haulB], [6, mix(P.haulB, P.haulA, 0.5)]],
     reach: [[0, P.stand], [2, mix(P.stand, P.reachOut, 0.55)], [4, P.reachOut], [6, P.reachFar], [8, { ...P.reachFar, hip: [0.065, 0.032], lean: 0.35 }], [10, P.reachFar]],
     sketch: [[0, P.sketchA], [2, P.sketchB]],
+    stoke: [[0, P.stokeReady], [2, P.stokeDig], [4, P.stokeScoop], [8, P.stokeLift], [10, P.stokeWind], [14, P.stokeThrow], [16, P.stokeOver], [18, mixS(P.stokeOver, P.stokeBack, 0.5)], [20, P.stokeBack]],
+    stokeFast: [[0, P.stokeDig], [2, P.stokeScoop], [4, P.stokeLift], [6, P.stokeWind], [8, P.stokeThrow], [10, P.stokeOver], [12, P.stokeBack], [14, mixS(P.stokeBack, P.stokeDig, 0.5)]],
+    wipe: [[0, P.wipeRest], [2, mixS(P.wipeRest, P.wipeUp, 0.55)], [4, P.wipeUp], [6, mixS(P.wipeUp, P.wipeAcross, 0.6)], [8, P.wipeAcross], [12, P.wipeFlick], [14, mixS(P.wipeFlick, P.wipeRest, 0.6)], [16, P.wipeRest]],
     trayRoll: [[0, P.tray], [4, mix(P.tray, P.tipFwd, 0.5)], [6, P.tipFwd], [8, mix(P.tipFwd, P.catch, 0.6)], [10, P.catch], [14, mix(P.catch, P.tipBack, 0.5)], [16, P.tipBack], [18, mix(P.tipBack, P.tray, 0.6)], [22, P.tray]],
   };
 })(window);

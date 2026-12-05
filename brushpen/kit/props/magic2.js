@@ -1,4 +1,4 @@
-/* props/magic2.js — more of the school for young witches and wizards (props/magic.js has the wand, its light and the first lessons), all newly designed for this repository: the flat roof of a night astronomy lesson (a pale star to join up, a line of wand light drawn from star to star, a dragon a pupil's wandering line turns into once a teacher adds three strokes, a telescope on its tripod, a chimney stack); a snowy courtyard (a snowball, its burst, a lump of snow left on a hat, drifts along the floor, snow on a wall's coping); a corridor of books (a pile of shut books, a high wall shelf). Light is never a glow: flat palette colour inside an ink outline, re-seeded with the drawing number k while it moves and held still once it is done. Needs ink.js, marks.js and props/magic.js; adds to the global IB. */
+/* props/magic2.js — more of the school for young witches and wizards (props/magic.js has the wand, its light and the first lessons), all newly designed for this repository: the flat roof of a night astronomy lesson (a pale star to join up, a line of wand light drawn from star to star, a dragon a pupil's wandering line turns into once a teacher adds three strokes, a telescope on its tripod, a chimney stack); a snowy courtyard (a snowball, its burst, a lump of snow left on a hat, drifts along the floor, snow on a wall's coping); a corridor of books (a pile of shut books, a high wall shelf); a practical exam (the examiners' table under a cloth, a sand glass, an inkwell and quill, a plinth, a flower pot whose bud opens petal by petal, the fizzle of a spell that does not take). Light is never a glow: flat palette colour inside an ink outline, re-seeded with the drawing number k while it moves and held still once it is done. Needs ink.js, marks.js and props/magic.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C;
   const TAU = Math.PI * 2;
@@ -176,5 +176,95 @@
     IB.ink(ctx, IB.rect(x1 - 70, y - 54, 40, 10), { closed: true, smooth: false, fill: C.paper, w: lw * 0.8, seed: seed + 21 });   // the jar's lid
     IB.ink(ctx, IB.rect(x0, y, x1 - x0, 16), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 2 });
     return y;
+  };
+
+  /* ---------- the practical exam ---------- */
+  /* examTable(ctx, x0, x1, top, floor, opts) — the examiners' long table seen from the side, x0 to x1 with its top at `top`: a paper cloth over it that hangs to just above the floor in a few soft folds with a hem line, and on it a sheet of paper in front of each place (papers: their x) lying flat with ruled lines. The people behind it are drawn first: the cloth hides their legs. opts: papers ([]), lw (3), seed. */
+  IB.examTable = (ctx, x0, x1, top, floor, o = {}) => {
+    const { papers = [], lw = 3, seed = 3600 } = o, hem = floor - 14;
+    const cloth = [[x0 - 14, top], [x1 + 14, top], [x1 + 18, hem - 4], [x1 - 40, hem + 2], [MG.lerp(x0, x1, 0.5), hem - 2], [x0 + 40, hem + 2], [x0 - 18, hem - 4]];
+    IB.ink(ctx, cloth, { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    for (let i = 1; i < 5; i++) { const x = MG.lerp(x0, x1, i / 5) + (i % 2 ? 14 : -10); IB.ink(ctx, [[x, top + 40], [x + 6, (top + hem) / 2], [x - 4, hem - 8]], { w: lw * 0.6, seed: seed + i }); }
+    IB.ink(ctx, [[x0 - 16, top + 26], [x1 + 16, top + 26]], { w: lw * 0.7, seed: seed + 8 });   // the edge of the table top under the cloth
+    IB.shade(ctx, x0 - 10, top + 28, x1 - x0 + 20, 26, { from: 'top', alpha: 0.3, seed: seed + 9 });
+    IB.ink(ctx, [[x0 - 14, top], [x1 + 14, top]], { w: lw * 1.2, seed: seed + 10, taper: false });
+    papers.forEach((px, i) => { IB.ink(ctx, [[px - 52, top - 2], [px + 52, top - 2], [px + 58, top - 9], [px - 46, top - 9]], { closed: true, smooth: false, fill: C.paper, w: lw * 0.7, seed: seed + 20 + i }); });
+  };
+
+  /* hourglass(ctx, at, opts) — a sand glass standing on a table, `at` = the middle of its foot: two paper bulbs in a wooden frame (two discs and three posts) h px (90) tall, the sand (mustard) filling sand (0..1) of the upper bulb and the rest heaped in the lower, a thread of it falling between while 0 < sand < 1; rot turns the whole glass about its middle (a flip is two drawings: rot 1.6, then upright with the sand back on top). opts: h, sand (0.8), fill (the sand's colour, mustard), rot, lw (2.4), seed. */
+  IB.hourglass = (ctx, [x, y], o = {}) => {
+    const { h = 90, sand = 0.8, fill = C.mustard, rot = 0, lw = 2.4, seed = 3620 } = o, w = h * 0.5, my = y - h / 2;
+    ctx.save(); ctx.translate(x, my); ctx.rotate(rot);
+    const bulb = (sgn) => [[-w * 0.38, sgn * h * 0.42], [-w * 0.36, sgn * h * 0.22], [-w * 0.06, sgn * h * 0.04], [w * 0.06, sgn * h * 0.04], [w * 0.36, sgn * h * 0.22], [w * 0.38, sgn * h * 0.42]];
+    for (const sgn of [-1, 1]) IB.ink(ctx, bulb(sgn), { closed: true, fill: C.paper, w: lw * 0.85, seed: seed + sgn });
+    const up = MG.clamp(sand), lo = 1 - up;
+    if (up > 0.02) IB.ink(ctx, [[-w * 0.3 * Math.sqrt(up), -h * 0.06 - h * 0.34 * up], [w * 0.3 * Math.sqrt(up), -h * 0.06 - h * 0.34 * up], [w * 0.05, -h * 0.05], [-w * 0.05, -h * 0.05]], { closed: true, fill, w: lw * 0.6, seed: seed + 3 });
+    if (lo > 0.02) IB.ink(ctx, [[-w * 0.36, h * 0.41], [w * 0.36, h * 0.41], [w * 0.2 * Math.sqrt(lo), h * 0.41 - h * 0.3 * lo], [0, h * 0.41 - h * 0.36 * lo], [-w * 0.2 * Math.sqrt(lo), h * 0.41 - h * 0.3 * lo]], { closed: true, fill, w: lw * 0.6, seed: seed + 4 });
+    if (up > 0.02 && lo > 0.0 && rot === 0) IB.ink(ctx, [[0, -h * 0.04], [0, h * 0.41 - h * 0.36 * lo]], { w: lw * 0.5, color: fill, seed: seed + 5, grain: 0 });
+    for (const sgn of [-1, 1]) IB.ink(ctx, IB.rect(-w * 0.55, sgn > 0 ? h * 0.42 : -h * 0.5, w * 1.1, h * 0.08), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 6 + sgn });
+    for (const px of [-w * 0.5, w * 0.5]) IB.ink(ctx, [[px, -h * 0.42], [px, h * 0.42]], { w: lw * 1.1, seed: seed + 9 + px });
+    ctx.restore();
+  };
+
+  /* inkwell(ctx, at, opts) — a squat ink bottle on a table with a quill standing in it, `at` = the middle of its foot: a charcoal bottle 30 px across with a paper label band and a white quill (IB.feather) leaning back out of its neck. opts: s (1), lw (2.4), seed. */
+  IB.inkwell = (ctx, [x, y], o = {}) => {
+    const { s = 1, lw = 2.4, seed = 3640 } = o;
+    IB.feather(ctx, [x - 20 * s, y - 60 * s], { rot: -1.0, s: 0.7 * s, lw, seed: seed + 1 });
+    IB.ink(ctx, [[x - 17 * s, y], [x - 18 * s, y - 20 * s], [x - 8 * s, y - 26 * s], [x - 7 * s, y - 32 * s], [x + 7 * s, y - 32 * s], [x + 8 * s, y - 26 * s], [x + 18 * s, y - 20 * s], [x + 17 * s, y]], { closed: true, fill: C.charcoal, w: lw, seed });
+    IB.ink(ctx, IB.rect(x - 15 * s, y - 15 * s, 30 * s, 7 * s), { closed: true, smooth: false, fill: C.paper, w: lw * 0.7, seed: seed + 2 });
+  };
+
+  /* plinth(ctx, at, opts) — a small stone pedestal for one thing to be shown on, `at` = [its centre x, the floor]: a square base, a column w wide and h tall with two incised lines, and a top slab. Returns the y of its top. opts: h (300), w (90), lw (3), seed. */
+  IB.plinth = (ctx, [x, floor], o = {}) => {
+    const { h = 300, w = 90, lw = 3, seed = 3660 } = o, top = floor - h;
+    IB.ink(ctx, IB.rect(x - w * 0.75, floor - 26, w * 1.5, 26), { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    IB.ink(ctx, IB.rect(x - w / 2, top + 22, w, h - 48), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 1 });
+    for (const v of [0.16, 0.84]) IB.ink(ctx, [[x - w / 2, MG.lerp(top + 22, floor - 26, v)], [x + w / 2, MG.lerp(top + 22, floor - 26, v)]], { w: lw * 0.6, seed: seed + 2 + v * 10 });
+    IB.shade(ctx, x - w / 2 + 3, top + 24, w - 6, 30, { from: 'top', alpha: 0.35, seed: seed + 4 });
+    IB.ink(ctx, IB.rect(x - w * 0.7, top, w * 1.4, 22), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 5 });
+    return top;
+  };
+
+  /* flowerPot(ctx, at, opts) — a potted flower for a growing spell, `at` = the middle of the pot's foot: a paper pot (r px wide at its rim, a rim band), a mint stem with two leaves, and at its top a bud that opens petal by petal: open (0..petals, may be fractional) is how many of its `petals` yellow petals have unfolded round a mustard heart, the newest one partly; the closed bud is a mint teardrop with sepal lines, shrinking as the petals leave it. droop (0..1) bends the stem and hangs the bud (a spell that fizzled). Returns the bud's centre. opts: r (70), stem (150), open (0), petals (8), droop (0), color (yellow), lw (2.6), seed. */
+  IB.flowerPot = (ctx, [x, y], o = {}) => {
+    const { r = 70, stem = 150, open = 0, petals = 8, droop = 0, color = C.yellow, lw = 2.6, seed = 3680 } = o, pot = r * 0.95;
+    const top = y - pot, head = [x + droop * stem * 0.28, top - stem * (1 - 0.12 * droop)], mid = [x - droop * 8 + 6, top - stem * 0.5];
+    IB.ink(ctx, [[x - 3, top], mid, head], { w: 9, seed: seed + 1, taper: false });
+    IB.ink(ctx, [[x - 3, top], mid, head], { w: 4.5, color: C.mint, seed: seed + 1, taper: false, grain: 0 });
+    for (const [u, sgn] of [[0.32, -1], [0.55, 1]]) { const b = [MG.lerp(x, mid[0], u * 1.6), top - stem * u], l = stem * 0.32; IB.ink(ctx, [b, [b[0] + sgn * l * 0.5, b[1] - l * 0.38], [b[0] + sgn * l, b[1] - l * 0.2 + droop * 14], [b[0] + sgn * l * 0.55, b[1] + 2]], { closed: true, fill: C.mint, w: lw * 0.85, seed: seed + 3 + sgn }); }
+    // the pot
+    IB.ink(ctx, [[x - r * 0.5, y], [x - r * 0.62, top + r * 0.18], [x + r * 0.62, top + r * 0.18], [x + r * 0.5, y]], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 5 });
+    IB.ink(ctx, IB.rect(x - r * 0.7, top, r * 1.4, r * 0.2), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 6 });
+    IB.shade(ctx, x - r * 0.6, top + r * 0.2, r * 1.2, r * 0.22, { from: 'top', alpha: 0.35, seed: seed + 7 });
+    // petals round the heart, from the top clockwise
+    const n = MG.clamp(open, 0, petals), [hx, hy] = head, L = 46;
+    for (let i = 0; i < petals; i++) {
+      const u = MG.clamp(n - i), a = -Math.PI / 2 + (i / petals) * Math.PI * 2 + 0.2;
+      if (u <= 0) continue;
+      const len = L * (0.35 + 0.65 * u), wid = 15 * (0.5 + 0.5 * u), c = Math.cos(a), sn = Math.sin(a), P = (p, q) => [hx + c * p - sn * q, hy + (sn * p + c * q) * 0.82];
+      IB.ink(ctx, [P(4, -wid * 0.4), P(len * 0.55, -wid), P(len, -wid * 0.3), P(len * 1.02, wid * 0.2), P(len * 0.6, wid), P(4, wid * 0.4)], { closed: true, fill: color, w: lw * 0.9, seed: seed + 20 + i });
+    }
+    if (n >= 1) IB.ink(ctx, IB.ellipse(hx, hy, 15, 13, 12), { closed: true, fill: C.mustard, w: lw, seed: seed + 10 });
+    const bud = 1 - n / petals;
+    if (bud > 0.05) {   // what is still shut: a teardrop of the petal colour held in mint sepals
+      const bs = 0.45 + 0.55 * bud, bh = 44 * bs, bw = 21 * bs, tilt = droop * 1.1, c = Math.cos(tilt), sn = Math.sin(tilt), Q = (p, q) => [hx + c * p - sn * q, hy + sn * p + c * q];
+      IB.ink(ctx, [Q(0, -bh), Q(bw * 0.7, -bh * 0.5), Q(bw, 0), Q(bw * 0.6, bh * 0.3), Q(-bw * 0.6, bh * 0.3), Q(-bw, 0), Q(-bw * 0.7, -bh * 0.5)], { closed: true, fill: color, w: lw, seed: seed + 11 });
+      IB.ink(ctx, [Q(-bw * 1.02, -bh * 0.1), Q(-bw * 0.5, -bh * 0.7), Q(-bw * 0.1, -bh * 0.1), Q(bw * 0.35, -bh * 0.75), Q(bw * 1.02, -bh * 0.1), Q(bw * 0.6, bh * 0.32), Q(-bw * 0.6, bh * 0.32)], { closed: true, fill: C.mint, w: lw, seed: seed + 12 });
+    }
+    return head;
+  };
+
+  /* fizzle(ctx, at, opts) — a spell that does not take, at a wand's tip, on twos: k 0 a small spark (yellow), k 1 smaller and drooping with two specks falling, k 2 a last speck, k 3-7 a little grey puff of smoke (IB.billow) that rises and frays; past 7 nothing. opts: k, r (14: the first spark), color, lw (2.4), seed. */
+  IB.fizzle = (ctx, [x, y], o = {}) => {
+    const { k = 0, r = 14, color = C.yellow, lw = 2.4, seed = 3700 } = o;
+    if (k < 0 || k > 7) return;
+    if (k <= 2) {
+      const rr = r * [1, 0.6, 0.3][k];
+      IB.spark(ctx, [x, y + k * 6], { r: rr, k, color, lw, specks: 0, seed: seed + k });
+      for (let i = 0; i < k + 1; i++) IB.ink(ctx, IB.ellipse(x + (i - 0.5) * 12, y + 14 + k * 14 + i * 8, 2.2, 2.2, 6), { closed: true, fill: color, w: lw * 0.5, seed: seed + 10 + i + k });
+      return;
+    }
+    const j = k - 3;
+    IB.billow(ctx, [{ x: x + j * 3, y: y - 10 - j * 9, r: r * (0.9 + j * 0.25), age: Math.min(0.95, 0.15 + j * 0.2) }, { x: x + 12 + j * 4, y: y - 4 - j * 7, r: r * (0.6 + j * 0.18), age: Math.min(0.95, 0.25 + j * 0.2) }], { lw: lw * 0.9, seed: seed + 20 });
   };
 })(window);

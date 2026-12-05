@@ -200,7 +200,17 @@
     ctx.restore();
   };
 
-  /* wizard(ctx, pose, look) — draw one robed pupil or teacher: hood, the far arm, legs, body and head (IB.figure's far pass), the robe's skirt over the legs, the front band, the hat, then the wand and the near arm, so the near fist closes over the wand. pose is a rig pose (IB.wizardPose or IB.rideOn build one); its face may also say arch (true or 0..1), one brow arched up off the forehead into the air in front of it, tipping a pointed hat back from the nape (leave the rig's brow out). It may carry wand: { i (hand, 1 near), a (angle as the figure faces), len }, broom: { at, ang, len, flutter } (drawn behind everything: the rider's legs and robe cover it), blow (px the hem trails in a wind). between(j), if given, is called with the far pass's joints just before the near arm is drawn: draw there whatever the near fist holds (a ladle, a vial), so the fist closes over it. Returns IB.figure's joints plus tip (the wand's tip, or null) and broom (what IB.broom returned). */
+  /* the top of the crown of the hat IB.wizard has just drawn, in stage px: the same sums as inHead and the hat's own tip about the nape, applied to the crown's point in head units */
+  const hatTop = (j, pose, look, tip) => {
+    const F = IB.FIG, d = look.dir || 1, prev = pose.prev, lean = pose.lean || 0, brim = look.hat === 'brim';
+    const ang = (lean * 0.5 + (pose.nod || 0) + (prev ? ((prev.lean || 0) - lean) * 0.5 + ((prev.nod || 0) - (pose.nod || 0)) * 0.5 : 0)) * d, s = (F.head * look.h * (look.headK || 1)) / 21;
+    const pv = brim ? [-22, -16] : [-22, -22], p = brim ? [0, -40] : [-6, -62], c = Math.cos(-tip), sn = Math.sin(-tip);
+    const q = [pv[0] + c * (p[0] - pv[0]) - sn * (p[1] - pv[1]), pv[1] + sn * (p[0] - pv[0]) + c * (p[1] - pv[1]) + (brim ? -9 : -7)];
+    const lx = q[0] * s * d, ly = q[1] * s, ca = Math.cos(ang), sa = Math.sin(ang);
+    return [j.headAt[0] + ca * lx - sa * ly, j.headAt[1] + sa * lx + ca * ly];
+  };
+
+  /* wizard(ctx, pose, look) — draw one robed pupil or teacher: hood, the far arm, legs, body and head (IB.figure's far pass), the robe's skirt over the legs, the front band, the hat, then the wand and the near arm, so the near fist closes over the wand. pose is a rig pose (IB.wizardPose or IB.rideOn build one); its face may also say arch (true or 0..1), one brow arched up off the forehead into the air in front of it, tipping a pointed hat back from the nape (leave the rig's brow out). It may carry wand: { i (hand, 1 near), a (angle as the figure faces), len }, broom: { at, ang, len, flutter } (drawn behind everything: the rider's legs and robe cover it), blow (px the hem trails in a wind). between(j), if given, is called with the far pass's joints just before the near arm is drawn: draw there whatever the near fist holds (a ladle, a vial), so the fist closes over it. pose.hatTip (rad) tips a teacher's hat forward over the eyes (a knock on the crown). Returns IB.figure's joints plus tip (the wand's tip, or null), broom (what IB.broom returned) and, for a figure in a hat, hatTop (the top of its crown in stage px: where snow lands on it). */
   IB.wizard = (ctx, pose, look, between) => {
     const h = look.h, lw = look.lw || IB.figLine(h), lk = { ...look, face: pose.face || look.face, wear: look.hairdo || look.beard || look.freckles ? hairWear(look) : look.wear }, out = { tip: null, broom: null };
     if (pose.broom) out.broom = IB.broom(ctx, pose.broom.at, { ang: pose.broom.ang, len: pose.broom.len || 0.78 * h, bristle: 0.3 * h, spread: h / 300, flutter: pose.broom.flutter || 0, lw: lw * 0.9, seed: (look.seed || 1) + 400 });
@@ -211,7 +221,8 @@
     const j = IB.figure(ctx, pose, lk, 'far');
     band(ctx, pose, look, robe(ctx, pose, look, j));
     const arch = lk.face && lk.face.arch ? (lk.face.arch === true ? 1 : lk.face.arch) : 0;
-    if (HATS[look.hat]) inHead(ctx, j, pose, look, (s) => HATS[look.hat](ctx, look, lw / s, pose.prev ? MG.clamp(((pose.prev.lean || 0) - (pose.lean || 0)) * 40, -8, 8) : 0, arch * 0.26));
+    const tip = arch * 0.26 - (pose.hatTip || 0);
+    if (HATS[look.hat]) { inHead(ctx, j, pose, look, (s) => HATS[look.hat](ctx, look, lw / s, pose.prev ? MG.clamp(((pose.prev.lean || 0) - (pose.lean || 0)) * 40, -8, 8) : 0, tip)); out.hatTop = hatTop(j, pose, look, tip); }
     if (arch) {   // one brow arched high over the eye, up off the forehead as a cartoon brow goes: a teacher's doubt. arch 0..1 (true = 1) so it can go up in two drawings. It needs a plain background behind the head to read
       const a = arch, flat = [[7, -9.5], [10.5, -10.5], [14, -10.5], [17, -10]], high = [[9, -13], [13.5, -20.5], [19, -21.5], [24, -16.5]];   // at full height it rises clear of the forehead into the air in front of it, under the brim the brow has tipped back
       inHead(ctx, j, pose, look, (s) => IB.ink(ctx, flat.map((p, i) => [MG.lerp(p[0], high[i][0], a), MG.lerp(p[1], high[i][1], a)]), { w: (lw / s) * (1 + 0.6 * a), seed: (look.seed || 1) + 350 }));

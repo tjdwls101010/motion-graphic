@@ -1,4 +1,4 @@
-/* props/magic2.js — more of the school for young witches and wizards (props/magic.js has the wand, its light and the first lessons), all newly designed for this repository: the flat roof of a night astronomy lesson (a pale star to join up, a line of wand light drawn from star to star, a dragon a pupil's wandering line turns into once a teacher adds three strokes, a telescope on its tripod, a chimney stack). Light is never a glow: flat palette colour inside an ink outline, re-seeded with the drawing number k while it moves and held still once it is done. Needs ink.js and props/magic.js; adds to the global IB. */
+/* props/magic2.js — more of the school for young witches and wizards (props/magic.js has the wand, its light and the first lessons), all newly designed for this repository: the flat roof of a night astronomy lesson (a pale star to join up, a line of wand light drawn from star to star, a dragon a pupil's wandering line turns into once a teacher adds three strokes, a telescope on its tripod, a chimney stack); a snowy courtyard (a snowball, its burst, a lump of snow left on a hat, drifts along the floor, snow on a wall's coping). Light is never a glow: flat palette colour inside an ink outline, re-seeded with the drawing number k while it moves and held still once it is done. Needs ink.js, marks.js and props/magic.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C;
   const TAU = Math.PI * 2;
@@ -88,5 +88,66 @@
     IB.ink(ctx, IB.rect(x - w / 2 - 10, top - 12, w + 20, 14), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 2 });
     IB.shade(ctx, x - w / 2 + 3, top + 3, w - 6, 26, { from: 'top', alpha: 0.4, seed: seed + 3 });
     for (let r = 1; r * 30 < h; r++) { const y = top + r * 30; IB.ink(ctx, [[x - w / 2, y], [x + w / 2, y]], { w: lw * 0.5, seed: seed + 10 + r }); for (let i = 0; i < 3; i++) { const bx = x - w / 2 + ((i + (r % 2) * 0.5 + 0.25) / 3) * w; IB.ink(ctx, [[bx, y], [bx, y + Math.min(30, floor - y)]], { w: lw * 0.5, seed: seed + 30 + r * 4 + i }); } }
+  };
+
+  /* ---------- the snowy courtyard ---------- */
+  /* snowball(ctx, at, opts) — a packed snowball centred on `at`, r px (14): a paper ball with a lumpy ink outline, graphite under it and two creases where it was pressed; stretch (1..2) draws it drawn out along ang (rad, its flight) for a fast drawing. opts: r, stretch (1), ang (0), lw (2.4), seed. */
+  IB.snowball = (ctx, [x, y], o = {}) => {
+    const { r = 14, stretch = 1, ang = 0, lw = 2.4, seed = 3400 } = o, rnd = MG.rng(seed), pts = [];
+    for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU, b = r * (0.9 + rnd() * 0.18); pts.push([Math.cos(a) * b * stretch, Math.sin(a) * b / Math.sqrt(stretch)]); }
+    const c = Math.cos(ang), sn = Math.sin(ang), P = ([u, v]) => [x + c * u - sn * v, y + sn * u + c * v];
+    IB.ink(ctx, pts.map(P), { closed: true, fill: C.paper, w: lw, seed });
+    ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, r * 0.95, r * 0.95, 0, 0, TAU); ctx.clip(); IB.shade(ctx, x - r, y + r * 0.1, r * 2, r * 0.9, { from: 'bottom', alpha: 0.4, seed: seed + 1 }); ctx.restore();
+    if (r >= 10) for (const [u, v, l] of [[-0.3, -0.2, 0.4], [0.25, 0.25, 0.3]]) IB.ink(ctx, [P([u * r, v * r]), P([(u + l) * r, (v - 0.12) * r])], { w: lw * 0.55, seed: seed + 2 + u * 10 });
+  };
+
+  /* snowBurst(ctx, at, opts) — a snowball bursting on something at `at`, on twos: k 0 a flat ragged splat with burst lines, k 1-4 the chunks flying out and dropping (dir: the side they fly to, 0 all round, 1 to +x, -1 to -x), smaller each drawing; past 4 nothing. opts: k, r (30: the splat), dir, lw (2.4), seed. */
+  IB.snowBurst = (ctx, [x, y], o = {}) => {
+    const { k = 0, r = 30, dir = 0, lw = 2.4, seed = 3420 } = o;
+    if (k < 0 || k > 4) return;
+    const rnd = MG.rng(seed);
+    if (k === 0) {
+      const pts = [];
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU, b = r * (i % 2 ? 0.55 : 1) * (0.8 + rnd() * 0.4); pts.push([x + Math.cos(a) * b, y + Math.sin(a) * b * 0.7]); }
+      IB.ink(ctx, pts, { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+      IB.burst(ctx, [x, y], { n: 7, a0: 0.3, da: TAU / 7, r0: r * 1.15, r1: r * 1.7, w: lw * 0.9, sy: 0.8, seed: seed + 3 });
+      return;
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = dir ? (dir > 0 ? -0.9 : Math.PI + 0.9) + (rnd() - 0.5) * 1.6 * -dir : rnd() * TAU, sp = r * (0.5 + rnd() * 0.5), cr = r * (0.22 + rnd() * 0.16) * (1 - k * 0.15);
+      const cx = x + Math.cos(a) * sp * k * 0.9, cy = y + Math.sin(a) * sp * k * 0.6 + 4 * k * k;
+      IB.snowball(ctx, [cx, cy], { r: cr, seed: seed + 10 + i, lw: lw * 0.8 });
+    }
+  };
+
+  /* snowLump(ctx, at, opts) — a lump of snow sitting on something (a hat's crown, a head, a shoulder), `at` = the middle of its base: a soft paper mound w x h with a bumpy top and two drips over its edges; rot tips it with what it sits on. opts: w (60), h (30), rot, lw (2.4), seed. */
+  IB.snowLump = (ctx, [x, y], o = {}) => {
+    const { w = 60, h = 30, rot = 0, lw = 2.4, seed = 3440 } = o, c = Math.cos(rot), sn = Math.sin(rot), P = ([u, v]) => [x + c * u - sn * v, y + sn * u + c * v];
+    const pts = [[-w * 0.56, h * 0.15], [-w * 0.5, -h * 0.35], [-w * 0.3, -h * 0.8], [-w * 0.05, -h], [w * 0.15, -h * 0.82], [w * 0.36, -h * 0.9], [w * 0.52, -h * 0.4], [w * 0.58, h * 0.15], [w * 0.42, h * 0.5], [w * 0.36, h * 0.12], [-w * 0.3, h * 0.12], [-w * 0.38, h * 0.6], [-w * 0.48, h * 0.2]];
+    IB.ink(ctx, pts.map(P), { closed: true, fill: C.paper, w: lw, seed });
+  };
+
+  /* snowDrift(ctx, x0, x1, floor, opts) — snow lying along the foot of the stage from x0 to x1: a low paper mound up to h px (40) with a rolling top, inked along the top only so it melts into the floor, and a little graphite in the hollows. opts: h, lw (3), seed. */
+  IB.snowDrift = (ctx, x0, x1, floor, o = {}) => {
+    const { h = 40, lw = 3, seed = 3460 } = o, rnd = MG.rng(seed), top = [];
+    const n = Math.max(3, Math.round((x1 - x0) / 120));
+    for (let i = 0; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, e = Math.sin(Math.PI * u); top.push([x, floor - h * e * (0.55 + rnd() * 0.45) - 2]); }
+    IB.ink(ctx, [[x0, floor + 2]].concat(top, [[x1, floor + 2]]), { closed: true, fill: C.paper, w: 0, seed });
+    IB.ink(ctx, top, { w: lw, seed: seed + 1, taper: true });
+    for (let i = 1; i < n; i += 2) IB.shade(ctx, top[i][0] - 30, top[i][1] + 4, 60, Math.max(8, floor - top[i][1] - 4), { from: 'top', alpha: 0.22, seed: seed + 5 + i });
+  };
+
+  /* snowCap(ctx, pts, opts) — snow lying h px (18) thick along the top of something, pts its top edge left to right (a wall's coping, a roof's slope): a paper band with a lumpy top that rounds over both ends and hangs a few short drips down the front. opts: h, lw (2.6), seed. */
+  IB.snowCap = (ctx, pts, o = {}) => {
+    const { h = 18, lw = 2.6, seed = 3480 } = o, rnd = MG.rng(seed), top = [], bot = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay] = pts[i], [bx, by] = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 40));
+      for (let j = 0; j < n; j++) { const u = j / n, px = MG.lerp(ax, bx, u), py = MG.lerp(ay, by, u); top.push([px, py - h * (0.7 + rnd() * 0.5)]); bot.push([px, py + (rnd() < 0.18 ? h * 0.9 : 2)]); }
+    }
+    const L = pts[pts.length - 1];
+    top.push([L[0], L[1] - h * 0.8]);
+    bot.push([L[0], L[1] + 2]);
+    const shape = [[pts[0][0] - h * 0.4, pts[0][1] + 2]].concat(top, [[L[0] + h * 0.4, L[1] + 2]], bot.reverse());
+    IB.ink(ctx, shape, { closed: true, fill: C.paper, w: lw, seed });
   };
 })(window);

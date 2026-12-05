@@ -351,7 +351,7 @@
     return { mouth: at(0, -33), half: 32 * s };
   };
 
-  /* well(ctx, at, opts) — an old stone well in a courtyard, at = [its centre x, the floor]: a round wall of paper stone blocks w wide and 0.45 w high, two posts and a little charcoal roof over it, a crank between the posts with its rope down to the rim. Returns { rim: [x, y] } (the middle of the top of the wall, where a bucket stands). opts: w (230), lw (3), seed. */
+  /* well(ctx, at, opts) — an old stone well in a courtyard, at = [its centre x, the floor]: a round wall of paper stone blocks w wide and 0.45 w high, two posts and a little charcoal roof over it, a crank between the posts with its rope down to the rim. Returns { rim: [x, y] (the middle of the top of the wall, where a bucket stands), roof (its two slopes, left eave to ridge to right eave: where snow lies) }. opts: w (230), lw (3), seed. */
   IB.well = (ctx, [x, floor], o = {}) => {
     const { w = 230, lw = 3, seed = 2800 } = o, hw = w / 2, wallH = 0.45 * w, top = floor - wallH, postH = 1.35 * w;
     for (const d of [-1, 1]) IB.ink(ctx, IB.rect(x + d * (hw - 8) - 8, floor - postH, 16, postH - wallH + 10), { closed: true, smooth: false, fill: C.paper, w: lw * 0.9, seed: seed + (d > 0 ? 1 : 2) });
@@ -363,7 +363,7 @@
     for (let r = 0; r < 3; r++) { const y = top + 2 + (r + 1) * (wallH / 3.2); IB.ink(ctx, [[x - hw, y], [x + hw, y]], { w: lw * 0.6, seed: seed + 10 + r }); for (let i = 0; i < 4; i++) { const bx = x - hw + ((i + (r % 2) * 0.5) / 4) * w + w / 8; if (bx > x - hw + 6 && bx < x + hw - 6) IB.ink(ctx, [[bx, y - wallH / 3.2], [bx, y]], { w: lw * 0.6, seed: seed + 20 + r * 5 + i }); } }
     IB.shade(ctx, x - hw + 4, top + 2, w - 8, 26, { from: 'top', alpha: 0.35, seed: seed + 30 });
     IB.smear(ctx, x, floor - 8, w + 40, { h: 13, seed: seed + 31 });
-    return { rim: [x, top - 14] };
+    return { rim: [x, top - 14], roof: [[x - hw - 34, floor - postH + 10], [x, floor - postH - 0.32 * w], [x + hw + 34, floor - postH + 10]] };
   };
 
   /* lowWall(ctx, x0, x1, floor, opts) — a low courtyard wall of paper stone blocks from x0 to x1, h high, with a coping slab along its top to stand things on. Returns the coping's top y. opts: h (130), lw (3), seed. */

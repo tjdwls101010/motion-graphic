@@ -1,4 +1,4 @@
-/* cast/voyagers.js — the people of an ocean voyage in the early twentieth century, made up for this repository and drawn on the side-view rig (IB.figure): passengers in the clothes of the period (long skirts and wide hats, suits with bowlers and boaters, a child in a sailor collar) and the crew in uniform (an officer in a double-breasted coat and a white-topped cap, a lookout in a pea coat and knitted cap, a deckhand in a navy jersey and flat cap, a waiter in a white jacket). They are told apart by hat, hair and clothes. Nobody here is from any film. Also here: a hat off the head (IB.voyagerHat), a suitcase, a sketchbook, a hand at insert size for the close-ups of hands that reach and catch (IB.handInsert), the poses as numbers (IB.voyagerPose, which also stands a person plumb on a tilted floor) and the named moves (IB.voyager.MOVE: waving a hat, carrying a tray on a rolling floor, ringing a bell, hauling a rope, reaching across a gap, sketching, catching a plate), the same people drawn for a night shot (IB.nightLook) and a cold night's breath (IB.coldBreath). Needs ink.js, marks.js and figure.js; adds to the global IB. */
+/* cast/voyagers.js — the people of an ocean voyage in the early twentieth century, made up for this repository and drawn on the side-view rig (IB.figure): passengers in the clothes of the period (long skirts and wide hats, suits with bowlers and boaters, a child in a sailor collar) and the crew in uniform (an officer in a double-breasted coat and a white-topped cap, a lookout in a pea coat and knitted cap, a deckhand in a navy jersey and flat cap, a waiter in a white jacket). They are told apart by hat, hair and clothes. Nobody here is from any film. Also here: a hat off the head (IB.voyagerHat), a suitcase, a sketchbook, a hand at insert size for the close-ups of hands that reach and catch (IB.handInsert), the poses as numbers (IB.voyagerPose, which also stands a person plumb on a tilted floor) and the named moves (IB.voyager.MOVE: waving a hat, carrying a tray on a rolling floor, ringing a bell, hauling a rope, reaching across a gap, sketching, catching a plate), the same people drawn for a night shot (IB.nightLook) and a cold night's breath (IB.seaBreath). Needs ink.js, marks.js and figure.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const GREYC = '#bdbdbd', GREY = '#8a8a8a';
@@ -32,8 +32,8 @@
   };
   /* nightLook(look) — the same person drawn for a night shot, where nothing is filled dark (STYLE.md: the night is line-work, graphite and a few pale lights): every garment, hat, ribbon, scarf and shoe becomes the stage grey inside its ink outline, skin paper-white, buttons and cuff rings plain; the hair, beard and moustache keep their colour, so the person still reads by them. */
   IB.nightLook = (look) => ({ ...look, night: true, top: C.bg, bottom: C.bg, skirt: look.skirt ? C.bg : undefined, hatColor: C.bg, ribbon: C.bg, neckColor: C.bg, socks: look.socks ? C.bg : undefined, shoe: C.bg, skin: C.paper, cuffs: look.cuffs ? C.bg : undefined, buttons: C.bg });
-  /* coldBreath(ctx, mouth, opts) — a breath on a cold night, out of a mouth at `mouth`: two or three small puffs leaving forward (dir) and swelling as they go, for drawings k 0-3 (on twos), then gone. s scales it; lw, seed. */
-  IB.coldBreath = (ctx, [x, y], o = {}) => {
+  /* seaBreath(ctx, mouth, opts) — a breath on a cold night, out of a mouth at `mouth`: two or three small puffs leaving forward (dir) and swelling as they go, for drawings k 0-3 (on twos), then gone. s scales it; lw, seed. */
+  IB.seaBreath = (ctx, [x, y], o = {}) => {
     const { k = 0, dir = 1, s = 1, seed = 9960 } = o, lw = o.lw || 2.4;
     if (k < 0 || k > 3) return;
     const P = [0, 1, 2].filter((i) => i <= k).map((i) => { const n = k - i; return { x: x + dir * (10 + n * 22 + i * 6) * s, y: y + (4 - n * 7) * s, r: (6 + n * 5) * s, age: Math.min(0.95, 0.35 + n * 0.2) }; });
@@ -106,8 +106,8 @@
     ctx.restore();
   };
 
-  /* suitcase(ctx, handle, opts) — a leather suitcase hanging from its handle at `handle` (a fist's position): a squat box w x h with two straps, brass catches and a handle loop; rot swings it about the handle (it trails a run). fill (mustard), lw, seed. */
-  IB.suitcase = (ctx, [x, y], o = {}) => {
+  /* valise(ctx, handle, opts) — a leather suitcase hanging from its handle at `handle` (a fist's position): a squat box w x h with two straps, brass catches and a handle loop; rot swings it about the handle (it trails a run). fill (mustard), lw, seed. */
+  IB.valise = (ctx, [x, y], o = {}) => {
     const { w = 120, h = 82, rot = 0, fill = C.mustard, seed = 9800 } = o, lw = o.lw || 3;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
     IB.ink(ctx, [[-14, 12], [-12, 0], [12, 0], [14, 12]], { w: lw, seed });
@@ -191,7 +191,7 @@
       if (look.cuffs) [0.05, 0.075].forEach((k, j) => { const c = [A.e[0] - ux * k * h, A.e[1] - uy * k * h], hw = 0.026 * h; IB.ink(ctx, [[c[0] + nx * hw, c[1] + ny * hw], [c[0] - nx * hw, c[1] - ny * hw]], { w: lw * 0.9, color: look.cuffs, seed: sd + 30 + j + i * 3, grain: 0 }); });
       if (look.towel && i === 0) { const c = [(A.el[0] + A.e[0]) / 2, (A.el[1] + A.e[1]) / 2]; IB.ink(ctx, [[c[0] - 0.03 * h, c[1] - 0.01 * h], [c[0] + 0.03 * h, c[1] - 0.012 * h], [c[0] + 0.026 * h, c[1] + 0.07 * h], [c[0] + 0.005 * h, c[1] + 0.08 * h], [c[0] - 0.024 * h, c[1] + 0.06 * h]], { closed: true, fill: C.paper, w: lw * 0.7, seed: sd + 40 }); }
       if (P.hatIn === i) IB.voyagerHat(ctx, [A.e[0] + nx * d * -0.012 * h + ux * 0.02 * h, A.e[1] + ny * d * -0.012 * h + uy * 0.02 * h - 0.02 * h], look, { rot: (P.hatRot || 0) * d, dir: d });
-      if (P.case === i) IB.suitcase(ctx, [A.e[0] + ux * 0.01 * h, A.e[1] + 0.012 * h], { w: 0.2 * h, h: 0.14 * h, rot: P.caseRot || 0, lw, seed: sd + 50 });
+      if (P.case === i) IB.valise(ctx, [A.e[0] + ux * 0.01 * h, A.e[1] + 0.012 * h], { w: 0.2 * h, h: 0.14 * h, rot: P.caseRot || 0, lw, seed: sd + 50 });
       if (P.pencil === i) pencil(ctx, [A.e[0] + ux * 0.04 * h - nx * d * 0.01 * h, A.e[1] + uy * 0.04 * h + 0.012 * h], Math.atan2(-uy, -ux) + 0.6 * d, { len: 0.06 * h, lw: lw * 0.8, seed: sd + 60 });
     }
     if (part === 'head') {

@@ -1,4 +1,4 @@
-/* props/prison2.js — more of the prison drama's places and things (props/prison.js has the first set), designed for this repository with no prison, agency, film or insignia copied: mail call along a row of cells (a row whose people stand between the cell's inside and its bars, hands that come out through the bars, day marks scratched on a cell wall, numbers written by hand, envelopes, a guard's bundle of mail and the insert of one envelope in his fingers); the barber's corner (a barber chair, the cape over the man in it with the clippings that land on it, clippers on a cord, a straight razor, falling tufts of hair, a mirror on the side wall with a shelf and a jar of combs, and the mirror seen straight on for the reveal); the woodshop (a workbench with a vise and a stool, a board of tools, a whittling knife, curled shavings and their pile, a small wooden boat in four stages from block to rigged) and the visiting room (a counter with a glass partition in the oblique view and a slot under it). Flat fills and ink outlines, as prison.js: steel grey, paper white, and one accent a shot (a yellow envelope, the mint of the comb jar, the boat's yellow sail). Needs ink.js, figure.js, props/prison.js and cast/inmates.js; adds to the global IB. */
+/* props/prison2.js — more of the prison drama's places and things (props/prison.js has the first set), designed for this repository with no prison, agency, film or insignia copied: mail call along a row of cells (a row whose people stand between the cell's inside and its bars, hands that come out through the bars, day marks scratched on a cell wall, numbers written by hand, envelopes, a guard's bundle of mail and the insert of one envelope in his fingers); the barber's corner (a barber chair, the cape over the man in it with the clippings that land on it, clippers on a cord, a straight razor, falling tufts of hair, a mirror on the side wall with a shelf and a jar of combs, and the mirror seen straight on for the reveal); the woodshop (a workbench with a vise and a stool, a board of tools, a whittling knife, curled shavings and their pile, a small wooden boat in four stages from block to rigged) and the visiting room (a counter with a glass partition in the oblique view and a slot under it); the night count (a blanket over a man lying on a bunk, a half-written letter, a guard's torch). Flat fills and ink outlines, as prison.js: steel grey, paper white, and one accent a shot (a yellow envelope, the mint of the comb jar, the boat's yellow sail, a torch's yellow beam drawn with props/noir.js's IB.lightFan). Needs ink.js, figure.js, props/prison.js and cast/inmates.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
@@ -352,5 +352,36 @@
       IB.tube(ctx, [P(slot[0], 12), P(slot[0], slotH), P(slot[1], slotH), P(slot[1], 12)], { w: 7, edge: lw * 0.45, fill: STEEL, seed: seed + 11 });   // the slot's frame
     }
     return { top, slot: P(0, 0) };
+  };
+
+  /* ---------- the night count ---------- */
+  /* bunkBlanket(ctx, at, opts) — a grey blanket over someone lying on a bunk, `at` = [where the blanket's top edge lies across the chest, the bunk's top]: it runs `len` px (250) toward dir (1: the feet to the right) over a body `body` px thick (30), rising over the chest and again over the knees and the feet, its hem hanging 26 px down the bunk's front edge, with a fold line and the top edge turned down (a paper band). cover (0..1) pulls it up from the feet: at 0 it is bunched at the foot end. shiver (a drawing number, or null) nudges the chest rise a pixel (a held breath). lw, seed. */
+  IB.bunkBlanket = (ctx, [x, y], o = {}) => {
+    const { len = 250, body = 30, dir = 1, cover = 1, shiver = null, fill = LGREY, lw = 3, seed = 5300 } = o, d = dir, u = clamp(cover), x0 = x + d * (1 - u) * len * 0.7, x1 = x + d * len;
+    const lift = shiver == null ? 0 : (MG.hash(seed + 9, shiver) - 0.5) * 2;
+    const X = (f) => lerp(x0, x1, f), top = [[X(0), y - body * 0.9 - lift], [X(0.12), y - body - 4 - lift], [X(0.3), y - body * 0.85], [X(0.5), y - body * 0.7], [X(0.66), y - body - 2], [X(0.8), y - body * 0.75], [X(0.94), y - body - 6], [X(1), y - body * 0.6]];
+    IB.ink(ctx, [...top, [X(1) + d * 6, y + 26], [X(0) - d * 4, y + 26]], { closed: true, fill, w: lw, seed });
+    IB.ink(ctx, [[X(0.2), y - body * 0.6], [X(0.48), y + 10], [X(0.52), y + 24]], { w: lw * 0.45, color: GREY, seed: seed + 1 });   // a fold
+    if (u > 0.6) IB.ink(ctx, [[X(0) - d * 2, y - body * 0.9 - lift], [X(0.07), y - body - 3 - lift], [X(0.08), y + 26], [X(0) - d * 4, y + 26]], { closed: true, fill: C.paper, w: lw * 0.8, seed: seed + 2 });   // the turned-down top edge
+  };
+
+  /* letterSheet(ctx, at, opts) — a sheet of writing paper centred on `at`, w x 1.3 w (w 70), turned rot: paper with `lines` (0..1, 0.5: half written) of the page covered in grey handwriting bars (no words), the last bar part done. opts.lw, seed. */
+  IB.letterSheet = (ctx, [x, y], o = {}) => {
+    const { w = 70, rot = 0, lines = 0.5, lw = 2.4, seed = 5330 } = o, h = w * 1.3, n = 9, m = Math.round(lines * n * 10) / 10;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    IB.ink(ctx, IB.rect(-w / 2, -h / 2, w, h), { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    for (let i = 0; i < Math.ceil(m); i++) { const part = Math.min(1, m - i), ly = -h / 2 + h * 0.12 + i * h * 0.085, l = (w * 0.78 - (i === 0 ? w * 0.3 : 0)) * part * (0.75 + 0.25 * MG.hash(seed + 1, i)); IB.ink(ctx, [[-w * 0.38, ly], [-w * 0.38 + l * 0.5, ly + (MG.hash(seed + 2, i) - 0.5) * 2], [-w * 0.38 + l, ly]], { w: lw * 0.5, color: GREY, seed: seed + 3 + i, grain: 0 }); }
+    ctx.restore();
+  };
+
+  /* guardTorch(ctx, grip, ang, opts) — a guard's torch in a fist at `grip`, its lens ang (rad on screen) ahead: a charcoal barrel 0.12 h long (s 1 for h 340) and a flared steel head with a paper lens. Draw its light with IB.lightFan from the returned lens. opts.s, lw, seed. Returns { lens }. */
+  IB.guardTorch = (ctx, [gx, gy], ang, o = {}) => {
+    const { s = 1, lw = 3, seed = 5360 } = o, w = lw / s;
+    ctx.save(); ctx.translate(gx, gy); ctx.rotate(ang); ctx.scale(s, s);
+    IB.ink(ctx, IB.rect(-22, -4.5, 34, 9), { closed: true, smooth: false, fill: C.charcoal, w, seed });
+    IB.ink(ctx, [[12, -4.5], [22, -8], [26, -8], [26, 8], [22, 8], [12, 4.5]], { closed: true, smooth: false, fill: STEEL, w, seed: seed + 1 });
+    IB.ink(ctx, [[26, -6], [27.5, 0], [26, 6]], { w: w * 0.8, color: C.paper, seed: seed + 2, grain: 0 });
+    ctx.restore();
+    return { lens: [gx + Math.cos(ang) * 27 * s, gy + Math.sin(ang) * 27 * s] };
   };
 })(window);

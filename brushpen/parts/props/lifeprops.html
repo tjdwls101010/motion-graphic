@@ -1,0 +1,90 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / lifeprops</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/lifeprops.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 인생 드라마 소품 견본(kit/props/lifeprops.js): 보조 바퀴와 뒤에서 잡아 주는 손잡이가 달린 아이 자전거 IB.kidBike(페달이 돌고 핸들이 좌우로 흔들리며 손잡이 술이 날린다)와 떼어 낸 보조 바퀴 IB.trainingWheel·스패너 IB.spanner, 찢어진 연과 테이프를 붙인 연 IB.kite(꼬리가 바람에 물결친다)·연줄 IB.kiteLine·바람 IB.gust·바람에 눕는 풀 IB.windGrass·먼 언덕 IB.hillLine, 집배원 가방 IB.satchel·편지 IB.letter·우편함 IB.mailbox·문이 달린 울타리 IB.picketFence, 시골 역(선로 IB.rails, 승강장 끝 IB.platformEdge, 벤치 없는 대합 지붕 IB.shelter, 시계 IB.platformClock, 문이 열리는 한 량 열차 IB.railcar), 네 계절의 같은 나무 IB.seasonTree와 2프레임마다 다음 그림으로 떨어지는 낙엽 IB.leafFall·눈 IB.snowfall·꽃잎 IB.blossomFall·아지랑이 IB.heatHaze·여름 해 IB.hotSun, 땅에 남은 계절 IB.groundCover, 찬 입김 IB.coldBreath를 그린다. */
+const C = IB.C, FLOOR = 900;
+MG.scene({
+  title: 'props / lifeprops',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'a life in small moments: bicycle, kite, post, station, seasons (props/lifeprops.js)');
+    const f = Math.floor(IB.twos(t) * 24 + 1e-6), d = f >> 1, c = SAMPLE.grid(12, 4), view = (r, cx, cy, w) => { const h = (w * r[3]) / r[2]; return [cx - w / 2, cy - h / 2, w, h]; };
+    // the child's bicycle: pedalling with training wheels, then wobbling without them
+    SAMPLE.cell(ctx, c[0], view(c[0], 960, 760, 560), () => {
+      IB.smear(ctx, 960, FLOOR - 8, 330, { h: 10, seed: 3 });
+      IB.kidBike(ctx, [960, FLOOR], { crank: (d / 12) * 2 * Math.PI, alt: d % 2, flutter: d % 3 }, {});
+      IB.trainingWheel(ctx, [960 + IB.KIDBIKE.fx + 90, FLOOR], { rot: 1 }); IB.spanner(ctx, [770, FLOOR - 8], { rot: 0.15 });   // the training wheel laid down past the front axle
+    }, 'IB.kidBike + trainingWheel, spanner');
+    SAMPLE.cell(ctx, c[1], view(c[1], 960, 760, 560), () => {
+      IB.smear(ctx, 960, FLOOR - 8, 330, { h: 10, seed: 4 });
+      IB.kidBike(ctx, [960, FLOOR], { crank: (d / 12) * 2 * Math.PI, alt: d % 2, steer: Math.sin(d * 1.3) * 0.45, flutter: d % 3 }, { training: false, frame: C.lavender, tassel: C.yellow, handle: false });
+    }, 'steer (wobble), no training, no handle');
+    // the kite: torn, taped, flying; its line; a gust; grass in the wind; far hills
+    SAMPLE.cell(ctx, c[2], view(c[2], 960, 600, 640), () => {
+      IB.kite(ctx, [740, 520], { torn: 1, tail: false, rot: -0.3 });
+      IB.kite(ctx, [940, 480], { torn: 0.4, taped: true, trail: Math.PI / 2, k: d, slack: 1 });
+      IB.kite(ctx, [1180, 470], { k: d, trail: 2.4, slack: 0.3, rot: 0.25 });
+    }, 'IB.kite: torn, taped, flying (k, trail)');
+    SAMPLE.cell(ctx, c[3], view(c[3], 960, 700, 720), () => {
+      IB.hillLine(ctx, 600, 1320, 760, { rise: 50 });
+      const k = IB.kite(ctx, [1180, 480], { k: d, trail: 2.6, slack: 0.3, rot: 0.3, s: 0.7 });
+      IB.kiteLine(ctx, [700, FLOOR - 120], k.tow, { sag: 40 });
+      IB.gust(ctx, [660, 640], { k: d % 6, len: 60 });
+      [720, 840, 960, 1080, 1200].forEach((x, i) => IB.windGrass(ctx, [x, FLOOR], { bend: 0.6, k: d, seed: 40 + i }));
+    }, 'kiteLine, gust (k), windGrass, hillLine');
+    // the postman's round, and the weather on a face
+    SAMPLE.cell(ctx, c[4], view(c[4], 960, 720, 620), () => {
+      IB.satchel(ctx, [760, 600], [840, 730], { tip: Math.sin(d * 0.9) * 0.15 });
+      IB.letter(ctx, [980, 640], { rot: -0.2 }); IB.letter(ctx, [980, 720], { back: false, rot: 0.1 });
+      IB.coldBreath(ctx, [1060, 640], { k: d % 6 }); IB.hotSun(ctx, [1170, 620], { alt: d % 2, r: 30 }); IB.heatHaze(ctx, [1040, 1260, 900], { d, n: 4 });
+    }, 'satchel, letter, coldBreath, hotSun, heatHaze');
+    SAMPLE.cell(ctx, c[5], view(c[5], 960, 760, 620), () => {
+      IB.smear(ctx, 960, FLOOR - 8, 560, { h: 10, seed: 5 });
+      IB.mailbox(ctx, [820, FLOOR], { door: (d % 8) < 4 ? 0 : 1, flag: (d % 8) >= 4 });
+      IB.mailbox(ctx, [1100, FLOOR], { snow: true, dir: -1 });
+    }, 'IB.mailbox (door, flag, snow)');
+    const fr = SAMPLE.span(c, 6, 7);
+    SAMPLE.cell(ctx, fr, view(fr, 1260, 800, 1300), () => {
+      IB.picketFence(ctx, 640, 1220, FLOOR, { gate: [880, 980] });
+      IB.picketFence(ctx, 1300, 1880, FLOOR, { gate: [1540, 1640], snow: true }); IB.groundCover(ctx, 1300, 1880, FLOOR, { kind: 'snow' });
+    }, 'IB.picketFence (gate; snow) + groundCover snow');
+    // the station
+    const sr = SAMPLE.span(c, 8, 9);
+    SAMPLE.cell(ctx, sr, view(sr, 1240, 700, 1900), () => {
+      IB.rails(ctx, 280, 2200, FLOOR - 130);
+      const u = MG.clamp(((f % 48) - 8) / 12);
+      IB.railcar(ctx, [1500, FLOOR - 130], { door: u, spin: f * 0.3 });
+      IB.platformEdge(ctx, 280, 2200, FLOOR - 40);
+      IB.smear(ctx, 1240, FLOOR - 8, 1800, { h: 12, seed: 7, alpha: 0.6 });
+      const sh = IB.shelter(ctx, [560, FLOOR]);
+      IB.platformClock(ctx, [sh.eave[0], sh.eave[1] + 82], { time: 7 + 44 / 60 + Math.floor(f / 24) / 60 });
+    }, 'rails, railcar (door, spin), platformEdge, shelter, platformClock');
+    // the seasons: one tree, four times
+    const tr = SAMPLE.span(c, 10, 11);
+    SAMPLE.cell(ctx, tr, view(tr, 1200, 720, 1500), () => {
+      ['autumn', 'winter', 'spring', 'summer'].forEach((season, i) => {
+        const x = 690 + i * 340, box = [x - 160, 420, x + 160, FLOOR - 10];
+        IB.smear(ctx, x, FLOOR - 8, 280, { h: 10, seed: 9 + i });
+        if (season === 'winter') IB.groundCover(ctx, x - 160, x + 160, FLOOR, { kind: 'snow', depth: 14 });
+        IB.seasonTree(ctx, [x, FLOOR], { season, h: 420, lw: 2.6, shake: i === 3 ? (d % 4 === 0 ? 1 : 0) : 0 });
+        if (season === 'autumn') { IB.groundCover(ctx, x - 150, x + 150, FLOOR, { kind: 'leaves', n: 8 }); IB.leafFall(ctx, box, { d, n: 6 }); }
+        if (season === 'winter') IB.snowfall(ctx, box, { d, n: 22 });
+        if (season === 'spring') { IB.groundCover(ctx, x - 150, x + 150, FLOOR, { kind: 'petals', n: 8 }); IB.blossomFall(ctx, box, { d, n: 8 }); }
+      });
+    }, 'IB.seasonTree autumn, winter, spring, summer + leafFall, snowfall, blossomFall, groundCover');
+  },
+});
+</script>

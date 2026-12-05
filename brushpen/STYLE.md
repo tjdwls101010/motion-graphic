@@ -496,9 +496,19 @@ establish, insert 계열의 문법을 원본과 다른 장소와 대상에 적�
   - 늦게 온 승객의 손목을 잡는 순간은 인서트(펀치 인과 흔들림)로 받는다.
   - 빙산 장면은 위에서 본 평면도로 너무 느리게 도는 뱃머리(0.3 rad)를 보이고, 옆면 긁힘으로 리벳이 튀고 얼음이 떨어진다.
   - 구명보트는 세 번 덜컹이는 동안 맞잡은 손을 지키다가, 손 인서트에서 미끄러져 떨어진다.
+- **둘째 묶음 (`engine-room-stokers`, `promenade-gust`, `wireless-distress-call`, `rescue-ship-dawn`):**
+  - 새벽은 밤처럼 그린다: 채움이 없고, 사람은 `IB.nightLook`, 바다는 옅은 회색(#b8b8b8, 밀도 0.6)이다. 색은 해의 가는 윤곽과 배의 등불뿐이다.
+  - 삽질은 한 번에 24프레임, 전속일 때 16프레임이다. 석탄이 날아가는 그림은 한 장, 화구가 화르르 솟는 그림은 네 장이다.
+  - 모스 전신 키는 점이 한 장, 선이 세 장 눌린다. 누를 때마다 불꽃 간극이 튀고, 표시가 안테나 줄을 타고 오른다. 신호는 지어낸 점과 선이고 글자나 실제 호출 부호는 없다.
+  - 기다림은 모든 것을 멈춘다. 등불의 빛살까지 멈추고, 시계 초침만 1초에 한 번 1프레임 단위로 움직인다(72프레임 대기).
+  - 보트는 사람을 태워 나르므로 너울을 1프레임 단위로 2–4 px 탄다.
+  - 사다리는 네 장에 두 칸 오른다.
+  - 사람은 제 보폭으로 달린다: 소녀 44 px, 갑판원 73.5 px(한 장).
+  - 사다리나 난간 끝은 선체 옆면을 따라 보는 각도로 찍는다(`IB.deckEdge`).
 - **키트:**
   - `kit/props/liner.js`: 배(`IB.liner`, `IB.LINER`, 평면도 `IB.linerPlan`), 굴뚝 연기, 바다 획·이물 물결·고물 항적, 부두·계선주·밧줄·가스등·트렁크·트랩·종이 테이프, 조타륜·텔레그래프·조타실·망루·종, 빙산(옆·평면)과 얼음 조각, 선체 옆면·난간·갑판 끝, 별 하늘, 식당 창·샹들리에·탁자·의자·식기·쟁반 탑, 구명보트(옆·끝)·대빗·도르래 줄·물보라
-  - `kit/cast/voyagers.js`: 승객과 선원 열둘(`IB.VOYAGERS`, `IB.voyager`, `IB.voyagerLook`, `IB.voyagerHat`, `IB.voyagerPose`, `IB.voyagerWalk`), 밤의 옷 `IB.nightLook`, 밤바다의 입김 `IB.seaBreath`, 여행 가방 `IB.valise`, 스케치북 `IB.sketchbook`, 손 인서트 `IB.handInsert`, MOVE(모자 흔들기, 종 치기, 줄 당기기, 손 뻗기, 스케치, 흔들리는 바닥에서 쟁반 나르기)
+  - `kit/props/liner2.js`: 보일러실(보일러 면, 화구 불, 석탄, 삽, 텔레그래프 다이얼, 압력계, 엔진, 증기관, 땀), 산책 갑판(갑판, 갑판 의자, 벤치), 무선실(모스 키, 책상, 헤드셋, 등, 배 시계, 선실 문, 모스 표시, 잡음, 메모장, 안테나 전파), 새벽 구조(해, 구조선, 줄사다리, 노)
+  - `kit/cast/voyagers.js`: 승객과 선원 열둘에 화부 둘, 무선사, 소녀(`skirtHem`, `waistcoat`, `garters`), 삽질·닦기·노 젓기 MOVE와 `IB.pencilHand`, `IB.voyagerClimb`(`IB.VOYAGERS`, `IB.voyager`, `IB.voyagerLook`, `IB.voyagerHat`, `IB.voyagerPose`, `IB.voyagerWalk`), 밤의 옷 `IB.nightLook`, 밤바다의 입김 `IB.seaBreath`, 여행 가방 `IB.valise`, 스케치북 `IB.sketchbook`, 손 인서트 `IB.handInsert`, MOVE(모자 흔들기, 종 치기, 줄 당기기, 손 뻗기, 스케치, 흔들리는 바닥에서 쟁반 나르기)
 - **장면:** `scenes/liner/`
 
 ### sitcom: 시트콤

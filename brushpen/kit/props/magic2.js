@@ -1,0 +1,92 @@
+/* props/magic2.js — more of the school for young witches and wizards (props/magic.js has the wand, its light and the first lessons), all newly designed for this repository: the flat roof of a night astronomy lesson (a pale star to join up, a line of wand light drawn from star to star, a dragon a pupil's wandering line turns into once a teacher adds three strokes, a telescope on its tripod, a chimney stack). Light is never a glow: flat palette colour inside an ink outline, re-seeded with the drawing number k while it moves and held still once it is done. Needs ink.js and props/magic.js; adds to the global IB. */
+(function (g) {
+  const MG = g.MG, IB = g.IB, C = IB.C;
+  const TAU = Math.PI * 2;
+
+  /* ---------- the night roof ---------- */
+  /* skyStar(ctx, at, opts) — one of the bright stars a lesson joins up, among the sky's ink points: a small four-pointed pale yellow star with an ink outline, r px (8). blink (0 open, 1 half shut, 2 shut) is for a star that has become an eye: a squashed lens, then an ink lid line. opts: r, blink, color (yellow), lw (2), seed. */
+  IB.skyStar = (ctx, [x, y], o = {}) => {
+    const { r = 8, blink = 0, color = C.yellow, lw = 2, seed = 3100 } = o;
+    if (blink === 2) { IB.ink(ctx, [[x - r * 1.2, y - r * 0.2], [x, y + r * 0.35], [x + r * 1.2, y - r * 0.2]], { w: lw * 1.2, seed }); return; }
+    const sy = blink === 1 ? 0.38 : 1, pts = [];
+    for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (i / 8) * TAU, rr = i % 2 ? r * 0.42 : r; pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * sy]); }
+    IB.ink(ctx, pts, { closed: true, smooth: false, fill: color, w: lw, seed });
+  };
+
+  /* lightLine(ctx, pts, opts) — a line of wand light drawn across the sky through pts: an ink band with a flat palette core, drawn on from its start to the fraction `to` of its length (grow it on twos). live: true re-seeds its wobble with every drawing k while it is being drawn (it crackles); false holds it still. straight: true keeps the corners (star to star), false curves through the points (a hand that wanders). Returns the point at `to`, where the pen of light (IB.spark) rides. opts: to (1), k, live, straight (true), color (yellow), w (6: the coloured core), lw (2.2: the ink each side), seed. */
+  IB.lightLine = (ctx, pts, o = {}) => {
+    const { to = 1, k = 0, live = false, straight = true, color = C.yellow, w = 6, lw = 2.2, seed = 3150 } = o;
+    if (pts.length < 2 || to <= 0) return pts[0];
+    const sd = seed + (live ? k * 7 : 0), opt = { smooth: !straight, to: Math.min(1, to), taper: false, wob: live ? 1.4 : 0.8 };
+    IB.ink(ctx, pts, { ...opt, w: w + lw * 2, seed: sd });
+    IB.ink(ctx, pts, { ...opt, w, color, grain: 0, seed: sd });
+    return pointAt(pts, to, !straight);
+  };
+  /* the point a fraction u of the way along pts by length (through the same curve IB.ink draws when smooth) */
+  const pointAt = (pts, u, smooth) => {
+    const p = smooth ? curve(pts) : pts, L = [0];
+    for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    const want = MG.clamp(u) * L[L.length - 1];
+    let i = 1;
+    while (i < p.length - 1 && L[i] < want) i++;
+    const v = (want - L[i - 1]) / (L[i] - L[i - 1] || 1);
+    return [MG.lerp(p[i - 1][0], p[i][0], v), MG.lerp(p[i - 1][1], p[i][1], v)];
+  };
+  const curve = (cp) => {   // Catmull-Rom, as IB.ink samples it
+    const n = cp.length, out = [], at = (i) => cp[Math.max(0, Math.min(n - 1, i))];
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
+      for (let k = 0; k < 8; k++) { const u = k / 8, u2 = u * u, u3 = u2 * u; out.push([0, 1].map((d) => 0.5 * (2 * p1[d] + (-p0[d] + p2[d]) * u + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * u2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * u3))); }
+    }
+    out.push(cp[n - 1]);
+    return out;
+  };
+  IB.lightAt = pointAt;   // lightAt(pts, u, smooth) — where IB.lightLine's pen is at `to` = u, without drawing: for a camera or a wand that follows it
+
+  /* STARDRAGON — the doodle that becomes a dragon, in px about its middle at s 1 (about 700 x 350, facing left): wander is the line a pupil meant to run from star to star and did not (a tail with a loop, a lumpy belly with two dips, a snout and back round to where it began: a potato with legs; IB.starDragon adds the hand's tremble to it), strokes are the three a teacher adds (spikes along the back, a bat wing, two horns), stars are the bright stars it was meant to join, eye the star the head ends up round. */
+  IB.STARDRAGON = {
+    wander: [[400, -60], [384, -14], [346, 10], [300, -8], [290, -48], [330, -62], [346, -24], [304, 18], [244, 30], [212, 50], [216, 96], [188, 102], [172, 60], [100, 62], [20, 58], [-36, 62], [-44, 102], [-72, 104], [-84, 52], [-122, 12], [-160, -46], [-228, -66], [-298, -82], [-286, -114], [-222, -132], [-172, -122], [-138, -82], [-60, -52], [60, -50], [176, -36], [250, -18]],
+    strokes: [
+      [[-132, -80], [-116, -116], [-98, -66], [-82, -100], [-66, -56], [-48, -90], [-30, -51], [-12, -86], [6, -51], [26, -84], [46, -50], [66, -80], [86, -47], [106, -74], [126, -43], [146, -68], [166, -38], [186, -60], [206, -30], [224, -48], [246, -19]],
+      [[-20, -56], [-6, -178], [74, -226], [186, -250], [150, -176], [214, -160], [160, -110], [190, -78], [120, -52]],
+      [[-196, -128], [-168, -196], [-212, -134], [-206, -204], [-236, -132]],
+    ],
+    stars: [[384, -14], [216, 96], [20, 58], [-160, -46], [-286, -114]],
+    eye: [-232, -106],
+  };
+  /* starDragon(ctx, at, state, opts) — the dragon of IB.STARDRAGON drawn in the sky at `at` (its middle) scaled by s: its stars (IB.skyStar), the pupil's wandering line drawn on to state.wander (0..1, a yellow IB.lightLine curving through the trembling points), the teacher's strokes drawn on to state.strokes [u, u, u] (in `stroke` colour), and the eye star, which blinks with state.blink. state.k re-seeds whichever line is still being drawn (state.live: 'wander' or 0-2). Returns { pen: where the line being drawn has got to (or null), eye }. opts: s (1), color (yellow), stroke (lavender), w (6), seed. */
+  IB.starDragon = (ctx, [x, y], st = {}, o = {}) => {
+    const { wander = 0, strokes = [0, 0, 0], k = 0, live = null, blink = 0 } = st, { s = 1, color = C.yellow, stroke = C.lavender, w = 6, seed = 3200 } = o, D = IB.STARDRAGON;
+    const P = (p) => [x + p[0] * s, y + p[1] * s];
+    D.stars.forEach((p, i) => IB.skyStar(ctx, P(p), { r: 8 * Math.sqrt(s), seed: seed + i }));
+    let pen = null;
+    const shaky = D.wander.map((p, i) => { const j = i % 2 ? 1 : -1, e = i === 0 || i === D.wander.length - 1 ? 0 : 6 + (i % 3) * 3; return P([p[0] + j * e * 0.6, p[1] + j * e]); });   // the hand's tremble
+    if (wander > 0) { const q = IB.lightLine(ctx, shaky, { to: wander, k, live: live === 'wander', straight: false, color, w: w * Math.sqrt(s), lw: 2.2 * Math.sqrt(s), seed: seed + 20 }); if (live === 'wander') pen = q; }
+    D.strokes.forEach((pts, i) => { if (strokes[i] > 0) { const q = IB.lightLine(ctx, pts.map(P), { to: strokes[i], k, live: live === i, straight: true, color: stroke, w: w * Math.sqrt(s), lw: 2.2 * Math.sqrt(s), seed: seed + 40 + i * 9 }); if (live === i) pen = q; } });
+    const eye = P(D.eye);
+    IB.skyStar(ctx, eye, { r: 10 * Math.sqrt(s), blink, seed: seed + 9 });
+    return { pen, eye };
+  };
+
+  /* telescope(ctx, at, opts) — a brass-free telescope on a wooden tripod, `at` = the floor under the tripod's head: three paper legs splayed to the floor, a head with a knob, and a paper tube len px long tipped up by ang (rad, 0 = level pointing +x, negative = up) with two ink bands, a wider dew cap at the front and a short eyepiece at the back. dir -1 mirrors it. opts: h (tripod height, 230), len (300), ang (-0.5), dir, lw (3), seed. */
+  IB.telescope = (ctx, [x, floor], o = {}) => {
+    const { h = 230, len = 300, ang = -0.5, dir = 1, lw = 3, seed = 3300 } = o, top = [x, floor - h];
+    [[-0.32, 0], [0.3, 1], [0.04, 2]].forEach(([dx, i]) => IB.ink(ctx, [[top[0] - 5, top[1]], [top[0] + dx * h - 6, floor], [top[0] + dx * h + 6, floor], [top[0] + 5, top[1]]], { closed: true, smooth: false, fill: C.paper, w: lw * 0.85, seed: seed + i }));
+    const c = Math.cos(ang), s = Math.sin(ang), at = (u, v) => [top[0] + (c * u - s * v) * dir, top[1] - 14 + s * u + c * v], r = 0.075 * len;
+    IB.ink(ctx, [at(-0.38 * len, -r * 0.8), at(0.62 * len, -r), at(0.62 * len, r), at(-0.38 * len, r * 0.8)], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 5 });
+    IB.ink(ctx, [at(0.5 * len, -r * 1.25), at(0.66 * len, -r * 1.25), at(0.66 * len, r * 1.25), at(0.5 * len, r * 1.25)], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 6 });   // the dew cap
+    IB.ink(ctx, [at(-0.38 * len, -r * 0.4), at(-0.5 * len, -r * 0.4), at(-0.5 * len, r * 0.4), at(-0.38 * len, r * 0.4)], { closed: true, smooth: false, fill: C.paper, w: lw * 0.9, seed: seed + 7 });   // the eyepiece
+    for (const u of [-0.1, 0.3]) IB.ink(ctx, [at(u * len, -r * 0.95), at(u * len, r * 0.95)], { w: lw * 0.8, smooth: false, seed: seed + 8 + u * 10 });
+    IB.oval(ctx, top[0], top[1] - 6, 11, 11, { fill: C.paper, w: lw, seed: seed + 9, n: 10 });
+  };
+
+  /* chimneyStack(ctx, at, opts) — a squat brick chimney stack on a flat roof, `at` = [its centre x, the roof]: paper brickwork w x h with a coping slab and two pots on it, graphite under the coping. opts: w (150), h (190), lw (3), seed. */
+  IB.chimneyStack = (ctx, [x, floor], o = {}) => {
+    const { w = 150, h = 190, lw = 3, seed = 3350 } = o, top = floor - h;
+    for (const dx of [-0.24, 0.22]) IB.ink(ctx, [[x + dx * w - 17, top - 8], [x + dx * w - 14, top - 52], [x + dx * w - 20, top - 58], [x + dx * w + 20, top - 58], [x + dx * w + 14, top - 52], [x + dx * w + 17, top - 8]], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + dx * 10 });
+    IB.ink(ctx, IB.rect(x - w / 2, top, w, h), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 1 });
+    IB.ink(ctx, IB.rect(x - w / 2 - 10, top - 12, w + 20, 14), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 2 });
+    IB.shade(ctx, x - w / 2 + 3, top + 3, w - 6, 26, { from: 'top', alpha: 0.4, seed: seed + 3 });
+    for (let r = 1; r * 30 < h; r++) { const y = top + r * 30; IB.ink(ctx, [[x - w / 2, y], [x + w / 2, y]], { w: lw * 0.5, seed: seed + 10 + r }); for (let i = 0; i < 3; i++) { const bx = x - w / 2 + ((i + (r % 2) * 0.5 + 0.25) / 3) * w; IB.ink(ctx, [[bx, y], [bx, y + Math.min(30, floor - y)]], { w: lw * 0.5, seed: seed + 30 + r * 4 + i }); } }
+  };
+})(window);

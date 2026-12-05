@@ -22,6 +22,16 @@
   };
   /* wizardLook(name, h, more) — a look from IB.WIZARDS at the scene's height h for its kind (a pupil's or a teacher's), scaled by that person's own `tall`, with `more` (dir, seed, ...) on top. */
   IB.wizardLook = (name, h, more = {}) => { const w = IB.WIZARDS[name]; return { ...w, h: h * (w.tall || 1), ...more }; };
+  /* wizardNight(look) — the same pupil or teacher drawn for a night shot, where nothing is filled dark (STYLE.md liner and noir: the night is line-work, graphite and a few pale lights): robe, hood lining, trousers and dark shoes become the stage grey inside their ink outline and the skin paper-white, while the one pale colour each carries stays (a pupil's trim band, a teacher's hat), so a shot still tells them apart by that colour and the hair. */
+  IB.wizardNight = (look) => ({ ...look, robe: C.bg, top: C.bg, bottom: C.bg, lining: C.bg, skin: C.paper, shoe: look.shoe === C.ink ? C.bg : look.shoe, hairColor: look.hairColor === C.charcoal ? C.ink : look.hairColor });
+  /* wizardAim(spec, at, look, target, l, i) — the spec with its wand arm reaching l x h (0.28) from the shoulder straight at the stage point `target` and the wand pointing the same way, so a wand traces a star or follows something flying: the angle is solved from the shoulder IB.wizardPose gives the spec at `at`. i picks the arm (1 near, the default; 0 far: raised behind the head, so a face turned up toward what it aims at stays clear of the arm), the other keeps the spec's hand. */
+  IB.wizardAim = (spec, at, look, target, l = 0.28, i = 1) => {
+    const sh = IB.joints(IB.wizardPose(spec, at, look), look).sh, d = look.dir || 1, a = Math.atan2(target[1] - sh[1], (target[0] - sh[0]) * d);
+    const hands = (spec.hands || [{ a: 1.42, l: 0.27 }, { a: 1.3, l: 0.27 }]).slice(), hand = (spec.hand || ['relax', 'grip']).slice();
+    hands[i] = { a, l };
+    hand[i] = 'grip'; if (i === 0) hand[1] = hand[1] === 'grip' ? 'relax' : hand[1];
+    return { ...spec, hands, hand, wand: { ...(spec.wand || {}), i, a } };
+  };
 
   /* the body frame of a pose: the point u x h up the spine and f x h forward of the hip */
   const frame = (pose, look) => {

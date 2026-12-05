@@ -1,0 +1,157 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wizard / star-map-night-lesson</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/props/magic2.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 지붕 위의 밤 별자리 수업: 선생님이 지팡이를 들자 하늘의 밝은 별들이 하나씩 노랗게 켜지고, 아이들이 지팡이 빛으로 별과 별을 이어 반듯한 별자리를 긋는다. 주인공의 선만 별을 비껴 구불구불 헤매다 다리 달린 감자 같은 우스운 모양이 되고, 친구들이 돌아보는 사이 선생님이 말없이 세 획(등의 가시, 날개, 뿔)을 더하자 그 모양이 용이 되어 눈을 깜빡인다. 원본에 없는 창작 장면이다. 전달하는 생각: 엇나간 선도 한두 획을 보태 주는 사람을 만나면 그림이 된다.
+   Motion notes: 14 s, 336 frames, nine shots (IB.shot, on ones). Night without a dark fill: IB.starField (ink points, a few glints, an outline crescent, graphite down from the top), the people in IB.wizardNight (robes and trousers the stage grey, skin paper; only the pupils' trim bands and the teacher's hat keep their pale colour), and the light is the bright stars (IB.skyStar) and the lines of wand light (IB.lightLine, a 6 px core in 2.2 px ink): yellow for the pupils, lavender for the teacher. Two colours a shot. The flat roof: a parapet behind them (IB.lowWall h 120), a chimney stack, a telescope. The teacher (h 440) at x 230 faces right; three pupils (h 330 x their own tall) face left: puffs x 680, spiky x 1000, the hero x 1480. The pupils aim with the far arm (IB.wizardAim i 0), so a face turned up is never behind the arm, re-aimed at the pen of light every drawing. 0-2.67 s the wide (1920 pushing to 1780): the teacher plays MOVE.flick at 8 and holds her wand up at the sky; the nineteen bright stars light one a drawing, scattered, 22-48; the pupils come to ready (wand up in front) at 44, 48, 52. 2.67 s the sky over puffs and spiky (w 1180, the teacher in the lower left): the kite, four stars in 14 drawings from 66, the dipper, five in 14 from 82, straight lines, a smile when done; the teacher nods at 98; they lower their wands and watch (104, 120). 4.9 s the hero (w 720, from below): waiting, brows down at 120, the wand up in two drawings (124, 126 past it) onto the tail star at 128, the tip lit from 130. 5.9 s the sky over her shoulder (w 1200, her head at the lower right, easing 120 px left over 48 frames): her line runs 26 drawings (146-198) along IB.STARDRAGON's trembling wander and misses every star but the first; held still. 8.33 s the three of them (w 1000): puffs turns round to her with a hand to her mouth (202), the hero sees it (204) and hunches with the wand down (208), spiky turns and grins (206). 9.25 s the teacher (w 720): a calm smile with her eyes shut, the wand lifted at 226, aimed at 230. 9.83 s the sky (w 1050, the pupils' heads at the foot, all three looking up open-mouthed from 236): her three strokes, straight, 6, 6 and 4 drawings from 238, 252, 266, a lavender spark riding each. 11.58 s a punch-in on the head (w 620): the eye star blinks open, half, shut, half, open on twos at 282. 12.33 s the wide (w 1720): the hero points up and grins (300); the dragon blinks again at 320; held to the end. Lines being drawn crackle (re-seeded every drawing); finished lines hold still. */
+const F = IB.FIG, FLOOR = 1000, HK = 330, HT = 440, PI = Math.PI, C = IB.C;
+const TX = 230, PX = 680, SX = 1000, HX = 1480, CHX = 1200, SCOPE = 1870;
+const T = IB.wizardNight(IB.wizardLook('teacher', HT, { dir: 1, seed: 11 }));
+const PU = IB.wizardNight(IB.wizardLook('puffs', HK, { dir: -1, seed: 31 })), SP = IB.wizardNight(IB.wizardLook('spiky', HK, { dir: -1, seed: 41 })), H = IB.wizardNight({ ...IB.WIZARDS.hero, h: HK, dir: -1, seed: 51 });
+const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
+const face = (spec, f) => ({ ...spec, face: { ...(spec.face || {}), ...f } });
+
+/* ---------- the sky ---------- */
+const DC = [1150, 450], DS = 0.85;   // the dragon's middle and size
+const KITE = [[300, 330], [392, 248], [505, 300], [432, 392], [300, 330]], DIPPER = [[592, 262], [686, 226], [782, 268], [770, 360], [660, 350]];
+const SPARE = [[150, 180], [880, 120], [1620, 230], [1780, 420], [470, 120]];   // bright stars nobody joins
+const LIGHT = [...KITE.slice(0, 4), ...DIPPER, ...IB.STARDRAGON.stars.map((p) => [DC[0] + p[0] * DS, DC[1] + p[1] * DS]), ...SPARE].map((p, i) => ({ p, on: 22 + ((i * 5) % 14) * 2 }));   // lit one a drawing, scattered across the sky
+const run = (f, f0, n) => MG.clamp(Math.floor((f - f0) / 2) / n);   // a line drawn on in n drawings from f0, on twos
+const KITE_AT = (f) => run(f, 66, 14), DIP_AT = (f) => run(f, 82, 14), WANDER_AT = (f) => run(f, 146, 26);
+const STROKE_AT = (f) => [run(f, 238, 6), run(f, 252, 6), run(f, 266, 4)];
+const BLINK = (f) => { for (const b of [282, 320]) if (f >= b && f < b + 8) return [0, 1, 2, 1][(f - b) >> 1]; return 0; };
+const dragonPt = (p) => [DC[0] + p[0] * DS, DC[1] + p[1] * DS];
+const penOf = (pts, u, smooth) => IB.lightAt(pts, u, smooth);
+const WANDER_PTS = IB.STARDRAGON.wander.map((p, i, a) => { const j = i % 2 ? 1 : -1, e = i === 0 || i === a.length - 1 ? 0 : 6 + (i % 3) * 3; return dragonPt([p[0] + j * e * 0.6, p[1] + j * e]); });   // as IB.starDragon trembles it
+
+/* ---------- acting ---------- */
+const UP = { hip: [-0.008, 0.004], lean: -0.07, nod: -0.26, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.42, l: 0.27 }, { a: 1.28, l: 0.26 }], hand: ['relax', 'grip'], wand: { i: 1, a: -0.6 }, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } };
+const GAZE = { ...UP, nod: -0.32, lean: -0.08, hands: [{ a: 1.4, l: 0.27 }, { a: 1.15, l: 0.26 }], wand: { i: 1, a: 1.25 }, face: { eye: 'wide', mouth: 'open', brow: -1 } };   // wand lowered, looking up at the sky with mouth open
+const aim = (spec, x, look, tgt, i = 0) => IB.wizardAim(spec, [x, FLOOR], look, tgt, 0.28, i);   // the pupils aim with the far arm, so their faces turned up stay clear
+// pupils: stand, ready, aim at their first star, then follow the pen while their line runs
+function pupilSpec(who, g) {
+  const L = who.look, x = who.x;
+  if (g < who.ready) return face(P.stand, { mouth: 'flat' });
+  const A = (tgt, more = {}) => aim({ ...UP, ...more, face: { ...UP.face, ...(more.face || {}) } }, x, L, tgt);
+  if (g < who.ready + 4) return A([x - 200, 560], { nod: -0.1, face: { mouth: 'flat', brow: 0.3 } });   // ready: the wand up in front, in the far hand that will aim it
+  return who.act(g, A);
+}
+const PUFFS = { look: PU, turn: 202, x: PX, ready: 44, act: (g, A) => {
+  if (g >= 236) return GAZE;
+  if (g >= 202) return face({ ...UP, nod: 0.04, lean: -0.04, hands: [{ a: -1.15, l: 0.15 }, { a: 1.1, l: 0.25 }], hand: ['open', 'grip'], wand: { i: 1, a: 1.2 } }, { eye: 'wide', mouth: 'flat', brow: -0.8 });   // a hand to her mouth
+  if (g >= 104) return { ...GAZE, nod: -0.24, face: { eye: 'dot', mouth: 'smile', brow: -0.4 } };   // done: wand down, watching the sky
+  return A(penOf(KITE, KITE_AT(g), false), { face: { mouth: g >= 96 ? 'smile' : 'flat', brow: g >= 96 ? -0.4 : 0.3 } });
+} };
+const SPIKY = { look: SP, turn: 206, x: SX, ready: 48, act: (g, A) => {
+  if (g >= 236) return { ...GAZE, nod: -0.28, face: { eye: 'wide', mouth: 'flat', brow: -1 } };
+  if (g >= 206) return face({ ...UP, hip: [0.01, 0.01], lean: 0.12, nod: 0.06, hands: [{ a: 1.3, l: 0.26 }, { a: 0.9, l: 0.25 }], hand: ['relax', 'grip'], wand: { i: 1, a: 1.1 } }, { eye: 'dot', mouth: 'smile', brow: -0.6 });   // leans in, grinning
+  if (g >= 120) return { ...GAZE, nod: -0.22, face: { eye: 'dot', mouth: 'smile', brow: -0.4 } };
+  return A(penOf(DIPPER, DIP_AT(g), false), { face: { mouth: g >= 112 ? 'smile' : 'flat', brow: g >= 112 ? -0.4 : 0.3 } });
+} };
+const HERO = { look: H, x: HX, ready: 52, act: (g, A) => {
+  const shrug = { ...UP, hip: [0, 0.012], lean: 0.06, nod: 0.12, hands: [{ a: 1.25, l: 0.24 }, { a: 1.0, l: 0.24 }], hand: ['relax', 'grip'], wand: { i: 1, a: 1.35 } };
+  if (g >= 300) return A(dragonPt([-150, -60]), { face: { eye: 'dot', mouth: 'smile', brow: -0.8 } });
+  if (g >= 236) return GAZE;
+  if (g >= 208) return face(shrug, { eye: 'dot', mouth: 'flat', brow: -0.7 });
+  if (g >= 204) return face({ ...shrug, nod: 0.06, hip: [0, 0.006] }, { eye: 'wide', mouth: 'flat', brow: -1 });
+  if (g >= 198) return A(penOf(WANDER_PTS, 1, true), { face: { eye: 'wide', mouth: 'flat', brow: -0.9 } });
+  if (g < 124) return A([HX - 200, 560], { nod: -0.18, face: { eye: 'dot', mouth: 'flat', brow: g >= 120 ? 0.9 : 0.3 } });   // waits her turn, then brows down
+  const tail = penOf(WANDER_PTS, 0, true);
+  if (g < 126) return A([HX - 200, 520], { nod: -0.22, face: { eye: 'dot', mouth: 'flat', brow: 0.9 } });
+  if (g < 128) return A([tail[0] - 30, tail[1] - 120], { lean: -0.1, nod: -0.3, face: { eye: 'dot', mouth: 'open', brow: 0.9 } });   // past it
+  const u = g >= 146 ? WANDER_AT(g) : 0, wob = g >= 146 && g < 198 ? Math.sin(g * 1.7) * 0.04 : 0;
+  return A(penOf(WANDER_PTS, u, true), { lean: -0.07 + wob, face: { eye: 'dot', mouth: g >= 120 ? 'open' : 'flat', brow: 0.9 } });   // brows down, mouth open in effort
+} };
+const PUPILS = [PUFFS, SPIKY, HERO];
+// the teacher: stand, the flick that lights the sky, a calm hold, then her three strokes, the pen followed by her wand
+const T_STROKES = IB.STARDRAGON.strokes.map((s) => s.map(dragonPt));
+function teacherSpec(g) {
+  const calm = face(P.stand, { mouth: 'smile', brow: -0.2 });
+  if (g < 6) return calm;
+  if (g < 22) return IB.held([[6, P.ready], ...IB.play(MV.flick, 8)], g);
+  const sky = (more = {}) => aim({ ...UP, lean: -0.02, nod: -0.14, ...more }, TX, T, [900, 260], 1);   // her wand held up at the sky she has lit
+  if (g >= 98 && g < 104) return sky({ nod: g < 100 ? 0.06 : -0.04, face: { eye: 'closed', mouth: 'smile', brow: -0.3 } });   // a nod for puffs's kite
+  if (g >= 122 && g < 226) return face(P.stand, { mouth: 'smile', brow: -0.2 });
+  if (g < 226) return sky({ face: { eye: 'dot', mouth: 'smile', brow: -0.2 } });
+  if (g < 230) return face(P.ready, { eye: 'closed', mouth: 'smile', brow: -0.3 });
+  const st = STROKE_AT(g), i = st[0] < 1 ? 0 : st[1] < 1 ? 1 : st[2] < 1 ? 2 : 3, tgt = i < 3 ? penOf(T_STROKES[i], st[i], false) : dragonPt([-232, -106]);
+  return aim({ ...UP, lean: -0.04, nod: -0.16 }, TX, T, tgt, 1);
+}
+
+function poseAt(specOf, f, x, look) {
+  const g = f - (f % 2), p = IB.wizardPose(specOf(g), [x, FLOOR], look);
+  p.prev = g >= 2 ? IB.wizardPose(specOf(g - 2), [x, FLOOR], look) : null;
+  return p;
+}
+const turned = (w, f) => w.turn && f - (f % 2) >= w.turn && f - (f % 2) < 236;   // puffs and spiky turn round to look at the hero behind them
+const lookOf = (w, f) => (turned(w, f) ? { ...w.look, dir: 1 } : w.look);
+function state(t) {
+  const f = IB.frame(t);
+  return { f, T: poseAt(teacherSpec, f, TX, T), P: PUPILS.map((w) => poseAt((g) => pupilSpec(w, g), f, w.x, lookOf(w, f))) };
+}
+IB.actors = (t) => { const s = state(t); return { teacher: s.T, puffs: s.P[0], spiky: s.P[1], hero: s.P[2], wander: WANDER_AT(s.f), strokes: STROKE_AT(s.f), blink: BLINK(s.f) }; };
+
+/* ---------- camera ---------- */
+const HH = IB.headAt(IB.wizardPose(UP, [HX, FLOOR], H), H), TH = IB.headAt(IB.wizardPose(P.point, [TX, FLOOR], T), T);
+const SHOTS = [
+  [0, { at: [960, 540], w: 1920 }],
+  [10, { at: [920, 560], w: 1780 }, 'push', 54],
+  [64, { at: [640, 520], w: 1180 }, 'cut'],                         // the sky over puffs and spiky
+  [118, { at: [HH[0] - 60, HH[1] - 70], w: 720 }, 'cut'],           // the hero, close and from below
+  [142, { at: [1240, 540], w: 1200 }, 'cut'],                       // the sky over her shoulder
+  [150, { at: [1120, 540], w: 1200 }, 'ease', 48],                  // easing left with her pen
+  [200, { at: [1090, 830], w: 1000 }, 'cut'],                       // the three of them
+  [222, { at: [TH[0] + 120, TH[1] + 90], w: 720 }, 'cut'],          // the teacher
+  [236, { at: [1150, 520], w: 1050 }, 'cut'],                       // her three strokes, the hero watching below
+  [278, { at: dragonPt([-215, -100]), w: 620 }, 'snap'],            // in on the head for the blink
+  [296, { at: [960, 560], w: 1720 }, 'cut'],                        // everyone and the dragon
+];
+
+MG.scene({
+  title: 'wizard / star-map-night-lesson',
+  duration: 14, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const s = state(t), f = s.f, k = f >> 1, g = f - (f % 2);
+    IB.film(ctx, IB.shot(SHOTS, f), (ctx) => {
+      IB.starField(ctx, { x0: -300, y0: -200, x1: 2300, y1: 860, n: 230, moon: [1720, 120, 44], vignette: 0.7, seed: 8920 });
+      // the bright stars, lit one a drawing
+      LIGHT.forEach((s, i) => { if (g >= s.on) IB.skyStar(ctx, s.p, { r: g < s.on + 2 ? 11 : 8, seed: 3100 + i }); });
+      // the pupils' constellations
+      const ku = KITE_AT(g), du = DIP_AT(g), kpen = IB.lightLine(ctx, KITE, { to: ku, k, live: ku > 0 && ku < 1, seed: 3160 }), dpen = IB.lightLine(ctx, DIPPER, { to: du, k, live: du > 0 && du < 1, seed: 3170 });
+      if (ku > 0 && ku < 1) IB.spark(ctx, kpen, { k, r: 13 });
+      if (du > 0 && du < 1) IB.spark(ctx, dpen, { k: k + 1, r: 13 });
+      // the hero's line and the teacher's strokes
+      const st = STROKE_AT(g), wu = WANDER_AT(g), live = wu > 0 && wu < 1 ? 'wander' : st.findIndex((v) => v > 0 && v < 1);
+      const dr = IB.starDragon(ctx, DC, { wander: wu, strokes: st, k, live: live === -1 ? null : live, blink: BLINK(g) }, { s: DS });
+      if (dr.pen) IB.spark(ctx, dr.pen, { k, r: 15, color: live === 'wander' ? C.yellow : C.lavender });
+      // the roof
+      IB.chimneyStack(ctx, [CHX, 880], { w: 150, h: 170, seed: 3352 });
+      IB.lowWall(ctx, -400, 2400, FLOOR, { h: 120, seed: 2860 });
+      IB.telescope(ctx, [SCOPE, FLOOR], { h: 250, len: 330, ang: -0.62, dir: 1 });
+      // the teacher and the pupils
+      IB.smear(ctx, TX, FLOOR - 10, 0.42 * HT, { h: 14, seed: 4 });
+      const jt = IB.wizard(ctx, s.T, T);
+      if (jt.tip && ((g >= 16 && g < 50) || (g >= 230 && g < 276))) IB.spark(ctx, jt.tip, { k, r: 12, color: C.lavender });
+      PUPILS.forEach((w, i) => {
+        IB.smear(ctx, w.x, FLOOR - 9, 0.5 * HK, { h: 13, seed: 20 + i });
+        const j = IB.wizard(ctx, s.P[i], lookOf(w, f)), lit = [[ku > 0 && ku < 1], [du > 0 && du < 1], [g >= 130 && wu < 1]][i][0];
+        if (j.tip && lit) IB.spark(ctx, j.tip, { k: k + i, r: 9 });
+      });
+    });
+  },
+});
+</script>

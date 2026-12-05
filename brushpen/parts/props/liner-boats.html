@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / liner-boats</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 구명정. 옆에서 본 구명정(IB.lifeboat)이 원목 이음판 대빗(IB.davit)에 활차 줄(IB.boatFalls)로 매달려 내려가고, 끝에서 본 구명정(IB.lifeboatEnd: 안쪽과 바깥 껍데기 두 겹 사이에 사람이 앉는다), 배를 따라 본 갑판 끝(IB.deckEdge: 난간 기둥과 갑판, 아래로 떨어지는 선체), 물에 닿는 물보라(IB.boatSplash), 굴뚝 연기(IB.funnelSmoke)를 그린다.
+   Motion notes: 4 s loop. The side-on boat is lowered in jerks (3-frame steps of 18 px, a 6-frame hold every 4 steps) and the falls pay out with it; the end-on boat swings ±0.05 rad on its fall; the splash plays its six drawings on twos from 1 s; the smoke is redrawn on twos. */
+const C = IB.C, PI = Math.PI, ctxRef = { c: null };
+const CELLS = [
+  ['davit, boatFalls, lifeboat (lowering)', (f) => { const c = ctxRef.c, drop = Math.floor(Math.min(f, 80) / 3) * 18 - Math.floor(Math.min(f, 80) / 15) * 30; const b1 = IB.davit(c, [500, 300], { h: 300, reach: 30, dir: -1 }), b2 = IB.davit(c, [1400, 300], { h: 300, reach: 30, dir: -1 }); const bt = IB.lifeboat(c, [950, 330 + drop], { len: 900 }); IB.boatFalls(c, b1, bt.hooks[0], { lead: [560, 300] }); IB.boatFalls(c, b2, bt.hooks[1], { lead: [1460, 300] }); }],
+  ['lifeboatEnd (back, sitters between, front), deckEdge', (f) => { const c = ctxRef.c, rot = 0.05 * Math.sin(f / 10); IB.deckEdge(c, [600, 760], { out: 1, h: 300, drop: 600 }); IB.lifeboatEnd(c, [1250, 620], { w: 520, rot, layer: 'back' }); IB.lifeboatEnd(c, [1250, 620], { w: 520, rot, layer: 'front' }); }],
+  ['boatSplash, night lifeboat', (f) => { const c = ctxRef.c, k = Math.max(-1, (f - 24) >> 1); IB.seaStrokes(c, { y0: 700, y1: 1080, k: f >> 1, color: '#7a7a7a' }); IB.lifeboat(c, [960, k < 0 ? 560 - (24 - f) * 6 : 600], { len: 800, night: true }); IB.boatSplash(c, [960, 740], { k, w: 700, color: '#7a7a7a' }); }],
+  ['funnelSmoke', (f) => IB.funnelSmoke(ctxRef.c, [1400, 900], { k: f >> 1, wind: -30, rise: 14, r0: 50, r1: 160, lw: 3 })],
+];
+MG.scene({
+  title: 'props / liner-boats',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'lifeboats: davits, falls, side-on and end-on, the splash (props/liner.js)');
+    const c = SAMPLE.grid(CELLS.length, 2), f = Math.floor(t * 24 + 1e-6);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], [0, 0, 1920, 1080], () => draw(f), label));
+  },
+});
+</script>

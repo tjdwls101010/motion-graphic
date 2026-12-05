@@ -1,0 +1,142 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>liner / salon-rolling-sea</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 너울 속의 식당: 배가 옆으로 구르며 식당 바닥이 기울자, 샹들리에는 수직으로 매달린 채 방이 그 둘레로 돌고, 식탁의 접시가 미끄러져 신사가 손바닥으로 붙잡고 부인은 쓰러지는 꽃병을 잡는다. 쟁반을 세 층으로 쌓아 든 웨이터는 기울 때마다 비틀거리며 탑을 지켜 내고, 맨 위의 찻잔은 가장자리에서 멈췄다가 돌아온다. 그동안 스케치하는 승객은 고개 한 번 들지 않고 미끄러지는 제 찻잔을 손으로 막아 두고, 다 그린 그림을 웨이터에게 보여 준다: 쟁반을 든 그 자신이다. 원본에 없는 창작 장면이다. 전달하는 생각: 세상이 기울어도 제 일에 붙어 있는 사람이 있다.
+   Motion notes: 12 s, 288 frames, six shots (IB.shot, on ones). The roll is the camera's tilt on ones, roll(f) = A sin(2π (f - 10) / 96) with A rising from 0.03 to 0.075 rad by 60 and falling to 0.02 by 288 (downhill right at 34, 130, 226; left at 82, 178, 274): the room turns on screen and what hangs or stands stays plumb (the chandelier swings by -roll on twos and its drops lag a drawing; people get tilt = roll and stand plumb on the tipped floor; the horizon in the windows tips by -roll). Things on tables slide by their own reach times the roll six frames late, on twos (plates 90 px, glasses 60 px and 0.25 rad, the vase tips 0.45 rad). 0-2.5 s the wide (w 2150): two tables, a chandelier, four windows, the waiter (h 420) shuffling in from the right with three trays stacked on his palm (IB.voyagerWalk, stride 0.08: 5.9 px a drawing). 2.5 s the near table (w 1000): the plates run downhill to the gentleman, his hand slaps flat on his plate at the edge at 76 (catchPlate, a burst), the lady's hand closes on the tipping vase at 80. 4.25 s the waiter (follows him, w 1300): thrown back at 130 and forward at 160-178, each a mix of the carrying pose and tipBack / tipFwd by the roll's size, the far arm out for balance; the tower's three levels slide and tip after the roll, each later and further than the one under it. 7 s the tower (w 640): the top tray's cup slides to the edge and hangs there 12 frames rocking between two drawings, then the roll comes back and it slides home. 8.5 s the sketcher (w 900): head down, sketching on twos (four frames a stroke); her cup slides away at 216 and her pencil hand stops it at 224 without her looking up, pulls it back, goes on drawing. 10.5 s the end (w 1400): the waiter arrives, she turns the book to him: his own drawing; his brows go up, then he smiles; held from 276. Colours: lavender (her skirt and ribbon), mustard and yellow (wine, candles, the chandelier's brass), blue (the sea in the windows). */
+const C = IB.C, PI = Math.PI, M = IB.voyager.MOVE, PO = IB.voyager.POSE, mix = IB.voyager.mix;
+const FL = 980, H = 470;
+const amp = (f) => (f < 60 ? MG.lerp(0.03, 0.075, f / 60) : f < 230 ? 0.075 : MG.lerp(0.075, 0.02, (f - 230) / 58));
+const roll = (f) => amp(f) * Math.sin((2 * PI * (f - 10)) / 96);
+const tw = (f) => f - (f % 2), rollT = (f) => roll(tw(f)), lagN = (f, n) => roll(tw(f) - n) / 0.075;   // the roll on twos, and the roll n frames ago as a share of the full roll
+
+/* ---------- the near table: the gentleman and the lady ---------- */
+const T1 = 560, R1 = 175, TH = 0.42 * H;
+const GENT = IB.voyagerLook('gentleman', H, { dir: 1, seed: 21 }), LADY = IB.voyagerLook('lady', H, { dir: -1, seed: 31 });
+const GX = T1 - 270, LX = T1 + 235;
+const CATCH = 80, VASE = 74;
+const slide = (f, reach) => reach * lagN(f, 6);
+const EDGE = T1 - R1 + 40, plateG = (f) => (tw(f) >= CATCH ? EDGE : Math.max(EDGE, T1 + 105 + Math.min(0, slide(f, 250))));   // the lady's plate runs the length of the table to his edge
+const VX = T1 + 70, vaseRot = (f) => (tw(f) >= VASE ? 0 : -0.45 * Math.max(0, -lagN(f, 4)));
+const items1 = (f) => [['glass', T1 - 40 + slide(f, 30), { rot: 0.2 * lagN(f, 6), level: 0.5, s: 1.2 }], ['vase', VX, { rot: vaseRot(f), s: 1.2 }], ['glass', T1 + 150 + slide(f, 50), { rot: 0.25 * lagN(f, 6), level: 0.4, s: 1.2 }], ['plate', plateG(f), { food: true, s: 1.3 }]];
+const gentPose = (f) => {
+  const g = tw(f), t = rollT(f);
+  const sp = g < CATCH - 2 ? { ...PO.seat, hands: [{ a: 1.0, l: 0.19 }, { a: 0.85, l: 0.2 }], hand: ['relax', 'relax'], face: g > 66 ? { eye: 'wide', mouth: 'flat', brow: -0.6 } : { mouth: 'smile' } }
+    : g < CATCH ? mix(PO.seat, PO.catchPlate, 0.6) : g < CATCH + 2 ? { ...PO.catchPlate, hands: [PO.catchPlate.hands[0], { p: [plateG(f) - 4, FL - TH - 20] }] } : { ...PO.catchPlate, lean: 0.18, hands: [PO.catchPlate.hands[0], { p: [plateG(f) - 4, FL - TH - 18] }], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } };
+  return IB.voyagerPose({ ...sp, tilt: t, hatOff: true }, [GX, FL], GENT);
+};
+const ladyPose = (f) => {
+  const g = tw(f), t = rollT(f), vase = [VX + 8, FL - TH - 58];
+  const sp = g < VASE - 2 ? { ...PO.seat, hands: [{ a: 0.2, l: 0.22 }, { a: 0.3, l: 0.24 }], face: g > 64 ? { eye: 'wide', mouth: 'open', brow: -0.8 } : { mouth: 'smile' } }
+    : g < VASE ? { ...PO.seat, lean: 0.2, hands: [{ a: 0.2, l: 0.22 }, { a: -0.1, l: 0.27 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: -1 } }
+      : { ...PO.seat, lean: 0.28, hands: [{ a: 0.2, l: 0.22 }, { p: vase }], hand: ['relax', 'grip'], face: g < VASE + 8 ? { eye: 'wide', mouth: 'open', brow: -1 } : { eye: 'closed', mouth: 'smile', brow: 0.4 } };
+  return IB.voyagerPose({ ...sp, tilt: t }, [LX, FL], LADY);
+};
+
+/* ---------- the far table: the sketcher ---------- */
+const T2 = 1400, SK = IB.voyagerLook('sketcher', H, { dir: 1, seed: 41 }), SX = T2 - 260;
+const STOP = 224, BACK = 236;
+const cupX = (f) => { const g = tw(f), base = T2 - 120; if (g < STOP) return base + slide(f, 80); if (g < BACK) return MG.lerp(base + slide(STOP, 80), base - 8, Math.min(1, (g - STOP) / 8)); return base - 8 + Math.min(0, slide(f, 80)); };
+const sketchPose = (f) => {
+  const g = tw(f), t = rollT(f), stroke = IB.held(M.sketch, g % 4), seat = { ...PO.seat, lean: 0.14, nod: 0.24, face: { eye: 'closed', mouth: 'flat', brow: 0.3 } };
+  let sp = { ...seat, hands: [{ a: 0.65, l: 0.2 }, stroke.hands[1]], hand: ['grip', 'grip'], pencil: 1 };
+  if (g >= STOP - 2 && g < BACK) sp = { ...seat, hands: [{ a: 0.65, l: 0.2 }, { p: [cupX(f) - 22, FL - TH - 24] }], hand: ['grip', 'open'], pencil: 1 };
+  if (g >= 256) {   // she turns the book to the waiter
+    const show = g < 258 ? 0.5 : 1;
+    sp = { ...PO.seat, lean: 0.06, nod: -0.04 * show, hands: [{ a: MG.lerp(0.65, -0.35, show), l: MG.lerp(0.2, 0.27, show) }, { a: 0.7, l: 0.2 }], hand: ['grip', 'grip'], pencil: 1, face: g >= 262 ? { eye: 'dot', mouth: 'smile', brow: -0.3 } : { eye: 'dot', mouth: 'flat', brow: 0 } };
+  }
+  return IB.voyagerPose({ ...sp, tilt: t }, [SX, FL], SK);
+};
+const bookOf = (f, p) => { const g = tw(f); return g >= 256 ? { at: [p.hands[0][0] - 6, p.hands[0][1] + 10], ang: g < 258 ? -0.7 : -0.25, s: 0.62 } : { at: [p.hands[0][0] - 34, p.hands[0][1] + 28], ang: -0.75, s: 0.5 }; };
+const linesAt = (f) => Math.min(13, 2 + Math.floor(tw(f) / 20));
+
+/* ---------- the waiter and his tower ---------- */
+const WT = IB.voyagerLook('waiter', H, { dir: -1, seed: 51 });
+const X0W = 2100, SPANS = [[0, 56, 1], [56, 140, 0], [140, 168, 1], [168, 226, 0], [226, 258, 1], [258, 999, 0]];   // walking in the spans marked 1, thrown about in place in the others
+const STRIDE = 0.05, STEP = IB.walkLen(WT, STRIDE) / 12;
+const walked = (g) => SPANS.reduce((n, [a, b, w]) => n + (w ? Math.max(0, Math.min(g, b) - a) / 2 : 0), 0);   // drawings spent walking before drawing g
+const wx = (f) => X0W - walked(tw(f)) * STEP;
+const sway = (f, n = 6) => -lagN(f, n);   // + = downhill ahead of him (he faces left): thrown forward
+const waiterPose = (f) => {
+  const g = tw(f), t = rollT(f), s = sway(f), walking = SPANS.find(([a, b]) => g >= a && g < b)[2] === 1, a = Math.min(1, Math.pow(Math.abs(s), 1.4));
+  let sp = s > 0 ? mix(PO.tray, PO.tipFwd, a) : mix(PO.tray, PO.tipBack, a);
+  sp = { ...sp, hands: [sp.hands[0], { a: -0.75, l: 0.17 }], hand: [sp.hand[0], 'open'] };
+  if (g >= 262 && g < 278) sp = { ...PO.tray, lean: -0.08, nod: -0.06, face: { eye: 'wide', mouth: 'open', brow: -1 } };
+  if (g >= 278) sp = { ...PO.tray, lean: 0.04, nod: 0.08, face: { eye: 'closed', mouth: 'smile', brow: -0.4 } };
+  if (walking) return IB.voyagerWalk(wx(f), FL, WT, (walked(g) % 12) / 12, { ...sp, feet: undefined, tilt: t }, { stride: STRIDE });
+  return IB.voyagerPose({ ...sp, tilt: t }, [wx(f), FL], WT);
+};
+/* the tower: level with the world in his palm, each level sliding and tipping after the roll, later and further up the stack; the top cup runs to the edge in the close-up and hangs there */
+const TEETER = 182, HOME = 196;
+const cupTop = (f) => { const g = tw(f); if (g < 170) return [8 * sway(f, 10), 0]; if (g < TEETER) return [MG.lerp(0, -72, (g - 170) / 12), -0.1 * (g - 170) / 12]; if (g < HOME) return [-76, (g / 2) % 2 ? -0.34 : -0.22]; return [MG.lerp(-76, 4, Math.min(1, (g - HOME) / 10)), 0]; };
+const tower = (f) => {
+  const c = cupTop(f);
+  return [0, 1, 2].map((i) => ({ dx: 7 * (i + 1) * sway(f, 4 + 3 * i), rot: 0.025 * (i + 1) * sway(f, 4 + 3 * i), items: [[['dome', -46], ['dome', 46]], [['cup', -56], ['pot', 4], ['cup', 62]], [['glass', -58], ['cup', c[0], { rot: c[1] }], ['glass', 62]]][i] }));
+};
+const palm = (p) => [p.hands[1][0], p.hands[1][1] - 0.03 * H];
+
+IB.actors = (t) => { const f = IB.frame(t); return { gentleman: gentPose(f), lady: ladyPose(f), sketcher: sketchPose(f), waiter: waiterPose(f) }; };
+
+/* ---------- camera: the roll is the camera's tilt ---------- */
+const V = (at, w) => (f) => ({ at: typeof at === 'function' ? at(f) : at, w, tilt: roll(f) });
+const SHOTS = [
+  [0, V([1010, 560], 1780)],
+  [60, V([T1 + 10, 740], 880), 'cut'],
+  [102, V((f) => [wx(f) - 80, 600], 1300), 'cut'],
+  [168, V((f) => { const p = waiterPose(f); return [palm(p)[0] + 10, palm(p)[1] - 150]; }, 640), 'cut'],
+  [204, V([SX + 75, 730], 740), 'cut'],
+  [252, V([T2 + 30, 650], 1250), 'cut'],
+  [266, V(((b) => [b.at[0] + 40, b.at[1] - 40])(bookOf(266, sketchPose(266))), 360), 'cut'],   // the page: him
+  [276, V([T2 + 30, 650], 1250), 'cut'],
+];
+
+MG.scene({
+  title: 'liner / salon-rolling-sea',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), k = f >> 1, r = rollT(f);
+    IB.film(ctx, IB.shot(SHOTS, f), (ctx) => {
+      [-180, 300, 780, 1260, 1740, 2220].forEach((x, i) => IB.salonWindow(ctx, [x, 690], { w: 210, h: 540, horizon: 260, tilt: -roll(f), k, seed: 9000 + i * 20 }));
+      IB.chandelier(ctx, [1000, 10], { len: 160, swing: -r, lag: (r - rollT(f - 2)) * 2.5, s: 1.3 });
+      // the near table: both chairs, both far passes, the cloth and its things, both near arms
+      const gp = gentPose(f), lp = ladyPose(f);
+      IB.salonChair(ctx, [GX - 0.02 * H, FL], { dir: 1, seat: 0.335 * H, seed: 9251 }); IB.salonChair(ctx, [LX + 0.02 * H, FL], { dir: -1, seat: 0.335 * H, seed: 9252 });
+      IB.smear(ctx, GX + 0.18 * H, FL - 10, 0.36 * H, { h: 12, seed: 3 }); IB.smear(ctx, LX - 0.18 * H, FL - 10, 0.36 * H, { h: 12, seed: 4 }); IB.smear(ctx, T1, FL - 10, 0.3 * H, { h: 10, seed: 5 });
+      IB.voyager(ctx, gp, GENT, null, 'far'); IB.voyager(ctx, lp, LADY, null, 'far');
+      const top1 = IB.salonTable(ctx, [T1, FL], { r: R1, h: TH, seed: 9201 });
+      items1(f).forEach(([kind, x, o], i) => IB.tableware(ctx, kind, [x, top1], { ...o, s: 1.0, seed: 9310 + i * 7 }));
+      IB.voyager(ctx, gp, GENT, null, 'near'); IB.voyager(ctx, lp, LADY, null, 'near');
+      if (tw(f) >= CATCH && tw(f) < CATCH + 4) IB.burst(ctx, [plateG(f) + 20, top1 - 10], { r0: 30 + (tw(f) - CATCH) * 8, r1: 60 + (tw(f) - CATCH) * 12, n: 5, a0: -2.8, da: 0.6, w: 3, seed: 700 + k });
+      // the far table and the sketcher
+      const sp = sketchPose(f);
+      IB.salonChair(ctx, [SX - 0.02 * H, FL], { dir: 1, seat: 0.335 * H, seed: 9253 });
+      IB.smear(ctx, SX + 0.18 * H, FL - 10, 0.36 * H, { h: 12, seed: 6 }); IB.smear(ctx, T2, FL - 10, 0.3 * H, { h: 10, seed: 7 });
+      IB.voyager(ctx, sp, SK, null, 'far');
+      const top2 = IB.salonTable(ctx, [T2, FL], { r: 150, h: TH, seed: 9202 });
+      IB.tableware(ctx, 'cup', [cupX(f), top2], { seed: 9350 }); IB.tableware(ctx, 'vase', [T2 + 60, top2], { seed: 9351, rot: 0.2 * Math.max(0, lagN(f, 8)) });
+      const b = bookOf(f, sp);
+      IB.sketchbook(ctx, b.at, { ang: b.ang, s: b.s, lines: linesAt(f), lw: f >= 266 && f < 276 ? 1.5 : 2.6 });   // thinner in the insert, where the zoom thickens it
+      IB.voyager(ctx, sp, SK, null, 'near');
+      // the waiter, the tower on his near palm
+      const wp = waiterPose(f);
+      IB.smear(ctx, wp.hip[0], FL - 10, 0.42 * H, { h: 12, seed: 8 + (k % 2) });
+      IB.voyager(ctx, wp, WT, null, 'far');
+      const pm = palm(wp);
+      IB.trayStack(ctx, pm, { w: 190, rot: -r + 0.03 * sway(f, 2), levels: tower(f), seed: 9400 });
+      IB.voyager(ctx, wp, WT, null, 'near');
+    });
+  },
+});
+</script>

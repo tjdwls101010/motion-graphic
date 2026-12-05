@@ -1,0 +1,159 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>liner / lookout-iceberg-night</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 견시와 빙산: 선으로만 그린 고요한 밤바다를 여객선이 가르고, 망루의 견시원은 입김을 뿜으며 앞을 살피다 수평선 위의 옅은 모양을 본다. 종을 세 번 치자 선교의 항해사가 타륜을 힘껏 돌리고 조타수가 전령기를 젖히지만, 위에서 본 뱃머리는 너무 느리게 돌고, 빙산은 선체 옆구리를 긁으며 지나간다. 원본에 없는 창작 장면이다. 전달하는 생각: 늦게 본 것은 아무리 빨리 움직여도 늦다.
+   Motion notes: 13 s, 312 frames, eight shots (IB.shot, on ones). Night without a dark fill: the sky is IB.starField (points, glints, an outline crescent, graphite down from the top), the sea IB.seaStrokes in grey redrawn on twos, the people IB.nightLook (garments in the stage grey inside their outline), and the only colour is pale yellow: the ports, the masthead light, the wheelhouse lamp. 0-2 s the wide: the liner (s 0.9) steams right at 1 px a frame on ones, smoke on twos. 2 s the nest (w 1100): the lookout (h 420) breathes out every 24 frames (IB.seaBreath, four drawings), shades his eyes at 60, eyes wide at 74. 3.5 s his view (w 1920 pushing to 1600): the berg grows from 140 to 230 px wide and comes out of the dark (ghost 1 to 0.45 on twos) in a band of graphite haze. 4.75 s the nest: three strokes of the bell (ringBell every 10 frames from 116; the bell swings 0.35, 0.5 on the strike drawing, 0.2, -0.15, the rings drawn for three drawings each), then a pointing arm and a shout, held. 6.75 s the bridge (w 1500): the quartermaster throws the telegraph from ahead to astern at 168 (rings for three drawings); the officer spins the wheel from 170, 0.15 to 0.75 rad a drawing, hand over hand (each hand takes the handle nearest its own angle). 8.5 s overhead (IB.linerPlan, follows the ship, w 1500): the bow comes round only 0.3 rad in 60 frames (smoothstep) while the berg (IB.icebergPlan) slides down the starboard side. 10.5 s the scrape (w 1920): the hull (IB.hullSide) runs right past a berg in the foreground at 16 px a frame, a scar opens behind the contact point with rivets bursting on twos, ice chunks break off the top and fall in five drawings, jolts of 22, 16, 14, 10 px at 254, 262, 270, 280. 12.25 s the nest: the lookout has turned to look back down at the berg sliding away (2 px a frame, on ones); he holds dead still to the end. Yellow in the nest shots is the masthead light over him. */
+const C = IB.C, PI = Math.PI, M = IB.voyager.MOVE, PO = IB.voyager.POSE, mix = IB.voyager.mix;
+const tw = (f) => f - (f % 2), GREY = '#7a7a7a';
+
+/* ---------- the wide ---------- */
+const WL = 760, HOR = 640, shipX = (f) => 660 + f;
+
+/* ---------- the nest ---------- */
+const NX = 4600, NY = 820, HN = 420, LOOK = IB.nightLook(IB.voyagerLook('lookout', HN, { dir: 1, seed: 21 }));
+const BELL = [NX + 70, 250], REST = [NX + 72, 400];
+const RINGS = [116, 126, 136], SEE = 74;
+const ringAt = (f) => { const g = tw(f); for (const r of RINGS) if (g >= r && g < r + 10) return g - r; return null; };
+const bellSwing = (f) => { const g = tw(f); const n = ringAt(f); if (n != null) return [0, 0, 0.35, 0.5, 0.2][n / 2] - (g >= 126 && n === 0 ? 0.15 : 0); const after = g - 146; return g < 116 ? 0 : after < 0 ? -0.15 : [0.2, -0.1, 0.05][after / 2] || 0; };
+const strike = (f) => { const g = tw(f); for (const r of RINGS) if (g >= r + 6 && g < r + 12) return (g - r - 6) / 2; return null; };
+function lookPose(f) {
+  const g = tw(f);
+  if (g >= 290) return IB.voyagerPose({ hip: [0, 0.004], lean: 0.12, nod: 0.3, hands: [{ a: 0.6, l: 0.2 }, { a: 0.45, l: 0.22 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.9 } }, [NX, NY], { ...LOOK, dir: -1 });
+  const idle = { hip: [0, 0.004], lean: 0.02, nod: 0, hands: [{ a: 1.2, l: 0.2 }, { a: 1.1, l: 0.2 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0.3 } };
+  let sp = idle;
+  if (g >= 60 && g < SEE) sp = { ...idle, lean: 0.06, nod: 0.06, hands: [idle.hands[0], { a: -1.05, l: 0.17 }], hand: ['relax', 'open'] };
+  if (g >= SEE && g < 112) sp = { ...idle, lean: 0.1, nod: 0.04, hands: [idle.hands[0], { a: -1.0, l: 0.16 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: -1 } };
+  const n = ringAt(f);
+  if (g >= 112 && g < 116) sp = { ...PO.bellReach, hands: [idle.hands[0], { p: [REST[0] - 2, REST[1] - 6] }] };
+  if (n != null) { const lan = [REST, REST, [NX + 84, 448], [NX + 88, 470], [NX + 80, 430]][n / 2]; sp = { ...[PO.bellReach, PO.bellGrip, PO.bellPull, PO.bellPast, mix(PO.bellPull, PO.bellGrip, 0.5)][n / 2], hands: [{ a: 1.15, l: 0.22 }, { p: lan }] }; }
+  if (g >= 146 && g < 290) sp = { hip: [0.01, 0.004], lean: 0.12, nod: -0.04, hands: [{ a: 1.15, l: 0.22 }, { a: -0.2, l: 0.285 }], hand: ['relax', 'point'], face: { eye: 'wide', mouth: 'open', brow: -1 } };
+  if (g >= 150 && g < 290) sp = { ...sp, hands: [{ a: 1.15, l: 0.22 }, { a: -0.25, l: 0.285 }] };
+  return IB.voyagerPose(sp, [NX, NY], LOOK);
+}
+const lanyard = (f, p) => (ringAt(f) != null || (tw(f) >= 112 && tw(f) < 116) ? p.hands[1] : null);
+
+/* ---------- his view ---------- */
+const PX = 8000, PH = 560;
+const bergPOV = (f) => { const u = MG.clamp((tw(f) - 84) / 30); return { w: 140 + 90 * u, ghost: 1 - 0.55 * u }; };
+
+/* ---------- the bridge ---------- */
+const BX = 12000, BF = 1000, HO = 470, OFF = IB.nightLook(IB.voyagerLook('officer', HO, { dir: 1, seed: 31 })), QM = IB.nightLook(IB.voyagerLook('sailor', 460, { dir: -1, seed: 41 }));
+const WH = [BX + 10, 700], WR = 110, SQ = 0.42, TG = [BX + 230, BF], THROW = 168;
+const SPIN = [0, 0.15, 0.35, 0.55, 0.7, 0.75, 0.75, 0.75, 0.75, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2];
+const wheelRot = (f) => { const n = Math.max(0, (tw(f) - 170) / 2); let r = 0; for (let i = 0; i <= n && i < SPIN.length; i++) r += SPIN[i]; return r + Math.max(0, n - SPIN.length + 1) * 0.1; };
+const handle = (rot, target) => { let best = null; for (let i = 0; i < 8; i++) { const a = rot + (i * PI) / 4, dd = Math.abs(((a - target) % (2 * PI) + 3 * PI) % (2 * PI) - PI); if (!best || dd < best.d) best = { a, d: dd }; } return [WH[0] + Math.cos(best.a) * WR * 1.3 * SQ, WH[1] + Math.sin(best.a) * WR * 1.3]; };
+const tgHandle = (f) => (tw(f) < THROW ? 0.9 : tw(f) < THROW + 2 ? 0 : -0.95);
+const knob = (f) => { const h = tgHandle(f), R = 54 * 1.1, cy = BF - 230 * 1.1; return [TG[0] + Math.sin(h) * R * 1.25, cy - Math.cos(h) * R * 1.25]; };
+const offPose = (f) => {
+  const g = tw(f), rot = wheelRot(f), spin = g >= 170;
+  const sp = { hip: [spin ? 0.02 : 0, spin ? 0.03 : 0.004], lean: spin ? 0.16 + ((g >> 1) % 2) * 0.04 : 0.04, nod: spin ? 0.04 : 0, feet: spin ? [[0.12, 0, 0], [-0.08, 0, 0.3]] : [[0.05, 0, 0], [-0.04, 0, 0]], hands: [{ p: handle(rot, PI / 2 + 0.6) }, { p: handle(rot, -PI / 2 + 0.45) }], hand: ['grip', 'grip'], face: g < 164 ? { eye: 'dot', mouth: 'flat', brow: 0.2 } : g < 176 ? { eye: 'wide', mouth: 'open', brow: -1 } : { eye: 'dot', mouth: 'flat', brow: 1 } };
+  return IB.voyagerPose(sp, [BX - 130, BF], OFF);
+};
+const qmPose = (f) => { const g = tw(f), sp = { hip: [0.01, 0.01], lean: g >= THROW ? 0.14 : 0.06, nod: 0.06, hands: [{ a: 1.3, l: 0.25 }, { p: knob(f) }], hand: ['relax', 'grip'], face: g >= THROW ? { eye: 'wide', mouth: 'open', brow: -1 } : { eye: 'dot', mouth: 'flat', brow: 0.4 } }; return IB.voyagerPose(sp, [BX + 320, BF], QM); };
+
+/* ---------- overhead ---------- */
+const OX = 16000, T0 = 204;
+const turn = (f) => { const u = MG.clamp((f - 210) / 60); return -0.3 * u * u * (3 - 2 * u); };
+const shipPlan = (f) => { const n = Math.max(0, f - T0); let y = 600; for (let i = 210; i < f; i += 4) y += 17 * 4 * Math.sin(turn(i)); return [OX - 450 + 17 * n, y]; };
+const BERG_P = [OX + 380, 690];
+
+/* ---------- the scrape ---------- */
+const SX = 20000, HIT = 254, CONTACT = SX - 190;
+const scroll = (f) => 16 * (f - 252);   // seen from the berg's side the hull runs left
+const chunks = (f) => { const g = tw(f), out = []; [[256, -40, 44, 0], [262, 30, 30, 1], [266, -10, 36, 2], [272, 50, 26, 3], [278, -20, 32, 4]].forEach(([b, dx, r, i]) => { const n = (g - b) / 2; if (n < 0 || n > 6) return; out.push({ x: SX + 230 + dx - n * (28 + i * 6), y: 290 + n * n * 16 + n * 22, r, rot: n * 0.7 + i }); }); return out; };   // broken off the top on the blows, falling five or six drawings into the sea
+
+IB.actors = (t) => { const f = IB.frame(t); return { lookout: lookPose(f), officer: offPose(f), quartermaster: qmPose(f) }; };
+
+const SHOTS = [
+  [0, { at: [960, 560], w: 1920 }],
+  [4, { at: [1000, 600], w: 1760 }, 'push', 44],
+  [48, { at: [NX + 40, 470], w: 1100 }, 'cut'],
+  [84, { at: [PX, 540], w: 1920 }, 'cut'],
+  [86, { at: [PX + 120, PH - 40], w: 1500 }, 'push', 28],
+  [114, { at: [NX + 40, 470], w: 1100 }, 'cut'],
+  [162, { at: [BX + 80, 690], w: 1150 }, 'cut'],
+  [204, (f) => { const p = shipPlan(f); return { at: [p[0] + 280, 600], w: 1500 }; }, 'cut'],
+  [252, { at: [SX, 560], w: 1920 }, 'cut'],
+  [290, { at: [NX - 60, 520], w: 1200 }, 'cut'],
+];
+
+MG.scene({
+  title: 'liner / lookout-iceberg-night',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), k = f >> 1;
+    const cam = IB.shot(SHOTS, f, { jolt: [[HIT, 22], [262, 16], [270, 14], [280, 10]] });
+    IB.film(ctx, cam, (ctx) => {
+      if (f < 48) {   // the wide
+        IB.starField(ctx, { x0: -100, x1: 2020, y0: -60, y1: HOR - 10, n: 110, moon: [1640, 180, 44], vignette: 0.45, seed: 8901 });
+        IB.seaStrokes(ctx, { x0: -100, x1: 2020, y0: HOR, y1: 1120, k, color: GREY, drift: -3, horizon: true, lw: 2.4 });
+        const sh = IB.liner(ctx, { at: [shipX(f), WL], s: 0.9, dir: 1, night: true, lit: 0.5, k, wind: -8 });
+        IB.bowWave(ctx, [sh.bow[0] - 6, WL], { k, dir: 1, s: 0.9, color: GREY });
+        IB.sternWake(ctx, [sh.stern[0] + 70, WL], { k, dir: 1, s: 0.9, color: GREY, len: 300 });
+        return;
+      }
+      if ((f >= 48 && f < 84) || (f >= 114 && f < 162) || f >= 290) {   // the nest
+        IB.starField(ctx, { x0: NX - 900, x1: NX + 900, y0: -100, y1: 1100, n: 120, moon: f >= 290 ? null : [NX + 420, 220, 40], vignette: 0.4, seed: 8920 });
+        if (f >= 290) IB.iceberg(ctx, [NX - 520 - (f - 290) * 2, 1060], { w: 560, ghost: 0.2, flip: true });
+        IB.lampGlow(ctx, [NX - 14, 40], { r: 10, len: 22, lw: 2.4, k, seed: 7901 });   // the masthead light over the nest
+        IB.crowsNest(ctx, [NX, NY], { layer: 'back', r: 150, h: 175, night: true, mast: [-200, 1400] });
+        const p = lookPose(f), sw = bellSwing(f);
+        if (f < 290) IB.shipBell(ctx, BELL, { s: 1.3, swing: sw, from: [NX + 10, BELL[1]], ring: strike(f), lanyard: lanyard(f, p), night: true });
+        const j = IB.voyager(ctx, p, f >= 290 ? { ...LOOK, dir: -1 } : LOOK);
+        const bk = ((f - 50) % 24) >> 1;
+        if (f < 114 && f >= 50) IB.seaBreath(ctx, [j.headAt[0] + 0.05 * HN, j.headAt[1] + 0.025 * HN], { k: bk, dir: 1, s: 1.3 });
+        IB.crowsNest(ctx, [NX, NY], { r: 150, h: 175, night: true, mast: [-200, 1400] });
+        return;
+      }
+      if (f < 114) {   // his view
+        IB.starField(ctx, { x0: PX - 1000, x1: PX + 1000, y0: -60, y1: PH - 10, n: 100, vignette: 0.5, seed: 8940 });
+        IB.seaStrokes(ctx, { x0: PX - 1000, x1: PX + 1000, y0: PH, y1: 1100, k, color: GREY, drift: -4, horizon: true, lw: 2.4 });
+        const b = bergPOV(f);
+        IB.iceberg(ctx, [PX + 160, PH + 2], { w: b.w, ghost: b.ghost, haze: true, lw: 2.2 });
+        IB.rope(ctx, [[PX - 1000, -40], [PX - 150, 520], [PX + 120, 1120]], { lw: 2.4, w: 5, night: true });   // the forestay, down to the bow
+        return;
+      }
+      if (f < 204) {   // the bridge
+        IB.wheelhouse(ctx, { x0: BX - 760, x1: BX + 760, y0: 250, y1: 620, panes: 4, horizon: 470, night: true, k });
+        IB.starField(ctx, { x0: BX - 740, x1: BX + 740, y0: 260, y1: 460, n: 40, vignette: 0, seed: 8960 });
+        IB.smear(ctx, BX - 110, BF - 10, 0.4 * HO, { h: 12, seed: 3 }); IB.smear(ctx, BX + 310, BF - 10, 0.36 * HO, { h: 12, seed: 4 });
+        const op = offPose(f), qp = qmPose(f);
+        IB.voyager(ctx, qp, QM, null, 'far');
+        IB.telegraph(ctx, TG, { s: 1.1, handle: tgHandle(f), ring: tw(f) >= THROW + 2 ? (tw(f) - THROW - 2) / 2 : null, night: true });
+        IB.voyager(ctx, qp, QM, null, 'near');
+        IB.voyager(ctx, op, OFF, null, 'far');
+        IB.shipWheel(ctx, WH, { r: WR, rot: wheelRot(f), squash: SQ, stand: BF, night: true });
+        const sp = SPIN[(tw(f) - 170) / 2];
+        if (sp >= 0.5) IB.shake(ctx, WH[0] + 0.7 * WR, WH[1] - 0.9 * WR, 34, { a: 0.2, n: 3, seed: 90 + k * 3, w: 2.6 });   // spin marks while the wheel runs fastest
+        IB.voyager(ctx, op, OFF, null, 'near');
+        return;
+      }
+      if (f < 252) {   // overhead
+        IB.seaStrokes(ctx, { x0: OX - 1400, x1: OX + 2400, y0: -100, y1: 1200, k, rows: 14, color: GREY, lw: 2, density: 0.7, drift: 0 });
+        const p = shipPlan(f);
+        IB.linerPlan(ctx, p, { ang: turn(f), s: 0.45, night: true, k });
+        IB.icebergPlan(ctx, BERG_P, { r: 95, k, night: true, seed: 8560 });
+        return;
+      }
+      // the scrape
+      IB.hullSide(ctx, { x0: SX - 1100, x1: SX + 1100, top: 100, wl: 860, scroll: scroll(f), night: true, lit: 0.45, scrape: f >= HIT ? { x0: CONTACT - 16 * (f - HIT), x1: CONTACT, k } : null });
+      IB.seaStrokes(ctx, { x0: SX - 1100, x1: SX + 1100, y0: 864, y1: 1120, k, rows: 5, color: GREY, drift: 6, lw: 2.4 });
+      IB.iceberg(ctx, [SX + 300, 1040], { w: 1000, lw: 3 });
+      IB.iceChunks(ctx, chunks(f), { lw: 2.6 });
+    });
+  },
+});
+</script>

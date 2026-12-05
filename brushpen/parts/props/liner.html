@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / liner</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 원양 여객선과 부두. 이 저장소에서 새로 디자인한 여객선(IB.liner: 기운 노란 굴뚝 둘과 남색 띠 하나, 흰 선체와 숯색 흘수 띠, 겨자색 현측선, 두 돛대 사이의 무선 안테나, 앞 돛대의 망루; IB.LINER가 그 치수)이 연기(IB.funnelSmoke)를 뿜고 기적(horn)을 울리며, 2프레임마다 다시 그리는 바다(IB.seaStrokes), 뱃머리 물결(IB.bowWave)과 선미 항적(IB.sternWake), 부두(IB.pier, IB.bollard, IB.rope, IB.gasLamp, IB.steamerTrunk)와 현문 사다리(IB.gangway), 늘어나다 끊어지는 종이 테이프(IB.streamer, 처짐은 IB.streamerSag: 회색 선이 그 처짐이다), 가까이 본 선체 외판(IB.hullSide)과 난간(IB.shipRail)을 같은 붓펜으로 그린다.
+   Motion notes: 4 s loop. Smoke, sea, bow wave and wake are redrawn on twos (k = frame / 2); the whistle blows at 0.5 s (horn 0-7); the streamer on the right stretches as its far end moves away and snaps at 2 s, its two pieces recoiling, swinging down past plumb and hanging; the hull's plating scrolls past on ones. */
+const C = IB.C, ctxRef = { c: null };
+const CELLS = [
+  ['liner (day, smoke, horn)', (f) => { const k = f >> 1; IB.seaStrokes(ctxRef.c, { y0: 700, y1: 1080, k, drift: 6, horizon: true }); const sh = IB.liner(ctxRef.c, { at: [960, 760], s: 1.0, k, horn: (f - 12) >> 1 }); IB.lampGlow(ctxRef.c, sh.map([IB.LINER.fore - 17, IB.LINER.nest]), { r: 4, len: 10, lw: 1.5 }); IB.bowWave(ctxRef.c, [960 + 770, 760], { k, s: 1.2 }); IB.sternWake(ctxRef.c, [960 - 724, 760], { k, s: 1.2 }); }],
+  ['liner (night, lit, door)', (f) => { const k = f >> 1; IB.starField(ctxRef.c, { y1: 680, moon: [1600, 160, 50] }); IB.seaStrokes(ctxRef.c, { y0: 700, y1: 1080, k, drift: 6, horizon: true, color: '#7a7a7a' }); IB.liner(ctxRef.c, { at: [960, 760], s: 1.0, k, night: true, door: true, dir: -1, lit: 0.55 }); }],
+  ['pier, bollard, lamp, trunk', (f) => { const c = ctxRef.c; IB.seaStrokes(c, { y0: 860, y1: 1080, k: f >> 1, rows: 5 }); IB.pier(c, { x0: 200, x1: 1720, y: 780, water: 1000 }); IB.bollard(c, [520, 780], { s: 1.6, rope: [200, 520] }); IB.gasLamp(c, [1300, 780], { h: 480, lit: true }); IB.steamerTrunk(c, [880, 780], { w: 220, h: 150 }); IB.rope(c, [[1450, 760], [1560, 720], [1650, 770]], { lw: 3 }); }],
+  ['gangway, streamers (snap)', (f) => { const c = ctxRef.c; IB.gangway(c, [500, 300], [1300, 820]); const t = (f % 96) / 96, b = [1500 + 300 * t, 300], a = [900, 900], L = 640, sag = IB.streamerSag(a, b, L); IB.seg(c, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2 * sag, { w: 1.5, color: '#9a9a9a' }); const snapF = 48; IB.streamer(c, [300, 300], [1700, 820], { color: C.lavender, len: 1700, k: f >> 1 }); IB.streamer(c, b, a, f < snapF ? { len: L, k: f >> 1, color: C.yellow } : { len: L, k: f >> 1, color: C.yellow, snap: { u: 0.45, n: (f - snapF) >> 1 } }); }],
+  ['hullSide, shipRail (scrolling)', (f) => { const c = ctxRef.c; IB.hullSide(c, { top: 360, wl: 1000, scroll: f * 6, door: 960 + f * 6 * 0 }); IB.shipRail(c, 0, 1920, 360, { h: 160 }); }],
+  ['hullSide (night, scrape)', (f) => { const c = ctxRef.c; IB.hullSide(c, { top: 260, wl: 900, scroll: f * 10, night: true, lit: 0.5, scrape: { x0: 500, x1: 1500, k: f >> 1 } }); IB.seaStrokes(c, { y0: 900, y1: 1080, k: f >> 1, rows: 4, color: '#7a7a7a' }); }],
+];
+MG.scene({
+  title: 'props / liner',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'the liner, her pier and the sea (props/liner.js)');
+    const c = SAMPLE.grid(CELLS.length, 3), f = Math.floor(t * 24 + 1e-6);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], [0, 0, 1920, 1080], () => draw(f), label));
+  },
+});
+</script>

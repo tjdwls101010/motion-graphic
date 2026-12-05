@@ -1,0 +1,163 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>liner / lifeboat-lowering</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 구명정: 기운 갑판에서 선원들이 밧줄을 풀어 구명정을 내리고, 갑판원이 스케치하는 승객의 손을 잡아 난간의 틈 너머 보트로 건네 앉힌다. 보트가 덜컥거리며 내려가자 틈을 사이에 두고 잡고 있던 두 손이 늘어나다 손끝부터 떨어지고, 보트는 불 켜진 현창들을 지나 물에 닿는다. 원본에 없는 창작 장면이다. 전달하는 생각: 놓는 것도 붙잡는 것만큼 손이 하는 일이다.
+   Motion notes: 13.5 s, 324 frames, eight shots (IB.shot, on ones), the deck listing 0.03 rad (the camera's tilt). Night as in lookout-iceberg-night: line-work, IB.nightLook people, graphite and pale yellow ports only. 0-1.75 s outboard (side-on): another boat (IB.lifeboat) already going down the hull past lit ports in jerks (3-frame drops of 22 px, a 6-frame hold every third). 1.75 s the falls (looking along the ship, w 1300): two sailors hold the line round the davit's foot hand over hand (haul, 8 frames a cycle). 3.5 s the boarding (w 1500): the gap between the open rail (IB.deckEdge gate) and the boat end-on (IB.lifeboatEnd, swinging ±0.025 rad on twos); the deckhand holds her far hand, she steps across in four drawings (the front foot planted on the boat's floor before the back one leaves the deck), sits facing the ship; he kneels at the edge, their hands meet over the gap at 146 and hold. 7 s the lowering: the boat drops in jerks (30, 40, 55 px over three frames at 170, 180, 190), her arm and his stretch with it; 8 s an insert (IB.handInsert): grip → reach → open over four drawings, the fingertips sliding apart 0, 40, 110, 200 px, held 10 frames apart. 8.9 s the same section, the camera going down with the boat (it drops 9 px a frame) so the deck edge and the deckhand leaning over it pass up out of the frame with the ports. 10.9 s outboard: the boat's last 140 px and its keel on the water at 276 (IB.boatSplash, six drawings), the falls going slack. 12.5 s her face in the boat, looking up, the sketchbook held to her: dead still. */
+const C = IB.C, PI = Math.PI, M = IB.voyager.MOVE, PO = IB.voyager.POSE, mix = IB.voyager.mix;
+const tw = (f) => f - (f % 2), GREY = '#7a7a7a', LIST = 0.03, H = 430;
+const NL = (name, dir, seed) => IB.nightLook(IB.voyagerLook(name, H, { dir, seed }));
+
+/* ---------- outboard: another boat already going down ---------- */
+const OX = 0, OTOP = -120, OWL = 980;
+const jerky = (f, f0, step = 22) => { const n = Math.max(0, f - f0), c = Math.floor(n / 15), r = n % 15; return (c * 3 + Math.min(3, Math.floor(r / 3))) * step; };   // three 3-frame drops, then a 6-frame hold
+
+/* ---------- the section, looking along the ship (the sea on the right) ---------- */
+const EDGE = 900, DECK = 760, BX = 1230, BW = 560;
+const DROPS = [[0, 0], [170, 10], [171, 18], [172, 24], [180, 34], [181, 42], [182, 48], [190, 58], [191, 66], [192, 72]];
+const boatDrop = (f) => (f < 214 ? IB.held(DROPS, f) : 72 + 9 * (f - 214));   // three jerks the arms can still span, then steadily once the hands have parted   // the falls paid out in jerks on ones, then steadily
+const boatY = (f) => DECK - 10 + boatDrop(f);
+const boatRot = (f) => (f < 84 ? 0 : 0.025 * Math.sin(tw(f) / 7));
+const BFLOOR = (f) => boatY(f) + 150;   // where a sitter's feet rest inside the boat
+const SK = NL('sketcher', 1, 41), DH = NL('deckhand', 1, 51), LD = NL('elder', -1, 61), CH = IB.nightLook(IB.voyagerLook('child', H, { dir: -1, seed: 71 })), S1 = NL('sailor', 1, 81), S2 = NL('lookout', 1, 91);
+const DAVIT = [EDGE - 210, DECK], BLOCK = [BX, DECK - 0.8 * 760 + 30 + 10];
+
+/* the sketcher: at the edge, across the gap, seated facing the ship, her hand up to his */
+const STEP0 = 96, SIT = 116, MEET = 146, PART = 194;
+function skPose(f) {
+  const g = tw(f), by = boatY(f), seat = [BX - 140, BFLOOR(f)];
+  if (g < STEP0) return IB.voyagerPose({ hip: [0, 0.004], lean: 0.04, nod: 0.12, hands: [{ a: 2.2, l: 0.24 }, { a: 0.9, l: 0.2 }], hand: ['grip', 'relax'], face: { eye: 'wide', mouth: 'flat', brow: -0.6 } }, [EDGE - 100, DECK], SK);
+  if (g < SIT) {   // the step across: front foot onto the boat's floor, weight over, back foot follows
+    const k = (g - STEP0) / 2, rows = [
+      { hip: [EDGE - 70, DECK - 0.54 * H], feet: [[EDGE - 30, DECK - 0.05 * H - 30, -0.3], [EDGE - 110, DECK - 0.05 * H, 0]], lean: 0.12 },
+      { hip: [EDGE - 20, DECK - 0.5 * H], feet: [[BX - 170, by + 90 - 0.05 * H, 0], [EDGE - 90, DECK - 0.05 * H, 0.4]], lean: 0.18 },
+      { hip: [EDGE + 60, DECK - 0.45 * H], feet: [[BX - 170, by + 90 - 0.05 * H, 0], [EDGE - 40, DECK - 0.05 * H, 0.9]], lean: 0.2 },
+      { hip: [BX - 150, by + 90 - 0.5 * H], feet: [[BX - 170, by + 90 - 0.05 * H, 0], [EDGE + 70, by + 40, 0.6]], lean: 0.1 },
+      { hip: [BX - 130, by + 90 - 0.53 * H], feet: [[BX - 110, by + 90 - 0.05 * H, 0], [BX - 160, by + 90 - 0.05 * H, 0]], lean: 0.04 },
+    ][Math.min(4, Math.floor(k / 2))];
+    const back = Math.floor(k / 2) < 3 ? { p: [EDGE - 170 + k * 6, DECK - 0.5 * H] } : { a: 1.6, l: 0.25 };
+    return IB.posed(SK, { ...rows, nod: 0.2, hands: [back, { a: 0.4, l: 0.24 }].map((w) => (w.p ? w.p : w)), hand: ['grip', 'open'], face: { eye: 'wide', mouth: 'open', brow: -0.8 } });
+  }
+  const look = { ...SK, dir: -1 }, sit = { ...PO.seat, hatOff: false };
+  const reach = g >= MEET - 4, parted = g >= PART + 6, hand = parted ? { a: -0.95, l: 0.285 } : reach ? { p: handMeet(f) } : { a: 0.6, l: 0.2 };   // after the hands part she keeps hers up, empty
+  return IB.voyagerPose({ ...sit, lean: reach ? 0.08 : 0.1, nod: reach ? -0.3 : 0.1, feet: [[0.2, 0, 0], [0.14, 0, 0]], hands: [{ a: 0.9, l: 0.18 }, hand], hand: ['grip', reach ? 'open' : 'relax'], face: reach ? { eye: 'wide', mouth: 'flat', brow: -0.7 } : { eye: 'dot', mouth: 'flat', brow: -0.4 } }, seat, look);
+}
+const skLook = (f) => (tw(f) < SIT ? SK : { ...SK, dir: -1 });
+const aboard = (f) => tw(f) >= STEP0 + 4;   // a foot in the boat: from then she is drawn inside its shell
+/* where the two hands meet over the gap: above the gap, following the boat down until the arms run out */
+const handMeet = (f) => { const d = boatDrop(f); return [EDGE + 40, DECK - 100 + Math.min(d, 72) * 0.9]; };
+function dhPose(f) {
+  const g = tw(f);
+  if (g < SIT + 6) return IB.voyagerPose({ hip: [0.01, 0.01], lean: 0.08, nod: 0.06, hands: [{ a: 0.9, l: 0.2 }, g < STEP0 + 8 ? { p: [EDGE - 170 + Math.max(0, g - STEP0) * 3, DECK - 0.5 * H] } : { a: 0.3, l: 0.25 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.5 } }, [EDGE - 260, DECK], DH);
+  // kneeling at the edge, reaching down over the gap
+  const kneel = (lean, hand, face, low = 0) => IB.voyagerPose({ hip: [0, 0.22 + low], lean, nod: 0.2 - lean * 0.2, feet: [[0.16, 0, 0], [-0.14, 0.0, 1.35]], hands: [{ a: 1.5, l: 0.2 }, hand], hand: ['relax', 'open'], face }, [EDGE - 70, DECK], DH);
+  if (g < MEET - 4) return kneel(0.4, { a: 0.6, l: 0.25 }, { eye: 'dot', mouth: 'flat', brow: 0.2 });
+  const d = boatDrop(f), stretch = Math.min(1, d / 72);
+  return kneel(0.6 + 0.3 * stretch, { p: [handMeet(f)[0] - 6, handMeet(f)[1] - 6] }, d > 40 ? { eye: 'wide', mouth: 'open', brow: -1 } : { eye: 'wide', mouth: 'flat', brow: -0.6 }, 0.06 * stretch);
+}
+const ladyPose = (f) => IB.voyagerPose({ ...PO.seat, hatOff: false, feet: [[0.2, 0, 0], [0.14, 0, 0]], hands: [{ a: 0.7, l: 0.18 }, { a: 0.6, l: 0.2 }], nod: -0.1, face: { eye: 'dot', mouth: 'flat', brow: -0.5 } }, [BX + 150, BFLOOR(f)], LD);
+const childPose = (f) => IB.voyagerPose({ ...PO.seat, feet: [[0.2, 0, 0], [0.14, 0, 0]], hands: [{ a: 0.4, l: 0.2 }, { a: 0.3, l: 0.22 }], nod: -0.2, face: { eye: 'wide', mouth: 'flat', brow: -0.5 } }, [BX + 40, BFLOOR(f) - 10], CH);
+/* the two sailors at the davit's foot, holding the line hand over hand */
+const crewPose = (f, i) => { const look = i ? S2 : S1, x = DAVIT[0] - 470 - i * 210, sp = IB.held(M.haul, (tw(f) + i * 4) % 8); return IB.voyagerPose({ ...sp, hands: sp.hands }, [x, DECK], look); };
+
+/* ---------- the parting hands ---------- */
+const HX = 16000;
+const parting = (f) => { const g = tw(f), n = Math.max(0, (g - PART + 2) / 2), gap = [-80, -20, 30, 100, 180, 240][Math.min(5, n)]; return { kind: n < 3 ? 'reach' : 'open', gap }; };   // fingers laid over each other's palms, sliding: overlapping, the fingertips, apart
+
+/* ---------- outboard, the touch on the water ---------- */
+const WX = 24000, WWL = 900, TOUCH = 276;
+const lastY = (f) => WWL - 120 - Math.max(0, 140 - (f - 262) * 10) + (f >= TOUCH ? [0, 10, 16, 12, 14][Math.min(4, (f - TOUCH) >> 1)] : 0);   // the keel meets the water at 276 and the boat settles 14 px with a little bob, on twos
+
+IB.actors = (t) => { const f = IB.frame(t); return { sketcher: skPose(f), deckhand: dhPose(f), lady: ladyPose(f), sailor: crewPose(f, 0), lookout: crewPose(f, 1) }; };
+
+const V = (at, w) => (f) => ({ at: typeof at === 'function' ? at(f) : at, w, tilt: LIST });
+const SHOTS = [
+  [0, V([OX + 960, 560], 1920)],
+  [42, V([DAVIT[0] - 380, 560], 1300), 'cut'],
+  [84, V([EDGE + 140, 600], 1500), 'cut'],
+  [168, V([EDGE + 130, 640], 1250), 'cut'],
+  [192, V([HX + 40, 590], 1100), 'cut'],
+  [214, V((f) => [EDGE + 200, 640 + boatDrop(f) - 72], 1500), 'cut'],
+  [262, V([WX, 560], 1920), 'cut'],
+  [300, V([WX - 130, 700], 600), 'cut'],
+];
+
+MG.scene({
+  title: 'liner / lifeboat-lowering',
+  duration: 13.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), k = f >> 1;
+    IB.film(ctx, IB.shot(SHOTS, f), (ctx) => {
+      if (f < 42) {   // outboard: the other boat
+        IB.hullSide(ctx, { x0: OX - 200, x1: OX + 2200, top: OTOP, wl: OWL, night: true, lit: 0.55, seed: 8711 });
+        IB.seaStrokes(ctx, { x0: OX - 200, x1: OX + 2200, y0: OWL + 4, y1: 1200, k, color: GREY, lw: 2.4, rows: 4 });
+        const y = 260 + jerky(f, 0), b1 = IB.davit(ctx, [OX + 640, OTOP + 300], { h: 300, reach: 30, dir: -1, night: true }), b2 = IB.davit(ctx, [OX + 1340, OTOP + 300], { h: 300, reach: 30, dir: -1, night: true });
+        IB.lifeboat(ctx, [OX + 990, y], { len: 820, night: true, layer: 'back' });
+        [[OX + 860, 'lady', -1], [OX + 1010, 'elder', 1], [OX + 1150, 'child', -1]].forEach(([x, n, d], i) => { const lk = IB.nightLook(IB.voyagerLook(n, 300, { dir: d, seed: 200 + i })); IB.voyager(ctx, IB.voyagerPose({ ...PO.seat, feet: [[0.2, 0, 0], [0.14, 0, 0]], nod: -0.15 }, [x, y + 80], lk), lk); });
+        const bt = IB.lifeboat(ctx, [OX + 990, y], { len: 820, night: true, layer: 'front' });
+        IB.boatFalls(ctx, b1, bt.hooks[0], { night: true }); IB.boatFalls(ctx, b2, bt.hooks[1], { night: true });
+        return;
+      }
+      if (f < 192 || (f >= 214 && f < 262)) {   // the section
+        const sea = DECK + 1500;
+        IB.seaStrokes(ctx, { x0: EDGE - 200, x1: EDGE + 1500, y0: sea, y1: sea + 400, k, color: GREY, lw: 2.4, rows: 4 });
+        const top = IB.deckEdge(ctx, [EDGE, DECK], { out: 1, h: 300, deck: 1600, drop: 2200, night: true, gate: true });
+        void top;
+        const blk = IB.davit(ctx, DAVIT, { h: 760, reach: BX - DAVIT[0], dir: 1, night: true });
+        // the sailors on the falls (the boarding shots keep them at the left edge)
+        [1, 0].forEach((i) => { const p = crewPose(f, i), look = i ? S2 : S1; IB.smear(ctx, p.hip[0], DECK - 10, 0.36 * H, { h: 12, seed: 30 + i }); IB.voyager(ctx, p, look); });
+        IB.rope(ctx, [[blk[0] - 10, blk[1] - 50], [DAVIT[0] - 330, DECK - 370], crewPose(f, 0).hands[1], crewPose(f, 0).hands[0], crewPose(f, 1).hands[1], crewPose(f, 1).hands[0], [DAVIT[0] - 700, DECK - 20]], { lw: 2.6, w: 6, night: true });
+        // the boat and who sits in it
+        const by = boatY(f), rot = boatRot(f);
+        const be = IB.lifeboatEnd(ctx, [BX, by], { w: BW, rot, night: true, layer: 'back' });
+        IB.boatFalls(ctx, blk, be.hook, { night: true });
+        const lp = ladyPose(f), cp = childPose(f);
+        IB.voyager(ctx, lp, LD); IB.voyager(ctx, cp, CH);
+        const sp = skPose(f), sl = skLook(f);
+        if (aboard(f)) IB.voyager(ctx, sp, sl);
+        IB.lifeboatEnd(ctx, [BX, by], { w: BW, rot, night: true, layer: 'front' });
+        // the deckhand, and the sketcher while she is still on deck or stepping (in front of the boat's shell)
+        IB.smear(ctx, dhPose(f).hip[0], DECK - 10, 0.36 * H, { h: 12, seed: 8 });
+        if (!aboard(f)) { IB.smear(ctx, EDGE - 100, DECK - 10, 0.3 * H, { h: 12, seed: 9 }); IB.voyager(ctx, sp, sl); }
+        IB.voyager(ctx, dhPose(f), DH);
+        return;
+      }
+      if (f < 214) {   // the hands
+        const P = parting(f), c = [HX, 540], v = [0.62, 0.78];
+        const top = [c[0] - v[0] * (215 + P.gap) / 2 - 120, c[1] - v[1] * (215 + P.gap) / 2 - 150], low = [c[0] + v[0] * (215 + P.gap) / 2 + 120, c[1] + v[1] * (215 + P.gap) / 2 + 150];
+        void low;
+        const ax = 0.5, u = [Math.sin(ax), Math.cos(ax)], d0 = 125, lo = [c[0] + u[0] * (d0 + P.gap * 0.85), c[1] + u[1] * (d0 + P.gap * 0.85)], hi = [c[0] - u[0] * (d0 + P.gap * 0.15), c[1] - u[1] * (d0 + P.gap * 0.15)];   // her hand below goes down and away with the boat, his above stays
+        IB.handInsert(ctx, hi, Math.atan2(u[1], u[0]), { kind: P.kind, s: 1.0, skin: C.paper, sleeve: C.paper, lw: 4.4, seed: 9930 });   // his bare forearm (sleeves pushed up)
+        IB.handInsert(ctx, lo, Math.atan2(-u[1], -u[0]), { kind: P.kind, s: 1.0, skin: C.paper, sleeve: C.bg, cuff: 'white', lw: 4.4, dir: -1, seed: 9910 });
+        void top;
+        return;
+      }
+      // outboard: the touch
+      IB.hullSide(ctx, { x0: WX - 1200, x1: WX + 1200, top: -300, wl: WWL, night: true, lit: 0.5, seed: 8721 });
+      const y = lastY(f), slack = f >= TOUCH ? Math.min(60, (f - TOUCH) * 4) : 0;
+      ctx.save(); IB.clipRect(ctx, [WX - 2000, -2000, 4000, 2000 + WWL + 2]);   // nothing of the boat below the water's surface
+      IB.lifeboat(ctx, [WX, y], { len: 820, night: true, layer: 'back', lw: f >= 300 ? 2.2 : 3 });
+      const sit = (x, n, d, i, extra = {}, between) => { const lk = n === 'sketcher' ? { ...SK, h: 300 * 0.95, dir: d } : IB.nightLook(IB.voyagerLook(n, 300, { dir: d, seed: 210 + i })); IB.voyager(ctx, IB.voyagerPose({ ...PO.seat, feet: [[0.2, 0, 0], [0.14, 0, 0]], ...extra }, [x, y + 80], lk), lk, between); };
+      sit(WX - 150, 'sketcher', 1, 0, { nod: f >= 300 ? -0.4 : -0.2, hands: [{ a: 1.0, l: 0.15 }, { a: 0.85, l: 0.15 }], hand: ['grip', 'grip'], face: f >= 300 ? { eye: 'dot', mouth: 'flat', brow: -0.6 } : { eye: 'closed', mouth: 'flat', brow: 0.5 } }, (j) => IB.sketchbook(ctx, [j.hands[0][0] + 16, j.hands[0][1] + 10], { ang: -1.5, s: 0.36, face: 'away', night: true, lw: 2 }));   // held to her chest
+      sit(WX + 20, 'elder', -1, 1, { nod: -0.15 }); sit(WX + 160, 'child', -1, 2, { nod: -0.25 });
+      const bt = IB.lifeboat(ctx, [WX, y], { len: 820, night: true, layer: 'front', lw: f >= 300 ? 2.2 : 3 });
+      ctx.restore();
+      [-1, 1].forEach((sd, i) => IB.rope(ctx, [[bt.hooks[i][0], -400], [bt.hooks[i][0] + sd * slack * 0.6, (bt.hooks[i][1] - 400) / 2 + slack], bt.hooks[i]], { lw: 2.4, w: 5, night: true, seed: 7720 + i }));
+      IB.seaStrokes(ctx, { x0: WX - 1200, x1: WX + 1200, y0: WWL + 4, y1: 1200, k, color: GREY, lw: 2.6, rows: 5 });
+      if (f >= TOUCH) IB.boatSplash(ctx, [WX, WWL + 6], { k: (f - TOUCH) >> 1, w: 760, color: GREY });
+    });
+  },
+});
+</script>

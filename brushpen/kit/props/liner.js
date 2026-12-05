@@ -576,7 +576,7 @@
   IB.lifeboat = (ctx, [x, y], o = {}) => {
     const { len = 260, rot = 0, night = false, layer = 'both', seed = 9500 } = o, lw = o.lw || 3, h = len * 0.25, l = len / 2;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-    if (layer !== 'front') { IB.ink(ctx, [[-l * 0.95, -h * 0.28], [0, -h * 0.12], [l * 0.95, -h * 0.28], [l * 0.9, 0], [-l * 0.9, 0]], { closed: true, fill: night ? C.bg : '#e2e2e2', w: lw * 0.6, seed }); IB.shade(ctx, -l * 0.9, -h * 0.25, 2 * l * 0.9, h * 0.3, { from: 'top', alpha: 0.25, seed: seed + 1 }); }
+    if (layer !== 'front') { IB.ink(ctx, [[-l * 0.93, -h * 0.28], [-l * 0.5, -h * 0.17], [0, -h * 0.12], [l * 0.5, -h * 0.17], [l * 0.93, -h * 0.28], [l * 0.88, 0], [-l * 0.88, 0]], { closed: true, smooth: false, fill: night ? C.bg : '#e2e2e2', w: lw * 0.6, seed }); IB.shade(ctx, -l * 0.9, -h * 0.25, 2 * l * 0.9, h * 0.3, { from: 'top', alpha: 0.25, seed: seed + 1 }); }   // the inside, straight-sided: a smoothed outline bulged out past the stems
     if (layer !== 'back') {
       const hullPts = [[-l, -h * 0.3], [-l * 0.92, h * 0.2], [-l * 0.7, h * 0.72], [0, h], [l * 0.7, h * 0.72], [l * 0.92, h * 0.2], [l, -h * 0.3], [l * 0.6, -h * 0.02], [0, h * 0.06], [-l * 0.6, -h * 0.02]];
       IB.ink(ctx, hullPts, { closed: true, fill: night ? C.bg : C.paper, w: lw, seed: seed + 2 });

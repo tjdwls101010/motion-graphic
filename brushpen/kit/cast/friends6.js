@@ -151,7 +151,9 @@
        slump      the air gone out: the shoulders and the head down, the arms hanging, a frown
        laughBack  a laugh that throws the head back: leaning back, the eyes shut, the mouth wide, the near hand on the belly
        perch      sat up on something high (a washer's top: give the scene's seat), the legs dangling, the hands on its edge either side
-       carry      stood holding a basket at the belly in both hands (hang the basket 0.09 h below the hands) */
+       carry      stood holding a basket at the belly in both hands (hang the basket 0.09 h below the hands)
+       shieldHead hunched against sudden rain, both hands flat on top of the head, the eyes screwed shut
+       lounge     sat on the floor leaning back on both hands behind, the legs out long, the face up to the sun */
   const STAND = { hip: [0, 0], feet: [[0.04, 0], [-0.036, 0]], hands: [[0.03, 0.5], [-0.012, 0.5]] };
   const SOFA_FEET = [[0.33, 0, -0.1], [0.27, 0, -0.1]];
   IB.friend.POSE = {
@@ -179,6 +181,8 @@
     laughBack: { hip: [0.01, 0], lean: -0.12, nod: -0.34, feet: [[0.06, 0], [-0.05, 0]], hands: [[0.03, 0.5], [0.1, 0.5]], hand: ['relax', 'open'], face: { eye: 'closed', mouth: 'open', brow: 0.8 } },
     perch: { seat: 0.66, hip: [0, 0], lean: 0.02, feet: [[0.14, 0.17, 0.5], [0.1, 0.2, 0.6]], hands: [[-0.02, 0.66], [0.06, 0.66]], hand: ['relax', 'relax'] },
     carry: { hip: [0, 0], lean: -0.04, nod: 0.06, feet: [[0.04, 0], [-0.036, 0]], hands: [[0.13, 0.5], [0.12, 0.49]], hand: ['grip', 'grip'] },
+    shieldHead: { hip: [0, 0.03], lean: 0.32, nod: 0.3, feet: [[0.07, 0], [-0.06, 0, 0.2]], hands: [{ a: -1.2, l: 0.2 }, { a: -1.55, l: 0.19 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'frown', brow: -1 } },
+    lounge: { seat: 0.03, hip: [0, 0], lean: -0.42, nod: -0.06, feet: [[0.44, 0, -0.5], [0.4, 0.02, -0.5]], hands: [[-0.16, 0.03], [-0.14, 0.03]], hand: ['relax', 'relax'], face: { eye: 'closed', mouth: 'smile', brow: 0.4 } },
   };
   const P = IB.friend.POSE, face = (s, f) => ({ ...s, face: f });
   /* MOVE — acting as [frame, spec] tables from each move's first drawing (on twos), placed with IB.play and read with IB.held. Moves done standing start from STAND; a scene can spread its own seat or feet over each row.

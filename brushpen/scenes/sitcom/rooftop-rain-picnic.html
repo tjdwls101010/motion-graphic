@@ -1,0 +1,251 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sitcom / rooftop-rain-picnic</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/friends6.js"></script>
+<script src="../../kit/sets/hangout.js"></script>
+<script src="../../kit/sets/hangout2.js"></script>
+<script src="../../kit/props/weather.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 옥상에서 소풍을 즐기던 여섯 친구에게 갑자기 비가 쏟아지고, 단발이 바구니에서 꺼낸 작은 우산 하나 밑으로 모두가 점점 더 우스꽝스럽게 겹쳐 들어가 보다가 맨 위의 모자가 든 우산이 바람에 뒤집히자, 포기하고 빗속에서 다 같이 웃는다. 원본에 없는 창작 장면이다. 전달하는 생각: 다 함께 젖으면 소나기도 소풍의 일부가 된다.
+   Motion notes: 12 s, 288 frames, eleven camera keys over seven set-ups (IB.shot, on ones); actors and rain on twos. A flat city roof (IB.roofEdge: the parapet's back line y 780, the city beyond in thin grey, two vents), string lights across the top (IB.stringLights, lit until the rain), a checked blanket (IB.picnicBlanket, front edge 934, w 1000) and a basket (IB.picnicBasket). The six sit along the blanket in pairs that face each other: beard lounging (POSE.lounge), curls and bun on the floor (POSE.floorSit), cap with a mug, bob kneeling at the basket, lanky lounging at the far end.
+   0 a tilt down from the sky (w 1100, an ease over 38 frames from 8) past the one grey cloud (IB.rainCloud, drifting 2 px a frame on twos) to the picnic. 48 a close-up on cap (w 380): the first drop falls in four drawings (IB.raindrop, stretched while it falls) onto his nose (54: eyes shut, cheeks full), splashes (IB.burst in blue, 56, 58), he looks up (58), a second drop on the brow (64, squint). 72 the wide: the rain (IB.rain, 120 strokes re-rolled every drawing, sized to the shot so they hold one size on screen, splashes along the blanket's edge); the five look up two frames apart (74-82), crouch (80-88) and come up hunched with their hands on their heads (POSE.shieldHead, 82-90); bob, unhurried, reaches into the basket (82) and draws out a small furled umbrella (86, 90). 96 a medium on her (w 700): she raises it and it opens on twos (100 0.25, 102 0.6, 104 1.15 a drawing past round, 106 1: IB.umbrella at s 0.72), dry under it, the rain stopping on its canopy (IB.rain roofs) while the others hunch in it. 122, 146, 170 three jump cuts on one locked frame (w 1180), each held 24 frames with only the rain moving: three under it (bob holding it up, curls and bun pressed to her), all six leaning in from both sides (IB.groupHug, squeezed, bob's hand up in the middle), and the totem (cap on beard's shoulders holding it highest, curls and bun crouched at beard's legs, lanky craning, bob given up with her arms folded). 186 a gust: the canopy skews one way then the other on twos (skew ±0.6) and the stack sways. 194 a snap in on cap and the umbrella (w 820) with a 14 px jolt: flat in the wind (196, open 1.45), blown inside out (198, 1.9) and settled (200, 1.8); cap's eyes go wide, and two drawings later the three below look up, soaked. 212 the locked frame again, all frozen looking up (10 frames). 222 the fall: beard's knees give (222), cap tips back (224), drops in two drawings (226, 228) and lands sitting on the blanket, the umbrella flung beside him. 230 the laugh goes round (bob first, then cap, curls, lanky, bun, beard, two to four frames apart), each in a different laugh (head thrown back, doubled over, arms flung wide to the rain, leaning back on the hands), two drawings each swapped every four frames, and from 238 the camera pulls back (a push out to w 1400 over 50 frames); from 270 everyone holds still and only the rain moves.
+   Colours: the yellow umbrella and the rain's blue over the six tops (the ensemble exception); the blanket and basket stay paper; the cloud the one grey shape in the sky; the lights' yellow goes out with the rain. */
+const C = IB.C, PI = Math.PI, F6 = IB.FRIENDS, P = IB.friend.POSE;
+const BACK = 780, BLANKET = [960, 934], BASKET = [1384, 912];
+const L = {}; IB.FRIENDS.SIX.forEach((n) => { L[n] = { ...F6[n], dir: 1 }; });
+const RAIN0 = 72, UMB0 = 98, STACK_A = 122, STACK_B = 146, STACK_C = 170, GUST = 186, FLIP = 196, FROZEN = 212, FALL = 222;
+const fc = (sp, face, more = {}) => ({ ...sp, ...more, face });
+
+/* pose(name, spec) — a friend's pose on spec.at = [x, floor] facing spec.dir (1 by default); spec.mix = [a, b, u] an in-between; spec.reach / reach0 put a hand on a stage point. Returns { p, lk }. */
+function pose(name, spec) {
+  const lk = { ...L[name], dir: spec.dir || 1 };
+  if (spec.mix) { const [a, b, u] = spec.mix, A = pose(name, a), B = pose(name, b); return { p: IB.poseMix(A.p, B.p, u), lk: B.lk }; }
+  const p = IB.friendPose(lk, spec.at, spec);
+  if (spec.reach) p.hands[1] = spec.reach;
+  if (spec.reach0) p.hands[0] = spec.reach0;
+  return { p, lk };
+}
+
+/* ---------- the picnic: where each one sits, then stands in the rain ---------- */
+const SEAT = {
+  beard: { ...P.lounge, at: [540, 884], dir: 1, face: { eye: 'closed', mouth: 'smile', brow: 0.4 } },
+  curls: { ...P.floorSit, at: [764, 918], dir: -1, face: { eye: 'dot', mouth: 'open', brow: 0.8 }, hands: [[0.2, 0.3], { a: -0.4, l: 0.22 }], hand: ['relax', 'open'] },
+  bun: { ...P.floorSit, at: [884, 900], dir: 1, face: { eye: 'closed', mouth: 'open', brow: 0.6 } },
+  cap: { ...P.floorSit, at: [1064, 920], dir: -1, hands: [[0.2, 0.3], { a: 0.55, l: 0.17 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.2 }, cheeks: true },
+  bob: { hip: [0, 0.27], lean: 0.1, at: [1262, 902], dir: 1, feet: [[-0.24, 0.035, 2.8], [-0.27, 0.035, 2.8]], hands: [[0.12, 0.3], [0.14, 0.31]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'smile', brow: 0.3 } },
+  lanky: { ...P.lounge, at: [1490, 884], dir: -1, face: { eye: 'closed', mouth: 'smile', brow: 0.3 } },
+};
+const UP = (name, more = {}) => ({ ...P.shieldHead, at: SEAT[name].at, dir: SEAT[name].dir, ...more });
+const LOOK_UP = (name) => ({ ...SEAT[name], nod: (SEAT[name].nod || 0) - 0.45, face: { eye: 'wide', mouth: 'open', brow: 1 }, cheeks: false });
+const CROUCH_UP = (name) => fc({ ...P.crouch, at: SEAT[name].at, dir: SEAT[name].dir, hands: [{ a: -1.3, l: 0.2 }, { a: -1.6, l: 0.2 }], hand: ['open', 'open'] }, { eye: 'closed', mouth: 'open', brow: -1 });
+const SCRAMBLE = { beard: 0, curls: 2, bun: 4, cap: 6, lanky: 8 };   // who reacts first: two frames apart
+const picnic = (name, extra = []) => {
+  const k = SCRAMBLE[name];
+  return [[0, SEAT[name]], ...extra, [RAIN0 + 2 + k, LOOK_UP(name)], [RAIN0 + 8 + k, CROUCH_UP(name)], [RAIN0 + 10 + k, UP(name, { hip: [0, -0.02], lean: 0.2 })], [RAIN0 + 12 + k, UP(name)]];
+};
+
+/* ---------- the three squeezes: jump cuts on one frame, each held ---------- */
+const UMB_S = 0.72;
+const CENTER = 960, FL = 904;
+// A: three under it, the other three out in the rain
+const A = {
+  bob: fc({ ...P.stand, at: [CENTER, FL], dir: 1, lean: -0.02, hands: [[0.03, 0.5], { a: -1.75, l: 0.24 }], hand: ['relax', 'grip'], umbrella: true }, { eye: 'closed', mouth: 'smile', brow: 0.4 }),
+  curls: fc({ ...P.stand, at: [CENTER - 74, FL - 8], dir: 1, lean: 0.12, nod: 0.08, hands: [[0.12, 0.55], [0.15, 0.56]], hand: ['open', 'open'] }, { eye: 'closed', mouth: 'smile', brow: 0.6 }),
+  bun: fc({ ...P.stand, at: [CENTER + 84, FL - 4], dir: -1, lean: 0.14, nod: 0.1, hands: [[0.12, 0.55], [0.14, 0.56]], hand: ['open', 'open'] }, { eye: 'closed', mouth: 'smile', brow: 0.6 }),
+  lanky: UP('lanky', { at: [672, FL - 16], dir: 1, side: 1, face: { eye: 'dot', mouth: 'frown', brow: -1 } }),
+  beard: UP('beard', { at: [1236, FL - 12], dir: -1, side: 1, face: { eye: 'dot', mouth: 'frown', brow: -1 } }),
+  cap: UP('cap', { at: [1356, FL + 10], dir: -1, side: 1, face: { eye: 'dot', mouth: 'open', brow: -1 } }),
+};
+// B: all six in a row leaning in under it from both sides (IB.groupHug, squeezed), bob holding it up in the middle
+const B_ORDER = ['lanky', 'curls', 'bob', 'bun', 'cap', 'beard'];
+// C: the totem: cap on beard's shoulders holding it highest, curls and bun crouched at his legs, lanky craning, bob given up
+const C_BEARD = fc({ ...P.stand, at: [CENTER, FL], dir: 1, hip: [0, 0.02], lean: 0.06, nod: 0.04, feet: [[0.07, 0], [-0.06, 0]], hands: [{ a: -0.9, l: 0.2 }, { a: -0.7, l: 0.21 }], hand: ['grip', 'grip'] }, { eye: 'closed', mouth: 'frown', brow: -1 });
+const C_REST = {
+  curls: fc({ ...P.crouch, at: [CENTER - 92, FL + 6], dir: 1, hands: [[0.2, 0.36], [0.24, 0.38]], hand: ['open', 'open'], side: 0 }, { eye: 'closed', mouth: 'frown', brow: -1 }),
+  bun: fc({ ...P.crouch, at: [CENTER + 112, FL + 4], dir: -1, hands: [[0.2, 0.36], [0.24, 0.38]], hand: ['open', 'open'], side: 0 }, { eye: 'closed', mouth: 'frown', brow: -1 }),
+  lanky: fc({ ...P.stand, at: [CENTER + 250, FL - 14], dir: -1, hip: [0, 0.08], lean: 0.2, nod: -0.5, feet: [[0.1, 0], [-0.08, 0, 0.2]], hands: [{ a: -1.2, l: 0.26 }, { a: -1.45, l: 0.27 }], hand: ['open', 'open'] }, { eye: 'dot', mouth: 'open', brow: 1 }, { side: 1 }),
+  bob: fc({ ...P.armsFolded, at: [CENTER - 260, FL - 10], dir: 1, nod: -0.1 }, { eye: 'closed', mouth: 'flat', brow: -0.2 }),
+};
+// cap sits on beard's shoulders: his hip just behind beard's shoulder, his legs down over beard's chest, the near hand up with the umbrella
+function capOnShoulders(bp, blk, more = {}) {
+  const j = IB.joints(bp, blk), h = L.cap.h, hip = [j.sh[0] - 0.07 * h, j.sh[1] - 0.07 * h];
+  return IB.posed({ ...L.cap, dir: 1 }, { hip, lean: -0.04, nod: -0.2, feet: [[hip[0] + 0.1 * h, hip[1] + 0.33 * h, 0.4], [hip[0] + 0.13 * h, hip[1] + 0.3 * h, 0.3]], hands: [{ a: 0.6, l: 0.18 }, { a: -1.55, l: 0.285 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 1 }, ...more });
+}
+
+/* ---------- the table of everyone's spec at a frame ---------- */
+const SEATED = {
+  beard: picnic('beard'), curls: picnic('curls', [[30, { ...SEAT.curls, hands: [[0.2, 0.3], { a: -0.7, l: 0.22 }], face: { eye: 'dot', mouth: 'smile', brow: 0.8 } }], [44, SEAT.curls]]),
+  bun: picnic('bun', [[30, { ...SEAT.bun, nod: -0.2, face: { eye: 'closed', mouth: 'open', brow: 0.8 } }], [40, { ...SEAT.bun, face: { eye: 'dot', mouth: 'smile', brow: 0.6 } }]]),
+  cap: [
+    [0, SEAT.cap], [16, { ...SEAT.cap, cheeks: false, face: { eye: 'dot', mouth: 'smile', brow: 0.2 } }], [24, SEAT.cap], [40, { ...SEAT.cap, cheeks: false, face: { eye: 'dot', mouth: 'smile', brow: 0.2 } }],
+    [54, { ...SEAT.cap, cheeks: true, face: { eye: 'closed', mouth: 'flat', brow: -0.6 } }],   // the drop on his nose
+    [58, { ...SEAT.cap, cheeks: false, nod: -0.4, side: 0.6, face: { eye: 'wide', mouth: 'flat', brow: 1 } }],
+    [64, { ...SEAT.cap, cheeks: false, nod: -0.44, side: 0.6, face: { eye: 'closed', mouth: 'frown', brow: -1 } }],
+    [68, { ...SEAT.cap, cheeks: false, nod: -0.4, side: 0.6, lid: 0.5, face: { eye: 'dot', mouth: 'frown', brow: -0.6 } }],
+    [RAIN0 + 8, LOOK_UP('cap')], [RAIN0 + 14, CROUCH_UP('cap')], [RAIN0 + 16, UP('cap', { hip: [0, -0.02], lean: 0.2 })], [RAIN0 + 18, UP('cap')],
+  ],
+  lanky: picnic('lanky'),
+  bob: [
+    [0, SEAT.bob], [10, { ...SEAT.bob, lean: 0.5, reach: [BASKET[0] - 20, BASKET[1] - 74], hand: ['relax', 'open'] }], [16, SEAT.bob],
+    [RAIN0 + 4, { ...SEAT.bob, nod: -0.3, face: { eye: 'dot', mouth: 'flat', brow: 0.4 } }],
+    [RAIN0 + 10, { ...SEAT.bob, lean: 0.5, nod: 0.1, reach: [BASKET[0] - 22, BASKET[1] - 70], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'smile', brow: 0.4 } }],
+    [RAIN0 + 14, { ...SEAT.bob, lean: 0.45, nod: 0.1, reach: [BASKET[0] - 22, BASKET[1] - 64], hand: ['relax', 'grip'], umb: { open: 0, a: -PI / 2 - 0.6 }, face: { eye: 'dot', mouth: 'smile', brow: 0.4 } }],
+    [RAIN0 + 18, { ...SEAT.bob, lean: 0.02, nod: -0.1, hands: [[0.12, 0.3], { a: -1.5, l: 0.2 }], hand: ['relax', 'grip'], umb: { open: 0, a: -PI / 2 - 0.2 }, face: { eye: 'dot', mouth: 'smile', brow: 0.6 } }],
+    [UMB0 + 2, { ...SEAT.bob, lean: 0.0, nod: -0.16, hands: [[0.12, 0.3], { a: -1.7, l: 0.22 }], hand: ['relax', 'grip'], umb: { open: 0.25, a: -PI / 2 }, face: { eye: 'dot', mouth: 'smile', brow: 0.6 } }],
+    [UMB0 + 4, { ...SEAT.bob, lean: 0.0, nod: -0.16, hands: [[0.12, 0.3], { a: -1.75, l: 0.23 }], hand: ['relax', 'grip'], umb: { open: 0.6, a: -PI / 2 }, face: { eye: 'dot', mouth: 'smile', brow: 0.6 } }],
+    [UMB0 + 6, { ...SEAT.bob, lean: -0.02, nod: -0.18, hands: [[0.12, 0.3], { a: -1.75, l: 0.23 }], hand: ['relax', 'grip'], umb: { open: 1.15, a: -PI / 2 }, face: { eye: 'dot', mouth: 'smile', brow: 0.8 } }],
+    [UMB0 + 8, { ...SEAT.bob, lean: -0.02, nod: -0.04, hands: [[0.12, 0.3], { a: -1.75, l: 0.23 }], hand: ['relax', 'grip'], umb: { open: 1, a: -PI / 2 }, face: { eye: 'closed', mouth: 'smile', brow: 0.4 } }],
+  ],
+};
+function specs(f) {   // every friend's spec at drawing f: { name: spec }, the umbrella's state and who holds it
+  const out = {};
+  if (f < STACK_A) { IB.FRIENDS.SIX.forEach((n) => { out[n] = IB.held(SEATED[n], f); }); return out; }
+  if (f < STACK_B) { Object.assign(out, A); return out; }
+  if (f < STACK_C) { B_ORDER.forEach((n) => { out[n] = { hug: true }; }); return out; }
+  // the totem, the gust, the flip, the fall and the laugh
+  Object.assign(out, C_REST);
+  out.beard = C_BEARD; out.cap = { onShoulders: true };
+  if (f >= GUST && f < FLIP) { const k = (f >> 1) % 2; out.beard = { ...C_BEARD, hip: [k ? 0.01 : -0.01, 0.02], lean: k ? 0.1 : 0.02 }; out.cap = { onShoulders: true, more: { lean: k ? -0.12 : 0.04, face: { eye: 'wide', mouth: 'open', brow: 1 } } }; }
+  if (f >= FLIP) {
+    out.cap = { onShoulders: true, more: { lean: -0.08, nod: -0.36, hands: [{ a: 0.6, l: 0.18 }, { a: -1.65, l: 0.285 }], face: { eye: 'wide', mouth: 'open', brow: 1 } } };
+    const wet = (sp) => ({ ...sp, nod: (sp.nod || 0) - 0.3, side: 1, face: { eye: 'wide', mouth: 'open', brow: 1 } });
+    if (f >= FLIP + 4) ['curls', 'bun', 'lanky', 'bob'].forEach((n) => { out[n] = wet(C_REST[n]); });
+  }
+  if (f >= FALL) laughFrom(f, out);
+  return out;
+}
+
+/* ---------- they give up: cap slides off, then the laugh goes round ---------- */
+const LAUGH_AT = { bob: FALL + 8, curls: FALL + 12, lanky: FALL + 14, bun: FALL + 16, beard: FALL + 18, cap: FALL + 10 };
+const LAUGH = {   // two drawings each, swapped every 4 frames while it lasts
+  bob: [fc({ ...P.laughBack, at: [CENTER - 260, FL - 10], dir: 1, hands: [[0.03, 0.5], [0.06, 0.62]] }, { eye: 'closed', mouth: 'open', brow: 0.6 }), fc({ ...P.laughBack, at: [CENTER - 260, FL - 10], dir: 1, nod: -0.22, lean: -0.06, hands: [[0.03, 0.5], [0.06, 0.6]] }, { eye: 'closed', mouth: 'smile', brow: 0.6 })],
+  curls: [fc({ ...P.stand, at: [CENTER - 120, FL + 6], dir: 1, lean: 0.4, nod: -0.3, hip: [0, 0.06], feet: [[0.1, 0], [-0.08, 0]], hands: [[0.16, 0.36], [0.18, 0.37]], hand: ['open', 'open'] }, { eye: 'closed', mouth: 'open', brow: 0.6 }), fc({ ...P.stand, at: [CENTER - 120, FL + 6], dir: 1, lean: 0.48, nod: -0.24, hip: [0, 0.07], feet: [[0.1, 0], [-0.08, 0]], hands: [[0.16, 0.34], [0.18, 0.35]], hand: ['open', 'open'] }, { eye: 'closed', mouth: 'smile', brow: 0.6 })],
+  bun: [fc({ ...P.laughBack, at: [CENTER + 120, FL + 4], dir: -1, hands: [[0.03, 0.5], [0.1, 0.48]] }, { eye: 'closed', mouth: 'open', brow: 0.6 }), fc({ ...P.laughBack, at: [CENTER + 120, FL + 4], dir: -1, nod: -0.24, lean: -0.08 }, { eye: 'closed', mouth: 'smile', brow: 0.6 })],
+  lanky: [fc({ ...P.laughBack, at: [CENTER + 260, FL - 14], dir: -1, hands: [[0.03, 0.5], [0.1, 0.5]] }, { eye: 'closed', mouth: 'open', brow: 0.6 }), fc({ ...P.laughBack, at: [CENTER + 260, FL - 14], dir: -1, nod: -0.4, lean: -0.16 }, { eye: 'closed', mouth: 'smile', brow: 0.6 })],
+  beard: [fc({ ...P.stand, at: [CENTER, FL], dir: 1, lean: -0.1, nod: -0.5, hands: [{ a: -0.6, l: 0.27 }, { a: -2.4, l: 0.27 }], hand: ['open', 'open'] }, { eye: 'closed', mouth: 'open', brow: 0.6 }), fc({ ...P.stand, at: [CENTER, FL], dir: 1, lean: -0.14, nod: -0.56, hands: [{ a: -0.7, l: 0.27 }, { a: -2.3, l: 0.27 }], hand: ['open', 'open'] }, { eye: 'closed', mouth: 'smile', brow: 0.6 })],
+  cap: [fc({ ...P.lounge, at: [CENTER + 30, FL + 18], dir: 1, nod: -0.3 }, { eye: 'closed', mouth: 'open', brow: 0.6 }), fc({ ...P.lounge, at: [CENTER + 30, FL + 18], dir: 1, nod: -0.4, lean: -0.5 }, { eye: 'closed', mouth: 'smile', brow: 0.6 })],
+};
+const LAUGH_END = 270;   // the laughs hold still from here, only the rain moves
+function laughFrom(f, out) {
+  // the fall: beard's knees give (222), cap tips back (224), drops (226) and lands sitting on the blanket (228)
+  if (f < FALL + 6) {
+    const k = (f - FALL) / 2;
+    out.beard = { ...C_BEARD, hip: [0, 0.06 + k * 0.02], lean: 0.16, face: { eye: 'wide', mouth: 'open', brow: 1 } };
+    out.cap = k < 1 ? { onShoulders: true, more: { lean: -0.5, nod: -0.4, face: { eye: 'wide', mouth: 'open', brow: 1 } } } : { fallen: k };
+    return;
+  }
+  Object.keys(LAUGH).forEach((n) => {
+    const f0 = LAUGH_AT[n];
+    if (f < f0) { if (n === 'cap') out.cap = { fallen: 3 }; if (n === 'beard') out.beard = { ...C_BEARD, hip: [0, 0.1], lean: 0.2, face: { eye: 'wide', mouth: 'open', brow: 1 } }; return; }
+    const k = Math.min(LAUGH_END, f) - f0;
+    out[n] = LAUGH[n][Math.floor(k / 4) % 2];
+  });
+}
+
+/* ---------- reading it ---------- */
+function posesAt(f) {
+  const S = specs(f), out = {};
+  if (S.bob && S.bob.hug) {   // stack B
+    const looks = B_ORDER.map((n) => L[n]), hug = IB.groupHug(looks, [CENTER, FL], 'squeeze', { gap: 0.25 });
+    hug.forEach(({ pose: p, look }) => { const n = B_ORDER.find((m) => L[m].h === look.h && L[m].seed === look.seed); out[n] = { p, lk: look, spec: {} }; });
+    const b = out.bob, j = IB.joints(b.p, b.lk); b.p.hands[1] = IB.polar(j.sh, -PI / 2 + 0.25, 0.27 * b.lk.h); b.p.hand = ['open', 'grip']; b.spec = { umbrella: true };
+    B_ORDER.forEach((n) => { if (n !== 'bob') out[n].p.face = { eye: 'closed', mouth: 'frown', brow: -1 }; });
+    return out;
+  }
+  IB.FRIENDS.SIX.forEach((n) => {
+    const sp = S[n];
+    if (sp.onShoulders) { const bd = out.beard || pose('beard', S.beard); out.beard = { ...bd, spec: S.beard }; const p = capOnShoulders(bd.p, bd.lk, sp.more); out.cap = { p, lk: { ...L.cap, dir: 1 }, spec: { umbrella: true } }; return; }
+    if (sp.fallen != null) { const k = sp.fallen, x = CENTER + 30 - (3 - k) * 10, y = [FL - 200, FL - 90, FL + 18][Math.min(2, k - 1)]; const a = pose('cap', fc({ ...P.lounge, at: [x, k >= 3 ? FL + 18 : y], dir: 1, lean: k >= 3 ? -0.42 : -0.9, nod: -0.4, hands: k >= 3 ? P.lounge.hands : [{ a: -2.2, l: 0.27 }, { a: -1.8, l: 0.27 }], hand: ['open', 'open'] }, { eye: 'wide', mouth: 'open', brow: 1 })); out.cap = { ...a, spec: { fallen: k } }; return; }
+    out[n] = { ...pose(n, sp), spec: sp };
+  });
+  return out;
+}
+const g2 = (t) => IB.frame(IB.twos(t));
+IB.actors = (t) => {
+  const f = g2(t), A0 = posesAt(f);
+  if (f >= 2 && f !== STACK_A && f !== STACK_B && f !== STACK_C) { const B0 = posesAt(f - 2); Object.keys(A0).forEach((n) => { if (B0[n] && B0[n].lk.dir === A0[n].lk.dir && Math.abs(B0[n].p.hip[0] - A0[n].p.hip[0]) < 40) A0[n].p.prev = { ...B0[n].p, prev: undefined }; }); }
+  return A0;
+};
+// the umbrella: who holds it, how open, which way
+function umbrellaAt(f, A) {
+  if (f < RAIN0 + 14) return null;
+  if (f < STACK_A) { const u = IB.held(SEATED.bob, f).umb; return u ? { who: 'bob', st: u } : null; }
+  if (f < STACK_C) return { who: 'bob', st: { open: 1, a: -PI / 2 + (f >= STACK_B ? 0.1 : 0) } };
+  if (f < GUST) return { who: 'cap', st: { open: 1, a: -PI / 2 + 0.06 } };
+  if (f < FLIP) { const k = (f >> 1) % 2; return { who: 'cap', st: { open: k ? 1.1 : 0.95, skew: k ? 0.6 : -0.5, a: -PI / 2 + (k ? 0.22 : -0.1) } }; }
+  if (f < FLIP + 2) return { who: 'cap', st: { open: 1.45, skew: -0.4, a: -PI / 2 + 0.3 } };
+  if (f < FLIP + 4) return { who: 'cap', st: { open: 1.9, skew: 0.2, a: -PI / 2 + 0.2 } };
+  if (f < FALL + 2) return { who: 'cap', st: { open: 1.8, a: -PI / 2 + 0.12 } };
+  if (f < FALL + 6) return { who: 'cap', st: { open: 1.8, a: -PI / 2 - 0.6 - (f - FALL) * 0.3 } };
+  return { lying: true };
+}
+
+/* ---------- the camera ---------- */
+const WIDE = { at: [990, 716], w: 1100 };
+const LOCK = { at: [CENTER, 580], w: 1180 };
+const capHeadSeat = () => { const a = pose('cap', SEAT.cap); return IB.friendHeadAt(a.p, a.lk); };
+const HC = capHeadSeat();
+const SHOTS = [
+  [0, { at: [990, -40], w: 1100 }],
+  [8, WIDE, 'ease', 38],   // down from the cloud to the picnic
+  [48, { at: [HC[0] - 22, HC[1] + 28], w: 380 }, 'cut'],
+  [RAIN0, WIDE, 'cut'],
+  [UMB0 - 2, { at: [1330, 690], w: 700 }, 'cut'],
+  [STACK_A, LOCK, 'cut'], [STACK_B, LOCK, 'cut'], [STACK_C, LOCK, 'cut'],
+  [FLIP - 2, { at: [CENTER + 10, 470], w: 820 }, 'snap'],
+  [FROZEN, LOCK, 'cut'],
+  [FALL + 16, { at: [CENTER, 640], w: 1400 }, 'push', 50],
+];
+const CLOUD_X = (fr) => 520 + Math.floor(fr / 2) * 4;
+
+MG.scene({
+  title: 'sitcom / rooftop-rain-picnic',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const fr = IB.frame(t), f = g2(t), A = IB.actors(t), cam0 = IB.shot(SHOTS, fr, { jolt: [[FLIP + 2, 14]] }), raining = f >= RAIN0, umb = umbrellaAt(f, A);
+    IB.film(ctx, cam0, (ctx, cam) => {
+      const lw = Math.min(3, 9 / cam.s), lk = (a) => ({ ...a.lk, lw: Math.min(IB.figLine(a.lk.h), 9 / cam.s) });
+      // the sky's one cloud, the roof's back edge and the city beyond, the lights, the blanket and the basket
+      IB.rainCloud(ctx, [CLOUD_X(fr), CLOUD_X(fr) + 520, -60, 120]);
+      IB.roofEdge(ctx, [120, 1800], BACK, { vents: [300, 1640], lw });
+      IB.stringLights(ctx, [140, 330], [1780, 350], { sag: 70, n: 14, lit: !raining, lw: lw * 0.8 });
+      IB.picnicBlanket(ctx, BLANKET, { w: 1000, depth: 70, lw });
+      // everyone, back to front, the umbrella between its holder's two passes
+      const order = Object.keys(A).sort((a, b) => (A[a].p.feet[0][1] + A[a].p.feet[1][1]) - (A[b].p.feet[0][1] + A[b].p.feet[1][1]));
+      if (f >= STACK_C) { order.splice(order.indexOf('cap'), 1); order.splice(order.indexOf('beard') + 1, 0, 'cap'); }   // cap on beard's shoulders is drawn after him
+      let roof = null;
+      order.forEach((n) => {
+        const a = A[n], look = lk(a);
+        IB.smear(ctx, (a.p.feet[0][0] + a.p.feet[1][0]) / 2, Math.max(a.p.feet[0][1], a.p.feet[1][1]) + 0.04 * a.lk.h, 150, { h: 10, seed: 80 + n.length });
+        if (umb && umb.who === n) {
+          IB.friend(ctx, a.p, look, 'far');
+          const u = IB.umbrella(ctx, a.p.hands[1], umb.st, { s: UMB_S, lw: lw * 0.9, dir: a.lk.dir });
+          if (umb.st.open > 0.5 && umb.st.open < 1.3) roof = u.roof;
+          IB.friend(ctx, a.p, look, 'near');
+        } else IB.friend(ctx, a.p, look);
+        if (n === 'cap' && f < RAIN0) IB.mug(ctx, [a.p.hands[1][0] + 6, a.p.hands[1][1] + 14], { s: 0.8, dir: -1, lw: lw * 0.8, seed: 3800 });
+      });
+      if (umb && umb.lying) IB.umbrella(ctx, [CENTER + 150, FL + 6], { open: 1.8, a: -0.2 }, { s: UMB_S, lw: lw * 0.9 });
+      IB.picnicBasket(ctx, BASKET, { open: f >= RAIN0 + 14, lw: lw * 0.9 });
+      // the first drop, then the rain: strokes sized to the shot, a new field every drawing
+      if (f >= 48 && f < 56) { const hd = IB.friendFace(A.cap.p, A.cap.lk, [24, 2]), k = (f - 48) / 2; IB.raindrop(ctx, [hd[0], hd[1] - 150 + k * 50], { s: 0.9, stretch: k < 3 ? 1.6 : 1, w: lw }); }
+      if (f >= 56 && f < 60) { const hd = IB.friendFace(A.cap.p, A.cap.lk, [24, 2]); IB.burst(ctx, hd, { n: 5, a0: -2.8, da: 0.45, r0: 10 + (f - 56) * 4, r1: 22 + (f - 56) * 6, w: lw * 0.8, color: C.blue, seed: 500 + f }); }
+      if (f >= 64 && f < 68) { const hd = IB.friendFace(A.cap.p, A.cap.lk, [14, -16]); IB.burst(ctx, hd, { n: 4, a0: -2.6, da: 0.5, r0: 8 + (f - 64) * 4, r1: 18 + (f - 64) * 6, w: lw * 0.8, color: C.blue, seed: 520 + f }); }
+      if (raining) {
+        const vw = cam.w, vh = vw * 9 / 16, x0 = cam.at[0] - vw / 2 - 40, y0 = cam.at[1] - vh / 2, k = vw / 1300;
+        IB.rain(ctx, [x0, y0, x0 + vw + 80, y0 + vh + 40], { d: f / 2 }, { n: 120, len: 44 * k, slant: 0.12, w: 2.2 * k, roofs: roof ? [roof] : [], floor: BLANKET[1] + 6, hits: 18, seed: 990 });
+      }
+    });
+  },
+});
+</script>

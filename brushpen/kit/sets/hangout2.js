@@ -1,4 +1,4 @@
-/* sets/hangout2.js — more of the sitcom family's world (sets/hangout.js has the café and the flat), designed for this repository and like no show's set or props: the things of a game night in the flat (a sand timer, a deck of picture cards, a teapot), a corner laundromat (coin-op washers and dryers whose doors open on their load, the view from inside a drum, a basket, a shirt, a towel, a clock) and a flat roof for a picnic. Same rules as hangout.js: walls are never filled, only where they meet; big pieces come in layers so people stand between them; paper-white and grey in a brush-pen outline, graphite where things meet, colour in one or two small places. Sizes are set for friends 304-385 px tall (cast/friends6.js). New, not measured. Needs ink.js; adds to the global IB. */
+/* sets/hangout2.js — more of the sitcom family's world (sets/hangout.js has the café and the flat), designed for this repository and like no show's set or props: the things of a game night in the flat (a sand timer, a deck of picture cards, a teapot), a corner laundromat (coin-op washers and dryers whose doors open on their load, the view from inside a drum, a basket, a shirt, a towel, a clock) and a flat roof for a picnic (its parapet with the city beyond and vents, string lights, a blanket, a basket). Same rules as hangout.js: walls are never filled, only where they meet; big pieces come in layers so people stand between them; paper-white and grey in a brush-pen outline, graphite where things meet, colour in one or two small places. Sizes are set for friends 304-385 px tall (cast/friends6.js). New, not measured. Needs ink.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
@@ -241,6 +241,74 @@
     IB.seg(ctx, x, y, x + Math.cos(ha) * r * 0.5, y + Math.sin(ha) * r * 0.5, { w: lw * 1.6, seed: seed + 20 });
     IB.seg(ctx, x, y, x + Math.cos(ma) * r * 0.78, y + Math.sin(ma) * r * 0.78, { w: lw, seed: seed + 21 });
     IB.oval(ctx, x, y, r * 0.06, r * 0.06, { fill: C.ink, w: 0, n: 6, seed: seed + 22 });
+    ctx.restore();
+  };
+
+  /* ---------- the roof ---------- */
+  /* roofEdge(ctx, [x0, x1], y, opts) — the back of a flat city roof seen from the front: a low parapet wall along y (the roof's back line) h px tall (70) with a paper coping, and beyond it the city in thin grey line: a row of roofs of uneven height, a water tank on legs, an antenna; on the roof in front of the parapet, a mushroom vent at each x of `vents` (240 px in from x0 by default). The wall's face is never filled, only the coping and the vents. */
+  IB.roofEdge = (ctx, [x0, x1], y, o = {}) => {
+    const { h = 70, vents = [x0 + 240], lw = 3, seed = 5100 } = o, top = y - h, r = MG.rng(seed);
+    ctx.save();
+    const city = [[x0, top - 40]];
+    let x = x0;
+    while (x < x1 - 1) { const xe = Math.min(x1, x + 70 + r() * 110), bh = 40 + r() * 170; city.push([x, top - bh], [xe, top - bh]); x = xe; }
+    IB.ink(ctx, city, { w: 1.6, color: DARKGREY, smooth: false, seed: seed + 1 });
+    const tx = lerp(x0, x1, 0.7), ty = top - 150;   // a water tank on legs
+    IB.ink(ctx, [[tx - 30, ty], [tx + 30, ty], [tx + 30, ty - 56], [tx - 30, ty - 56]], { closed: true, smooth: false, w: 1.6, color: DARKGREY, seed: seed + 2 });
+    IB.ink(ctx, [[tx - 36, ty - 56], [tx, ty - 80], [tx + 36, ty - 56]], { w: 1.6, color: DARKGREY, smooth: false, seed: seed + 3 });
+    IB.seg(ctx, tx - 22, ty, tx - 26, ty + 40, { w: 1.6, color: DARKGREY, seed: seed + 4 }); IB.seg(ctx, tx + 22, ty, tx + 26, ty + 40, { w: 1.6, color: DARKGREY, seed: seed + 5 });
+    const ax = lerp(x0, x1, 0.28);   // an antenna
+    IB.seg(ctx, ax, top - 120, ax, top - 230, { w: 1.6, color: DARKGREY, seed: seed + 6 });
+    [0, 1, 2].forEach((i) => IB.seg(ctx, ax - 22 + i * 4, top - 210 + i * 26, ax + 22 - i * 4, top - 210 + i * 26, { w: 1.4, color: DARKGREY, seed: seed + 7 + i }));
+    // the parapet: its face left the stage grey, a paper coping along its top, joints, the line where it meets the roof
+    IB.seg(ctx, x0, y, x1, y, { w: lw, seed: seed + 10 });
+    IB.box(ctx, x0 - 10, top - 12, x1 - x0 + 20, 14, { fill: C.paper, w: lw, seed: seed + 11 });
+    IB.shade(ctx, x0, top + 2, x1 - x0, 16, { from: 'top', seed: seed + 12, alpha: 0.3 });
+    for (let px = x0 + 160; px < x1 - 40; px += 160) IB.seg(ctx, px, top + 2, px, y - 2, { w: lw * 0.4, seed: seed + 13 + px });
+    vents.forEach((vx, i) => {
+      IB.box(ctx, vx - 12, y - 64, 24, 64, { fill: C.paper, w: lw * 0.9, seed: seed + 30 + i * 4 });
+      IB.ink(ctx, [[vx - 34, y - 64], [vx - 26, y - 88], [vx, y - 96], [vx + 26, y - 88], [vx + 34, y - 64]], { closed: true, fill: GREY, w: lw * 0.9, seed: seed + 31 + i * 4 });
+      IB.shade(ctx, vx - 30, y - 64, 60, 12, { from: 'top', seed: seed + 32 + i * 4, alpha: 0.4 });
+    });
+    ctx.restore();
+  };
+
+  /* stringLights(ctx, from, to, opts) — a string of party lights between two points sagging `sag` px (50): a thin cord and n paper bulbs (10) hanging from it on short stems; lit gives each bulb a small yellow core. */
+  IB.stringLights = (ctx, a, b, o = {}) => {
+    const { sag = 50, n = 10, lit = true, lw = 2.2, seed = 5150 } = o, at = (u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u) + sag * 4 * u * (1 - u)];
+    ctx.save();
+    IB.ink(ctx, [0, 0.2, 0.4, 0.6, 0.8, 1].map(at), { w: lw * 0.8, seed });
+    for (let i = 0; i < n; i++) {
+      const p = at((i + 0.5) / n);
+      IB.seg(ctx, p[0], p[1], p[0], p[1] + 8, { w: lw * 0.7, seed: seed + 1 + i });
+      IB.ink(ctx, [[p[0] - 6, p[1] + 8], [p[0] + 6, p[1] + 8], [p[0] + 8, p[1] + 20], [p[0], p[1] + 28], [p[0] - 8, p[1] + 20]], { closed: true, fill: C.paper, w: lw * 0.8, seed: seed + 20 + i });
+      if (lit) IB.oval(ctx, p[0], p[1] + 19, 3, 4, { fill: C.yellow, w: 0, n: 6, seed: seed + 40 + i });
+    }
+    ctx.restore();
+  };
+
+  /* picnicBlanket(ctx, at, opts) — a picnic blanket spread on a roof, seen from the front and a little above, `at` = [its centre, the line of its front edge]: w wide (560) and `depth` deep on screen (60), its back edge set in 20 px each side; a paper cloth with a check of charcoal lines and a turned-up corner. Draw it before whoever sits or stands on it. */
+  IB.picnicBlanket = (ctx, [cx, y], o = {}) => {
+    const { w = 560, depth = 60, lw = 3, seed = 5200 } = o, x0 = cx - w / 2, x1 = cx + w / 2, by = y - depth;
+    ctx.save();
+    IB.ink(ctx, [[x0 + 20, by], [x1 - 20, by], [x1, y], [x0 + 26, y], [x0 + 6, y - 14]], { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    for (let i = 1; i < 8; i++) { const u = i / 8; IB.seg(ctx, lerp(x0 + 20, x1 - 20, u), by + 2, lerp(x0, x1, u), y - 2, { w: lw * (i % 2 ? 0.9 : 0.4), color: C.charcoal, seed: seed + i }); }
+    for (let j = 1; j < 3; j++) { const v = j / 3; IB.seg(ctx, lerp(x0 + 20, x0 + 6, v) + 4, lerp(by, y, v), lerp(x1 - 20, x1, v) - 4, lerp(by, y, v), { w: lw * (j % 2 ? 0.9 : 0.4), color: C.charcoal, seed: seed + 10 + j }); }
+    IB.ink(ctx, [[x0 + 6, y - 14], [x0 + 26, y], [x0 + 30, y - 18]], { closed: true, smooth: false, fill: C.bg, w: lw * 0.8, seed: seed + 20 });   // the turned-up corner
+    IB.shade(ctx, x0, y - 4, w, 10, { from: 'bottom', seed: seed + 21, alpha: 0.3 });
+    ctx.restore();
+  };
+
+  /* picnicBasket(ctx, at, opts) — a wicker picnic basket standing on `at` (the middle of its base), 110 x 70 at s 1: a paper box woven in short alternating strokes, a two-flap lid (open lifts both flaps back), a bent handle. */
+  IB.picnicBasket = (ctx, [x, y], o = {}) => {
+    const { open = false, s = 1, lw = 2.6, seed = 5250 } = o, w = lw / s;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    IB.ink(ctx, IB.ellipse(0, -70, 40, 34, 12, PI, 2 * PI), { w: w * 1.6, seed });   // the handle
+    if (open) { IB.ink(ctx, [[8, -70], [24, -100], [36, -96], [26, -70]], { closed: true, fill: C.paper, w, seed: seed + 1 }); IB.ink(ctx, [[-30, -70], [-40, -88], [-6, -92], [-4, -70]], { closed: true, fill: C.paper, w, seed: seed + 2 }); }
+    IB.ink(ctx, [[-55, 0], [55, 0], [58, -70], [-58, -70]], { closed: true, smooth: false, fill: C.paper, w, seed: seed + 3 });
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) { const px = -48 + c * 12 + (r % 2) * 6, py = -12 - r * 15; IB.seg(ctx, px, py, px + 6, py - 6, { w: w * 0.5, seed: seed + 10 + r * 9 + c }); }
+    if (!open) IB.ink(ctx, [[-62, -70], [62, -70], [56, -80], [-56, -80]], { closed: true, smooth: false, fill: C.paper, w, seed: seed + 4 });
+    IB.shade(ctx, -54, -8, 108, 8, { from: 'bottom', seed: seed + 5, alpha: 0.35 });
     ctx.restore();
   };
 })(window);

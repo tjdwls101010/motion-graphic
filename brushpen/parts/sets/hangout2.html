@@ -47,6 +47,13 @@ MG.scene({
       IB.towel(ctx, [1020, 520], {}); IB.towel(ctx, [1060, 700], { kind: 'folded' });
       ctx.save(); IB.clipRect(ctx, [1120, 420, 300, 300]); IB.drumView(ctx, [1270, 570], 90, { rot: tilt, glass: Math.min(1, (k % 12) / 6), load: [C.paper, C.lavender, C.paper], tumble: k % 12 > 6 ? tilt : null, far: 300 }); ctx.restore();
     }, 'shirt({ color, swing }), towel({ kind }), drumView({ glass, tumble })');
+    // the roof: the parapet with the city beyond and a vent, string lights, a blanket and a basket
+    SAMPLE.cell(ctx, c[3], view(c[3], 960, 700, c[3][2] * 1.9), () => {
+      IB.roofEdge(ctx, [380, 1540], 780, { vents: [520] });
+      IB.stringLights(ctx, [420, 420], [1500, 440], { lit: k % 4 < 2 });
+      IB.picnicBlanket(ctx, [960, 900], {});
+      IB.picnicBasket(ctx, [1100, 880], { open: k % 8 < 4 });
+    }, 'roofEdge, stringLights, picnicBlanket, picnicBasket({ open })');
   },
 });
 </script>

@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / prison-hearing</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 가석방 심사와 출소. 복도의 벤치와 의자(IB.prisonBench), 젖빛 유리창의 심사실 문(IB.hearingDoor), 비스듬히 본 긴 심사 탁자와 심사위원의 높은 등받이 의자(IB.paroleTable, 자리는 IB.boardSeat), 고무 도장(IB.rubberStamp, 빠른 동작의 늘어난 한 장), 위에서 본 가석방 서류와 민트색 승인 도장 자국(IB.paroleForm, 글자 없음), 소지품 종이 봉투(IB.paperBag), 버스 창에서 손을 흔드는 아이(IB.busPassenger, IB.bus 위), 연석과 길(IB.kerb), 거리의 소음 표시(IB.streetNoise)다.
+   Motion notes: 4 s loop. The door swings on ones over 16 frames; the stamp alternates its held drawing and its smear on twos; the mark comes on whole when the stamp lifts (frame 48); the child's hand waves between two drawings on twos; the noise is redrawn every drawing. */
+const C = IB.C, PI = Math.PI, FLOOR = 900;
+MG.scene({
+  title: 'props / prison-hearing',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.prisonBench, IB.hearingDoor, IB.paroleTable, IB.boardSeat, IB.rubberStamp, IB.paroleForm, IB.paperBag, IB.busPassenger, IB.kerb, IB.streetNoise');
+    const c = SAMPLE.grid(8, 4), f = Math.floor(t * 24 + 1e-6), k = Math.floor(IB.frame(IB.twos(t)) / 2), ease = (u) => u * u * (3 - 2 * u);
+    SAMPLE.cell(ctx, c[0], [560, 380, 840, 560], () => { IB.smear(ctx, 980, FLOOR - 9, 700, { h: 12, seed: 3 }); const open = f < 24 ? 0 : f < 40 ? ease((f - 24) / 16) : f < 72 ? 1 : 0; IB.hearingDoor(ctx, [640, FLOOR], { open }); IB.prisonBench(ctx, [1180, FLOOR], { w: 300 }); }, 'hearingDoor · prisonBench');
+    SAMPLE.cell(ctx, c[1], [700, 380, 840, 560], () => { IB.smear(ctx, 1100, FLOOR - 9, 600, { h: 12, seed: 4 }); IB.paroleTable(ctx, [900, FLOOR], { layer: 'back' }); IB.paroleTable(ctx, [900, FLOOR], { layer: 'front' }); const s = IB.boardSeat([900, FLOOR], 0); IB.underTable(ctx, [900, FLOOR], 0, () => IB.smear(ctx, s[0] - 40, s[1] - 4, 160, { h: 8, seed: 5 })); IB.pen(ctx, [s[0] - 80, s[1] - 150], 2.3, {}); }, 'paroleTable · boardSeat · underTable (clips) · pen');
+    SAMPLE.cell(ctx, c[2], [760, 380, 400, 266], () => { IB.rubberStamp(ctx, [880, 500], { s: 1.6, smear: k % 2 === 1 }); IB.rubberStamp(ctx, [1060, 500], { s: 1.6, inked: false, tip: 0.3 }); }, 'rubberStamp · smear on alternate drawings');
+    SAMPLE.cell(ctx, c[3], [0, 0, 1920, 1080], () => IB.paroleForm(ctx, [960, 600], { w: 620, mark: f >= 48 ? 1 : 0 }), 'paroleForm · mark (from above)');
+    SAMPLE.cell(ctx, c[4], [760, 380, 400, 266], () => IB.paperBag(ctx, [960, 450], { swing: k % 4 < 2 ? 0.08 : -0.06 }), 'paperBag · swing');
+    SAMPLE.cell(ctx, SAMPLE.span(c, 5, 6), [300, 300, 1400, 640], () => { IB.ripples(ctx, [960 - 330, FLOOR], { alt: k % 2 }); IB.ripples(ctx, [960 + 290, FLOOR], { alt: k % 2 }); IB.bus(ctx, [960, FLOOR], { door: 0 }, { fill: C.yellow }); IB.busPassenger(ctx, [960, FLOOR], { i: 2, wave: k % 2 }); IB.busPassenger(ctx, [960, FLOOR], { i: 4, dir: 1, look: { hair: 'bun', skin: C.skin[1], top: C.bg, h: 330, headK: 1 } }); }, 'busPassenger on IB.bus · wave on twos');
+    SAMPLE.cell(ctx, c[7], [560, 500, 840, 560], () => { IB.kerb(ctx, [600, 1100, FLOOR], { road: 300 }); IB.streetNoise(ctx, [1200, 760], { k, a0: -PI * 0.95, da: 0.3, n: 6 }); }, 'kerb · streetNoise (new every drawing)');
+  },
+});
+</script>

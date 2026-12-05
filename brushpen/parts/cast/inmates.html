@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / inmates</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 교도소 드라마의 사람들 IB.INMATES. 수감자 여섯(노인, 젊은이, 덩치, 털모자, 곱슬머리, 가석방을 기다리는 중년)은 같은 하늘색 수의에 흰 번호표를 달고 체격, 나이, 피부, 머리, 수염과 안경으로 갈리고, 석방된 중년은 자기 옷(라벤더 웃옷)을 입는다. 교도관 셋은 차콜 제복에 휘장 없는 빈 배지의 모자, 허리띠와 열쇠, 곤봉이고, 가석방 심사위원 셋은 회색과 흰색 옷이다. 모두 IB.inmate로 그리고 IB.inmatePose의 선 자세(교도관은 뒷짐)다. 키 318-372 px 와이드 크기. */
+const C = IB.C, FLOOR = 900, IN = IB.INMATES, PO = IB.inmate.POSE;
+const NAMES = Object.keys(IN);
+MG.scene({
+  title: 'cast / inmates',
+  duration: 2, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, `IB.INMATES (${NAMES.length}), IB.inmate, IB.inmatePose (cast/inmates.js)`);
+    const c = SAMPLE.grid(NAMES.length, 7, { gap: 12 });
+    NAMES.forEach((n, i) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, FLOOR], 380, 410, 20), () => {
+      const L = { ...IN[n], dir: 1 };
+      IB.smear(ctx, 960, FLOOR - 9, 140, { h: 12, seed: 9 + i });
+      IB.inmate(ctx, IB.inmatePose(L, [960, FLOOR], /guard|gateman/.test(n) ? PO.behind : PO.stand), L);
+    }, `${n} · h ${IN[n].h}`));
+  },
+});
+</script>

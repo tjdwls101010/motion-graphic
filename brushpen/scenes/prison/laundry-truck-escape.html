@@ -1,0 +1,225 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prison / laundry-truck-escape</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 세탁물 트럭 탈출: 세탁실에서 젊은 수감자가 주위를 살피고 캔버스 세탁 통에 뛰어들어 시트 더미 속에 숨고, 털모자를 쓴 동료가 더미를 두드려 덮는다. 동료가 통을 하역장에서 트럭에 밀어 넣고 문을 닫고, 트럭이 정문 검문소에 선다. 교도관이 뒷문을 열고 짐칸에 올라 긴 막대로 세탁 통을 하나씩 찌르고, 막대 끝이 숨은 얼굴 한 뼘 앞에서 멈춘 채 숨을 참는 1초가 지난다. 교도관은 막대를 빼고 문을 닫아 트럭 옆을 두 번 치고, 통 안의 그는 숨을 내쉬고, 정문이 굴러 열리며 트럭이 빠져나간다. 원본에 없는 창작 장면이다. 전달하는 생각: 가장 긴 순간은 움직이지 않는 순간이다.
+   Motion notes: 14 s. People on twos (IB.inmate, h 334-346), machines on ones: washers 0.25 rad a frame, the truck (props/prison.js IB.laundryTruck) and the gate (IB.rollingGate, oblique: depth up-right, the truck's lane 260 px deep, road y 822), the camera. Shots: (1) 0-2.5 s the laundry (w 1250): the young man looks back over his shoulder (turned for 6 frames), grips the rim, sinks a drawing, springs (one stretched drawing), is over the rim face down and gone into the heap in three drawings; the heap swells 14, 8, 3 px and settles; his friend in the watch cap steps up and pats it twice (14 px dents). (2) 2.5-5.17 s the dock (w 1500): the friend pushes the bin on twos, the bin a twelfth of his walk cycle a drawing (23 px), shoves it off his hands, it rolls 42, 50, 50, 40, 25, 5 px into the box and out of sight behind the wall; he swings the rear door shut with his hand on its edge (the door on twos with the hand), a bang (8 px jolt). (3) 5.17-7.33 s the checkpoint (w 1700): the truck brakes in from the left on ones (x = stop - 1570 (1 - u)^2 over 26 frames) and dives 0.02 rad; the gateman walks over from the booth with his pole. (4) 7.33-8.17 s he pulls the near rear door open, stepping back with it. (5) 8.17-8.92 s the box cut away (w 1150): on the bed, the pole raised over his head, he jabs down into the first bin twice (dents 14 px), turns to the second. (6) 8.92-10.17 s inside the second bin (w 470, his line 2.2): the pole comes down through the heap in two drawings and stops 30 px from the young man's eye; puffed cheek, sweat; dead still for 24 frames (the held breath); out in one drawing. (7) 10.17-11.08 s outside (w 1150): the gateman back on the ground, the door slammed shut in two drawings (14 px jolt), two slaps on the box (on twos, 6 px jolts). (8) 11.08-11.67 s inside the bin: he lets the breath go (breath marks, three drawings), eyes shut, a smile. (9) 11.67-14 s the checkpoint (w 1700): the gate rolls open over 22 frames (smoothstep, on ones); the truck squats 0.02 rad and pulls away at 1100 px/s^2 with a puff of exhaust, through the gate and out; the gate starts rolling back. Colours: the uniforms' sky, the truck's mustard stripe; the guard in charcoal. Poster (0.72, 10.08 s) is the held breath with the pole at his face. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES, PO = IB.inmate.POSE;
+const L = (n, dir, more = {}) => ({ ...IN[n], dir, ...more });
+const KID = L('kid', 1), KNIT = L('knit', -1), GM = L('gateman', 1);
+const G = [1500, FLOOR], ROAD = IB.gateLaneAt(G, 260)[1], TSTOP = 1180, BED = ROAD - IB.TRUCK.bed;
+const withHands = (p, hands) => ({ ...p, hands: hands.map((w, i) => w || p.hands[i]) });   // stage points for the hands that touch something (inmatePose takes them in units of h)
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+
+/* ---------- shots (raw frames) ---------- */
+const DOCK = 60, DRIVE = 124, PULL = 176, CUT = 196, INS = 214, SLAM = 244, EXH = 266, EXIT = 280, END = 336;
+const SHOTS = [
+  [0, { at: [930, 700], w: 1250 }],
+  [DOCK, { at: [820, 640], w: 1500 }, 'cut'],
+  [DRIVE, { at: [1080, 600], w: 1700 }, 'cut'],
+  [PULL, { at: [760, 600], w: 1150 }, 'cut'],
+  [CUT, { at: [1060, 540], w: 1150 }, 'cut'],
+  [INS, { at: [1190, 560], w: 430 }, 'cut'],
+  [SLAM, { at: [800, 600], w: 1150 }, 'cut'],
+  [EXH, { at: [1190, 560], w: 430 }, 'cut'],
+  [EXIT, { at: [1120, 600], w: 1700 }, 'cut'],
+];
+const JOLT = [[110, 8], [SLAM + 8, 14], [SLAM + 14, 6], [SLAM + 18, 6]];
+
+/* ---------- the truck (on ones) ---------- */
+const truckAt = (f) => {
+  if (f < DRIVE) return { x: 1250, road: FLOOR, pitch: 0, door: f < 104 ? 1 : IB.held([[104, 1], [106, 0.72], [108, 0.36], [110, 0]], f) };
+  if (f < 150) { const u = (f - DRIVE) / 26, x = TSTOP - 1570 * (1 - u) * (1 - u); return { x, road: ROAD, pitch: 0, spin: x / 46 }; }
+  const door = f < PULL + 2 ? 0 : f < SLAM ? IB.held([[PULL + 2, 0.3], [PULL + 4, 0.7], [PULL + 6, 1]], f) : IB.held([[SLAM, 1], [SLAM + 6, 0.55], [SLAM + 8, 0]], f);
+  if (f < 296) return { x: TSTOP, road: ROAD, pitch: [-0.02, -0.012, -0.005, 0][Math.min(3, Math.max(0, f - 150))] || 0, spin: TSTOP / 46, door };
+  const t = (f - 296) / 24, x = TSTOP + 550 * t * t;
+  return { x, road: ROAD, pitch: f < 302 ? 0.02 * (1 - (f - 296) / 6) : 0, spin: x / 46, door: 0 };
+};
+const gateAt = (f) => (f < EXIT ? 0 : f < 326 ? ease((f - EXIT) / 22) : 1 - 0.4 * ease((f - 326) / 14));
+
+/* ---------- the laundry: the young man climbs into the bin ---------- */
+const CX = 1000, RIM = FLOOR - 210;
+const kidLaundry = (f) => {   // [pose, look, in: drawn under the heap]
+  const AY = FLOOR - IB.FIG.ankle * KID.h, P = (o) => IB.posed(KID, o);
+  if (f < 10) return [IB.inmatePose(KID, [800, FLOOR], { ...PO.stand, nod: 0.04, face: { eye: 'dot', mouth: 'flat' } }), KID];
+  if (f < 16) return [IB.inmatePose(L('kid', -1), [800, FLOOR], { ...PO.stand, nod: -0.05, face: { eye: 'wide', mouth: 'flat' } }), L('kid', -1)];   // a look back over his shoulder
+  if (f < 20) return [IB.inmatePose(KID, [800, FLOOR], { ...PO.stand, nod: 0.06, face: { eye: 'dot', mouth: 'flat', brow: 0.6 } }), KID];
+  if (f < 22) return [P({ hip: [812, FLOOR - 0.55 * KID.h], lean: 0.25, nod: 0.05, feet: [[838, AY, 0], [790, AY, 0]], hands: [[884, RIM + 2], [878, RIM]], hand: ['grip', 'grip'] }), KID];   // hands on the rim
+  if (f < 24) return [P({ hip: [806, FLOOR - 0.47 * KID.h], lean: 0.42, nod: 0.12, feet: [[838, AY, 0], [790, AY, 0.4]], hands: [[884, RIM + 2], [878, RIM]], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'flat' } }), KID];   // sinks: the spring
+  if (f < 26) return [P({ hip: [850, RIM - 70], lean: 0.75, nod: 0.1, feet: [[800, RIM + 40, 0.9], [770, RIM + 110, 1.1]], hands: [[892, RIM], [900, RIM - 4]], hand: ['grip', 'grip'] }), KID];   // up: the stretched drawing
+  if (f < 28) return [P({ hip: [905, RIM - 66], lean: 1.25, nod: 0.25, feet: [[850, RIM - 120, 1.3], [820, RIM - 90, 1.2]], hands: [[960, RIM - 10], [972, RIM - 30]], hand: ['open', 'open'] }), KID];   // over the rim, face down
+  if (f < 30) return [P({ hip: [960, RIM - 40], lean: 1.6, nod: 0.3, feet: [[910, RIM - 150, 1.6], [890, RIM - 120, 1.5]], hands: [[1010, RIM + 40], [1020, RIM + 30]], hand: ['open', 'open'] }), KID, true];   // diving in
+  if (f < 32) return [P({ hip: [990, RIM - 10], lean: 1.9, feet: [[960, RIM - 120, 1.7], [945, RIM - 95, 1.6]], hands: [[1030, RIM + 80], [1040, RIM + 70]], hand: ['open', 'open'] }), KID, true];   // only the shoes still out
+  return null;
+};
+const heapAt = (f) => (f < 30 ? 0 : IB.held([[30, 14], [32, 8], [34, 3], [36, 0]], f));
+const KX0 = 1250;
+const knitLaundry = (f) => {
+  if (f < 34) return IB.inmatePose(KNIT, [KX0, FLOOR], { ...PO.stand, nod: f < 26 ? 0.04 : -0.08, face: { eye: f >= 26 ? 'wide' : 'dot', mouth: 'flat' } });
+  const s = IB.stroll(KNIT, [KX0, FLOOR], 34, 3, f), x = s.x;
+  if (f < 42) return s.pose;
+  const up = { hip: [0, 0.01], lean: 0.32, nod: 0.25, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [[0.04, 0.5], { a: 0.25, l: 0.27 }], hand: ['relax', 'open'] };
+  const down = { ...up, lean: 0.42, nod: 0.3, hands: [[0.04, 0.5], { a: 0.62, l: 0.27 }] };
+  const pat = IB.held([[42, up], [44, down], [46, up], [48, down], [50, { ...up, lean: 0.2, hands: [[0.04, 0.5], { a: 0.9, l: 0.2 }], hand: ['relax', 'relax'] }], [54, { ...PO.stand, nod: -0.1, face: { eye: 'dot', mouth: 'flat', brow: 0.5 } }]], f);
+  return IB.inmatePose(KNIT, [x, FLOOR], pat);
+};
+const patDent = (f) => (f >= 44 && f < 46) || (f >= 48 && f < 50);
+
+/* ---------- the dock: he pushes the bin into the truck ---------- */
+const DOCKTOP = FLOOR - IB.TRUCK.bed, PUSHN = 13, SW = IB.walkLen(KNIT, 0.21) / 12;
+const CD0 = 330, CDE = CD0 + SW * PUSHN;
+const cartDock = (f) => (f < 64 ? CD0 : f < 64 + PUSHN * 2 ? CD0 + SW * (Math.floor((f - 64) / 2) + 1) : IB.held([[90, CDE + 70], [92, CDE + 160], [94, CDE + 250], [96, CDE + 320], [98, CDE + 360], [100, CDE + 375]], f));   // shoved off his hands: it rolls on alone, slowing, into the box
+const KD = L('knit', 1);
+const knitDock = (f) => {
+  const cx = cartDock(f), rimY = DOCKTOP - 210 + 8, hx = cx - 128;
+  if (f < 64) return IB.inmatePose(KD, [hx - 0.24 * KD.h, DOCKTOP], { ...PO.stand, lean: 0.2, hands: [[0.24, 0.62], [0.25, 0.63]], hand: ['grip', 'grip'] });
+  if (f < 64 + PUSHN * 2) { const n = Math.floor((f - 64) / 2), p = IB.walk(hx - 0.27 * KD.h, DOCKTOP, KD, (n % 12) / 12, { lean: 0.32 }); p.hands = [[hx - 4, rimY], [hx, rimY + 2]]; p.hand = ['grip', 'grip']; return p; }
+  const xe = CDE - 128 - 0.27 * KD.h;
+  if (f < 92) return IB.inmatePose(KD, [xe, DOCKTOP], { hip: [0.06, 0.03], lean: 0.45, nod: 0.1, feet: [[0.16, 0, 0], [-0.16, 0, 0.5]], hands: [{ a: -0.15, l: 0.285 }, { a: -0.1, l: 0.285 }], hand: ['open', 'open'] });   // the shove
+  if (f < 98) return IB.inmatePose(KD, [xe, DOCKTOP], { hip: [0.08, 0.03], lean: 0.5, nod: 0.12, feet: [[0.16, 0, 0], [-0.1, 0.02, 0.6]], hands: [{ a: -0.05, l: 0.285 }, { a: 0, l: 0.285 }], hand: ['open', 'open'] });   // past it
+  const DE = (door) => 1250 - 430 - 150 * Math.sin(door * PI / 2), d = truckAt(f).door;
+  if (f < 104) return IB.inmatePose(KD, [xe, DOCKTOP], { ...PO.stand, lean: 0.06, nod: 0.05, face: { eye: 'dot', mouth: 'flat' } });
+  const x = 520, hand = [DE(d) - 4, DOCKTOP - 0.5 * KD.h];
+  return withHands(IB.inmatePose(KD, [x, DOCKTOP], { hip: [0.04, 0.02], lean: 0.2, nod: f >= 110 ? 0.2 : 0.05, feet: [[0.16, 0, 0], [-0.1, 0, 0.3]], hand: ['relax', 'open'] }), [null, hand]);
+};
+
+/* ---------- the checkpoint: the gateman ---------- */
+const BOOTH = [430, ROAD - 26], GW0 = 500, GWN = 6;
+const gmDrive = (f) => {
+  if (f < 146) return null;
+  const s = IB.stroll(GM, [GW0, ROAD], 148, GWN, f);
+  return { ...s.pose, hold: 'pole', holdA: -1.3, poleLen: 0.75, hands: [s.pose.hands[0], [s.pose.hip[0] + 0.07 * GM.h, s.pose.hip[1] + 0.02 * GM.h]], hand: ['relax', 'grip'] };   // the pole carried low at his side
+};
+const GX = GW0 + GWN * IB.walkLen(GM) / 12;
+const gmPull = (f) => {   // his near hand on the door's free edge as it swings out toward him; he steps back with it
+  const tr = truckAt(f), edge = TSTOP - 430 - 150 * Math.sin(tr.door * PI / 2), x = Math.min(GX, edge - 0.27 * GM.h);
+  return withHands(IB.inmatePose(GM, [x, ROAD], { hip: [-0.03, 0.02], lean: -0.08, nod: 0.05, feet: [[0.1, 0, 0], [-0.14, 0, 0.3]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: -0.6 } }), [null, [edge - 4, ROAD - 0.5 * GM.h]]);
+};
+const ON_BED = 806;   // on the bed of the box, just inside its rear, under the roof
+const C1 = TSTOP - 430 + 210, C2 = TSTOP - 430 + 460;
+const gmBed = (f) => {   // the pole up over his head, jabbed down into the bins
+  const base = { hip: [0, 0.02], lean: 0.18, nod: 0.22, feet: [[0.1, 0, 0], [-0.1, 0, 0.2]], hand: ['grip', 'grip'], hold: 'pole', face: { eye: 'dot', mouth: 'flat', brow: -0.6 } };
+  const row = IB.held([
+    [CUT, { ...base, hands: [{ a: -0.9, l: 0.22 }, { a: -0.6, l: 0.27 }], holdA: 0.55, poleLen: 0.55 }],
+    [CUT + 2, { ...base, hip: [0.02, 0.03], lean: 0.3, hands: [{ a: -0.6, l: 0.2 }, { a: -0.2, l: 0.27 }], holdA: 0.75, poleLen: 0.62, jab: 1 }],   // down into the first
+    [CUT + 4, { ...base, hands: [{ a: -0.9, l: 0.22 }, { a: -0.6, l: 0.27 }], holdA: 0.55, poleLen: 0.55 }],
+    [CUT + 6, { ...base, hip: [0.02, 0.03], lean: 0.32, hands: [{ a: -0.55, l: 0.2 }, { a: -0.15, l: 0.27 }], holdA: 0.8, poleLen: 0.62, jab: 1 }],
+    [CUT + 8, { ...base, hands: [{ a: -0.95, l: 0.22 }, { a: -0.7, l: 0.27 }], holdA: 0.35, poleLen: 1.05 }],   // and turns to the second
+    [CUT + 12, { ...base, hip: [0.02, 0.025], lean: 0.24, hands: [{ a: -0.8, l: 0.21 }, { a: -0.45, l: 0.27 }], holdA: 0.42, poleLen: 1.18, jab: 2 }],
+  ], f);
+  return IB.inmatePose(GM, [ON_BED, BED], row);
+};
+const gmSlam = (f) => {
+  const tr = truckAt(f), edge = TSTOP - 430 - 150 * Math.sin(tr.door * PI / 2), x = 500;
+  if (f < SLAM + 2) return IB.inmatePose(GM, [x, ROAD], { ...PO.stand, nod: 0.1, hands: [[0.03, 0.5], [0.08, 0.48]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: -0.6 } });
+  if (f < SLAM + 10) return withHands(IB.inmatePose(GM, [Math.max(x, edge - 0.33 * GM.h), ROAD], { hip: [0.05, 0.02], lean: 0.25, nod: 0.05, feet: [[0.16, 0, 0], [-0.1, 0, 0.4]], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat', brow: -0.6 } }), [null, [edge - 2, ROAD - 0.5 * GM.h]]);   // pushes the door shut
+  const sx = TSTOP - 430 + 30, slap = (f >= SLAM + 14 && f < SLAM + 16) || (f >= SLAM + 18 && f < SLAM + 20);
+  return withHands(IB.inmatePose(GM, [sx - 0.3 * GM.h, ROAD], { hip: [0.03, 0.01], lean: 0.12, nod: -0.05, feet: [[0.12, 0, 0], [-0.08, 0, 0.2]], hand: ['relax', 'open'], face: { eye: 'dot', mouth: f >= SLAM + 16 ? 'open' : 'flat' } }), [null, slap ? [sx, ROAD - 0.58 * GM.h] : [sx - 26, ROAD - 0.72 * GM.h]]);   // two slaps on the box: go
+};
+const gmExit = (f) => IB.inmatePose(GM, [560, ROAD], { ...PO.behind, nod: f < 300 ? 0 : -0.06 });
+
+/* ---------- the young man inside the second bin ---------- */
+const HIDE = [C2 - 22, BED - 34];
+const kidHide = (f) => {
+  const sp = { ...PO.hide, hip: [0, 0.42], lean: 0.62, nod: 0.25, hands: [[0.17, 0.3], { a: -0.22, l: 0.17 }] };   // the near hand over his mouth
+  if (f < INS + 4) return IB.inmatePose(KID, HIDE, { ...sp, face: { eye: 'dot', mouth: 'flat' } });
+  if (f < SLAM) return IB.inmatePose(KID, HIDE, { ...sp, puff: true, sweat: f >= INS + 8, face: { eye: 'wide', mouth: 'flat' } });
+  if (f < EXH + 2) return IB.inmatePose(KID, HIDE, { ...sp, puff: true, sweat: true, face: { eye: 'wide', mouth: 'flat' } });
+  if (f < EXH + 8) return IB.inmatePose(KID, HIDE, { ...sp, lean: 0.56, nod: 0.18, hands: [[0.17, 0.3], { a: 0.4, l: 0.16 }], hand: ['relax', 'relax'], sweat: true, face: { eye: 'closed', mouth: 'open' } });
+  return IB.inmatePose(KID, HIDE, { ...sp, lean: 0.56, nod: 0.2, hands: [[0.17, 0.3], { a: 0.4, l: 0.16 }], hand: ['relax', 'relax'], face: { eye: 'closed', mouth: 'smile' } });
+};
+// the pole's tip in the close: down through the heap, stopped a hand's breadth from his eye, held, gone
+const poleIns = (f) => IB.held([[INS, null], [INS + 2, 0.55], [INS + 4, 0.88], [INS + 6, 1], [INS + 30, null]], f);
+
+const withPrev = (fn, f) => { const p = fn(f), q = fn(f - 2); return p && q && !p.prev && !Array.isArray(p) ? { ...p, prev: { ...q, prev: undefined } } : p; };
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)), k = f < DOCK ? kidLaundry(f) : null; return { kid: k ? k[0] : f >= INS ? kidHide(f) : null, knit: f < DOCK ? knitLaundry(f) : f < DRIVE ? knitDock(f) : null, gateman: f < DRIVE ? null : f < PULL ? gmDrive(f) : f < CUT ? gmPull(f) : f < INS ? gmBed(f) : f < EXIT ? gmSlam(f) : gmExit(f) }; };
+
+MG.scene({
+  title: 'prison / laundry-truck-escape',
+  duration: 14, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6), k = Math.floor(f / 2);
+    const cam = IB.shot(SHOTS, raw, { jolt: JOLT });
+    const thin = (look) => ({ ...look, lw: Math.min(IB.figLine(look.h), 8 / cam.s) }), plw = Math.min(3.2, 8 / cam.s);
+    const tr = truckAt(raw);
+    IB.film(ctx, cam, (ctx) => {
+      if (raw < DOCK) {   // the laundry
+        IB.smear(ctx, 960, FLOOR - 9, 2200, { h: 14, seed: 11 });
+        IB.washer(ctx, [190, FLOOR], { spin: raw * 0.25 });
+        IB.washer(ctx, [450, FLOOR], { spin: raw * 0.25 + 2.1 });
+        IB.laundryCart(ctx, [1480, FLOOR], { heap: 0.6, seed: 2990 });
+        const kd = kidLaundry(f);
+        IB.laundryCart(ctx, [CX, FLOOR], { layer: 'back' });
+        if (kd && kd[2]) IB.inmate(ctx, kd[0], kd[1]);
+        IB.laundryCart(ctx, [CX, FLOOR], { layer: 'front', breathe: heapAt(f), dent: patDent(f) ? [CX + 60, 14] : null });
+        if (kd && !kd[2]) IB.inmate(ctx, withPrev((g) => (kidLaundry(g) || [null])[0], f), kd[1]);
+        IB.inmate(ctx, withPrev(knitLaundry, f), KNIT);
+        if (f >= 30 && f < 34) IB.burst(ctx, [CX, RIM - 80], { n: 5, a0: -PI * 0.85, da: 0.35, r0: 70 + (f - 30) * 8, r1: 100 + (f - 30) * 12, w: 2.4, seed: 70 + k });
+        return;
+      }
+      if (raw < DRIVE) {   // the dock
+        IB.smear(ctx, 960, FLOOR - 9, 2400, { h: 14, seed: 12 });
+        IB.loadingDock(ctx, [820, FLOOR], { w: 900 });
+        const cx = cartDock(f);
+        IB.laundryCart(ctx, [cx, DOCKTOP], { heap: 1 });
+        IB.inmate(ctx, withPrev(knitDock, f), thin(KD));
+        for (const a of IB.TRUCK.axles) IB.ripples(ctx, [1250 + a, FLOOR], { alt: 0 });
+        IB.laundryTruck(ctx, [1250, FLOOR], { door: tr.door, spin: 0 });
+        if (raw >= 110 && raw < 114) IB.thud(ctx, [820, DOCKTOP + 6], { half: 30, k: raw < 112 ? 0 : 1 });
+        return;
+      }
+      // the checkpoint
+      const cutaway = raw >= CUT && raw < SLAM && !(raw >= INS && raw < SLAM) || raw >= EXH && raw < EXIT || raw >= INS && raw < SLAM;
+      const lane = IB.gateLaneAt(G, 260);
+      IB.smear(ctx, lane[0] - 300, ROAD - 9, 3000, { h: 14, seed: 13 });
+      IB.guardTower(ctx, [250, ROAD - 60], { ht: 700, lw: plw });
+      IB.gateBooth(ctx, BOOTH, { open: f >= 146 ? 1 : 0, lw: plw });
+      IB.rollingGate(ctx, G, { open: gateAt(raw), layer: 'back', lw: plw });
+      for (const a of IB.TRUCK.axles) IB.ripples(ctx, [tr.x + a, ROAD], { alt: tr.x !== TSTOP ? k % 2 : 0 });
+      const exh = raw >= 296 ? Math.floor((raw - 296) / 2) : -1;
+      if (exh >= 0) IB.exhaust(ctx, [TSTOP - 430 - 12, ROAD - 40], { k: exh }, { s: 1 });
+      if (raw >= PULL && !(raw >= CUT && raw < INS)) IB.probePole(ctx, [BOOTH[0] + 118, ROAD - 4], -1.36, { len: 300, back: 0, lw: plw });   // the pole left leaning on the booth
+      if (cutaway) {
+        const T = IB.laundryTruck(ctx, [tr.x, ROAD], { pitch: tr.pitch, spin: tr.spin }, { cut: true, layer: 'back', lw: plw });
+        const gb = raw < INS ? gmBed(f) : null, jab = gb && gb.jab;
+        let tip = null;
+        if (gb) { const g = IB.holdAt(gb, GM), a = gb.holdA; tip = [g.grip[0] + Math.cos(a) * gb.poleLen * GM.h, g.grip[1] + Math.sin(a) * gb.poleLen * GM.h]; }
+        IB.laundryCart(ctx, [C1, BED], { w: 240, breathe: 0, dent: jab === 1 ? [tip[0], 16] : null, lw: plw, seed: 2900 });
+        // the second bin, cut away: him curled up under the heap
+        IB.laundryCart(ctx, [C2, BED], { w: 240, cut: true, layer: 'back', lw: plw, seed: 2920 });
+        const kh = kidHide(f), pu = raw >= INS && raw < SLAM ? poleIns(f) : null, jolted = raw >= SLAM + 6 && raw < SLAM + 10;
+        const kj = IB.inmate(ctx, kh, thin(KID));
+        const P0 = [C2 - 190, BED - 330], P1 = [C2 + 30, BED - 150];   // the pole's line in the close: from above and behind his head
+        if (pu != null) IB.probePole(ctx, [MG.lerp(P0[0], P1[0], pu) - 400 * 0.86, MG.lerp(P0[1], P1[1], pu) - 400 * 0.5], 0.53, { len: 400, back: 0, lw: plw });
+        IB.heapOver(ctx, [C2, BED], { w: 240, under: 18, breathe: jolted ? 4 : 0, dent: pu != null ? [C2 - 60, 18] : jab === 2 ? [tip[0], 18] : null, lw: plw });
+        IB.laundryCart(ctx, [C2, BED], { w: 240, cut: true, layer: 'front', heap: 0, lw: plw, seed: 2920 });
+        if (gb) IB.inmate(ctx, withPrev(gmBed, f), thin(GM));
+        IB.laundryTruck(ctx, [tr.x, ROAD], { pitch: tr.pitch, spin: tr.spin }, { cut: true, layer: 'front', lw: plw });
+        if (raw >= EXH + 2 && raw < EXH + 8) IB.breath(ctx, [kj.headAt[0] - 30, kj.headAt[1] + 6], { k: (f - EXH - 2) / 2, big: 0.3, seed: 90 + k });
+        if (raw >= INS + 8 && raw < SLAM && raw < INS + 14) IB.shake(ctx, kh.hip[0] + 0.1 * KID.h, kh.hip[1] - 0.36 * KID.h, 34, { a: -PI / 2, n: 2, seed: 95 + k });
+      } else {
+        const gm = raw < PULL ? gmDrive(f) : raw < CUT ? gmPull(f) : raw < EXIT ? gmSlam(f) : gmExit(f);
+        const gfn = raw < PULL ? gmDrive : raw < CUT ? gmPull : raw < EXIT ? gmSlam : gmExit;
+        if (gm) IB.smear(ctx, gm.hip[0], ROAD - 8, 130, { h: 10, seed: 40 });
+        if (gm) IB.inmate(ctx, withPrev(gfn, f), thin(GM));
+        IB.laundryTruck(ctx, [tr.x, ROAD], { door: tr.door || 0, pitch: tr.pitch, spin: tr.spin }, { lw: plw });
+      }
+      if (!(raw >= INS && raw < SLAM) && !(raw >= EXH && raw < EXIT)) IB.rollingGate(ctx, G, { open: gateAt(raw), layer: 'front', fenceNear: 200, lw: plw });   // left out of the two closes inside the bin
+    });
+  },
+});
+</script>

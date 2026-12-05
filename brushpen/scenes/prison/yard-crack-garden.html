@@ -1,0 +1,173 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prison / yard-crack-garden</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/weather.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 운동장 틈의 싹: 교도소 운동장 담 밑 시멘트 틈에 초록 싹 하나가 돋고, 늙은 수감자가 무릎을 꿇고 양철 컵으로 물을 준다. 컷마다 날이 지나(담에 긁은 날짜 표시가 늘고) 비 오는 날에는 몸을 굽혀 손으로 비를 막아 주고, 싹이 자라 꽃봉오리를 달 무렵에는 다른 수감자들이 하나둘 모여 날아든 공을 낚아채고 등을 맞대어 둘러싼다. 순찰하던 교도관이 그 뒤에서 걸음을 멈추고 내려다보다가 고개를 들어 딴 데를 보고 지나가고, 꽃이 핀다. 원본에 없는 창작 장면이다. 전달하는 생각: 희망은 혼자 돌보기 시작해도 지키는 손이 늘어난다.
+   Motion notes: 13 s, the yard side on (floor y 900): a chain-link fence with razor wire (props/prison.js IB.yardFence, 520 px), a guard tower at the right (IB.guardTower, line-work light off by day), a low wall with scratched day marks (IB.yardWall: 11, 18, then 25 marks across the cuts), and the crack with the shoot at x 1000 (IB.crackShoot: grow 0.12 → 0.42 → 0.8 with a bud → the flower opening 0.35, 0.75, 1.06, 1 on twos). People are IB.inmate on twos (h 318-372); camera on ones. Shots: (1) 0-2.5 s the wide (w 1720 pushing to 1560 on ones): the old man kneels at the crack; at 1.5 s he starts MOVE.tend (cup over the shoot in two drawings, tipped 1.05 then 1.25 rad). (2) 2.5-4 s the insert at the shoot (w 600): the water runs on twos (drops new each drawing, a splash), the cup tips back past upright (-0.15) and settles; held. (3) 4-6.25 s a later day, rain (w 1000): 18 marks, rain re-rolled every drawing (IB.rain, 110 strokes), he bends over it with his open hand for a roof (MOVE.shelter) and the strokes stop on his hand and back (rain roofs); a blink at 5.2 s. (4) 6.25-9.25 s weeks later (w 1500): the big man walks in from the right (13 drawings at walkLen/12) and stops over it, looks down; a ball lobbed from the yard (IB.flight, g = 9.81 x 372 / 1.8) comes over the others' heads and he snatches it out of the air above the shoot (burst, 2 drawings) and hugs it; the man in the watch cap walks in from the left and a third from the right, and all three bend over it (POSE.hunch) as a roof of backs. (5) 9.25-10.25 s the guard on his round (w 1100): he walks in behind them (floor 40 px higher: further back), stops; (5b) 10.25-11 s his face (w 520, his line thinned to 2.2 so it is 8 px on screen): eyes down on them, held 8 frames, then the chin comes up and away in two drawings, a drawing past, held; (5c) 11-12 s wide: he clasps his hands behind him and walks on; the big man lets his breath go (breath marks). (6) 12-13 s close on the shoot (w 620): the bud opens into a yellow flower in four drawings with the men's hands and knees round the frame; held 0.6 s. Colours: the uniforms' sky, the shoot's green, the water's blue in the first three shots; the ball's mustard in the fourth; the flower's yellow at the end. Poster (0.72, 9.36 s) is the guard stopped behind the ring. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, GFLOOR = 850, X0 = 1000, IN = IB.INMATES, PO = IB.inmate.POSE, MV = IB.inmate.MOVE;
+const L = (n, dir, more = {}) => ({ ...IN[n], dir, ...more });
+const EX = 850;   // the old man's knee anchor: kneeling with the shoot just ahead of his near hand
+
+/* ---------- the shot list (raw frames) ---------- */
+const PUSH = 60, RAIN = 96, WEEKS = 150, GUARD = 222, FACE = 246, ON = 264, BLOOM = 278;
+const SHOTS = [
+  [0, { at: [960, 690], w: 1200 }],
+  [1, { at: [975, 712], w: 1060 }, 'push', 58],
+  [PUSH, { at: [985, 788], w: 520 }, 'cut'],
+  [RAIN, { at: [985, 718], w: 900 }, 'cut'],
+  [WEEKS, { at: [1050, 640], w: 1500 }, 'cut'],
+  [GUARD, { at: [960, 620], w: 1100 }, 'cut'],
+  [FACE, { at: [912, 520], w: 440 }, 'cut'],
+  [ON, { at: [1040, 630], w: 1500 }, 'cut'],
+  [BLOOM, { at: [1010, 842], w: 500 }, 'cut'],
+];
+const tallyAt = (f) => (f < RAIN ? 11 : f < WEEKS ? 18 : 25);
+
+/* ---------- the old man ---------- */
+const TEND = [...IB.play(MV.tend.slice(0, 5), 36), ...IB.play(MV.tend.slice(5), 36 + 22)];   // the pour held 0.9 s longer than the move's own
+const elderSpec = (f) => {
+  if (f < RAIN) {
+    if (f < 20) return { ...PO.kneel, nod: 0.2 };
+    if (f < 36) return { ...PO.kneel, nod: 0.3, lean: 0.36, face: { eye: 'dot', mouth: 'smile' } };
+    const sp = IB.held(TEND, f);
+    return { ...sp, face: { eye: 'dot', mouth: f >= 80 ? 'smile' : 'flat' } };
+  }
+  if (f < WEEKS) {   // the rain: bent over it, his hand a roof
+    const sp = IB.held(IB.play(MV.shelter, RAIN + 4), f);
+    return { ...sp, face: { eye: f >= 124 && f < 128 ? 'closed' : 'dot', mouth: 'flat' } };
+  }
+  // weeks later: sitting back on his heel beside it, then following the ball up and down, then watching the guard
+  const sit = { ...PO.kneel, hip: [-0.02, 0.29], lean: 0.12, nod: 0.18, hands: [[0.12, 0.27], [0.14, 0.29]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'smile' } };
+  if (f >= 196 && f < 212) return { ...sit, nod: f < 202 ? -0.15 : -0.35, face: { eye: 'wide', mouth: 'open' } };   // the ball over his head
+  if (f >= 212 && f < 222) return { ...sit, nod: 0.05, face: { eye: 'dot', mouth: 'smile' } };
+  if (f >= ON + 6 && f < BLOOM) return { ...sit, nod: -0.1, face: { eye: 'dot', mouth: 'smile' } };   // watches the guard go
+  return { ...sit, nod: 0.24 };
+};
+const elderAt = (f) => { const sp = elderSpec(f); return IB.inmatePose(L('elder', 1), [EX, FLOOR], sp.pour ? { ...sp, pourTo: FLOOR - 6, k: Math.floor(f / 2) } : sp); };   // k (the drops) only while it pours, so a hold is one drawing
+
+/* ---------- the big man: walks in from the right, stops over it, catches the ball, hugs it ---------- */
+const OX = L('ox', -1), OXN = 13, OX0 = 1525;
+const CATCH = 210, BALL0 = 194, G = 9.81 * 372 / 1.8;
+const oxStop = () => IB.stroll(OX, [OX0, FLOOR], WEEKS + 2, OXN, 999);
+const oxAt = (f) => {
+  if (f < WEEKS) return null;
+  const s = IB.stroll(OX, [OX0, FLOOR], WEEKS + 2, OXN, f);
+  if (s.walking || f < WEEKS + 2 + OXN * 2 + 2) return s.pose;
+  const x = oxStop().x, base = { feet: [[0.08, 0, 0], [-0.06, 0, 0]] };
+  if (f < 198) return IB.inmatePose(OX, [x, FLOOR], { ...base, lean: 0.25, nod: 0.3, hands: [[0.04, 0.5], [0.06, 0.5]], face: { eye: 'dot', mouth: 'flat' } });   // looking down at it
+  if (f < 204) return IB.inmatePose(OX, [x, FLOOR], { ...base, lean: 0.12, nod: -0.25, hands: [[0.04, 0.5], [0.06, 0.5]], face: { eye: 'wide', mouth: 'flat' } });   // sees the ball coming
+  if (f < 206) return IB.inmatePose(OX, [x, FLOOR], { ...base, hip: [0.01, 0.03], lean: 0.05, nod: -0.3, hands: [[0.04, 0.5], { a: -0.6, l: 0.24 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat' } });
+  if (f < CATCH) return IB.inmatePose(OX, [x, FLOOR], { ...base, hip: [0.02, 0.01], lean: -0.04, nod: -0.4, feet: [[0.1, 0, 0], [-0.06, 0.02, 0.4]], hands: [[0.04, 0.52], { a: -1.0, l: 0.285 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat' } });   // reaching up
+  if (f < CATCH + 2) return IB.inmatePose(OX, [x, FLOOR], { ...base, hip: [-0.01, 0.03], lean: -0.08, nod: -0.36, hands: [[0.04, 0.52], { a: -0.85, l: 0.27 }], hand: ['relax', 'grip'], face: { eye: 'closed', mouth: 'flat' } });   // the catch, the hand pushed back
+  if (f < CATCH + 6) return IB.inmatePose(OX, [x, FLOOR], { ...base, hip: [0, 0.02], lean: 0.06, nod: -0.05, hands: [{ a: 0.6, l: 0.2 }, { a: -0.1, l: 0.2 }], hand: ['open', 'grip'], face: { eye: 'dot', mouth: 'smile' } });
+  const hug = { ...base, hip: [-0.02, 0.05], lean: 0.5, nod: 0.25, hands: [{ a: 0.55, l: 0.17 }, { a: 0.35, l: 0.16 }], hand: ['open', 'grip'] };
+  if (f >= GUARD + 8 && f < ON + 4) return IB.inmatePose(OX, [x, FLOOR], { ...hug, nod: 0.12, puff: true, face: { eye: 'dot', mouth: 'flat' } });   // holds his breath while the guard is there
+  return IB.inmatePose(OX, [x, FLOOR], { ...hug, face: { eye: 'dot', mouth: f >= ON + 4 ? 'open' : 'smile' } });
+};
+const ballAt = (f, t) => {   // the stray ball: from the yard on the left, over their heads, into his hand, then held at his chest
+  if (f < BALL0) return null;
+  const s = oxStop(), x = s.x, hand = [x - 0.285 * 372 * Math.cos(1.0) + 6, FLOOR - 0.566 * 372 - 0.24 * 372 - 0.285 * 372 * Math.sin(1.0) + 30];
+  if (f < CATCH) { const T = (CATCH - BALL0) / 24, p0 = [240, 640]; return { p: IB.flight({ p: p0, v: IB.aim(p0, hand, T, G), g: G }, Math.floor(t * 12) / 12 - BALL0 / 24).p, rot: f * 0.4 }; }
+  return null;
+};
+
+/* ---------- the man in the watch cap (left) and the curly one (right) ---------- */
+const KN = L('knit', 1), KN0 = 470, KNN = 10, CU = L('curly', -1), CU0 = 1610, CUN = 12;
+const knitAt = (f) => {
+  if (f < 196) return null;
+  const s = IB.stroll(KN, [KN0, FLOOR], 196, KNN, f);
+  if (s.walking || f < 196 + KNN * 2 + 2) return s.pose;
+  return IB.inmatePose(KN, [s.x, FLOOR], { ...PO.hunch, hip: [-0.02, 0.04], lean: 0.5, nod: 0.3, hands: [[0.15, 0.32], [0.13, 0.32]], face: { eye: 'dot', mouth: f >= GUARD + 8 && f < ON + 4 ? 'flat' : 'smile' } });
+};
+const curlyAt = (f) => {
+  if (f < 198) return null;
+  const s = IB.stroll(CU, [CU0, FLOOR], 198, CUN, f);
+  if (s.walking || f < 198 + CUN * 2 + 2) return s.pose;
+  return IB.inmatePose(CU, [s.x, FLOOR], { ...PO.hunch, hip: [-0.02, 0.04], lean: 0.45, nod: 0.25, hands: [[0.14, 0.33], [0.12, 0.33]], face: { eye: 'dot', mouth: 'flat' } });
+};
+
+/* ---------- the guard ---------- */
+const GD = L('guard', 1), GD0 = 457, GDN = 18, GSTOP = 210 + GDN * 2 + 2;
+const guardAt = (f) => {
+  if (f < 210 || f >= BLOOM) return null;   // by the close on the flower he has gone on out of it
+  if (f < ON + 2) {
+    const s = IB.stroll(GD, [GD0, GFLOOR], 210, GDN, f);
+    if (s.walking || f < GSTOP + 2) return s.pose;
+    const x = s.x;
+    if (f < 254) return IB.inmatePose(GD, [x, GFLOOR], { ...PO.stand, hip: [0, 0.004], lean: 0.1, nod: 0.36, face: { eye: 'dot', mouth: 'flat', brow: -0.4 } });   // looks down at them, held
+    if (f < 256) return IB.inmatePose(GD, [x, GFLOOR], { ...PO.stand, lean: 0.04, nod: 0.12, face: { eye: 'closed', mouth: 'flat' } });   // a blink
+    if (f < 258) return IB.inmatePose(GD, [x, GFLOOR], { ...PO.stand, lean: -0.05, nod: -0.5, face: { eye: 'dot', mouth: 'flat', brow: 0.6 } });   // the chin up and away, a drawing past
+    return IB.inmatePose(GD, [x, GFLOOR], { ...PO.stand, lean: -0.04, nod: -0.42, face: { eye: 'dot', mouth: 'flat', brow: 0.5 } });
+  }
+  const x = IB.stroll(GD, [GD0, GFLOOR], 210, GDN, 999).x;
+  if (f < ON + 4) return IB.inmatePose(GD, [x, GFLOOR], { ...PO.behind, nod: -0.2 });   // hands behind his back
+  const s = IB.stroll(GD, [x, GFLOOR], ON + 4, 30, f, { ph0: 0 });
+  return { ...s.pose, hands: [[s.pose.hip[0] - 0.08 * GD.h, s.pose.hip[1] + 0.07 * GD.h], [s.pose.hip[0] - 0.09 * GD.h, s.pose.hip[1] + 0.07 * GD.h]], hand: ['grip', 'grip'], nod: -0.15 };
+};
+
+/* ---------- the shoot ---------- */
+const shootAt = (f) => {
+  if (f < RAIN) return { grow: 0.2, wet: f >= 50 ? 1 : 0 };
+  if (f < WEEKS) return { grow: 0.42, wet: 1, sway: Math.floor(f / 2) % 2 ? 0.02 : -0.01 };
+  if (f < BLOOM + 4) return { grow: 0.8, bud: 1 };
+  return { grow: 0.8, flower: IB.held([[BLOOM + 4, 0.35], [BLOOM + 6, 0.75], [BLOOM + 8, 1.06], [BLOOM + 10, 1]], f) };
+};
+
+const withPrev = (fn, f) => { const p = fn(f), q = fn(f - 2); return p && q && !p.prev ? { ...p, prev: { ...q, prev: undefined } } : p; };
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { elder: elderAt(f), ox: oxAt(f), knit: knitAt(f), curly: curlyAt(f), guard: guardAt(f) }; };
+
+MG.scene({
+  title: 'prison / yard-crack-garden',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6), k = Math.floor(f / 2);
+    const cam = IB.shot(SHOTS, raw);
+    const thin = (look) => ({ ...look, lw: Math.min(IB.figLine(look.h), 8 / cam.s) });   // close shots: the outline stays 7-9 px on screen
+    const plw = Math.min(3, 8 / cam.s);
+    IB.film(ctx, cam, (ctx) => {
+      IB.guardTower(ctx, [1760, FLOOR - 40], { ht: 720 });
+      IB.yardFence(ctx, [-300, 2200, FLOOR - 40], { ht: 500, lw: plw });
+      IB.smear(ctx, 960, FLOOR - 9, 2600, { h: 14, seed: 11 });
+      // the guard walks behind the low wall, further back: it hides his legs, so he never tangles with the men in front
+      const gd = guardAt(f);
+      if (gd) { IB.smear(ctx, gd.hip[0], GFLOOR - 8, 120, { h: 10, seed: 30 }); IB.inmate(ctx, withPrev(guardAt, f), thin(GD)); }
+      IB.yardWall(ctx, [560, 1420, FLOOR - 26], { tally: tallyAt(raw), fresh: 1, lw: plw });
+      const sh = shootAt(f);
+      IB.crackShoot(ctx, [X0, FLOOR], { ...sh, lw: plw });
+      // the ring: those behind first
+      const cu = curlyAt(f); if (cu) IB.inmate(ctx, withPrev(curlyAt, f), thin(CU));
+      const kn = knitAt(f); if (kn) IB.inmate(ctx, withPrev(knitAt, f), thin(KN));
+      const el = IB.inmate(ctx, withPrev(elderAt, f), thin(L('elder', 1)));
+      const ox = oxAt(f);
+      if (ox) {
+        const j = IB.inmate(ctx, withPrev(oxAt, f), thin(OX));
+        if (f >= CATCH) IB.basketball(ctx, f < CATCH + 6 ? [j.hands[1][0] - 14, j.hands[1][1] - 14] : [j.hands[1][0] - 22, j.hands[1][1] - 6], { r: 24, rot: 0.6 });
+        if (f >= CATCH && f < CATCH + 4) IB.burst(ctx, [j.hands[1][0] - 10, j.hands[1][1] - 20], { n: 5, a0: -PI * 0.95, da: 0.32, r0: 34 + (f - CATCH) * 7, r1: 58 + (f - CATCH) * 10, w: 2.6, seed: 600 + k });
+        if (f >= ON + 4 && f < ON + 10) { ctx.save(); ctx.translate(2 * j.headAt[0], 0); ctx.scale(-1, 1); IB.breath(ctx, j.headAt, { k: (f - ON - 4) / 2, big: 0.6, seed: 620 + k }); ctx.restore(); }   // he faces left: the breath mark mirrored
+      }
+      const b = ballAt(f, t); if (b) IB.basketball(ctx, b.p, { r: 24, rot: b.rot });
+      // rain over everything, stopping on his hand and back
+      if (f >= RAIN && f < WEEKS) {
+        const hd = el.hands[1], back = [el.headAt, el.sh, el.hip];
+        IB.rain(ctx, [300, 0, 1700, FLOOR], { d: k }, { n: 120, len: 50, slant: 0.14, roofs: [[[hd[0] - 46, hd[1] - 8], [hd[0] + 40, hd[1] - 6]], [[back[0][0] - 30, back[0][1] - 26], [back[1][0], back[1][1] - 20], [back[2][0] - 20, back[2][1] - 16]]], floor: FLOOR, hits: 18 });
+      }
+    });
+  },
+});
+</script>

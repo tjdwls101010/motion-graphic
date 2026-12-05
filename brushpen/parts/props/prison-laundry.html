@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / prison-laundry</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 교도소 세탁실과 검문소. 바퀴 달린 캔버스 세탁 통(IB.laundryCart: 시트 더미가 숨 쉬듯 오르내리고, 막대가 들어간 자리가 눌림)과 그 단면도(cut, 안의 더미만 IB.heapOver), 시트가 도는 업소용 세탁기(IB.washer), 상자형 세탁물 트럭(IB.laundryTruck: 뒷문이 열리고, 단면도로 짐칸 안이 보이며, 크기는 IB.TRUCK), 하역장(IB.loadingDock), 검문용 긴 막대(IB.probePole), 비스듬히 본 굴러가는 철망 정문(IB.rollingGate, 바닥 점은 IB.gateLaneAt)과 검문 초소(IB.gateBooth)다.
+   Motion notes: 4 s loop. Machines on ones: the washer's sheet turns 0.25 rad a frame, the truck's rear door swings in 12 frames, the gate rolls open and shut over 30 frames each; the heap breathes on twos (0, 3 px); the pole prods in two drawings and the heap dents 14 px where it goes in. */
+const C = IB.C, PI = Math.PI, FLOOR = 900;
+MG.scene({
+  title: 'props / prison-laundry',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.laundryCart, IB.heapOver, IB.washer, IB.laundryTruck, IB.TRUCK, IB.loadingDock, IB.probePole, IB.rollingGate, IB.gateBooth');
+    const c = SAMPLE.grid(6, 3), f = Math.floor(t * 24 + 1e-6), k = Math.floor(IB.frame(IB.twos(t)) / 2), ease = (u) => u * u * (3 - 2 * u);
+    const prod = k % 6 < 2 ? 0 : k % 6 < 4 ? 1 : 0.6;
+    SAMPLE.cell(ctx, c[0], SAMPLE.window([960, FLOOR], 590, 446, 20), () => {
+      IB.smear(ctx, 960, FLOOR - 9, 300, { h: 12, seed: 3 });
+      const tip = [930 + 30 * prod, FLOOR - 270 + 40 * prod];
+      IB.laundryCart(ctx, [960, FLOOR], { breathe: k % 2 ? 3 : 0, dent: prod > 0.5 ? [tip[0], 14] : null });
+      IB.probePole(ctx, [tip[0] + 300, tip[1] - 140], PI + 0.44, { len: 330 });
+    }, 'laundryCart · breathe, dent · probePole');
+    SAMPLE.cell(ctx, c[1], SAMPLE.window([960, FLOOR], 590, 446, 20), () => { IB.smear(ctx, 960, FLOOR - 9, 300, { h: 12, seed: 4 }); IB.laundryCart(ctx, [960, FLOOR], { cut: true, layer: 'back' }); IB.heapOver(ctx, [960, FLOOR], { breathe: k % 2 ? 3 : 0 }); IB.laundryCart(ctx, [960, FLOOR], { cut: true, layer: 'front', heap: 0 }); }, 'laundryCart cut · heapOver');
+    SAMPLE.cell(ctx, c[2], SAMPLE.window([960, FLOOR], 590, 446, 20), () => { IB.smear(ctx, 960, FLOOR - 9, 400, { h: 12, seed: 5 }); IB.washer(ctx, [700, FLOOR], { spin: f * 0.25 }); IB.washer(ctx, [960, FLOOR], { spin: f * 0.25 + 2 }); }, 'washer · spin on ones');
+    SAMPLE.cell(ctx, c[3], [300, 330, 1500, 683], () => {
+      const door = f < 12 ? 0 : f < 24 ? ease((f - 12) / 12) : f < 72 ? 1 : f < 84 ? 1 - ease((f - 72) / 12) : 0;
+      IB.loadingDock(ctx, [700, FLOOR], { w: 380, plate: door > 0.9 ? 90 : 0 });
+      IB.ripples(ctx, [IB.TRUCK.axles[0] + 1240, FLOOR], { alt: 0 }); IB.ripples(ctx, [IB.TRUCK.axles[1] + 1240, FLOOR], { alt: 0 });
+      IB.laundryTruck(ctx, [1240, FLOOR], { door });
+    }, 'laundryTruck · door · loadingDock');
+    SAMPLE.cell(ctx, c[4], [500, 330, 1300, 683], () => {
+      const T = IB.laundryTruck(ctx, [1300, FLOOR], { door: 1 }, { cut: true, layer: 'back' });
+      IB.laundryCart(ctx, [T.inside[0] + 170, T.bed], { w: 230 }); IB.laundryCart(ctx, [T.inside[0] + 420, T.bed], { w: 230, breathe: k % 2 ? 3 : 0 });
+      IB.laundryTruck(ctx, [1300, FLOOR], { door: 1 }, { cut: true, layer: 'front' });
+    }, 'laundryTruck cut (layers back, front)');
+    SAMPLE.cell(ctx, c[5], [380, 260, 1300, 983], () => {
+      const open = f < 18 ? 0 : f < 48 ? ease((f - 18) / 30) : f < 66 ? 1 : f < 90 ? 1 - ease((f - 66) / 24) : 0, G = [760, FLOOR];
+      const lane = IB.gateLaneAt(G, 260);
+      IB.smear(ctx, lane[0], lane[1] - 9, 900, { h: 12, seed: 7 });
+      IB.gateBooth(ctx, [560, FLOOR - 30], { open: f < 48 ? 0 : 1 });
+      IB.rollingGate(ctx, G, { open, layer: 'back' }); IB.rollingGate(ctx, G, { open, layer: 'front' });
+    }, 'rollingGate (open on ones) · gateBooth');
+  },
+});
+</script>

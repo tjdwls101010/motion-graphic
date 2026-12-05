@@ -483,12 +483,24 @@
           }
         });
       };
+      // stepped tiers, far parts first: the exhaust stack aft, the base with its decks of windows, a narrower tier with a radar panel, the bridge overhanging both sides with its dark band of glass, the flight-control box on top, then the mast
+      box(-1, 7, 31, 37, -12, -27, '#dadada', seed + 740);   // the stack, a shade darker than the island
       box(0, 34, 30, 38, 0, -14, C.bg, seed + 700, 2);
-      box(6, 24, 30.5, 37, -14, -24, C.bg, seed + 710);
-      box(6.4, 23.6, 30.3, 37.2, -18.5, -21.5, C.charcoal, seed + 720);   // the bridge's band of windows
-      seg([15, -24, 33.5], [15, -40, 33.5], lw * 1.2, DARK, seed + 730);
-      seg([11, -33, 33.5], [19, -33, 33.5], lw * 1.0, DARK, seed + 731);
-      seg([9, -37, 33.5], [21, -38, 33.5], lw * 1.4, DARK, seed + 732);
+      box(3, 29, 30.6, 37.4, -14, -20, C.bg, seed + 705, 1);
+      const panel = nearCast(map, [[13, -15, 30.55], [20, -15, 30.55], [20, -19.2, 30.55], [13, -19.2, 30.55]]);   // a flat radar face on the port side of that tier
+      if (panel.pts.length > 2 && !panel.front) IB.ink(ctx, panel.pts, { closed: true, smooth: false, fill: '#5a5a5a', w: lw * 0.7, seed: seed + 745 });
+      seg([3, -14.2, 30.1], [29, -14.2, 30.1], lw * 0.8, DARK, seed + 746);   // the rail of the walkway round the tier's foot
+      box(6, 26, 29.6, 38.4, -20, -25, C.bg, seed + 710);
+      box(6.3, 25.7, 29.4, 38.6, -21.8, -24.2, C.charcoal, seed + 720);   // the bridge's band of glass
+      box(11, 21, 31.5, 36.5, -25, -28, C.bg, seed + 750);   // flight control on the roof
+      // the mast: a tripod to 44 m, two yardarms, a radar bar and a dome on a stalk
+      [[13, 32], [19, 32], [16, 36.5]].forEach(([mx, mz], i) => seg([mx, -28, mz], [16, -44, 33.6], lw * 1.1, DARK, seed + 760 + i));
+      seg([11.5, -36, 33.6], [20.5, -36, 33.6], lw * 1.0, DARK, seed + 765);
+      seg([12.5, -40.5, 33.6], [19.5, -40.5, 33.6], lw * 0.9, DARK, seed + 766);
+      seg([14, -44.6, 33.6], [18, -44.6, 33.6], lw * 1.8, C.charcoal, seed + 767);
+      seg([16, -44, 33.6], [16, -47, 33.6], lw * 0.8, DARK, seed + 768);
+      const dome = map([16, -48.2, 33.6]), dr = (1.3 * map.U * f) / (f + dome[2]);
+      if (dome[2] > NZ0 && dr > 1) IB.oval(ctx, dome[0], dome[1], dr, dr, { fill: C.paper, w: lw * 0.8, n: 12, seed: seed + 769 });
     }
     // the deck edge again on top, so markings never cross it
     return { land: landAt, wire: (i) => { const s = (o.wires || [42, 54, 66, 78])[i]; return [landAt(s, -15), landAt(s, 15)]; } };

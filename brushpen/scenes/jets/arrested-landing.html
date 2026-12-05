@@ -65,7 +65,7 @@ const LENS = {
     const c = IB.carrierLand(S_W + 6, -19), a0 = IB.carrierLand(S_TD - 22, 0), j = IB.carrierLand(sAt(Math.max(t - 0.1, 0)) - 4, 0), u = ss((t - T_TD + 0.05) / 0.5);
     return IB.lens3d({ from: [c[0], -1.4, c[2]], to: [MG.lerp(a0[0], j[0], u), MG.lerp(-4.5, -1.5, u), MG.lerp(a0[2], j[2], u)], F: 1250, at: [900, 560] });
   },
-  arrest: (t) => { const s = sAt(Math.max(t - 0.12, 0)), c = IB.carrierLand(Math.min(s, S_STOP) + 2, -38), aim = IB.carrierLand(Math.min(s, S_STOP) - 6, 0); return IB.lens3d({ from: [c[0], -15, c[2]], to: [aim[0], -1.5, aim[2]], F: 1500, at: [960, 500] }); },
+  arrest: (t) => { const s = sAt(Math.max(t - 0.12, 0)), c = IB.carrierLand(Math.min(s, S_STOP) + 2, -38), aim = IB.carrierLand(Math.min(s, S_STOP) - 6, 0); return IB.lens3d({ from: [c[0], -15, c[2]], to: [aim[0], -1.5, aim[2]], F: 1350, at: [960, 640] }); },
   stop: () => { const c = IB.carrierLand(S_STOP + 17, -8), aim = IB.carrierLand(S_STOP - 1, 1); return IB.lens3d({ from: [c[0], -1.5, c[2]], to: [aim[0], -2.4, aim[2]], F: 1300, at: [960, 520] }); },
 };
 const EYES = [[54, { eyes: 'calm', look: [-0.3, 0.55] }], [62, { eyes: 'calm', look: [-0.25, 0.6], breath: 0 }], [66, { eyes: 'calm', look: [-0.25, 0.6], breath: 1 }], [70, { eyes: 'tense', look: [-0.3, 0.6], breath: 2 }], [76, { eyes: 'tense', look: [-0.3, 0.6] }]];

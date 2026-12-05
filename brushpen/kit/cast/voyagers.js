@@ -3,7 +3,7 @@
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const GREYC = '#bdbdbd', GREY = '#8a8a8a';
 
-  /* VOYAGERS — looks for IB.voyager: the rig's look plus hat ('flat', 'bowler', 'boater', 'lady', 'officer', 'knit'; hatColor, ribbon), skirt (a colour: an ankle-length skirt over the legs), jacket ('single', 'double' with its buttons in look.buttons, 'pea', 'jersey'), neck ('bow', 'kerchief', 'scarf', 'sailor'; neckColor), tache / beard (colours), cuffs (a colour: an officer's sleeve rings), towel (a waiter's cloth over the far forearm), and tall (x the scene's adult height). Use as IB.voyagerLook(name, h, { dir, seed }).
+  /* VOYAGERS — looks for IB.voyager: the rig's look plus hat ('flat', 'bowler', 'boater', 'lady', 'officer', 'knit'; hatColor, ribbon), skirt (a colour: an ankle-length skirt over the legs; skirtHem lifts its hem to that share of h off the floor, 0.3 for a child's frock to the knee), jacket ('single', 'double' with its buttons in look.buttons, 'pea', 'jersey'), neck ('bow', 'kerchief', 'scarf', 'sailor'; neckColor), tache / beard (colours), cuffs (a colour: an officer's sleeve rings), towel (a waiter's cloth over the far forearm), and tall (x the scene's adult height). Use as IB.voyagerLook(name, h, { dir, seed }).
        deckhand   a young crewman: navy jersey with the sleeves pushed up, charcoal trousers, a charcoal flat cap, a yellow neckerchief
        sketcher   a young passenger who draws: white high-collared blouse, lavender skirt, a paper-white wide hat with a lavender ribbon, hair in a bun
        officer    navy double-breasted coat with mustard buttons and cuff rings, a white-topped cap, a grey moustache
@@ -17,7 +17,8 @@
        elder      an old woman in charcoal, white hair in a bun, a small charcoal hat, a stoop
        porter     grey jacket and flat cap, white shirt
        stoker     a fireman of the stokehold: a white singlet (bare arms), charcoal trousers, a charcoal flat cap, a grey sweat rag round his neck
-       trimmer    the other stoker: a white singlet, charcoal trousers, bald with a black moustache, broader and shorter */
+       trimmer    the other stoker: a white singlet, charcoal trousers, bald with a black moustache, broader and shorter
+       girl       a girl of about eight: a white frock to the knee (skirtHem) with a navy sailor collar, white socks, a black ponytail, a yellow straw hat with a navy ribbon (0.6 of an adult) */
   IB.VOYAGERS = {
     deckhand: { skin: C.skin[1], top: C.navy, topKind: 'tee', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: C.charcoal, neck: 'kerchief', neckColor: C.yellow, jacket: 'jersey' },
     sketcher: { skin: C.skin[0], top: C.bg, topKind: 'long', bottom: C.lavender, skirt: C.lavender, shoe: C.ink, hair: 'bun', hairColor: C.charcoal, hat: 'lady', hatColor: C.paper, ribbon: C.lavender, neck: 'high', tall: 0.95 },
@@ -33,6 +34,7 @@
     porter: { skin: C.skin[4], top: GREYC, topKind: 'long', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: GREYC, jacket: 'single', tall: 0.98 },
     stoker: { skin: C.skin[2], top: C.bg, topKind: 'tank', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: C.charcoal, neck: 'kerchief', neckColor: GREYC, tall: 1.02 },
     trimmer: { skin: C.skin[4], top: C.bg, topKind: 'tank', bottom: C.charcoal, shoe: C.ink, hair: 'bald', tache: C.ink, tall: 0.96 },
+    girl: { skin: C.skin[1], top: C.bg, topKind: 'long', bottom: C.bg, bottomKind: 'shorts', shortsLen: 0.4, skirt: C.bg, skirtHem: 0.3, socks: C.paper, sockHi: 0.75, shoe: C.ink, hair: 'pony', hairColor: C.ink, hat: 'lady', hatColor: C.yellow, ribbon: C.navy, hatK: 0.8, neck: 'sailor', neckColor: C.navy, headK: 1.3, tall: 0.6 },
   };
   /* nightLook(look) — the same person drawn for a night shot, where nothing is filled dark (STYLE.md: the night is line-work, graphite and a few pale lights): every garment, hat, ribbon, scarf and shoe becomes the stage grey inside its ink outline, skin paper-white, buttons and cuff rings plain; the hair, beard and moustache keep their colour, so the person still reads by them. */
   IB.nightLook = (look) => ({ ...look, night: true, top: C.bg, bottom: C.bg, skirt: look.skirt ? C.bg : undefined, hatColor: C.bg, ribbon: C.bg, neckColor: C.bg, socks: look.socks ? C.bg : undefined, shoe: C.bg, skin: C.paper, cuffs: look.cuffs ? C.bg : undefined, buttons: C.bg });
@@ -207,7 +209,7 @@
     }
   };
 
-  /* an ankle-length skirt over the legs the rig has just drawn: from the waist it falls to 0.06 h off the floor and flares past the knees and feet, so a stride pushes it out in front and behind; sitting, it lies over the thighs and drops from the knees. It trails the hips' move by half (drag), a fold or two down it. */
+  /* an ankle-length skirt over the legs the rig has just drawn: from the waist it falls to 0.06 h off the floor (look.skirtHem h for a shorter one, which flares round the knees instead of the feet) and flares past the knees and feet, so a stride pushes it out in front and behind; sitting, it lies over the thighs and drops from the knees. It trails the hips' move by half (drag), a fold or two down it. */
   const skirt = (ctx, P, look, J, at) => {
     const h = J.h, d = J.d, lw = J.lw, hip = P.hip, fw = (p) => (p[0] - hip[0]) * d, X = (f) => hip[0] + f * d, sd = (look.seed || 1) + 540;
     const feet = J.legs.map((l) => l.e), knees = J.legs.map((l) => l.k), floor = Math.max(...feet.map((p) => p[1])) + IB.FIG.ankle * h, drag = -J.vel[0] * d * 0.5;
@@ -217,7 +219,7 @@
       const kF = knees.reduce((a, b) => (fw(a) > fw(b) ? a : b)), hemY = floor - 0.05 * h, front = Math.max(fw(kF) + 0.06 * h, ...feet.map((p) => fw(p) + 0.05 * h));
       pts = [at(0.05, -0.08), [X(-0.1 * h), hip[1] + 0.05 * h], [X(fw(kF) - 0.08 * h), kF[1] + 0.06 * h], [X(fw(kF) - 0.09 * h), hemY], [X(front), hemY + 0.006 * h], [X(fw(kF) + 0.05 * h), kF[1] - 0.04 * h], at(0.05, 0.08)];
     } else {
-      const xs = feet.concat(knees).map(fw), hemY = floor - 0.055 * h, back = Math.min(-0.13 * h, Math.min(...xs) - 0.06 * h) + drag * 0.6, front = Math.max(0.14 * h, Math.max(...xs) + 0.06 * h) + drag * 0.3;
+      const xs = (look.skirtHem ? knees.concat(knees.map((k2) => [MG.lerp(hip[0], k2[0], 1.25), k2[1]])) : feet.concat(knees)).map(fw), hemY = floor - (look.skirtHem || 0.055) * h, back = Math.min(-0.13 * h, Math.min(...xs) - 0.06 * h) + drag * 0.6, front = Math.max(0.14 * h, Math.max(...xs) + 0.06 * h) + drag * 0.3;
       pts = [at(0.05, -0.08), [X(-0.1 * h), hip[1] + 0.12 * h], [X(back), hemY - 0.01 * h], [X(back * 0.4), hemY + 0.008 * h], [X(front * 0.5), hemY + 0.004 * h], [X(front), hemY - 0.008 * h], [X(0.1 * h), hip[1] + 0.12 * h], at(0.05, 0.08)];
     }
     IB.ink(ctx, pts, { closed: true, fill, w: lw, seed: sd });

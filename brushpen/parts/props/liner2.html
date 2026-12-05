@@ -8,11 +8,12 @@
 <script src="../../kit/time.js"></script>
 <script src="../../kit/marks.js"></script>
 <script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
 <script src="../../kit/props/liner2.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 소품 견본: 여객선의 화부실과 기관실. 보일러 앞면과 화구 문(IB.boilerFace: 문이 경첩으로 열리고 닫힌다), 화구 안의 불(IB.furnaceFire: 노랑과 겨자의 불꽃이 두 프레임마다 새로 그려지고, 석탄이 들어가면 입구 밖으로 혀를 내밀고 불티가 튄다), 바닥의 석탄 더미(IB.coalHeap, 삽이 파낸 자리)와 석탄 덩이(IB.coalLumps), 두 손으로 쥔 석탄 삽(IB.shovel), 기관 전령기의 벽 다이얼과 징(IB.telegraphDial), 증기 압력계(IB.pressureGauge), 세 실린더의 기관(IB.engine: 크랭크가 돌고 피스톤이 오르내린다)과 보온재를 감은 증기관(IB.steamPipe), 이마에서 튕겨 나가는 땀(IB.sweat)을 보인다.
-   Motion notes: 4 s loop. The doors swing shut and open again over the first second; the fire is redrawn on twos and flares at 0.5 s and 2.5 s; the dial's order pointer swings to full ahead at 1 s and rings; the gauge climbs from 0.3 to the mark over 3 s and trembles; the engine turns 0.4 rad a frame on ones with its whirl marks on twos; the sweat flies on twos every second. */
+/* 소품 견본: 여객선의 화부실과 기관실. 보일러 앞면과 화구 문(IB.boilerFace: 문이 경첩으로 열리고 닫힌다), 화구 안의 불(IB.furnaceFire: 노랑과 겨자의 불꽃이 두 프레임마다 새로 그려지고, 석탄이 들어가면 입구 밖으로 혀를 내밀고 불티가 튄다), 바닥의 석탄 더미(IB.coalHeap, 삽이 파낸 자리)와 석탄 덩이(IB.coalLumps), 두 손으로 쥔 석탄 삽(IB.shovel), 기관 전령기의 벽 다이얼과 징(IB.telegraphDial), 증기 압력계(IB.pressureGauge), 세 실린더의 기관(IB.engine: 크랭크가 돌고 피스톤이 오르내린다)과 보온재를 감은 증기관(IB.steamPipe), 이마에서 튕겨 나가는 땀(IB.sweat), 그리고 햇빛 드는 산책 갑판(IB.promenade: 위 갑판의 보, 기둥, 난간, 구명환), 미끄러지는 접이 의자(IB.deckChair), 등받이 없는 벤치(IB.deckBench)를 보인다.
+   Motion notes: 4 s loop. The doors swing shut and open again over the first second; the fire is redrawn on twos and flares at 0.5 s and 2.5 s; the dial's order pointer swings to full ahead at 1 s and rings; the gauge climbs from 0.3 to the mark over 3 s and trembles; the engine turns 0.4 rad a frame on ones with its whirl marks on twos; the sweat flies on twos every second; the deck chair skids 380 px from 1 s to 2.5 s, its back end lifted. */
 const C = IB.C, PI = Math.PI, ctxRef = { c: null };
 const CELLS = [
   ['boilerFace, furnaceFire', (f) => { const c = ctxRef.c, op = f < 24 ? [1, MG.clamp(1 - f / 12), 1] : [1, MG.clamp((f - 24) / 12), 1], b = IB.boilerFace(c, [960, 1000], { open: op, layer: 'back' }); b.mouths.forEach((m, i) => IB.furnaceFire(c, m, { k: f >> 1, roar: 0.5 + i * 0.2, flare: (f % 48) >> 1 < 4 && i === 0 ? (f % 48) >> 1 : null, seed: 9300 + i * 40 })); IB.boilerFace(c, [960, 1000], { open: op, layer: 'front' }); }],
@@ -20,6 +21,7 @@ const CELLS = [
   ['telegraphDial', (f) => IB.telegraphDial(ctxRef.c, [960, 420], { r: 220, order: f < 24 ? 0.6 : 1.3, reply: f < 36 ? 0.6 : 1.3, ring: f >= 24 && f < 30 ? (f - 24) >> 1 : null, lw: 4 })],
   ['pressureGauge', (f) => IB.pressureGauge(ctxRef.c, [960, 420], { r: 220, value: 0.3 + 0.5 * MG.clamp(f / 72), mark: 0.8, shake: f >= 72 && f < 78 ? (f - 72) >> 1 : null, lw: 4 })],
   ['engine, steamPipe', (f) => { IB.engine(ctxRef.c, { at: [960, 820], s: 0.8, ang: f * 0.4, spin: 0.4, k: f >> 1 }); IB.steamPipe(ctxRef.c, [[100, 1040], [100, 140], [1820, 140], [1820, 1040]], { w: 60 }); }],
+  ['promenade, deckChair, deckBench', (f) => { const c = ctxRef.c, sk = MG.clamp((f - 24) / 36); IB.seaStrokes(c, { y0: 520, y1: 700, k: f >> 1, rows: 3, horizon: true }); IB.promenade(c, { floor: 960, roof: 160, x0: -40, x1: 1960 }); IB.deckChair(c, [700 - 380 * sk * (2 - sk), 960], { dir: 1, rot: f >= 24 && f < 60 ? 0.06 : 0 }); IB.deckBench(c, [1450, 960]); }],
   ['sweat', (f) => { const k = (f % 24) >> 1; [[700, 500, 1], [1200, 500, -1]].forEach(([x, y, d], i) => IB.sweat(ctxRef.c, [x, y], { k, dir: d, s: 2, seed: 9750 + i * 9 })); }],
 ];
 MG.scene({
@@ -28,7 +30,7 @@ MG.scene({
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx); ctxRef.c = ctx;
-    SAMPLE.title(ctx, 'below decks: stokehold, telegraph, gauge, engine (props/liner2.js)');
+    SAMPLE.title(ctx, 'more of the liner: stokehold, engine, promenade (props/liner2.js)');
     const c = SAMPLE.grid(CELLS.length, 3), f = Math.floor(t * 24 + 1e-6);
     CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], [0, 0, 1920, 1080], () => draw(f), label));
   },

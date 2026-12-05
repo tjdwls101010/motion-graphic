@@ -1,0 +1,179 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>liner / promenade-gust</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/lifeprops.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/props/liner2.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 산책 갑판의 돌풍: 햇빛 드는 산책 갑판에 돌풍이 불어 졸던 신사의 모자가 날아가고 빈 접이 의자가 미끄러지고, 난간에 섰던 소녀의 밀짚모자도 날아간다. 소녀가 난간을 따라 모자를 쫓고, 뒤에서 달려온 갑판원이 소녀를 앞질러 벤치를 뛰어넘은 뒤 갑판 끝 난간 너머로 몸을 던져 바다로 떨어지기 직전의 모자를 잡는다. 무릎을 꿇고 모자를 돌려주자 소녀는 모자를 쓰고 엄숙하게 고개를 숙인다. 원본에 없는 창작 장면이다. 전달하는 생각: 작은 것을 지키려는 전력질주는 그것만으로 예의를 받는다.
+   Motion notes: 12.5 s, 300 frames, seven shots (IB.shot, on ones); the people on twos, the hats on twos, the camera follows on ones. Colour: navy (the deckhand, the girl's collar), yellow (her hat, his neckerchief), mustard (the rail's capping, the chairs, the bench); the sea in the blue of the floor smears. 0 the wide (w 1720): the girl at the rail, a gentleman asleep under his bowler in a deck chair, an empty chair, the deckhand polishing a post. Gust lines (IB.gust, five drawings each) cross right to left from 36; the empty chair skids 140 px in 12 frames (two drawings tipped 0.05-0.07 rad, kick-up marks) into the gentleman's chair at 54 and bounces 12 px; the bowler flies off his face at 48 and he sits up. 56 a punch-in on the girl (w 660): her hat lifts, both hands up too late (60-64), a lunge after it (66). 72 following her run (IB.run, 44 px a drawing at h 252): the hat lands at 84 and rolls on its brim like a wheel (rot = distance / 44 px) to 108; her grab at 104-106 touches it and it is swept up. 118 following the deckhand (IB.run, 73.5 px a drawing), who passes her while she stands at 124; the vault over the bench in four drawings from 130 (plant the near hand, legs tucked over, landing on the far foot). 142 the leap (w 1060): take-off, flying with the arm out, and at 146 a punch-in (w 720) and a jolt of 18 px: the far fist on the end rail, the body over it, the near hand closed on the hat beyond the corner post, one overshoot drawing, held 12 frames. 166 a two-shot (w 1000): he steps up on the bench and down on her side, kneels (176-180), holds the hat out at 194; she takes it at 204, puts it on (hatIn, two drawings), and at 230 bows from the waist in three drawings (nod 0.58, lean 0.28), held 16 frames; he touches his cap at 260 and both hold dead still to the end. */
+const C = IB.C, PI = Math.PI, M = IB.voyager.MOVE, PO = IB.voyager.POSE;
+const tw = (f) => f - (f % 2), d2 = (f) => tw(f) / 2;
+
+/* ---------- the deck (side on, looking out to sea; the wind from the right) ---------- */
+const FL = 920, H = 420, ROOF = 150, RAIL = 220, RE = -1313, HOR = FL - 380;
+const G = IB.voyagerLook('girl', H, { dir: -1, seed: 31 }), DH = IB.voyagerLook('deckhand', H, { dir: -1, seed: 41 }), GENT = IB.voyagerLook('gentleman', H, { dir: -1, seed: 51 });
+const GX = 700, CHAIR = 960, EMPTY = 1500, DX0 = 1775, BX = -516, BW = 260;
+const GUST = [[36, 1850, 470], [42, 1550, 640], [48, 1150, 520], [54, 880, 600], [60, 560, 480], [102, 200, 640], [108, 0, 560], [120, -600, 520]];   // gust lines: born on the frame, where, how high
+
+/* ---------- the girl's hat: on her head, lifted, landed and rolling, lifted again, caught ---------- */
+const LIFT = 56, LAND = 84, SNATCH = 108, HOVER = 124, CATCH = 146;
+const ROLL0 = 280, ROLL1 = -172, HAND = [RE - 110, 640], HV = [RE + 260, 560];
+function hatAt(f) {
+  const g = tw(f), top = FL - 0.6 * H - 12;
+  if (g < LIFT) return null;
+  if (g < LAND) { const u = (g - LIFT) / (LAND - LIFT); return { x: GX - 4 + (ROLL0 - GX) * u, y: top - 170 * Math.sin(PI * u) + (FL - 26 - top) * u * u, rot: -0.5 - 2.4 * u + 0.5 * Math.sin(u * 10) }; }
+  if (g < SNATCH) { const n = g - LAND, x = ROLL0 + ((ROLL1 - ROLL0) * n) / (SNATCH - LAND); return { x, y: FL - 26 - Math.abs(Math.sin(n * 0.4)) * 14, rot: -2.9 - (ROLL0 - x) / 44 }; }   // rolling on its brim like a wheel
+  if (g < HOVER) { const n = g - SNATCH, u = n / (HOVER - SNATCH); return { x: ROLL1 + (HV[0] - ROLL1) * u * (2 - u), y: FL - 26 + (HV[1] - (FL - 26)) * Math.sin(u * PI / 2), rot: -1.3 - n * 0.35 }; }   // swept up and away
+  if (g < CATCH) { const n = g - HOVER, u = n / (CATCH - HOVER); return { x: HV[0] + (HAND[0] - HV[0]) * u, y: HV[1] + (HAND[1] - HV[1]) * u - 34 * Math.sin(u * PI * 2), rot: -1.3 - (HOVER - SNATCH) * 0.35 + Math.sin(n * 0.5) * 0.9 }; }   // tumbling in the eddy at the end of the deck, drifting out over the sea
+  return null;   // in his hand
+}
+
+/* ---------- the girl ---------- */
+const RUN0 = 72, STUMBLE = 110, RUN1 = 120, STOP = 120, GEND = -146;
+const girlX = (f) => { const g = tw(f); if (g < RUN0) return GX; if (g < STUMBLE) return GX - 22 * (g - RUN0); if (g < RUN1) return GX - 22 * (STUMBLE - RUN0) - 10; return Math.max(GEND, GX - 22 * (STUMBLE - RUN0) - 10 - 16.7 * (g - RUN1)); };
+const gp = (sp, x, look = G) => IB.voyagerPose(sp, [x, FL], look);
+function girlPose(f) {
+  const g = tw(f), x = girlX(f);
+  const still = { hip: [0, 0.004], lean: 0.02, hands: [{ a: 2.2, l: 0.2 }, { a: 2.1, l: 0.2 }], face: { eye: 'dot', mouth: 'smile', brow: 0 } };
+  if (g < LIFT) return gp(still, x);
+  if (g < 60) return { ...gp({ ...still, lean: -0.06, nod: -0.18, face: { eye: 'wide', mouth: 'open', brow: -0.8 } }, x), hatOff: true };
+  if (g < 66) return { ...gp({ hip: [-0.01, -0.01], lean: -0.1, nod: -0.25, feet: [[0.05, 0, 0.5], [-0.04, 0, 0.5]], hands: [{ a: -1.75, l: 0.28 }, { a: -1.45, l: 0.28 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: -1 } }, x), hatOff: true };
+  if (g < RUN0) return { ...gp({ hip: [0.01, 0.05], lean: 0.28, nod: 0.05, feet: [[0.08, 0, 0], [-0.08, 0, 0.3]], hands: [{ a: -0.6, l: 0.26 }, { a: 0.2, l: 0.24 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: -1 } }, x), hatOff: true };
+  if (g >= STOP) return girlEnd(f);
+  if (g >= SNATCH - 4 && g < STUMBLE) {   // the grab at the rolling hat, and the hat gone from under her hand
+    const h = hatAt(SNATCH - 2), early = g < SNATCH;
+    return { ...IB.posed(G, { hip: [x + 0.03 * G.h, FL - 0.42 * G.h], lean: 0.75, nod: 0.2, feet: [[x - 0.2 * G.h, FL - 0.05 * G.h, 0], [x + 0.16 * G.h, FL - 0.06 * G.h, 0.6]], hands: [{ a: 0.9, l: 0.22 }, early ? [h.x + 12, h.y - 4] : { a: -0.3, l: 0.27 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: early ? 'flat' : 'open', brow: -1 } }), hatOff: true };
+  }
+  if (g < STUMBLE) return { ...IB.run(x, FL, G, (d2(g - RUN0) % 8) / 8), hatOff: true, face: { eye: 'dot', mouth: 'open', brow: -0.8 } };
+  if (g < RUN1) return { ...gp({ hip: [0.02, 0.06], lean: 0.2, nod: -0.15, feet: [[0.08, 0, 0], [-0.1, 0, 0.4]], hands: [{ a: -0.6, l: 0.27 }, { a: -0.2, l: 0.25 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: -1 } }, x), hatOff: true };
+  return { ...IB.run(x, FL, G, (d2(g - RUN1) % 8) / 8, { step: 0.16 }), hatOff: true, face: { eye: 'dot', mouth: 'open', brow: -0.8 } };
+}
+/* stopped short of the bench: the brake, watching him, taking the hat, putting it on, the solemn nod */
+const RET = 166, GIVE = 194, TAKE = 204, ON = 210, NOD = 230, UP = 252;
+function girlEnd(f) {
+  const g = tw(f), x = GEND, off = { hatOff: true };
+  if (g < STOP + 6) return { ...gp({ hip: [-0.04, 0.04], lean: -0.16, feet: [[0.14, 0, -0.3], [-0.06, 0, 0]], hands: [{ a: 0.6, l: 0.25 }, { a: -0.2, l: 0.25 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: -0.5 } }, x), ...off };
+  if (g < RET) return { ...gp({ hip: [0, 0.006], lean: -0.04, nod: -0.16, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [{ a: -0.25, l: 0.13 }, { a: -0.35, l: 0.13 }], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'open', brow: -0.8 } }, x), ...off };   // fists at her chin, watching him go
+  if (g < TAKE - 6) { const up = ((g - RET) >> 2) % 2; return { ...gp({ hip: [0, 0.02 + up * 0.012], lean: 0.12 + up * 0.04, nod: 0.05, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [{ a: 1.25, l: 0.22 }, { a: 1.2, l: 0.22 }], face: { eye: up ? 'closed' : 'dot', mouth: 'open', brow: 0.2 } }, x), ...off }; }
+  if (g < TAKE) return { ...gp({ hip: [0.01, 0.01], lean: 0.1, nod: 0.12, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [{ a: 0.35, l: 0.24 }, { a: 0.2, l: 0.25 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'flat', brow: 0 } }, x), ...off };
+  if (g < ON) return gp({ hip: [0, 0.006], lean: 0.02, nod: 0.08, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [{ a: 0.5, l: 0.2 }, { a: 0.45, l: 0.2 }], hand: ['grip', 'grip'], hatIn: 1, hatRot: 0.2, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } }, x);
+  if (g < ON + 4) return gp({ hip: [0, 0.004], lean: -0.04, nod: -0.06, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [{ a: -1.2, l: 0.18 }, { a: -1.1, l: 0.19 }], hand: ['grip', 'grip'], hatIn: 1, hatRot: -0.1, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } }, x);
+  if (g < ON + 10) return gp({ hip: [0, 0.004], lean: -0.02, nod: 0, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [{ a: -1.3, l: 0.16 }, { a: -1.15, l: 0.17 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.3 } }, x);
+  const stand = { hip: [0, 0.004], lean: 0.02, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [{ a: 1.5, l: 0.27 }, { a: 1.45, l: 0.27 }], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } };
+  const NODS = [[NOD, 0, 0.02], [NOD + 2, 0.2, 0.1], [NOD + 4, 0.5, 0.24], [NOD + 6, 0.58, 0.28], [UP, 0.36, 0.18], [UP + 2, 0.08, 0.04], [UP + 4, 0, 0.02]];   // a small bow from the waist, eased into, held, and out
+  const [, nod, lean] = IB.heldRow(NODS, g, [0, 0, 0.02]);
+  return gp({ ...stand, nod, lean, face: nod > 0.3 ? { eye: 'closed', mouth: 'flat', brow: 0.4 } : stand.face }, x);
+}
+
+/* ---------- the deckhand ---------- */
+const TURN = 64, DRUN = 72, PLANT = 130, LEAP = 142, BACK = 158;
+const dhX = (f) => DX0 - 36.75 * (tw(f) - DRUN);
+const dhLook = (f) => ({ ...DH, dir: tw(f) >= RET ? 1 : -1 });
+function dhPose(f) {
+  const g = tw(f), L = dhLook(f);
+  if (g < TURN) { const k = (g >> 2) % 2; return IB.voyagerPose({ hip: [0, 0.01], lean: 0.1, nod: 0.12, feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.2, 0.56 + k * 0.05], [0.22, 0.62 - k * 0.05]], hand: ['open', 'relax'], face: { eye: 'dot', mouth: 'smile', brow: 0 } }, [DX0, FL], L); }   // polishing the post with a rag
+  if (g < TURN + 4) return IB.voyagerPose({ hip: [0, 0.01], lean: -0.05, nod: -0.1, feet: [[0.05, 0, 0], [-0.04, 0, 0]], hands: [{ a: 1.4, l: 0.27 }, { a: 0.6, l: 0.22 }], face: { eye: 'wide', mouth: 'open', brow: -0.8 } }, [DX0, FL], L);
+  if (g < DRUN) return IB.voyagerPose({ hip: [0.02, 0.08], lean: 0.35, nod: 0, feet: [[0.1, 0, 0], [-0.1, 0, 0.5]], hands: [{ a: 2.6, l: 0.26 }, { a: 2.2, l: 0.24 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.9 } }, [DX0, FL], L);
+  if (g < PLANT) return { ...IB.run(dhX(f), FL, L, (d2(g - DRUN) % 8) / 8), face: { eye: 'dot', mouth: 'flat', brow: 1 } };
+  if (g >= BACK) return dhEnd(f);
+  const top = FL - 112, face = { eye: 'dot', mouth: 'flat', brow: 1 };
+  const V = [   // the vault over the bench, stage points, facing left
+    { hip: [BX + 150, FL - 0.5 * H], lean: 0.45, nod: 0.1, feet: [[BX + 150, FL - 0.05 * H, 0], [BX + 250, FL - 0.07 * H, 0.7]], hands: [[BX + 170, FL - 0.48 * H], [BX + 80, top - 4]], hand: ['grip', 'open'] },
+    { hip: [BX + 60, FL - 0.64 * H], lean: 0.3, nod: 0.05, feet: [[BX - 10, top - 60, 0], [BX + 40, top - 80, -0.2]], hands: [[BX + 150, FL - 0.62 * H], [BX + 70, top - 4]], hand: ['open', 'open'] },
+    { hip: [BX - 50, FL - 0.6 * H], lean: 0.1, nod: 0, feet: [[BX - 180, top + 10, 0], [BX - 130, top - 30, -0.3]], hands: [[BX + 70, FL - 0.7 * H], [BX + 30, top - 30]], hand: ['open', 'open'] },
+    { hip: [BX - 180, FL - 0.5 * H], lean: 0.2, nod: 0.05, feet: [[BX - 250, FL - 0.05 * H, 0], [BX - 120, FL - 0.15 * H, 0.6]], hands: [[BX - 110, FL - 0.62 * H], [BX - 300, FL - 0.56 * H]], hand: ['open', 'grip'] },
+  ];
+  if (g < PLANT + 8) return IB.posed(L, { ...V[(g - PLANT) / 2], face });
+  if (g < LEAP) return { ...IB.run(BX - 250 - 36.75 * (g - PLANT - 6), FL, L, ((g - PLANT - 8) / 2 + 3) % 8 / 8), face };
+  const T = RE + 110, cap = FL - RAIL - 6, wild = { eye: 'wide', mouth: 'open', brow: -1 };
+  const J = [   // take-off, flying with the arm out, the hand on the hat and the far hand on the end rail, past it, back, held
+    { hip: [T + 290, FL - 0.56 * H], lean: 0.55, nod: -0.15, feet: [[T + 240, FL - 0.05 * H, 0], [T + 400, FL - 0.12 * H, 0.9]], hands: [[T + 380, FL - 0.46 * H], [T + 130, FL - 0.8 * H]], hand: ['grip', 'open'], face: wild },
+    { hip: [T + 150, FL - 0.7 * H], lean: 1.0, nod: -0.3, feet: [[T + 300, FL - 0.4 * H, 0.8], [T + 380, FL - 0.52 * H, 0.9]], hands: [[T + 60, FL - 0.6 * H], [HAND[0] + 80, HAND[1] - 20]], hand: ['open', 'open'], face: wild },
+    { hip: [T, cap - 6], lean: 1.35, nod: -0.4, feet: [[T + 90, FL - 0.06 * H, 0.7], [T + 170, FL - 0.36 * H, 0.8]], hands: [[RE + 26, cap], HAND], hand: ['grip', 'grip'], face: wild },
+    { hip: [T - 8, cap - 2], lean: 1.48, nod: -0.45, feet: [[T + 86, FL - 0.07 * H, 0.9], [T + 160, FL - 0.42 * H, 0.9]], hands: [[RE + 26, cap], [HAND[0] - 6, HAND[1] + 18]], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'flat', brow: 0.6 } },
+    { hip: [T, cap - 6], lean: 1.4, nod: -0.4, feet: [[T + 90, FL - 0.06 * H, 0.7], [T + 168, FL - 0.38 * H, 0.8]], hands: [[RE + 26, cap], [HAND[0], HAND[1] + 8]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'open', brow: 0.4 } },
+  ];
+  return { ...IB.posed(L, J[Math.min(4, (g - LEAP) / 2)]), holds: g >= CATCH };
+}
+/* back from the rail (cut in over the bench): a step up, a hop down on her side, he kneels to her height and holds the hat out; when she has it, a finger to his cap */
+const DXE = GEND - 180;
+function dhEnd(f) {
+  const g = tw(f), L = dhLook(f), hold = g < TAKE;
+  if (g < RET) return { ...IB.voyagerPose({ hip: [0.02, 0.06], lean: 0.25, feet: [[0.06, 0, 0], [-0.1, 0, 0]], hands: [{ a: 0.6, l: 0.25 }, { a: 0.2, l: 0.27 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'open', brow: 0.3 } }, [RE + 200, FL], L), holds: true };
+  const top = FL - 112, x = DXE;
+  if (g < RET + 2) return { ...IB.posed(L, { hip: [BX + 40, top - 0.5 * H], lean: 0.08, feet: [[BX + 80, top - 0.05 * H, 0], [BX - 40, top - 0.1 * H, 0.5]], hands: [{ a: 1.3, l: 0.27 }, { a: 0.6, l: 0.22 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0 } }), holds: true };   // up on the bench
+  if (g < RET + 4) return { ...IB.posed(L, { hip: [BX + 140, top - 0.42 * H], lean: 0.15, feet: [[BX + 230, FL - 0.1 * H, -0.2], [BX + 90, top - 0.05 * H, 0.4]], hands: [{ a: 1.0, l: 0.27 }, { a: 0.5, l: 0.22 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0 } }), holds: true };   // stepping down
+  if (g < RET + 6) return { ...IB.voyagerPose({ hip: [-0.02, 0.08], lean: 0.12, feet: [[0.08, 0, 0], [-0.12, 0, 0.4]], hands: [{ a: 1.2, l: 0.25 }, { a: 0.6, l: 0.22 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0 } }, [x, FL], L), holds: true };
+  const kneel = (sp) => IB.voyagerPose({ hip: [0, 0.22], lean: 0.12, nod: 0.12, feet: [[0.16, 0, 0], [-0.14, 0, 1.35]], hand: ['relax', 'grip'], ...sp }, [x, FL], L);
+  if (g < RET + 10) return { ...IB.voyagerPose({ hip: [0, 0.01], lean: 0.02, feet: [[0.05, 0, 0], [-0.04, 0, 0]], hands: [{ a: 1.4, l: 0.27 }, { a: 0.6, l: 0.22 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0 } }, [x, FL], L), holds: true };
+  if (g < RET + 14) return { ...IB.voyagerPose({ hip: [0, 0.1], lean: 0.12, nod: 0.1, feet: [[0.14, 0, 0], [-0.1, 0, 0.6]], hands: [{ a: 1.3, l: 0.24 }, { a: 0.7, l: 0.22 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0 } }, [x, FL], L), holds: true };
+  if (g < GIVE) return { ...kneel({ hands: [{ a: 1.3, l: 0.2 }, { a: 0.6, l: 0.2 }], face: { eye: 'dot', mouth: 'smile', brow: 0 } }), holds: true };
+  if (hold) return { ...kneel({ hands: [{ a: 1.3, l: 0.2 }, { a: 0.3, l: 0.27 }], face: { eye: 'dot', mouth: 'smile', brow: 0 } }), holds: true };
+  if (g < UP + 8) return kneel({ hands: [{ a: 1.3, l: 0.2 }, { a: 1.0, l: 0.2 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } });
+  return kneel({ hands: [{ a: 1.3, l: 0.2 }, [0.1, 0.71]], hand: ['relax', 'open'], nod: 0.02, face: { eye: 'dot', mouth: 'smile', brow: 0 } });   // a hand to the peak of his cap
+}
+
+/* ---------- the gentleman dozing under his bowler, the empty chair ---------- */
+const BOWL = 48;
+const gentPose = (f, seat, rest) => { const awake = tw(f) >= BOWL + 2; return { ...IB.posed(GENT, { hip: seat, lean: awake ? -0.35 : -0.7, nod: awake ? 0 : 0.3, feet: [[rest[0] - 10, rest[1] - 18, -0.3], [rest[0] + 20, rest[1] - 14, -0.3]], hands: awake ? [{ a: -1.2, l: 0.27 }, { a: -1.4, l: 0.25 }] : [{ a: 1.1, l: 0.16 }, { a: 1.0, l: 0.16 }], hand: awake ? ['open', 'open'] : ['relax', 'relax'], face: awake ? { eye: 'wide', mouth: 'open', brow: -1 } : { eye: 'closed', mouth: 'flat', brow: 0.3 } }), hatOff: true }; };
+const bowlerAt = (f, head) => { const g = tw(f); if (g < BOWL) return { x: head[0] - 14, y: head[1] - 8, rot: 1.25 }; const n = (g - BOWL) / 2; return { x: head[0] - 14 - n * 46 - n * n * 2, y: head[1] - 8 - n * 34 + n * n * 3, rot: 1.25 - n * 0.7 }; };
+const SKID = 42, BUMP = 54, emptyX = (f) => { const g = tw(f); if (g < SKID) return EMPTY; const u = Math.min(1, (g - SKID) / (BUMP - SKID)); return EMPTY - 140 * u * (1.4 - 0.4 * u) + (g >= BUMP && g < BUMP + 4 ? 12 : 0); };   // skids into the gentleman's chair and bounces off it
+
+IB.actors = (t) => { const f = IB.frame(t); return { girl: girlPose(f), deckhand: dhPose(f) }; };
+
+const SHOTS = [
+  [0, { at: [1000, 610], w: 1720 }],
+  [LIFT, { at: [GX - 30, FL - 0.6 * H], w: 660 }, 'snap'],
+  [RUN0, (f) => ({ at: [girlX(Math.min(f, 112)) - 150, 640], w: 1300 }), 'cut'],
+  [PLANT - 12, (f) => ({ at: [Math.max(RE + 700, dhX(Math.min(f, PLANT)) - 280), 640], w: 1400 }), 'cut'],
+  [LEAP, { at: [RE + 160, 640], w: 1060 }, 'cut'],
+  [CATCH, { at: [RE + 60, 650], w: 720 }, 'snap'],
+  [RET, { at: [GEND - 200, 660], w: 1000 }, 'cut'],
+];
+
+MG.scene({
+  title: 'liner / promenade-gust',
+  duration: 12.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), k = f >> 1;
+    const cam = IB.shot(SHOTS, f, { jolt: [[CATCH + 2, 18]] });
+    IB.film(ctx, cam, (ctx) => {
+      IB.seaStrokes(ctx, { x0: -2600, x1: 2600, y0: HOR, y1: FL + 380, k, rows: 9, drift: 3, horizon: true, lw: 2.6 });
+      IB.promenade(ctx, { x0: RE, x1: 2600, floor: FL, roof: ROOF, bay: 560, h: RAIL, end: true, buoy: 2 });
+      GUST.forEach(([b, gx, gy], i) => IB.gust(ctx, [gx, gy], { k: (tw(f) - b) / 2, a: PI, len: 90, n: 3, w: 2.6, seed: 3360 + i * 7 }));   // right to left across the deck
+      // the gentleman in his chair, the empty chair skidding into it
+      const bump = tw(f) >= BUMP && tw(f) < BUMP + 4, ch = IB.deckChair(ctx, [CHAIR - (bump ? 10 : 0), FL], { dir: -1, rot: bump ? -0.03 : 0 });
+      const gpose = gentPose(f, [ch.seat[0] + 10, ch.seat[1] - 26], ch.rest), gj = IB.voyager(ctx, gpose, GENT);
+      const bw = bowlerAt(f, gj.headAt);
+      if (bw.x > -600) IB.voyagerHat(ctx, [bw.x, bw.y], GENT, { rot: bw.rot, dir: -1 });
+      const ex = emptyX(f), sk = tw(f) >= SKID && tw(f) < BUMP;
+      IB.deckChair(ctx, [ex, FL], { dir: -1, rot: sk ? 0.05 + 0.02 * (k % 2) : 0 });
+      if (sk) IB.burst(ctx, [ex + 200, FL - 14], { r0: 10, r1: 44, n: 3, a0: -0.4, da: 0.4, w: 2.4, seed: 70 + k });
+      if (tw(f) >= BUMP && tw(f) < BUMP + 6) IB.shake(ctx, CHAIR + 200, FL - 200, 44, { a: 0, n: 2, seed: 80 + k });
+      IB.deckBench(ctx, [BX, FL], { w: BW });
+      // the deckhand and the girl
+      const dp = dhPose(f), gpz = girlPose(f), D = dhLook(f);
+      IB.smear(ctx, dp.hip[0], FL - 10, 0.4 * H, { h: 12, seed: 5 });
+      const dj = IB.voyager(ctx, dp, D);
+      if (dp.holds && tw(f) < TAKE) IB.voyagerHat(ctx, [dj.hands[1][0] + 4 * D.dir, dj.hands[1][1] - 6], G, { rot: tw(f) < BACK ? -0.4 : 0.1, dir: -1 });
+      IB.smear(ctx, gpz.hip[0], FL - 8, 0.36 * G.h, { h: 10, seed: 6 });
+      IB.voyager(ctx, gpz, G);
+      const hat = hatAt(f);
+      if (hat) IB.voyagerHat(ctx, [hat.x, hat.y], G, { rot: hat.rot, dir: -1 });
+    });
+  },
+});
+</script>

@@ -1,4 +1,4 @@
-/* props/liner2.js — more places aboard the ocean liner of props/liner.js, made up for this repository: the stokehold (a boiler face with its furnace doors, the fire inside them, coal on the plates and on a stoker's shovel, the engine-room telegraph's wall dial, a steam gauge), the engine itself (three cranks and their pistons), lagged steam pipes, sweat flung off a brow. Nothing here is from any film or any real ship. Needs ink.js, marks.js and figure.js; adds to the global IB. */
+/* props/liner2.js — more places aboard the ocean liner of props/liner.js, made up for this repository: the stokehold (a boiler face with its furnace doors, the fire inside them, coal on the plates and on a stoker's shovel, the engine-room telegraph's wall dial, a steam gauge), the engine itself (three cranks and their pistons), lagged steam pipes, sweat flung off a brow; the promenade deck on a sunny day (its posts, rail and lifebuoys under the deck above, a steamer chair that skids, a slatted bench). Nothing here is from any film or any real ship. Needs ink.js, marks.js, figure.js and props/liner.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
@@ -247,5 +247,62 @@
       const vx = (40 + i * 18) * s * dir, vy = (-30 + i * 14) * s, n = k + 0.6, px = x + vx * n * 0.55, py = y + vy * n * 0.55 + 22 * s * n * n * 0.5, r = (7 - i * 1.2) * s * (k === 3 ? 0.7 : 1), a = Math.atan2(vy + 22 * s * n, vx * 0.55);
       IB.ink(ctx, [[px + Math.cos(a) * r * 1.9, py + Math.sin(a) * r * 1.9]].concat(IB.ellipse(px, py, r, r, 8, a + PI * 0.35, a + PI * 1.65)), { closed: true, fill: C.paper, w: lw * 0.7, seed: seed + i + k * 3 });
     }
+  };
+  /* ---------- the promenade ---------- */
+  /* promenade(ctx, opts) — the covered promenade deck seen across the ship, looking out to sea: the deck above as a beam along `roof` (its underside) with a soffit line, white steel posts every `bay` px from the deck at `floor` up to it with knee brackets, the ship's rail between them (IB.shipRail, h px high, mustard capping), and a lifebuoy hung on every third post (the posts at bay x (buoy + 3n)). end: true makes x0 the deck's open end: a corner post, the deck's edge and the hull's side dropping away below it (the sea beyond). Draw the sea (IB.seaStrokes) first: it shows over and through the rail. x0, x1, h (230), lw, seed. */
+  IB.promenade = (ctx, o = {}) => {
+    const { x0 = 0, x1 = 1920, floor = 900, roof = 160, bay = 520, h = 230, end = false, buoy = 1, seed = 9850 } = o, lw = o.lw || 3;
+    if (end) {   // the deck stops at x0: its edge and the hull's side falling away below it, a corner post at the end
+      IB.ink(ctx, [[x0, floor], [x1 + 20, floor], [x1 + 20, floor + 30], [x0 + 4, floor + 30]], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 90 });
+      IB.ink(ctx, [[x0 + 4, floor + 30], [x0 + 40, floor + 900]], { w: lw, seed: seed + 91 });
+      IB.box(ctx, x0 - 12, roof, 24, floor - roof, { fill: C.paper, w: lw * 0.9, seed: seed + 92 });
+    }
+    IB.shipRail(ctx, x0, x1, floor, { h, sp: 130, lw, seed });
+    IB.box(ctx, x0 - (end ? 14 : 20), roof - 46, x1 - x0 + (end ? 34 : 40), 46, { fill: C.paper, w: lw, seed: seed + 1 });   // the deck above, its edge and soffit
+    IB.seg(ctx, x0 - 20, roof - 30, x1 + 20, roof - 30, { w: lw * 0.5, color: GREY, seed: seed + 2 });
+    IB.shade(ctx, x0, roof, x1 - x0, 26, { from: 'top', alpha: 0.22, seed: seed + 3 });
+    for (let px = Math.ceil((x0 + (end ? 60 : 0)) / bay) * bay, i = 0; px <= x1; px += bay, i++) {
+      const sd = seed + 10 + (((px / bay) % 50) + 50) * 3;
+      IB.box(ctx, px - 9, roof, 18, floor - roof, { fill: C.paper, w: lw * 0.8, seed: sd });
+      [-1, 1].forEach((d, j) => IB.ink(ctx, [[px + d * 9, roof], [px + d * 9, roof + 52], [px + d * 22, roof + 30], [px + d * 52, roof]], { closed: true, fill: C.paper, w: lw * 0.7, seed: sd + 1 + j }));   // the knee brackets
+      if ((((Math.round(px / bay) - buoy) % 3) + 3) % 3 === 0) {   // a lifebuoy on its hook
+        const by = floor - h - 150, R = 44;
+        IB.seg(ctx, px, by - R - 14, px, by - R + 4, { w: lw * 1.2, seed: sd + 3 });
+        IB.oval(ctx, px, by, R, R, { fill: C.paper, w: lw, n: 20, seed: sd + 4 });
+        IB.oval(ctx, px, by, R * 0.52, R * 0.52, { fill: C.bg, w: lw * 0.8, n: 16, seed: sd + 5 });
+        for (let q = 0; q < 4; q++) { const a = q * PI / 2 + PI / 4, c = Math.cos(a), sn = Math.sin(a), a2 = a + 0.32, c2 = Math.cos(a2), s2 = Math.sin(a2); IB.ink(ctx, [[px + c * R * 0.54, by + sn * R * 0.54], [px + c * R * 0.98, by + sn * R * 0.98], [px + c2 * R * 0.98, by + s2 * R * 0.98], [px + c2 * R * 0.54, by + s2 * R * 0.54]], { closed: true, smooth: false, fill: C.charcoal, w: lw * 0.4, seed: sd + 6 + q }); }
+        IB.ink(ctx, [[px - R * 0.8, by - R * 0.5], [px - R * 1.1, by + R * 0.3], [px - R * 0.7, by + R * 0.95]], { w: lw * 0.6, seed: sd + 11 });   // its grab line
+      }
+    }
+  };
+
+  /* deckChair(ctx, at, opts) — a wooden steamer chair side on, at = the floor under its middle: a long reclining back, a cane seat and a leg rest reaching forward toward dir, arms, a mustard frame. rot tips the whole chair about the foot it is skidding on (+ lifts its back end for dir 1); s (1: 380 px long, for a 400 px sitter); lw, seed. Returns { seat: the hips' place for a sitter, rest: where the heels go }. */
+  IB.deckChair = (ctx, [x, floor], o = {}) => {
+    const { dir = 1, rot = 0, s = 1, seed = 9900 } = o, lw = o.lw || 3, F = C.mustard;
+    const P = ([u, v]) => { const px = u * s * dir, py = v * s, c = Math.cos(rot * dir), sn = Math.sin(rot * dir), ox = 180 * s * dir; return [x + ox + (px - ox) * c - py * sn, floor + (px - ox) * sn + py * c]; };   // turned about the leg rest's foot
+    const bar = (a, b, wd, sd) => IB.tube(ctx, [P(a), P(b)], { w: wd * s, edge: lw * 0.8, fill: F, seed: seed + sd });
+    bar([-150, 0], [-118, -128], 14, 1);   // the back legs
+    IB.ink(ctx, [P([-112, -122]), P([-204, -296]), P([-176, -306]), P([-86, -134])], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 2 });   // the back's cane
+    IB.ink(ctx, [P([-100, -128]), P([60, -112]), P([62, -96]), P([-96, -112])], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 3 });   // the seat
+    IB.ink(ctx, [P([60, -112]), P([188, -66]), P([184, -52]), P([58, -96])], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 4 });   // the leg rest
+    for (let i = 1; i < 6; i++) { const u = i / 6; IB.seg(ctx, ...P([MG.lerp(-110, -194, u) + 6, MG.lerp(-128, -298, u)]), ...P([MG.lerp(-90, -178, u) + 4, MG.lerp(-130, -302, u)]), { w: lw * 0.4, color: GREY, seed: seed + 10 + i }); }   // the cane's weave across the back
+    bar([-204, -298], [-112, -122], 12, 5); bar([-100, -122], [188, -62], 12, 6);   // the frame rails
+    bar([44, -104], [62, 0], 14, 7); bar([176, -60], [186, 0], 12, 8);   // the front legs
+    bar([-126, -190], [40, -172], 12, 9); bar([30, -172], [44, -108], 10, 10);   // the arm and its post
+    return { seat: P([-40, -118]), rest: P([150, -78]) };
+  };
+
+  /* deckBench(ctx, at, opts) — a slatted deck bench without a back, seen side on along its length, at = the floor under its middle: a mustard seat of three slats w px long h px up on two cast-iron ends with scrolled feet. lw, seed. Returns the y of the seat's top. */
+  IB.deckBench = (ctx, [x, floor], o = {}) => {
+    const { w = 320, h = 112, seed = 9950 } = o, lw = o.lw || 3, top = floor - h;
+    [-1, 1].forEach((d, i) => {   // the iron ends
+      const ex = x + d * (w / 2 - 40);
+      IB.ink(ctx, [[ex - 34, floor], [ex - 26, floor - 10], [ex - 8, top + 30], [ex - 12, top + 10], [ex + 12, top + 10], [ex + 8, top + 30], [ex + 26, floor - 10], [ex + 34, floor], [ex + 16, floor - 4], [ex, top + 50], [ex - 16, floor - 4]], { closed: true, fill: C.charcoal, w: lw * 0.8, seed: seed + i });
+    });
+    IB.ink(ctx, IB.rect(x - w / 2, top, w, 18), { closed: true, smooth: false, fill: C.mustard, w: lw, seed: seed + 3 });
+    IB.seg(ctx, x - w / 2 + 4, top + 7, x + w / 2 - 4, top + 7, { w: lw * 0.5, seed: seed + 4 });
+    IB.ink(ctx, IB.rect(x - w / 2 + 6, top + 18, w - 12, 10), { closed: true, smooth: false, fill: C.mustard, w: lw * 0.8, seed: seed + 5 });
+    IB.shade(ctx, x - w / 2, floor - 16, w, 16, { from: 'bottom', alpha: 0.3, seed: seed + 6 });
+    return top;
   };
 })(window);

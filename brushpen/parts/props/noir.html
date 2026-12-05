@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / noir</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/props/noir.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 누아르의 밤 도시(props/noir.js 앞쪽). 어두운 채움 없이 그린 밤: 화면 위쪽을 짙게 하는 흑연 IB.nightVeil, 2프레임마다 새로 그리는 가는 흑연 비 IB.noirRain(빛 안에서는 노랗게), 엷은 노란 선 부채의 빛 IB.lightFan과 정면 불빛 IB.glow, 젖은 바닥의 끊긴 반사 IB.wetStreak와 웅덩이 IB.rainPuddle. 옥상 블록 IB.nightRoof와 그 노란 창 IB.noirWindows, 젖은 기와 경사 IB.tileSlope, 물탱크 IB.roofTank, 천창 IB.skylight, 비상계단 IB.fireEscape, 먼 도시 IB.nightSkyline, 깜빡이는 가로등 IB.noirLamp(IB.lampFlicker의 켜짐·흐림·꺼짐). */
+const C = IB.C, PI = Math.PI;
+MG.scene({
+  title: 'props / noir',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'props/noir.js — the night and the city');
+    const c = SAMPLE.grid(12, 4, { gap: 20 }), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
+    const win = (i, cx, cy, s = 1) => [cx - c[i][2] * s / 2, cy - c[i][3] * s / 2, c[i][2] * s, c[i][3] * s];
+    SAMPLE.cell(ctx, c[0], win(0, 960, 640, 2.2), () => {
+      const fan = IB.lightFan(ctx, [820, 360], 0.5, { len: 700, half: 0.2 });
+      IB.glow(ctx, [820, 360], { r: 14, k });
+      IB.noirRain(ctx, [500, 300, 1420, 960], { d: k }, { lit: [fan], floor: 900 });
+      IB.smear(ctx, 960, 891, 900, { h: 14, seed: 3 });
+    }, 'noirRain · lightFan · glow (k on twos)');
+    SAMPLE.cell(ctx, c[1], win(1, 960, 800, 1.2), () => {
+      IB.smear(ctx, 960, 851, 500, { h: 14, seed: 4 });
+      IB.rainPuddle(ctx, [960, 880], { rx: 150, ry: 20, k, glint: [40, C.yellow] });
+      IB.wetStreak(ctx, [760, 860], { k, len: 120 });
+      IB.wetStreak(ctx, [1160, 860], { k, color: '#6b6b6b', len: 90, w: 30 });
+    }, 'rainPuddle · wetStreak (light, dark)');
+    SAMPLE.cell(ctx, c[2], win(2, 960, 720, 2.4), () => {
+      IB.nightSkyline(ctx, [300, 1700], 700, { tall: 360 });
+      IB.nightVeil(ctx, { box: [300, 200, 1400], h: 300 });
+      IB.nightRoof(ctx, [400, 900], 760, { rows: 2 });
+      IB.nightRoof(ctx, [1060, 1600], 700, { rows: 2, lit: 0.5, seed: 7550 });
+    }, 'nightVeil (box) · nightSkyline · nightRoof');
+    SAMPLE.cell(ctx, c[3], win(3, 960, 720, 2.0), () => {
+      IB.smear(ctx, 820, 791, 500, { h: 14, seed: 5 });
+      IB.roofTank(ctx, [560, 700], { h: 300 });
+      const y = IB.tileSlope(ctx, [700, 700], [1300, 780], { k, drop: 600 });
+      IB.smear(ctx, 1000, y(1000) - 9, 140, { h: 10, seed: 6 });
+    }, 'tileSlope (drop, wet glints on twos) · roofTank');
+    SAMPLE.cell(ctx, c[4], win(4, 960, 760, 1.4), () => {
+      IB.smear(ctx, 960, 851, 700, { h: 14, seed: 7 });
+      IB.skylight(ctx, [820, 860], { lit: 1 });
+      IB.skylight(ctx, [1140, 860], { lit: 0, w: 200, seed: 7850 });
+    }, 'skylight (lit, dark)');
+    SAMPLE.cell(ctx, c[5], win(5, 960, 640, 2.0), () => {
+      IB.box(ctx, 700, 260, 520, 900, { fill: C.bg, w: 3, seed: 1 });
+      IB.noirWindows(ctx, [740, 300], 4, 4, { lit: 0.4, seed: 21 });
+      IB.fireEscape(ctx, [760, 380, 900], { storey: 220 });
+    }, 'fireEscape · noirWindows');
+    const lit = IB.lampFlicker(f, { period: 16 });
+    SAMPLE.cell(ctx, c[6], win(6, 960, 680, 2.4), () => {
+      IB.smear(ctx, 960, 991, 700, { h: 14, seed: 8 });
+      const L = IB.noirLamp(ctx, [960, 1000], { lit, k });
+      IB.noirRain(ctx, [700, 300, 1220, 1000], { d: k }, { lit: L.fan ? [L.fan] : [], n: 60, floor: 1000 });
+    }, `noirLamp · lampFlicker (${lit})`);
+    SAMPLE.cell(ctx, c[7], win(7, 960, 680, 2.4), () => {
+      IB.smear(ctx, 960, 991, 700, { h: 14, seed: 9 });
+      IB.noirLamp(ctx, [800, 1000], { lit: 1, k: 0 });
+      IB.noirLamp(ctx, [1000, 1000], { lit: 0.4, k: 0, seed: 8250 });
+      IB.noirLamp(ctx, [1200, 1000], { lit: 0, seed: 8270 });
+    }, 'noirLamp: lit 1 · 0.4 · 0');
+    SAMPLE.cell(ctx, SAMPLE.span(c, 8, 9), [0, 0, 1920, 1080], () => {
+      IB.alleyUp(ctx, {});
+      IB.noirRain(ctx, [0, 0, 1920, 1200], { d: k }, { radial: [960, -600], n: 160 });
+    }, 'alleyUp · noirRain radial (looking up)');
+  },
+});
+</script>

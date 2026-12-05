@@ -1,0 +1,188 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>noir / rooftop-rain-chase</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/noir.js"></script>
+<script src="../../kit/cast/noirfolk.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 빗속 옥상 추격: 복면의 도둑이 젖은 옥상을 질주해 골목 위를 건너뛰고, 트렌치코트의 형사가 한 박자 늦게 같은 틈을 건너다 젖은 기와에 미끄러져 나동그라진다. 그 사이 도둑은 불 켜진 천창을 넘어 지붕 끝으로 사라지고, 형사는 빗속에 앉아 웅덩이에 빠진 모자의 물을 쏟아 다시 쓴다. 원본에 없는 창작 장면이다. 전달하는 생각: 한 번 미끄러지면 그 한 박자가 승부를 가른다.
+   Motion notes: 12 s at 24 fps, actors on twos, the camera on ones. Night without a dark fill: a graphite veil over the top of the frame, rain as fine graphite strokes re-rolled every drawing, lit windows and the skylight as yellow cells. Stage: roof A (y 820) to x 1500, an alley 280 px (2 m) wide, roof B of flat wet tiles (y 850) to 2700, a lower roof (y 930) to its edge at 5600 with the skylight at 5020. Thief h 350 sprints (IB.noir.MOVE.sprint, step 0.27 h: 39.4 px a frame, 6.8 m/s); detective h 360 runs 37.5 px a frame, 36 frames behind. Shots: (1) 0-42 a wide pan on ones (w 1900, 9 px a frame) across roof A, the thief leaving it right as the detective comes in left; (2) 42-62 the alley from below (IB.alleyUp, rain radiating from above): the roofs mapped at 0.66 into the top of the frame, the coping hides the runners' feet, the thief crosses the sky band (push-off pinned to the edge, a 14-frame arc 110 px high); (3) 62-80 roof level w 1300: the landing roll (IB.noir.MOVE.landRoll, 1.24 h carried) and away; (4) 80-94 the alley again for the detective's leap; (5) 94-126 w 1150: he lands on the tiles and IB.noir.MOVE.slip takes his feet, the hat leaves on the second drawing, a snap to w 850 and a 22 px jolt as he hits (frame 102), a 120 px slide closing 40, 30, 22, 15, 8, 5 px a drawing; the hat (thrown 210 px up) lands crown down in a puddle by his feet at 116; (6) 126-166 w 1700 at the skylight, its room light rising as a yellow fan that turns the rain in it yellow: the thief vaults it (MOVE.vault, both hands on the ridge 0.33 h up) and leaps off the far edge to a lower roof below the frame; two empty drawings; (7) 166-288 w 1100 pushing to 820 on ones: the detective sits up (one drawing past upright), holds 1 s looking after him, breathes out, pulls his feet in and gets up on one knee in three drawings, reaches the hat (placed where the kneeling reach lands: the shoulder + 52 px), pours the water out on two drawings, puts it on, holds 1.4 s in the rain. The far city is drawn at screen size (it does not zoom) and slides at a fifth of the pan. */
+const C = IB.C, PI = Math.PI, N = IB.NOIR, MV = IB.noir.MOVE, FIG = IB.FIG;
+const TH = N.thief, DT = N.detective, HT = TH.h, HD = DT.h;
+const RA = 820, RB = 850, RC = 930, EDGE_A = 1500, B0 = 1780, STEP = 2700, EDGE = 5600, XS = 5020;
+const floorAt = (x) => (x < EDGE_A + 40 ? RA : x < STEP - 40 ? RB : x < STEP + 40 ? lerp(RB, RC, (x - STEP + 40) / 80) : RC);
+const lerp = MG.lerp, clamp = MG.clamp;
+const pose = (L, at, sp) => IB.noirPose(L, at, sp);
+const shift = (p, dx, dy) => ({ ...p, hip: [p.hip[0] + dx, p.hip[1] + dy], feet: p.feet.map(([x, y, a]) => [x + dx, y + dy, a]), hands: p.hands.map(([x, y]) => [x + dx, y + dy]), pivot: p.pivot && [p.pivot[0] + dx, p.pivot[1] + dy] });
+// a pose moved so that one of its feet lands on a stage point (a push-off pinned to the roof's edge)
+const pin = (L, sp, i, [tx, ty]) => { const p = pose(L, [0, 1000], sp); return shift(p, tx - p.feet[i][0], ty - FIG.ankle * L.h - p.feet[i][1]); };
+const row = (move, f) => IB.held(move, f);
+
+/* ---------- the thief ---------- */
+const VT = IB.runLen(TH, 0.27) / 16, TPLANT = 44, XT0 = 1400 - TPLANT * VT, XL = 1930, TLAND = 60, TROLL = 72, XR = XL + 1.24 * HT, VAULT = 134, AFTER = XS + 0.75 * HT, TJUMP = 150;
+const FLIGHT = [4, 4, 6, 6, 8, 10];   // the leap's drawings over the six drawings in the air: stretched out longest, the tuck and the reach late
+const sprint = (f) => MV.sprint[((f / 2) % 8 + 8) % 8][1];
+const tPush = pin(TH, row(MV.leap, 2), 0, [1470, RA]);
+const arc = (p0, p1, f0, f1, H, f) => { const u = (f - f0) / (f1 - f0); return [lerp(p0[0], p1[0], u), lerp(p0[1], p1[1], u) - 4 * H * u * (1 - u)]; };
+function thief(f) {
+  if (f < TPLANT) { const x = XT0 + f * VT; return pose(TH, [x, floorAt(x)], sprint(f)); }
+  if (f < TPLANT + 2) return pose(TH, [1400, RA], row(MV.leap, 0));
+  if (f < TPLANT + 4) return tPush;
+  if (f < TLAND) { const r = row(MV.leap, FLIGHT[Math.min(5, (f - TPLANT - 4) >> 1)] || 4), p0 = pose(TH, [0, 1000], r), p1 = pose(TH, [XL, RB], row(MV.landRoll, 0)), a = arc([tPush.hip[0], tPush.hip[1]], [p1.hip[0] + 0.02 * HT, p1.hip[1] - 0.12 * HT], TPLANT + 2, TLAND, 110, f); return shift(p0, a[0] - p0.hip[0], a[1] - p0.hip[1]); }
+  if (f < TROLL + 2) return pose(TH, [XL, RB], row(MV.landRoll, f - TLAND));
+  if (f < VAULT) { const x = XR + (f - TROLL - 2) * VT + 0.2 * HT; return pose(TH, [x, floorAt(x)], sprint(f - TROLL + 4)); }
+  if (f < VAULT + 8) return pose(TH, [XS, RC], row(MV.vault, f - VAULT));
+  if (f < TJUMP) { const x = AFTER + (f - VAULT - 8) * VT; return pose(TH, [x, RC], sprint(f - VAULT - 8 + 2)); }
+  if (f < TJUMP + 2) return pose(TH, [EDGE - 60, RC], row(MV.leap, 0));
+  if (f < TJUMP + 4) return pin(TH, row(MV.leap, 2), 0, [EDGE - 30, RC]);
+  if (f < TJUMP + 18) { const p = pin(TH, row(MV.leap, 2), 0, [EDGE - 30, RC]), q = pose(TH, [0, 1000], row(MV.leap, Math.min(10, f - TJUMP))), u = (f - TJUMP - 4) / 14, a = [p.hip[0] + 300 * u, p.hip[1] - 140 * u + 1500 * u * u]; return shift(q, a[0] - q.hip[0], a[1] - q.hip[1]); }
+  return null;
+}
+
+/* ---------- the detective ---------- */
+const VD = IB.runLen(DT, 0.25) / 16, DPLANT = 80, XD0 = 1400 - DPLANT * VD, XDL = 1880, DLAND = 96;
+const drun = (f) => ({ run: (((f / 2) % 8) + 8) % 8 / 8, step: 0.25, lean: 0.3, hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'open', brow: 1 } });
+const dPush = pin(DT, row(MV.leap, 2), 0, [1470, RA]);
+const SLIDE = [[104, 0], [106, 40], [108, 70], [110, 92], [112, 107], [114, 115], [116, 120]];
+const slide = (f) => IB.held([[0, 0], ...SLIDE], f);
+const SIT = XDL + 120;   // the anchor once the slide has stopped
+const SEAT = (more) => ({ hip: [0.4, 0.46], lean: 0.05, nod: 0.08, feet: [[0.7, 0, -0.3], [0.6, 0.07, 0]], hands: [[0.24, 0.0], { a: 0.55, l: 0.25 }], hand: ['open', 'relax'], hat: false, face: { eye: 'dot', mouth: 'flat', brow: 1 }, ...more });
+// up on one knee: the far foot planted ahead, the near knee down with its foot behind
+const KNEEL = (more) => ({ hip: [0.56, 0.29], lean: 0.2, nod: 0.05, feet: [[0.76, 0, 0], [0.36, 0.0, 1.3]], hands: [{ a: PI / 2 - 0.5, l: 0.26 }, { a: 0.7, l: 0.22 }], hand: ['relax', 'relax'], hat: false, face: { eye: 'dot', mouth: 'flat', brow: 1 }, ...more });
+const REACH = { hip: [0.6, 0.31], lean: 1.05, nod: 0.25 };
+const HATX = IB.joints(pose(DT, [SIT, RB], KNEEL(REACH)), DT).sh[0] + 52, HATY = RB + 4;   // where the hat lands, crown down, by his feet: placed within the near arm's reach once he kneels
+const SITROWS = [
+  [166, SEAT({ lean: -0.42, nod: 0.05, hands: [[0.22, 0.0], [0.18, 0.0]], hand: ['open', 'open'], feet: [[0.88, 0, -0.45], [0.8, 0.03, -0.25]] })],
+  [178, SEAT({ lean: -0.15, nod: 0.12, feet: [[0.84, 0, -0.45], [0.76, 0.03, -0.25]], hands: [[0.26, 0.0], { a: 0.9, l: 0.24 }] })],
+  [180, SEAT({ lean: 0.16, nod: 0.18, feet: [[0.8, 0, -0.4], [0.7, 0.05, -0.2]] })],
+  [182, SEAT({ lean: 0.08, nod: 0.1 })],
+  [184, SEAT({ lean: 0.06, nod: -0.04, face: { eye: 'dot', mouth: 'flat', brow: 1.2 } })],
+  [204, SEAT({ lean: 0.1, nod: 0.14, face: { eye: 'closed', mouth: 'flat', brow: 0.6 } })],
+  [210, SEAT({ lean: 0.32, nod: 0.1, feet: [[0.62, 0, 0], [0.5, 0.05, -0.1]], hands: [[0.3, 0.0], { a: 0.9, l: 0.24 }] })],
+  [212, KNEEL({ hip: [0.52, 0.34], lean: 0.45, nod: 0.15, hands: [[0.4, 0.0], { a: 1.0, l: 0.24 }] })],
+  [214, KNEEL({ hip: [0.56, 0.31], lean: 0.3 })],
+  [216, KNEEL({})],
+  [222, KNEEL({ ...REACH, hip: [0.58, 0.3], lean: 0.7, hands: [{ a: PI / 2 - 0.5, l: 0.26 }, { a: 1.0, l: 0.27 }], hand: ['relax', 'open'] })],
+  [224, KNEEL({ ...REACH, hands: [{ a: PI / 2 - 0.3, l: 0.26 }, { at: [HATX + 2, HATY - 30] }], hand: ['relax', 'open'] })],
+  [226, KNEEL({ ...REACH, hands: [{ a: PI / 2 - 0.3, l: 0.26 }, { at: [HATX + 2, HATY - 30] }], hand: ['relax', 'grip'], hold: 'ground' })],
+  [230, KNEEL({ lean: 0.4, hands: [{ a: PI / 2 - 0.4, l: 0.26 }, { a: -0.15, l: 0.26 }], hand: ['relax', 'grip'], hold: 'up' })],
+  [234, KNEEL({ lean: 0.32, nod: 0.12, hands: [{ a: PI / 2 - 0.4, l: 0.26 }, { a: 0.1, l: 0.27 }], hand: ['relax', 'grip'], hold: 'pour', face: { eye: 'dot', mouth: 'frown', brow: 1 } })],
+  [238, KNEEL({ lean: 0.32, nod: 0.14, hands: [{ a: PI / 2 - 0.4, l: 0.26 }, { a: 0.2, l: 0.27 }], hand: ['relax', 'grip'], hold: 'pour2', face: { eye: 'dot', mouth: 'frown', brow: 1 } })],
+  [244, KNEEL({ lean: 0.18, hands: [{ a: PI / 2 - 0.4, l: 0.26 }, { a: -1.3, l: 0.24 }], hand: ['relax', 'grip'], hold: 'head' })],
+  [246, KNEEL({ lean: 0.16, nod: 0.12, hands: [{ a: PI / 2 - 0.4, l: 0.26 }, { a: -1.15, l: 0.2 }], hand: ['relax', 'grip'], hat: true })],
+  [250, KNEEL({ lean: 0.14, nod: 0.02, hat: true })],
+  [254, KNEEL({ lean: 0.12, nod: -0.04, hat: true, face: { eye: 'dot', mouth: 'flat', brow: 1.2 } })],
+];
+function detective(f) {
+  if (f < DPLANT) { const x = XD0 + f * VD; return pose(DT, [x, floorAt(x)], drun(f)); }
+  if (f < DPLANT + 2) return pose(DT, [1400, RA], row(MV.leap, 0));
+  if (f < DPLANT + 4) return dPush;
+  if (f < DLAND) { const r = row(MV.leap, Math.min(10, f - DPLANT)), p0 = pose(DT, [0, 1000], r), p1 = pose(DT, [XDL, RB], row(MV.slip, 0)), a = arc([dPush.hip[0], dPush.hip[1]], [p1.hip[0] - 0.02 * HD, p1.hip[1] - 0.1 * HD], DPLANT + 2, DLAND, 100, f); return shift(p0, a[0] - p0.hip[0], a[1] - p0.hip[1]); }
+  if (f < 166) { const r = row(MV.slip, f - DLAND); return pose(DT, [XDL + slide(f), RB], r); }
+  const r = IB.held(SITROWS, f);
+  return pose(DT, [XDL + 120, RB], { ...r, hat: r.hat ? undefined : false });
+}
+// where the head of a pose is, as IB.figure places it (for the hat leaving it)
+const headOf = (p, L) => { const d = L.dir || 1, u = FIG.torso + FIG.neck, fw = 0.016 + (p.nod || 0) * 0.03; return [p.hip[0] + (Math.sin(p.lean) * u + Math.cos(p.lean) * fw) * L.h * d, p.hip[1] + (-Math.cos(p.lean) * u + Math.sin(p.lean) * fw) * L.h]; };
+
+/* ---------- the hat ---------- */
+const HOFF = DLAND + 2, HLAND = 116, H0 = (() => { const h = headOf(pose(DT, [XDL, RB], row(MV.slip, 2)), DT); return [h[0], h[1] - 0.06 * HD]; })();
+function hat(f) {
+  if (f < HOFF) return null;
+  if (f < HLAND) { const u = (f - HOFF) / (HLAND - HOFF), x = lerp(H0[0], HATX, u), y = lerp(H0[1], HATY - 14, u) - 210 * 4 * u * (1 - u); return { at: [x, y], rot: u * 3 * PI + (1 - u) * 0.2 }; }
+  if (f < 226) return { at: [HATX, HATY - 14 + (f < HLAND + 2 ? -6 : 0)], rot: PI + (f < HLAND + 2 ? 0.15 : 0) };
+  return 'held';
+}
+
+/* ---------- shots ---------- */
+const TOPY = 560, AX = 12000, M = 0.86, ALLEY = [AX + 960, 540];   // the low angle lives in its own corner of the stage: the roofs mapped into it at 0.66
+const SHOTS = [
+  [0, (f) => ({ at: [-150 + f * 9, 620], w: 1900 })],
+  [42, { at: ALLEY, w: 1920 }, 'cut'],
+  [44, { at: [ALLEY[0], 560], w: 1820 }, 'push', 18],
+  [62, { at: [2120, 690], w: 1300 }, 'cut'],
+  [64, { at: [2420, 690], w: 1300 }, 'ease', 16],
+  [80, { at: ALLEY, w: 1920 }, 'cut'],
+  [82, { at: [ALLEY[0], 560], w: 1820 }, 'push', 14],
+  [94, { at: [2050, 690], w: 1150 }, 'cut'],
+  [102, { at: [2030, 720], w: 850 }, 'snap'],
+  [108, { at: [2160, 690], w: 1250 }, 'ease', 14],
+  [126, { at: [5000, 700], w: 1700 }, 'cut'],
+  [128, { at: [5170, 700], w: 1700 }, 'ease', 30],
+  [166, { at: [2290, 700], w: 1100 }, 'cut'],
+  [168, { at: [2340, 720], w: 820 }, 'push', 110],
+];
+const JOLT = [[102, 22]];
+const inAlley = (f) => (f >= 42 && f < 62) || (f >= 80 && f < 94);
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { thief: thief(f), detective: detective(f) }; };
+
+MG.scene({
+  title: 'noir / rooftop-rain-chase',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), k = Math.floor(f / 2), raw = Math.floor(t * 24), cam = IB.shot(SHOTS, raw, { jolt: JOLT });
+    IB.nightVeil(ctx, { h: 320, alpha: 0.12 });
+    const th = thief(f), dt = detective(f), hs = hat(f);
+    const prevOf = (fn) => (f >= 2 ? fn(f - 2) : null);
+    const drawThief = (p) => p && IB.noir(ctx, { ...p, prev: prevOf(thief) || undefined }, TH);
+    const drawDet = (p) => p && IB.noir(ctx, { ...p, prev: prevOf(detective) || undefined }, DT);
+    IB.film(ctx, cam, (ctx) => {
+      const vw = cam.w, vh = (cam.w * 9) / 16, box = [cam.at[0] - vw / 2 - 100, cam.at[1] - vh / 2 - 100, cam.at[0] + vw / 2 + 100, cam.at[1] + vh / 2 + 100];
+      if (inAlley(raw)) {
+        // the alley from below: the actors on the roofs far above, mapped into the band of sky
+        const set = { xl: AX + 960 + (EDGE_A - 1640) * M, xr: AX + 960 + (B0 - 1640) * M, topL: TOPY, topR: TOPY + (RB - RA) * M, vp: [AX + 960, -900] };
+        ctx.save(); ctx.translate(AX + 960 - 1640 * M, TOPY - RA * M); ctx.scale(M, M);
+        drawThief(th); drawDet(dt);
+        ctx.restore();
+        IB.alleyUp(ctx, { ...set, bottom: 1200, lw: 3 });
+        IB.noirRain(ctx, [AX - 100, -100, AX + 2020, 1180], { d: k }, { radial: [AX + 960, -500], n: 170, w: 1.4 });
+        return;
+      }
+      // the far city: as far as the horizon, so it keeps its size on screen whatever the zoom and slides at a fifth of the pan; its foot stays behind the roofs
+      ctx.save(); ctx.translate(cam.at[0], RA + 40); ctx.scale(1 / cam.s, 1 / cam.s); ctx.translate(-cam.at[0] * 0.2 * cam.s % 2400, 0);
+      IB.nightSkyline(ctx, [-2600, 2600], 0, { tall: 300, lit: 0.12, seed: 8010 });
+      ctx.restore();
+      IB.nightRoof(ctx, [-2600, EDGE_A], RA, { parapet: 0, rows: 3, lit: 0.3, seed: 7500 });
+      IB.roofTank(ctx, [260, RA], { h: 400 });
+      IB.tileSlope(ctx, [B0, RB], [STEP, RB], { k, drop: 900, lit: 0.35, seed: 7600 });
+      IB.nightRoof(ctx, [STEP, EDGE], RC, { parapet: 0, rows: 3, lit: 0.25, seed: 7560 });
+      IB.roofTank(ctx, [4300, RC], { h: 360, seed: 7720 });
+      IB.nightRoof(ctx, [EDGE + 70, EDGE + 2400], RC + 270, { parapet: 0, rows: 2, lit: 0.3, seed: 7590 });   // the lower roof he drops to
+      const sky = IB.lightFan(ctx, [XS, RC - 100], -PI / 2, { half: 0.55, len: 520, n: 8, wash: 0.1, seed: 7340, start: 20 });   // the room's light rising out of the skylight into the rain
+      IB.skylight(ctx, [XS, RC], { w: 300, lit: 1 });
+      IB.smear(ctx, -500, RA - 9, 3800, { h: 14, seed: 3 });
+      IB.smear(ctx, 2240, RB - 9, 900, { h: 14, seed: 4 });
+      IB.smear(ctx, 4150, RC - 9, 2900, { h: 14, seed: 5 });
+      IB.rainPuddle(ctx, [640, RA + 2], { rx: 120, ry: 12, k, glint: [30, C.yellow], seed: 7460 });
+      IB.rainPuddle(ctx, [HATX, RB + 2], { rx: 90, ry: 11, k, seed: 7470 });
+      IB.rainPuddle(ctx, [4620, RC + 2], { rx: 110, ry: 12, k, glint: [-20, C.yellow], seed: 7480 });
+      // the hat on the ground, the actors, the hat in the air
+      drawThief(th);
+      const dj = drawDet(dt);
+      if (hs && hs !== 'held') IB.fedora(ctx, hs.at, { rot: hs.rot, h: HD });   // in the air, then lying by his near hip: in front of him
+      const hr = IB.held(SITROWS, f);
+      if (hs === 'held' && dj && !hr.hat) {
+        const hand = dj.hands[1], rot = hr.hold === 'pour' ? PI * 0.62 : hr.hold === 'pour2' ? PI * 0.75 : hr.hold === 'head' ? 0.1 : hr.hold === 'up' ? PI * 0.85 : PI;
+        IB.fedora(ctx, [hand[0] + 6, hand[1] + 4], { rot, h: HD });
+        if (hr.hold === 'pour' || hr.hold === 'pour2') IB.noirRain(ctx, [hand[0] + 10, hand[1] + 10, hand[0] + 40, RB], { d: k + 900 }, { n: 10, len: 40, slant: 0.05, w: 2.4, color: '#5a5a5a', seed: 7290 });   // the water poured out
+      }
+      // the landings and the fall
+      if (f >= TLAND && f < TLAND + 4) IB.splash(ctx, [XL + 30, RB - 2], { k: (f - TLAND) / 2, color: '#6b6b6b' });
+      if (f >= 102 && f < 106) { IB.splash(ctx, [XDL + 0.3 * HD, RB - 2], { k: (f - 102) / 2, color: '#6b6b6b', seed: 760 }); IB.shake(ctx, XDL + 0.2 * HD, RB - 0.18 * HD, 40, { a: PI, n: 3, seed: 30 + f }); }
+      if (f >= HLAND && f < HLAND + 4) IB.splash(ctx, [HATX, RB - 4], { k: (f - HLAND) / 2, color: '#6b6b6b', seed: 770 });
+      if (f >= 22 && f < 28) IB.splash(ctx, [655, RA - 2], { k: (f - 22) >> 1 > 1 ? 1 : (f - 22) >> 1, color: '#6b6b6b', seed: 780 });   // the thief's foot through the puddle
+      IB.noirRain(ctx, box, { d: k }, { n: Math.round(150 * (vw / 1600)), floor: null, seed: 7200, lit: [sky] });
+    });
+  },
+});
+</script>

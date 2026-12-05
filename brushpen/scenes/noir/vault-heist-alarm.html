@@ -1,0 +1,166 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>noir / vault-heist-alarm</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/handheld.js"></script>
+<script src="../../kit/props/noir.js"></script>
+<script src="../../kit/cast/noirfolk.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 금고 털이와 경보: 밤의 은행 금고 방에서 늙은 금고털이가 청진기를 대고 다이얼을 돌리고, 망보기의 손전등 빛 아래 딸깍 소리에 눈을 뜬다. 도둑이 바퀴를 돌려 빗장이 물러나고 무거운 문이 열리는 순간 벽의 경보등이 켜져 노란 빛이 방을 휘젓고, 셋은 허둥지둥 달아나며 청진기만 바닥에 남는다. 원본에 없는 창작 장면이다. 전달하는 생각: 문이 열린 순간이 가장 위험한 순간이다.
+   Motion notes: 12 s at 24 fps, actors on twos, the camera and the beacon on ones. Stage: floor 900, the vault door r 190 centred at (1180, 660) with its dial beside the wheel (dialAt [-0.52, 0.2]) at the kneeling cracker's hand height (0.6 h), the beacon on the wall at (760, 260). Colours: the torch's and the beacon's yellow, the thief's navy, the cracker's lavender. Shots: (1) 0-52 a wide push on ones (w 1900 to 1750): the cracker turning the dial a step a drawing with the stethoscope in, the lookout's torch on it (a pale yellow fan), the lookout glancing back to the door for 12 frames, his beam swinging away with him; (2) 52-72 insert of the dial (IB.vaultDial r 300, line 6 px) turning back, the click marks for one drawing at 66; (3) 72-96 the cracker's head and hands (w 780): eyes shut, then wide at the click (84), a small smile; (4) 96-110 the dial's last turn and click (104), held; (5) 110-154 w 1150: he rises, the thief leans in and grips the top spoke, the wheel turns 2.1 rad over 9 drawings (shares 0, .05, .15, .3, .5, .7, .85, .95, 1) with his hands on its knob, the bolts sliding back with it, a 12 px jolt and burst marks at the clunk (142), one drawing past, settled; (6) 154-212 w 1550: he backs away hauling the door open (open 0 to 0.86 over 32 frames, slow off the mark), the deposit boxes uncovered, the torch swung in; all three hold 0.9 s looking in (the poster); (7) 212-228 the beacon (s 1.6, a sixth of the frame wide at w 640): off, then a snap to w 520 as it lights (214) and turns 0.3 rad a frame; (8) 228-288 wide with a 0.03 tilt: the beams sweep the room, all three flinch, the lookout and the thief sprint out left, the cracker stumbles (248) and the stethoscope stays on the floor; the room empty from 272, the beacon still turning. */
+const C = IB.C, PI = Math.PI, N = IB.NOIR, MV = IB.noir.MOVE, FIG = IB.FIG, lerp = MG.lerp, clamp = MG.clamp;
+const F = 900, R = 190, DC = [1180, F - 240], DIALAT = [-0.52, 0.34], DIAL = [DC[0] + DIALAT[0] * R, DC[1] + DIALAT[1] * R], BEACON = [760, F - 640];
+const CR = { ...N.cracker }, LK = { ...N.lookout }, TH = { ...N.thief, dir: -1 };
+const pose = (L, at, sp) => IB.noirPose(L, at, sp);
+const step = (table, f) => IB.held(table, f);
+
+/* ---------- the dial: a rate per drawing between keys, summed drawing by drawing ---------- */
+const RATE = [[0, 0.1], [40, 0], [52, -0.12], [66, 0], [96, 0.08], [104, 0]];
+const dialAt = (f) => { let a = 0; for (let g = 0; g < f; g += 2) a += step(RATE, g); return a; };
+const turning = (f) => step(RATE, f) !== 0;
+const CLICKS = [66, 84, 104];
+
+/* ---------- the wheel and the door ---------- */
+const SHARE = [0, 0.05, 0.15, 0.3, 0.5, 0.7, 0.85, 0.95, 1];
+const WT0 = 124, WT1 = 140, CLUNK = 142, OPEN0 = 158, OPEN1 = 190;
+const wheelAt = (f) => 2.1 * (f < WT0 ? 0 : f >= WT1 ? 1 : SHARE[(f - WT0) >> 1]);
+const OPEN = [0, 0.02, 0.06, 0.12, 0.2, 0.3, 0.41, 0.52, 0.62, 0.7, 0.76, 0.8, 0.83, 0.85, 0.86, 0.86];
+const openAt = (f) => (f < OPEN0 ? 0 : f >= OPEN1 ? 0.86 : OPEN[(f - OPEN0) >> 1]);
+// a spoke's knob on screen, as IB.vaultDoor places it (the face squeezed toward the hinge as the door swings)
+const knob = (f, i = 0, u = 1) => { const a = wheelAt(f) + (i / 3) * 2 * PI - PI / 2, x = DC[0] + Math.cos(a) * R * 0.42 * u, y = DC[1] + R * 0.12 + Math.sin(a) * R * 0.42 * u, th = (openAt(f) * 100 * PI) / 180, hinge = DC[0] + R * 1.02; return [hinge + (x - hinge) * Math.cos(th), y]; };
+
+/* ---------- the cracker ---------- */
+const CX = DIAL[0] - 0.3 * CR.h;   // and its height, 0.52 h, keeps his face above his arm   // his anchor: the near hand's row 0.3 h ahead lands on the dial
+const crackRow = (f) => { const rows = MV.crack; if (f >= 84 && f < 90) return rows[4][1]; if (f >= 90 && f < 110) return { ...rows[0][1], face: { eye: 'closed', mouth: 'smile', brow: 0.6 } }; return turning(f) ? rows[[0, 1, 2][(f >> 1) % 3]][1] : rows[0][1]; };
+const CSTAND = { hip: [-0.02, 0], lean: 0.06, nod: 0.05, feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [{ a: PI / 2 - 0.2, l: 0.27 }, { a: PI / 2 + 0.1, l: 0.27 }], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } };
+const CROWS = [
+  [110, { ...MV.crack[4][1], nod: -0.05, face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }],
+  [114, { hip: [-0.06, 0.16], lean: 0.35, nod: 0.05, feet: [[0.12, 0, 0], [-0.14, 0.02, 0.8]], hands: [[0.18, 0.2], { a: 0.4, l: 0.24 }], hand: ['open', 'relax'], face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }],
+  [116, { ...CSTAND, hip: [-0.1, -0.012], lean: -0.05 }],
+  [118, { ...CSTAND, hip: [-0.1, 0] }],
+  [CLUNK, { ...CSTAND, hip: [-0.1, 0.02], lean: -0.04, nod: -0.06, face: { eye: 'wide', mouth: 'smile', brow: -0.4 } }],
+  [146, { ...CSTAND, hip: [-0.1, 0], face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }],
+  [186, { ...CSTAND, hip: [-0.06, 0.01], lean: 0.18, nod: 0.08, hands: [{ a: PI / 2 - 0.5, l: 0.26 }, { a: 0.6, l: 0.25 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: -0.5 } }],
+  [190, { ...CSTAND, hip: [-0.05, 0.01], lean: 0.2, nod: 0.1, hands: [{ a: PI / 2 - 0.5, l: 0.26 }, { a: 0.5, l: 0.25 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'smile', brow: -0.3 } }],
+];
+const FLINCH = (L, more = {}) => ({ hip: [0, 0.06], lean: 0.25, nod: -0.45, feet: [[0.1, 0, 0], [-0.09, 0, 0]], hands: [{ a: -0.9, l: 0.22 }, { a: -1.1, l: 0.2 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: -0.8 }, ...more });
+const RUN = (f) => ({ ...MV.sprint[(f >> 1) % 8][1], face: { eye: 'wide', mouth: 'open', brow: -0.6 } });
+const VR = (L) => IB.runLen(L, 0.27) / 16;
+const STUMBLE = { hip: [0.1, 0.16], lean: 0.85, nod: 0.3, feet: [[0.32, 0, -0.2], [-0.25, 0.1, 1.1]], hands: [{ a: 0.6, l: 0.27 }, { a: 0.9, l: 0.27 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: -0.8 } };
+const CRUN0 = 236, STUM = 248, CX2 = CX - 0.1 * CR.h;
+function cracker(f) {
+  const L = { ...CR, scope: f < 112 ? 'ears' : 'neck' };
+  if (f < 110) return { L, p: pose(L, [CX, F], crackRow(f)) };
+  if (f < 228) return { L, p: pose(L, [CX, F], step(CROWS, f)) };
+  const Lb = { ...L, dir: -1 };
+  if (f < 232) return { L, p: pose(L, [CX2, F], FLINCH(L)) };
+  if (f < CRUN0) return { L: Lb, p: pose(Lb, [CX2, F], { ...FLINCH(L), nod: 0.1, lean: 0.2, face: { eye: 'wide', mouth: 'open', brow: -0.8 } }) };
+  const x = (g) => CX2 - (g - CRUN0) * VR(CR) - (g >= STUM ? 0 : 0);
+  if (f < STUM) return { L: Lb, p: pose(Lb, [x(f), F], RUN(f - CRUN0 + 2)) };
+  if (f < STUM + 6) return { L: Lb, p: pose(Lb, [x(STUM), F], STUMBLE) };
+  const xx = x(STUM) - (f - STUM - 6) * VR(CR);
+  return xx < -400 ? null : { L: Lb, p: pose(Lb, [xx, F], RUN(f - STUM)) };
+}
+
+/* ---------- the lookout ---------- */
+const LX = 400, TORCH = { hip: [0, 0.01], lean: 0.04, nod: 0.06, feet: [[0.08, 0, 0], [-0.07, 0, 0]], hands: [{ a: PI / 2 - 0.1, l: 0.27 }, { a: -0.08, l: 0.27 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } };
+const LRUN = 234;
+function lookout(f) {
+  const Lb = { ...LK, dir: -1 };
+  if (f >= 20 && f < 34) return { L: Lb, p: pose(Lb, [LX, F], { ...TORCH, hands: [{ a: PI / 2 - 0.1, l: 0.27 }, { a: 0.1, l: 0.26 }], nod: f < 22 ? 0.12 : 0.02, face: { eye: 'dot', mouth: 'flat', brow: 1 } }) };   // a glance back at the way in
+  if (f < 168) return { L: LK, p: pose(LK, [LX, F], f >= 34 && f < 36 ? { ...TORCH, nod: 0.12 } : TORCH) };
+  if (f < 228) return { L: LK, p: pose(LK, [LX, F], { ...TORCH, lean: 0.1, nod: 0.1, hands: [{ a: PI / 2 - 0.1, l: 0.27 }, { a: f < 170 ? -0.02 : 0.04, l: 0.27 }], face: { eye: 'wide', mouth: 'open', brow: -0.3 } }) };
+  if (f < 232) return { L: LK, p: pose(LK, [LX, F], FLINCH(LK, { hands: [{ a: -0.9, l: 0.22 }, { a: -0.5, l: 0.25 }], hand: ['open', 'grip'] })) };
+  if (f < LRUN) return { L: Lb, p: pose(Lb, [LX, F], FLINCH(LK, { lean: 0.3, nod: 0.1, hands: [{ a: 0.4, l: 0.22 }, { a: 0.1, l: 0.25 }], hand: ['open', 'grip'] })) };
+  const x = LX - (f - LRUN) * VR(LK);
+  return x < -400 ? null : { L: Lb, p: pose(Lb, [x, F], RUN(f - LRUN + 4)) };
+}
+
+/* ---------- the thief ---------- */
+const TX = 1330, TSTAND = { hip: [0, 0.01], lean: 0.06, nod: 0.08, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: PI / 2 - 0.15, l: 0.27 }, { a: PI / 2 + 0.05, l: 0.27 }], face: { eye: 'dot', mouth: 'flat' } };
+const grip = (f, more) => ({ hip: [0.12, 0.05], lean: 0.42, nod: 0.12, feet: [[0.1, 0, 0], [-0.12, 0, 0.3]], hands: [{ at: knob(f, 0) }, { at: knob(f, 0, 0.62) }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 1 }, ...more });
+const TRUN = 238;
+// backing away as the door comes: the hips ride with the knob, the feet step back in turn
+const BACK = [[OPEN0, 1330, 1250], [166, 1330, 1250], [170, 1330, 1395], [176, 1470, 1395], [180, 1470, 1520], [186, 1560, 1520]];
+function thief(f) {
+  if (f < 116) return { L: TH, p: pose(TH, [TX, F], f >= 40 && f < 42 ? { ...TSTAND, nod: 0.14 } : TSTAND) };
+  if (f < 118) return { L: TH, p: pose(TH, [TX, F], { ...TSTAND, lean: 0.25, hands: [{ a: -0.4, l: 0.24 }, { a: -0.2, l: 0.24 }], hand: ['open', 'open'] }) };
+  if (f < WT0) return { L: TH, p: pose(TH, [TX, F], grip(f)) };
+  if (f < CLUNK) { const u = (f - WT0) / (WT1 - WT0); return { L: TH, p: pose(TH, [TX, F], grip(f, { hip: [lerp(0.12, -0.02, u), lerp(0.05, 0.12, u)], lean: lerp(0.42, 0.02, u), nod: lerp(0.12, -0.05, u), face: { eye: 'closed', mouth: 'frown', brow: 1 } })) }; }
+  if (f < CLUNK + 2) return { L: TH, p: pose(TH, [TX, F], grip(f, { hip: [-0.05, 0.13], lean: -0.06, nod: -0.12, face: { eye: 'wide', mouth: 'flat', brow: -0.3 } })) };
+  if (f < OPEN0) return { L: TH, p: pose(TH, [TX, F], grip(f, { hip: [-0.02, 0.1], lean: 0.02, nod: 0 })) };
+  if (f < 228) {
+    const k = knob(Math.min(f, 188), 0), row = IB.heldRow(BACK, f, BACK[0]), hx = k[0] + 0.3 * TH.h * (f < 188 ? 1 : 1.05), lean = f < 188 ? -0.18 : 0.05;
+    return { L: TH, p: IB.posed(TH, { hip: [hx, F - 0.53 * TH.h], lean, nod: f < 188 ? 0.05 : -0.05, feet: [[row[2], F - FIG.ankle * TH.h, 0], [row[1], F - FIG.ankle * TH.h, f >= 166 && f < 170 || f >= 176 && f < 180 ? 0.5 : 0]], hands: f < 188 ? [k, knob(f, 0, 0.62)] : [{ a: PI / 2 - 0.3, l: 0.26 }, { a: 0.3, l: 0.25 }], hand: f < 188 ? ['grip', 'grip'] : ['relax', 'open'], face: f < 188 ? { eye: 'closed', mouth: 'frown', brow: 1 } : { eye: 'wide', mouth: 'smile', brow: -0.3 } }) };
+  }
+  const x0 = 1560 - 0.12 * TH.h;
+  if (f < 232) return { L: TH, p: pose(TH, [x0, F], FLINCH(TH)) };
+  const Lb = { ...TH, dir: -1 };
+  if (f < TRUN) return { L: Lb, p: pose(Lb, [x0, F], { ...FLINCH(TH), lean: 0.3, nod: 0.1 }) };
+  const x = x0 - (f - TRUN) * VR(TH);
+  return x < -400 ? null : { L: Lb, p: pose(Lb, [x, F], RUN(f - TRUN + 2)) };
+}
+
+/* ---------- shots ---------- */
+const AX = 12000, LAMP = 214, CAM = [
+  [0, { at: [880, 630], w: 1800 }],
+  [2, { at: [920, 640], w: 1650 }, 'push', 50],
+  [52, { at: [AX + 960, 540], w: 1920 }, 'cut'],
+  [72, { at: [1000, F - 230], w: 780 }, 'cut'],
+  [96, { at: [AX + 960, 540], w: 1920 }, 'cut'],
+  [110, { at: [1190, F - 330], w: 1150 }, 'cut'],
+  [154, { at: [1090, F - 380], w: 1650 }, 'cut'],
+  [212, { at: [BEACON[0] + 20, BEACON[1] - 40], w: 640 }, 'cut'],   // the beacon fills a sixth of the frame's width before it lights
+  [LAMP, { at: [BEACON[0] + 10, BEACON[1] - 40], w: 520 }, 'snap'],
+  [228, { at: [930, 600], w: 1900, tilt: 0.03 }, 'cut'],
+];
+const JOLT = [[CLUNK, 12], [LAMP, 14]];
+const inInsert = (raw) => (raw >= 52 && raw < 72) || (raw >= 96 && raw < 110);
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)), g = (a) => (a ? a.p : null); return { cracker: g(cracker(f)), lookout: g(lookout(f)), thief: g(thief(f)) }; };
+
+MG.scene({
+  title: 'noir / vault-heist-alarm',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), k = f >> 1, raw = Math.floor(t * 24), cam = IB.shot(CAM, raw, { jolt: JOLT });
+    IB.nightVeil(ctx, { h: 280, alpha: 0.1 });
+    const on = raw >= LAMP, spin = (raw - LAMP) * 0.3;
+    IB.film(ctx, cam, (ctx) => {
+      if (inInsert(raw)) {
+        IB.lightFan(ctx, [AX - 200, 300], 0.18, { half: 0.3, len: 1500, n: 9, wash: 0.1, seed: 7380 });
+        IB.vaultDial(ctx, [AX + 960, 600], 300, dialAt(f), { click: CLICKS.includes(f) ? 1 : 0 });
+        return;
+      }
+      IB.vaultRoom(ctx, [-600, 2600], F, { h: 880, lamp: 1700 });
+      IB.smear(ctx, 960, F - 9, 2600, { h: 14, seed: 4 });
+      const door = IB.vaultDoor(ctx, DC, { r: R, dial: dialAt(f), dialAt: DIALAT, wheel: wheelAt(f), bolts: clamp((wheelAt(f) - 0.1) / 2.0, 0, 1), open: openAt(f) });
+      const fans = on ? IB.alarmBeacon(ctx, BEACON, { spin, k, len: 1600, s: 1.6, lw: 2.2 }) : (IB.alarmBeacon(ctx, BEACON, { on: 0, s: 1.6, lw: 2.2 }), []);
+      if (f >= CLUNK && f < CLUNK + 4) for (const a of [-0.9, 0.9, PI - 0.9, PI + 0.9]) IB.burst(ctx, [DC[0] + Math.cos(a) * R * 1.12, DC[1] + Math.sin(a) * R * 1.12], { n: 3, a0: a - 0.4, da: 0.4, r0: 20 + (f - CLUNK) * 8, r1: 46 + (f - CLUNK) * 10, w: 2.6, seed: 300 + f });
+      // the stethoscope where it fell
+      if (f >= STUM + 2) IB.stethoscope(ctx, [CX2 - (STUM - CRUN0) * VR(CR) + 40, F + 8], { s: 1.6, lw: 3 });
+      const lk = lookout(f), cr = cracker(f), th = thief(f);
+      const prev = (fn) => { const q = f >= 2 ? fn(f - 2) : null; return q && q.L.dir === (fn(f) || {}).L?.dir ? q.p : undefined; };
+      let torch = null;
+      if (lk) { const j = IB.noir(ctx, { ...lk.p, prev: prev(lookout) }, lk.L), hand = j.hands[1], aim = f >= 170 && f < 228 ? Math.atan2(DC[1] - 20 - hand[1], DC[0] - 60 - hand[0]) : f < 228 ? Math.atan2(DIAL[1] - hand[1], DIAL[0] - hand[0]) : null, a = aim == null ? (lk.L.dir < 0 ? PI + 0.3 : -0.4) : lk.L.dir < 0 ? PI - 0.1 : aim; torch = [hand, a]; }
+      if (torch) {   // the torch and its beam before the two at the door: the light falls on them, its rays do not cross their faces
+        const [hand, a] = torch, lens = [hand[0] + Math.cos(a) * 96, hand[1] + Math.sin(a) * 96];
+        IB.torch(ctx, hand, a, { seed: 210 });
+        IB.lightFan(ctx, lens, a, { half: 0.1, len: f >= 20 && f < 34 ? 700 : Math.hypot(DIAL[0] - lens[0], DIAL[1] - lens[1]) + 60, n: 6, wash: 0.16, k: f >= 228 ? k : 0, seed: 7390 });
+      }
+      if (cr) IB.noir(ctx, { ...cr.p, prev: prev(cracker) }, cr.L);
+      if (th) IB.noir(ctx, { ...th.p, prev: prev(thief) }, th.L);
+      void fans;
+    });
+  },
+});
+</script>

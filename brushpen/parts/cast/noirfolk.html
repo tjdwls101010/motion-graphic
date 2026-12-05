@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / noirfolk</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/noirfolk.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 누아르의 사람들(cast/noirfolk.js). 트렌치코트와 중절모의 형사, 눈 구멍 하나짜리 복면과 가방의 도둑, 청진기를 건 금고털이 노인, 털모자의 덩치 큰 망보기가 IB.noir로 서고, 그 MOVE 여섯(leap 틈 건너뛰기, landRoll 착지 구르기, crack 다이얼 돌리기, sprint 질주, slip 젖은 기와에서 미끄러짐, standoff 맞서기)이 IB.noirPose로 되풀이된다. 벗겨진 중절모 IB.fedora, 떨어진 장갑 IB.droppedGlove, 떨어뜨린 청진기 IB.stethoscope도 보인다. */
+const C = IB.C, FLOOR = 900, N = IB.NOIR, M = IB.noir.MOVE, PI = Math.PI;
+MG.scene({
+  title: 'cast / noirfolk',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'cast/noirfolk.js — the people of the night');
+    const c = SAMPLE.grid(12, 4, { gap: 20 }), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
+    const one = (i, who, sp, label, more = {}) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, FLOOR], c[i][2] * (more.zoom || 1.8), c[i][3] * (more.zoom || 1.8), 40), () => {
+      IB.smear(ctx, 960, FLOOR - 9, 260, { h: 14, seed: 9 + i });
+      const look = { ...N[who], dir: more.dir || 1 };
+      const at = more.at ? more.at(sp) : [930, FLOOR];
+      IB.noir(ctx, IB.noirPose(look, at, sp), look);
+      if (more.after) more.after(sp);
+    }, label);
+    ['detective', 'thief', 'cracker', 'lookout'].forEach((who, i) => one(i, who, i === 0 ? IB.noir.POSE.weary : i === 1 ? IB.noir.POSE.ready : IB.noir.POSE.stand, `IB.NOIR.${who}`));
+    one(4, 'thief', SAMPLE.cycle(f, M.leap, 14), 'MOVE.leap · thief', { at: (sp) => [900 + (sp === M.leap[0][1] ? 0 : 80), FLOOR - (sp === M.leap[0][1] ? 0 : 90)] });
+    one(5, 'detective', SAMPLE.cycle(f, M.landRoll, 14), 'MOVE.landRoll · detective', { zoom: 2.2, at: () => [800, FLOOR] });
+    one(6, 'cracker', SAMPLE.cycle(f, M.crack, 14), 'MOVE.crack · cracker (scope in)');
+    const run = M.sprint[(k % 8)][1];
+    one(7, 'thief', run, 'MOVE.sprint · thief');
+    one(8, 'detective', SAMPLE.cycle(f, M.slip, 14), 'MOVE.slip · detective', { zoom: 2.2, at: () => [800, FLOOR], after: (sp) => { if (sp.hat === false) IB.fedora(ctx, [1000 + (f % 20) * 6, 420 - (f % 20) * 4], { rot: (f % 20) * 0.3 }); } });
+    one(9, 'detective', SAMPLE.cycle(f, M.standoff, 14), 'MOVE.standoff · detective');
+    one(10, 'thief', { ...IB.noir.POSE.standoff, hands: [{ a: PI / 2 + 0.7, l: 0.26 }, { a: 0.5, l: 0.25 }], hand: ['grip', 'open'] }, 'POSE.standoff · thief', { dir: -1 });
+    SAMPLE.cell(ctx, c[11], SAMPLE.window([960, FLOOR], c[11][2] * 0.6, c[11][3] * 0.6, 40), () => {
+      IB.smear(ctx, 960, FLOOR - 9, 200, { h: 12, seed: 31 });
+      IB.droppedGlove(ctx, [900, FLOOR - 4]);
+      IB.fedora(ctx, [1030, FLOOR - 22], {});
+      IB.stethoscope(ctx, [960, FLOOR + 20]);
+    }, 'droppedGlove · fedora · stethoscope');
+  },
+});
+</script>

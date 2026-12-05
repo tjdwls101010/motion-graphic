@@ -454,7 +454,7 @@
     IB.ink(ctx, [[x0 - 14, Y(x0) - h - 6], [x1 + 14, Y(x1) - h - 6], [x1 + 14, Y(x1) - h + 10], [x0 - 14, Y(x0) - h + 10]], { closed: true, smooth: false, fill: night ? C.bg : C.mustard, w: lw, seed: seed + 50 });
   };
 
-  /* deckEdge(ctx, at, opts) — the ship's side seen end-on, looking along her (the shot where people at the rail face the sea or a boat): at = the deck's outboard edge; the deck runs inboard (away from `out`, -1: the sea on the left) `deck` px as a planked line, a stanchion stands at the edge with the capping rail in section on top (h px up, mustard by day) and two wires through it, and the hull's side drops `drop` px below the edge, widening as it goes down (white by day, line-work at night, with the mustard sheer band and the ports seen edge-on). tilt lists the deck (rad). lw, night, seed. Returns the rail's top. */
+  /* deckEdge(ctx, at, opts) — the ship's side seen end-on, looking along her (the shot where people at the rail face the sea or a boat): at = the deck's outboard edge; the deck runs inboard (away from `out`, -1: the sea on the left) `deck` px as a planked line, a stanchion stands at the edge with the capping rail in section on top (h px up, mustard by day) and two wires through it, and the hull's side drops `drop` px below the edge, widening as it goes down (white by day, line-work at night, with the mustard sheer band and the ports seen edge-on). tilt lists the deck (rad); gate: true leaves the rail open there (a boarding gap: only a stub of the capping rail inboard and its wires cut). lw, night, seed. Returns the rail's top. */
   IB.deckEdge = (ctx, [x, y], o = {}) => {
     const { out = -1, h = 300, deck = 1400, drop = 900, tilt = 0, night = false, seed = 8850 } = o, lw = o.lw || 3, d = out;
     ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
@@ -463,9 +463,10 @@
     for (let i = 0; i < 4; i++) { const yy = 120 + i * 190, xx = d * (6 + yy * 0.055); IB.ink(ctx, IB.ellipse(xx, yy, 5, 12, 8), { closed: true, fill: night ? (i % 2 ? C.yellow : C.bg) : C.paper, w: lw * 0.5, seed: seed + 2 + i }); }
     IB.ink(ctx, [[-d * 4, 0], [-d * deck, 0]], { w: lw * 1.1, seed: seed + 8, taper: false });
     for (let i = 1; i < deck / 90; i++) IB.seg(ctx, -d * i * 90, 2, -d * (i * 90 - 6), 12, { w: lw * 0.45, color: GREY, seed: seed + 10 + (i & 31) });
-    IB.box(ctx, -d * 14 - 6, -h + 6, 12, h - 6, { fill: night ? C.bg : C.paper, w: lw * 0.8, seed: seed + 50 });
-    [0.36, 0.68].forEach((u, i) => IB.oval(ctx, -d * 14, -h * u, 4, 4, { fill: C.ink, w: 0, n: 6, seed: seed + 51 + i }));
-    IB.ink(ctx, [[-d * 14 - 24, -h + 8], [-d * 14 - 26, -h - 8], [-d * 14 - 16, -h - 18], [-d * 14 + 16, -h - 18], [-d * 14 + 26, -h - 8], [-d * 14 + 24, -h + 8]], { closed: true, fill: night ? C.bg : C.mustard, w: lw, seed: seed + 53 });
+    const px = o.gate ? -d * 120 : -d * 14;   // an open gate: the nearest stanchion stands back inboard
+    IB.box(ctx, px - 6, -h + 6, 12, h - 6, { fill: night ? C.bg : C.paper, w: lw * 0.8, seed: seed + 50 });
+    [0.36, 0.68].forEach((u, i) => IB.oval(ctx, px, -h * u, 4, 4, { fill: C.ink, w: 0, n: 6, seed: seed + 51 + i }));
+    IB.ink(ctx, [[px - 24, -h + 8], [px - 26, -h - 8], [px - 16, -h - 18], [px + 16, -h - 18], [px + 26, -h - 8], [px + 24, -h + 8]], { closed: true, fill: night ? C.bg : C.mustard, w: lw, seed: seed + 53 });
     IB.shade(ctx, Math.min(0, -d * 200), 2, 200, 30, { from: 'top', alpha: 0.25, seed: seed + 54 });
     ctx.restore();
     return [x - d * 14 * Math.cos(tilt) + h * Math.sin(tilt), y - h * Math.cos(tilt) - d * 14 * Math.sin(tilt) - 18];

@@ -118,11 +118,12 @@
     ctx.restore();
   };
 
-  /* sketchbook(ctx, at, opts) — a sketchbook held open at `at` (the middle of its spine's foot), tipped by ang (rad): a charcoal cover and a paper page facing the viewer, with a drawing on it in pencil lines (lines: how many of its strokes are drawn so far, of 13: a waiter balancing a stack of trays with a dome, a pot and two glasses on them, for the gag in the salon; face: 'away' shows only the cover's back). s (1: 150 px wide), lw, seed. */
+  /* sketchbook(ctx, at, opts) — a sketchbook held open at `at` (the middle of its spine's foot), tipped by ang (rad): a charcoal cover and a paper page facing the viewer, with a drawing on it in pencil lines (lines: how many of its strokes are drawn so far, of 13: a waiter balancing a stack of trays with a dome, a pot and two glasses on them, for the gag in the salon; face: 'away' shows only the cover's back; night: the cover in the stage grey). s (1: 150 px wide), lw, seed. */
   IB.sketchbook = (ctx, [x, y], o = {}) => {
-    const { ang = 0, s = 1, lines = 13, face = 'page', seed = 9850 } = o, lw = o.lw || 3, W = 150 * s, H = 110 * s;
+    const { ang = 0, s = 1, lines = 13, face = 'page', night = false, seed = 9850 } = o, lw = o.lw || 3, W = 150 * s, H = 110 * s;
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-    IB.ink(ctx, [[-6 * s, 4 * s], [W + 6 * s, 4 * s], [W + 6 * s, -H - 4 * s], [-6 * s, -H - 4 * s]], { closed: true, smooth: false, fill: C.charcoal, w: lw, seed });
+    IB.ink(ctx, [[-6 * s, 4 * s], [W + 6 * s, 4 * s], [W + 6 * s, -H - 4 * s], [-6 * s, -H - 4 * s]], { closed: true, smooth: false, fill: night ? C.bg : C.charcoal, w: lw, seed });
+    if (night && face !== 'page') IB.ink(ctx, [[W * 0.15, -H * 0.2], [W * 0.85, -H * 0.2]], { w: lw * 0.6, seed: seed + 2 });   // the cover's band, so a night book still reads as a book
     if (face === 'page') {
       IB.ink(ctx, [[0, 0], [W, 0], [W, -H], [0, -H]], { closed: true, smooth: false, fill: C.paper, w: lw * 0.6, seed: seed + 1 });
       const S = [   // a waiter in pencil, a few lines: body, head, legs, arm up, three trays and their cups

@@ -58,7 +58,7 @@ function flight(fc) {
   const u = Math.min(1, (t - 190) / 2);
   return { at: [MG.lerp(LOOP[0] + 20, LAND - 30, u), MG.lerp(LOOP[1] + R, FLOOR - 0.35 * HK, u)], ang: 0.7, st: { legs: 'dangle', lean: 0.1, face: shout } };
 }
-const heap = { hip: [0.05, 0.47], lean: -0.38, nod: 0.12, feet: [[0.44, 0, -0.5], [0.33, 0.04, -0.3]], hands: [{ a: 2.5, l: 0.27 }, { a: 2.25, l: 0.26 }], hand: ['open', 'open'] };
+const heap = { hip: [0.05, 0.47], lean: -0.38, nod: 0.12, feet: [[0.6, 0, -0.55], [0.5, 0.01, -0.4]], hands: [{ a: 2.5, l: 0.27 }, { a: 2.25, l: 0.26 }], hand: ['open', 'open'] };
 function heroPose(f) {
   if (f < LURCH) { const d = drawing(H_ACT, f), p = IB.wizardPose(d.spec, [HX, FLOOR], H); p.prev = d.prev ? IB.wizardPose(d.prev, [HX, FLOOR], H) : null; return p; }
   if (f < CRASH) {

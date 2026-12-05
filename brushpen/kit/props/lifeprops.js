@@ -1,4 +1,4 @@
-/* props/lifeprops.js — the small things of a life told in moments (the lifestory family), made up for this repository: a child's bicycle with training wheels and a push handle on its seat post, a training wheel taken off and the spanner that took it off; a diamond kite with a torn sail, its tape and its bowed tail, the line it flies on and the gusts that lift it; a postman's satchel, letters, a mailbox on a post and a picket fence with a gate; a small country station (the platform's edge over the rails, a roofed waiting shelter with no bench, a clock on a bracket, a one-car railcar with sliding doors); one tree that stands through all four seasons, and the marks the seasons drop past it, all on twos: falling leaves, snow, blossom petals and the shimmer of summer heat and a bead of sweat, with what they leave on the ground. Flat fills in the brush-pen outline of the other props; a palette colour goes on one or two things at most and the rest is paper. Sizes are set for people of h 330-380 and a child of h 240; new, not measured. Needs ink.js and props/vehicles.js (IB.bikeWheel, IB.crankset); adds to the global IB. */
+/* props/lifeprops.js — the small things of a life told in moments (the lifestory family), made up for this repository: a child's bicycle with training wheels and a push handle on its seat post, a training wheel taken off and the spanner that took it off; a diamond kite with a torn sail, its tape and its bowed tail, the line it flies on and the gusts that lift it; a postman's satchel, letters, a mailbox on a post and a picket fence with a gate; a small country station (the platform's edge over the rails, a roofed waiting shelter with no bench, a clock on a bracket, a one-car railcar with sliding doors, a traveller's suitcase); one tree that stands through all four seasons, and the marks the seasons drop past it, all on twos: falling leaves, snow, blossom petals and the shimmer of summer heat and a bead of sweat, with what they leave on the ground. Flat fills in the brush-pen outline of the other props; a palette colour goes on one or two things at most and the rest is paper. Sizes are set for people of h 330-380 and a child of h 240; new, not measured. Needs ink.js and props/vehicles.js (IB.bikeWheel, IB.crankset); adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const lerp = (a, b, u) => a + (b - a) * u;
@@ -285,6 +285,19 @@
     IB.shade(ctx, xl - 20, floor - h - 10, xr - xl + 40, 26, { from: 'top', seed: seed + 31, alpha: 0.3 });
     return { eave, posts: [xl, xr] };
   };
+  /* suitcase(ctx, handle, opts) — a traveller's suitcase hanging from (or set down under) its handle at `handle`: a box 110 x 78 px at s 1 in `fill` with rounded corners, a paper strap round it, corner caps, a clasp and the handle. rot tips it about the handle (it swings a little a drawing behind a walk). opts { s (1: for a person of h 340), fill (C.charcoal), rot (0), lw (2.4), seed }. Returns the bottom point of the case (where it meets the floor when set down: put the handle 92 x s above the floor). */
+  IB.suitcase = (ctx, [x, y], o = {}) => {
+    const { s = 1, fill = C.charcoal, rot = 0, lw = 2.4, seed = 3580 } = o;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    const w = lw / s;
+    IB.ink(ctx, [[-12, 14], [-12, 2], [-8, -2], [8, -2], [12, 2], [12, 14]], { w: w * 1.6, seed });   // the handle
+    IB.ink(ctx, [[-55, 22], [-50, 14], [50, 14], [55, 22], [55, 86], [50, 92], [-50, 92], [-55, 86]], { closed: true, fill, w, seed: seed + 1 });
+    for (const sx of [-26, 26]) IB.ink(ctx, IB.rect(sx - 5, 14, 10, 78), { closed: true, smooth: false, fill: C.paper, w: w * 0.6, seed: seed + 2 + sx });   // the straps
+    for (const [cx, cy] of [[-50, 19], [50, 19], [-50, 87], [50, 87]]) IB.oval(ctx, cx, cy, 6, 6, { fill: C.paper, w: w * 0.6, n: 8, seed: seed + 6 + cx + cy });
+    IB.ink(ctx, IB.rect(-6, 20, 12, 8), { closed: true, smooth: false, fill: C.paper, w: w * 0.6, seed: seed + 9 });   // the clasp
+    ctx.restore();
+    return [x - Math.sin(rot) * 92 * s, y + Math.cos(rot) * 92 * s];
+  };
   /* platformClock(ctx, at, opts) — a round station clock hanging under a bracket, its face centred on `at`: a paper face in a dark rim, twelve ticks, an hour and a minute hand at `time` (hours, 7.75 = a quarter to eight; move it in whole minutes so the minute hand clicks). opts { r (36), time (7.75), bracket (the length of the arm it hangs from above the face, 46; 0 for none), lw (2.4), seed }. */
   IB.platformClock = (ctx, [x, y], o = {}) => {
     const { r = 36, time = 7.75, bracket = 46, lw = 2.4, seed = 3560 } = o;
@@ -297,9 +310,10 @@
     IB.seg(ctx, x, y, x + Math.sin(ma) * r * 0.78, y - Math.cos(ma) * r * 0.78, { w: lw * 0.9, seed: seed + 21 });
     IB.oval(ctx, x, y, 3, 3, { fill: C.ink, w: 0, n: 6 });
   };
-  /* railcar(ctx, at, opts) — a one-car country railcar in profile, `at` = [its middle, the rail top]: a paper body with rounded roof edges and a band of `band` below the windows, a cab at each end with a raked windscreen and a headlight, a row of windows, two pairs of sliding doors at `doors` (x about the middle) that open by `door` (0 shut .. 1 the leaves slid fully back) onto a grey vestibule, and two bogies whose wheels turn by `spin` (rad; turn them on ones, it is a machine). opts { len (1100), hgt (300), band (C.mint), doors ([-260, 260]), door (0), spin (0), lit (false: the headlight in yellow), lw (2.8), seed }. Returns { floor (the sill's y), doors: [x of each doorway's middle] }. */
-  IB.railcar = (ctx, [x, rail], o = {}) => {
-    const { len = 1100, hgt = 300, band = C.mint, doors = [-260, 260], door = 0, spin = 0, lit = false, lw = 2.8, seed = 3600 } = o;
+  /* railcar(ctx, at, opts) — a one-car country railcar in profile, `at` = [its middle, the rail top]: a paper body with rounded roof edges and a band of `band` below the windows, a cab at each end with a raked windscreen and a headlight, a row of windows, two pairs of sliding doors at `doors` (x about the middle) that open by `door` (0 shut .. 1 the leaves slid fully back) onto a grey vestibule, and two bogies whose wheels turn by `spin` (rad; turn them on ones, it is a machine). opts { len (1100), hgt (300), band (C.mint), doors ([-260, 260]), door (0), spin (0), lit (false: the headlight in yellow), s (1: every size above is at s 1; 2.1 makes its doorway tall enough for a person of h 350, the opening being 256 px at s 1), lw (2.8 on the stage whatever s), seed }. Returns { floor (the sill's y on the stage), doors: [the stage x of each doorway's middle] }. */
+  IB.railcar = (ctx, [X, RAIL], o = {}) => {
+    const { len = 1100, hgt = 300, band = C.mint, doors = [-260, 260], door = 0, spin = 0, lit = false, s = 1, seed = 3600 } = o, lw = o.lw == null ? 2.8 : o.lw / s, x = 0, rail = 0;   // drawn about its own middle at s 1, then scaled: opts.lw is the line on the stage
+    ctx.save(); ctx.translate(X, RAIL); ctx.scale(s, s);
     const x0 = x - len / 2, x1 = x + len / 2, base = rail - 52, top = base - hgt, sill = base - 18, dw = 96;
     // bogies and wheels under the body
     [x0 + 150, x1 - 150].forEach((bx, i) => {
@@ -341,7 +355,8 @@
       return cx;
     });
     IB.shade(ctx, x0 + 20, base - 12, len - 40, 14, { from: 'bottom', seed: seed + 90, alpha: 0.25 });
-    return { floor: sill, doors: out };
+    ctx.restore();
+    return { floor: RAIL + sill * s, doors: out.map((cx) => X + cx * s) };
   };
 
   /* ---------- the seasons ---------- */

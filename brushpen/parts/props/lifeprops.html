@@ -71,7 +71,8 @@ MG.scene({
       IB.smear(ctx, 1240, FLOOR - 8, 1800, { h: 12, seed: 7, alpha: 0.6 });
       const sh = IB.shelter(ctx, [560, FLOOR]);
       IB.platformClock(ctx, [sh.eave[0], sh.eave[1] + 82], { time: 7 + 44 / 60 + Math.floor(f / 24) / 60 });
-    }, 'rails, railcar (door, spin), platformEdge, shelter, platformClock');
+      IB.suitcase(ctx, [900, FLOOR - 92], {});
+    }, 'rails, railcar (door, spin), platformEdge, shelter, platformClock, suitcase');
     // the seasons: one tree, four times
     const tr = SAMPLE.span(c, 10, 11);
     SAMPLE.cell(ctx, tr, view(tr, 1200, 720, 1500), () => {

@@ -137,7 +137,7 @@
   /* MOVE — acting as [frame, spec] tables from each move's first drawing (on twos), placed with IB.play and read with IB.held:
        letGo       the helper's near hand on a bicycle's push handle opens (grip, then open still on it), stays out a beat in the air as the bicycle leaves it, and comes down to his side over three drawings; the far hand stays where the scene puts it. The scene overrides `hands` while the hand is on the handle.
        waveBye     the near hand comes up in two drawings, waves three times (wave, wave1 on twos), holds, and comes down in two.
-       recognize   a slow double-take: eyes down (at a watch, a timetable), a glance up with no change, back down, then the head snaps up past where it settles with the eyes wide and the brows up, holds dead still a second, and the mouth opens into a smile.
+       recognize   a slow double-take: eyes down (at a watch, a timetable), a glance up with no change, back down, then the head snaps up past where it settles (nod -0.36, the spine tipped back 0.12) with the eyes wide, the brows up and the near hand flying to the chest, holds dead still a second, and the mouth opens into a smile.
        embraceIn   arms open, a step in, the arms closing round the other (use IB.hug for the two bodies; this is the one-person version for a sample).
        kiteRun     not a table: IB.kiteRun is a run cycle with the line hand up. */
   IB.folk.MOVE = {
@@ -158,15 +158,16 @@
       [30, P.stand],
     ],
     recognize: [
-      [0, face({ ...STAND, nod: 0.45 }, { eye: 'dot', mouth: 'flat' })],
-      [10, face({ ...STAND, nod: 0.12 }, { eye: 'dot', mouth: 'flat' })],
-      [12, face({ ...STAND, nod: 0.02 }, { eye: 'dot', mouth: 'flat' })],
-      [20, face({ ...STAND, nod: 0.3 }, { eye: 'dot', mouth: 'flat' })],
-      [22, face({ ...STAND, nod: 0.45 }, { eye: 'dot', mouth: 'flat' })],
-      [30, face({ ...STAND, nod: -0.16, lean: -0.05 }, { eye: 'wide', mouth: 'flat', brow: 1 })],
-      [32, face({ ...STAND, nod: -0.1, lean: -0.03 }, { eye: 'wide', mouth: 'flat', brow: 1 })],
-      [56, face({ ...STAND, nod: -0.1, lean: -0.03 }, { eye: 'wide', mouth: 'open', brow: 1 })],
-      [60, face({ ...STAND, nod: -0.08, lean: -0.02 }, { eye: 'closed', mouth: 'smile', brow: 0.6 })],
+      [0, face({ ...STAND, nod: 0.5 }, { eye: 'dot', mouth: 'flat' })],
+      [10, face({ ...STAND, nod: 0.2 }, { eye: 'dot', mouth: 'flat' })],
+      [12, face({ ...STAND, nod: -0.04 }, { eye: 'dot', mouth: 'flat' })],
+      [18, face({ ...STAND, nod: 0.2 }, { eye: 'dot', mouth: 'flat' })],
+      [20, face({ ...STAND, nod: 0.5 }, { eye: 'dot', mouth: 'flat' })],
+      [28, face({ ...STAND, nod: 0.25, lean: 0.02 }, { eye: 'dot', mouth: 'flat', brow: 0.4 })],
+      [30, face({ ...STAND, nod: -0.36, lean: -0.12, hands: [[0.03, 0.5], [0.08, 0.64]], hand: ['relax', 'open'] }, { eye: 'wide', mouth: 'flat', brow: 1 })],
+      [32, face({ ...STAND, nod: -0.26, lean: -0.08, hands: [[0.03, 0.5], [0.07, 0.63]], hand: ['relax', 'open'] }, { eye: 'wide', mouth: 'flat', brow: 1 })],
+      [56, face({ ...STAND, nod: -0.26, lean: -0.08, hands: [[0.03, 0.5], [0.07, 0.63]], hand: ['relax', 'open'] }, { eye: 'wide', mouth: 'open', brow: 1 })],
+      [60, face({ ...STAND, nod: -0.18, lean: -0.05, hands: [[0.03, 0.5], [0.06, 0.58]], hand: ['relax', 'open'] }, { eye: 'closed', mouth: 'smile', brow: 0.6 })],
     ],
     embraceIn: [
       [0, P.stand],

@@ -1,4 +1,4 @@
-/* props/magic2.js — more of the school for young witches and wizards (props/magic.js has the wand, its light and the first lessons), all newly designed for this repository: the flat roof of a night astronomy lesson (a pale star to join up, a line of wand light drawn from star to star, a dragon a pupil's wandering line turns into once a teacher adds three strokes, a telescope on its tripod, a chimney stack); a snowy courtyard (a snowball, its burst, a lump of snow left on a hat, drifts along the floor, snow on a wall's coping). Light is never a glow: flat palette colour inside an ink outline, re-seeded with the drawing number k while it moves and held still once it is done. Needs ink.js, marks.js and props/magic.js; adds to the global IB. */
+/* props/magic2.js — more of the school for young witches and wizards (props/magic.js has the wand, its light and the first lessons), all newly designed for this repository: the flat roof of a night astronomy lesson (a pale star to join up, a line of wand light drawn from star to star, a dragon a pupil's wandering line turns into once a teacher adds three strokes, a telescope on its tripod, a chimney stack); a snowy courtyard (a snowball, its burst, a lump of snow left on a hat, drifts along the floor, snow on a wall's coping); a corridor of books (a pile of shut books, a high wall shelf). Light is never a glow: flat palette colour inside an ink outline, re-seeded with the drawing number k while it moves and held still once it is done. Needs ink.js, marks.js and props/magic.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C;
   const TAU = Math.PI * 2;
@@ -149,5 +149,32 @@
     bot.push([L[0], L[1] + 2]);
     const shape = [[pts[0][0] - h * 0.4, pts[0][1] + 2]].concat(top, [[L[0] + h * 0.4, L[1] + 2]], bot.reverse());
     IB.ink(ctx, shape, { closed: true, fill: C.paper, w: lw, seed });
+  };
+
+  /* ---------- the corridor of books ---------- */
+  /* bookStack(ctx, at, opts) — shut books piled on the floor, `at` = [the middle of the pile, the floor]: n books (IB.closedBook) lying flat, each a little off the one under it and a length and thickness of its own, cover colours from fills, graphite where the pile meets the floor. less leaves the top `less` books off (one that has been knocked off is drawn by the scene). Returns the books [{ at, len, thick, fill, rot }] bottom first, the same with or without less, so a scene can draw one of them falling from where it lay. opts: n (6), fills ([mint, paper, charcoal]), less (0), lw (2.6), seed. */
+  IB.bookStack = (ctx, [x, floor], o = {}) => {
+    const { n = 6, fills = [C.mint, C.paper, C.charcoal], less = 0, lw = 2.6, seed = 3500 } = o, rnd = MG.rng(seed), books = [];
+    let y = floor;
+    for (let i = 0; i < n; i++) {
+      const len = 92 + rnd() * 34, thick = 16 + rnd() * 10, dx = (rnd() - 0.5) * 22, rot = (rnd() - 0.5) * 0.05, fill = fills[Math.floor(rnd() * fills.length)];
+      books.push({ at: [x - len / 2 + dx, y - thick / 2], len, thick, fill, rot });
+      y -= thick;
+    }
+    IB.shade(ctx, x - 70, floor - 10, 140, 14, { from: 'bottom', alpha: 0.4, seed: seed + 1 });
+    books.slice(0, n - less).forEach((b, i) => IB.closedBook(ctx, b.at, { len: b.len, thick: b.thick, fill: b.fill, rot: b.rot, lw, seed: seed + 10 + i }));
+    return books;
+  };
+
+  /* wallShelf(ctx, x0, x1, y, opts) — a high plank shelf on the wall from x0 to x1, its top at y: a paper board 16 px thick on two bracket triangles, graphite under it, three books standing at its left end and a squat jar at its right. Returns y (where something sits on it). opts: lw (3), seed. */
+  IB.wallShelf = (ctx, x0, x1, y, o = {}) => {
+    const { lw = 3, seed = 3550 } = o;
+    for (const bx of [x0 + 36, x1 - 36]) IB.ink(ctx, [[bx - 6, y + 14], [bx + 6, y + 14], [bx + 6, y + 70], [bx - 6, y + 60]], { closed: true, smooth: false, fill: C.paper, w: lw * 0.85, seed: seed + bx });
+    IB.shade(ctx, x0 + 4, y + 16, x1 - x0 - 8, 40, { from: 'top', alpha: 0.35, seed: seed + 1 });
+    [[0, 76, 22, C.mint], [24, 70, 18, C.paper], [44, 82, 24, C.charcoal]].forEach(([dx, h, t, fill], i) => IB.closedBook(ctx, [x0 + 18 + dx + t / 2, y], { len: h, thick: t, fill, rot: -Math.PI / 2, lw: lw * 0.8, seed: seed + 10 + i }));
+    IB.ink(ctx, [[x1 - 70, y], [x1 - 74, y - 34], [x1 - 64, y - 44], [x1 - 36, y - 44], [x1 - 26, y - 34], [x1 - 30, y]], { closed: true, fill: C.paper, w: lw * 0.85, seed: seed + 20 });
+    IB.ink(ctx, IB.rect(x1 - 70, y - 54, 40, 10), { closed: true, smooth: false, fill: C.paper, w: lw * 0.8, seed: seed + 21 });   // the jar's lid
+    IB.ink(ctx, IB.rect(x0, y, x1 - x0, 16), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 2 });
+    return y;
   };
 })(window);

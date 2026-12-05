@@ -1,0 +1,184 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wizard / familiar-cat-chase</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/office.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/props/magic2.js"></script>
+<script src="../../kit/cast/cat.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 고양이와 지팡이 쫓기: 주인공이 책을 읽는 사이 그녀의 흰 고양이가 책상에 뛰어올라 살금살금 다가가 지팡이를 입에 물고, 눈이 마주치자 쏜살같이 달아난다. 깃발이 걸린 복도와 쌓인 책 더미 사이로 쫓아가지만 고양이는 책 더미를 훌쩍 넘고 높은 선반 위로 뛰어오른다. 손이 닿지 않자 주인공이 숨을 고르고 두 손을 모아 부드럽게 달래니, 고양이는 천천히 눈을 깜빡이고 지팡이를 그녀 손에 떨어뜨린 뒤 길게 하품한다. 원본에 없는 창작 장면이다. 전달하는 생각: 쫓으면 달아나는 것도 기다려 주면 제 발로 돌아온다.
+   Motion notes: 13.5 s, 324 frames, ten shots (IB.shot, on ones). The hero (h 330) reads at x 700 facing left beside a desk (top 0.42 h up) with her wand lying on it; her white cat (IB.sideCat, s 1.05, a yellow collar and bell: her colour) sits on the floor at x 160. The corridor runs right: lavender banners on a rail (IB.banner, every 460 px), book piles (IB.bookStack; the one at x 2000 is seven books high), and a high shelf (IB.wallShelf) 560 px up at x 3060-3640. Colours: yellow (her trim, the collar), lavender (banners), mint (book covers). 0-2.3 s the wide (1300 pushing to 1220): the cat looks up at the desk (14), an ear flicks (18), wiggles (crouch/crouch2 on twos, 22-26), jumps up (28 leap, 30 land), sneaks eight steps of 6 px on twos, sniffs the wand (48) and takes it in its teeth (52 open mouth, 54 head up). 2.3 s the desk (w 640): it stands with the wand, and at 62 its eyes go wide and its ears back: she has looked. 3.25 s her face (w 560): the book lowered (80), eyes wide (84), a hand out (88). 3.9 s the chase (the camera follows the point 55/45 between cat and girl, w 1500): the cat leaps off the desk over her shoulder (96) and lands ahead of her (98); she turns (98) and runs (IB.run, step 0.26: 34.6 px a frame) while the cat gallops run1-run4 on twos at 54 px a frame; it leaps the tall pile in three drawings (170 px high) and she hops it with her knees up (0.36 h at the top), her heel knocking the top book off to tumble in four drawings (138). 6.25 s the shelf (w 1300): the cat wiggles at its foot (156-160), leaps (160), lands (162), turns (164) and sits looking down with the wand; she skids in under it (174). 8.2 s she cannot reach (w 1200): on her toes (200), down, up in two drawings (0.16 h, 0.2 h), short, lands bent over, puffing three times. 9 s the coax (w 900, from below): a breath, two open hands up, a gentle smile, she talks to it; its ears go back (236) and its head tilts (238-246). 10.7 s the cat (w 520): a slow blink (258-262), it leans its head down to her (262) and opens its mouth (266). 11.25 s the two (w 1000): the wand tumbles in four drawings, a turn of 1.3 rad each, into her raised hands (276), and she hugs it to her chest (282). 12 s the cat (w 480): it lies down along the shelf (two drawings), the tail hanging over the edge, yawns (an in-between, the yawn held 12 frames, an in-between) and closes its eyes; held to the end. */
+const F = IB.FIG, FLOOR = 990, HK = 330, PI = Math.PI, C = IB.C;
+const H = { ...IB.WIZARDS.hero, h: HK, dir: -1, seed: 51 };
+const P = IB.wizard.POSE;
+const face = (spec, f) => ({ ...spec, face: { ...(spec.face || {}), ...f } });
+const tw = (f) => f - (f % 2);
+const DX0 = 280, DX1 = 600, DTOP = FLOOR - 0.42 * HK, HX = 700, WLEN = 0.26 * HK, WAND0 = [380, DTOP - 6];
+const STACKX = 2000, SHX0 = 3060, SHX1 = 3640, SHY = FLOOR - 560, UNDER = 3270, CATX = 3430;
+
+/* ---------- the cat: [frame, x, y, drawing, dir], on twos ---------- */
+const CS = 1.05, CRUN = 54;   // its size, and its gallop in px a frame
+const catRunX = (f) => 860 + CRUN * (f - 100);
+const OVER = (f) => { const u = (catRunX(f) - (STACKX - 140)) / 280; return u > 0 && u < 1 ? u : null; };   // over the book pile
+function catAt(f) {
+  const g = tw(f);
+  if (g < 14) return { at: [160, FLOOR], pose: 'sit', dir: 1 };
+  if (g < 22) return { at: [160, FLOOR], pose: { ...IB.sideCat.POSE.sit, head: [40, -106], tilt: -0.3, ears: g >= 18 && g < 20 ? 'back' : 'up' }, dir: 1 };   // looks up at the desk, an ear flicks
+  if (g < 28) return { at: [168, FLOOR], pose: g % 4 ? 'crouch2' : 'crouch', dir: 1 };
+  if (g < 30) return { at: [250, FLOOR - 150], pose: 'leap', dir: 1 };
+  if (g < 32) return { at: [322, DTOP], pose: 'land', dir: 1 };
+  if (g < 48) { const n = (g - 32) >> 1; return { at: [330 + n * 6, DTOP], pose: n % 2 ? 'sneak2' : 'sneak', dir: 1 }; }   // eight small sneaking steps along the desk, on twos
+  const stand = (o) => ({ ...IB.sideCat.POSE.stand, ...o });
+  if (g < 52) return { at: [380, DTOP], pose: stand({ head: [70, -54], tilt: 0.7, eye: 'dot' }), dir: 1 };   // sniffs the wand
+  if (g < 54) return { at: [380, DTOP], pose: stand({ head: [70, -52], tilt: 0.75, mouth: 'open' }), dir: 1, carry: true };
+  if (g < 56) return { at: [380, DTOP], pose: stand({ head: [68, -84], tilt: 0.1 }), dir: 1, carry: true };
+  if (g < 94) return { at: [380, DTOP], pose: stand({ head: [68, -90], tilt: -0.05, eye: g >= 62 ? 'wide' : 'dot', ears: g >= 62 ? 'back' : 'up' }), dir: 1, carry: true };   // it has seen her looking
+  if (g < 96) return { at: [384, DTOP], pose: 'crouch', dir: 1, carry: true };
+  if (g < 98) return { at: [660, DTOP - 110], pose: 'leap', dir: 1, carry: true };   // over her shoulder
+  if (g < 100) return { at: [830, FLOOR], pose: 'land', dir: 1, carry: true };
+  if (g < 156) {
+    const x = Math.min(catRunX(g), 3170), u = OVER(g);
+    if (u != null) return { at: [x, FLOOR - 170 * Math.sin(PI * u)], pose: u < 0.75 ? 'leap' : 'land', dir: 1, carry: true };
+    return { at: [x, FLOOR], pose: ['run1', 'run2', 'run3', 'run4'][((g - 100) >> 1) % 4], dir: 1, carry: true };
+  }
+  if (g < 160) return { at: [3170, FLOOR], pose: g % 4 ? 'crouch2' : 'crouch', dir: 1, carry: true };
+  if (g < 162) return { at: [3290, SHY - 120], pose: { ...IB.sideCat.POSE.leap, tilt: -0.5 }, dir: 1, carry: true };
+  if (g < 164) return { at: [3380, SHY], pose: 'land', dir: 1, carry: true };
+  if (g < 166) return { at: [CATX, SHY], pose: 'stand', dir: -1, carry: true };   // turned round on the shelf
+  const sitDown = { ...IB.sideCat.POSE.sit, head: [42, -100], tilt: 0.25 };   // sitting on the shelf, looking down at her
+  if (g < 238) return { at: [CATX, SHY], pose: { ...sitDown, ears: g >= 236 ? 'back' : 'up' }, dir: -1, carry: true };
+  if (g < 246) return { at: [CATX, SHY], pose: { ...sitDown, tilt: 0.45, head: [44, -98] }, dir: -1, carry: true };   // a tilt of the head at her voice
+  if (g < 256) return { at: [CATX, SHY], pose: sitDown, dir: -1, carry: true };
+  if (g < 262) return { at: [CATX, SHY], pose: { ...sitDown, eye: g >= 258 && g < 262 ? 'closed' : 'dot' }, dir: -1, carry: true };   // a slow blink
+  if (g < 268) return { at: [CATX, SHY], pose: { ...sitDown, head: [52, -84], tilt: 0.7 }, dir: -1, carry: true };   // leans its head over the edge
+  if (g < 282) return { at: [CATX, SHY], pose: { ...sitDown, head: [52, -84], tilt: 0.7, mouth: 'open' }, dir: -1 };   // lets go
+  if (g < 284) return { at: [CATX, SHY], pose: IB.mixCat(sitDown, 'lie', 0.5), dir: -1 };
+  if (g < 292) return { at: [CATX, SHY], pose: 'lie', dir: -1 };
+  if (g < 294) return { at: [CATX, SHY], pose: IB.mixCat('lie', 'lieYawn', 0.5), dir: -1 };
+  if (g < 306) return { at: [CATX, SHY], pose: 'lieYawn', dir: -1 };
+  if (g < 308) return { at: [CATX, SHY], pose: IB.mixCat('lieYawn', 'lie', 0.5), dir: -1 };
+  return { at: [CATX, SHY], pose: { ...IB.sideCat.POSE.lie, eye: 'closed' }, dir: -1 };
+}
+const camCatX = (f) => (f < 100 ? 500 : Math.min(catRunX(f), 3170));   // on ones, for the camera
+
+/* ---------- the hero ---------- */
+const RUN = IB.runLen(H, 0.26) / 16, GO = 100, heroRunX = (f) => Math.min(UNDER, HX + RUN * (f - GO)), STOPF = GO + Math.ceil((UNDER - HX) / RUN / 2) * 2;
+const HOP = (f) => { const u = (heroRunX(f) - (STACKX - 120)) / 240; return u > 0 && u < 1 ? u : null; };
+const read = (nod) => face({ hip: [0, 0], lean: 0.04, nod, feet: [[0.04, 0, 0], [-0.036, 0, 0]], hands: [{ a: 0.55, l: 0.21 }, { a: 0.42, l: 0.2 }], hand: ['grip', 'grip'] }, { eye: 'dot', mouth: 'flat', brow: 0.2 });
+const up = (o = {}) => ({ hip: [0, 0], lean: -0.06, nod: -0.36, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [{ a: 1.4, l: 0.27 }, { a: 1.3, l: 0.27 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: -0.4 }, ...o });
+const H_ACT = [[0, read(0.28)], [20, read(0.3)], [76, read(0.1)], [80, face({ ...read(-0.02), hands: [{ a: 0.85, l: 0.2 }, { a: 0.75, l: 0.2 }] }, { eye: 'dot', mouth: 'flat', brow: 0 })],
+  [84, face({ ...read(-0.04), hands: [{ a: 0.9, l: 0.2 }, { a: 0.8, l: 0.2 }] }, { eye: 'wide', mouth: 'flat', brow: -1 })], [88, face({ ...read(-0.02), lean: 0.1, hands: [{ a: 0.9, l: 0.2 }, { a: -0.1, l: 0.27 }], hand: ['grip', 'open'] }, { eye: 'wide', mouth: 'open', brow: -1 })],
+  [96, face({ ...read(0), lean: -0.1, hip: [-0.02, 0], hands: [{ a: -0.6, l: 0.24 }, { a: -0.3, l: 0.26 }], hand: ['open', 'open'] }, { eye: 'wide', mouth: 'open', brow: -1 })]];   // the cat goes past her
+const HERO_BOOK_DOWN = 96;   // she drops the book as it bolts
+const AFTER = [[0, face({ ...up(), lean: -0.16, hip: [-0.03, 0.01] }, { eye: 'wide', mouth: 'open', brow: -1 })], [2, up({ face: { eye: 'wide', mouth: 'open', brow: -1 } })], [6, up()],   // skids to a stop under the shelf
+  [26, up({ nod: -0.4, hip: [0.02, -0.05], feet: [[0.06, 0.05, 0.9], [-0.02, 0.05, 0.9]], hands: [{ a: 1.4, l: 0.27 }, { a: -1.45, l: 0.285 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } })],   // on her toes, reaching
+  [34, up({ nod: -0.4, hip: [0, 0.05], lean: 0.08, feet: [[0.06, 0, 0], [-0.04, 0, 0]], hands: [{ a: 1.2, l: 0.25 }, { a: 0.2, l: 0.24 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } })],   // down for the jump
+  [36, up({ nod: -0.42, hip: [0, -0.16], feet: [[0.06, 0.16, 0.8], [-0.03, 0.18, 0.9]], hands: [{ a: 1.6, l: 0.25 }, { a: -1.5, l: 0.285 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'open', brow: 0.8 } })],
+  [38, up({ nod: -0.42, hip: [0, -0.2], feet: [[0.06, 0.2, 0.8], [-0.03, 0.22, 0.9]], hands: [{ a: 1.6, l: 0.25 }, { a: -1.5, l: 0.285 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'open', brow: 0.8 } })],
+  [40, up({ nod: -0.36, hip: [0, -0.08], feet: [[0.06, 0.08, 0.6], [-0.03, 0.1, 0.6]], hands: [{ a: 1.5, l: 0.25 }, { a: -1.2, l: 0.27 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'open', brow: 0.8 } })],
+  [42, up({ nod: -0.3, hip: [0, 0.06], lean: 0.12, feet: [[0.06, 0, 0], [-0.04, 0, 0]], hands: [{ a: 1.3, l: 0.25 }, { a: 1.0, l: 0.25 }], face: { eye: 'dot', mouth: 'open', brow: 0.6 } })],   // lands, short
+  [46, up({ nod: -0.1, hip: [0, 0.02], lean: 0.2, hands: [{ a: 1.0, l: 0.22 }, { a: 0.9, l: 0.22 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'open', brow: 0.4 } })],   // bent over, puffing
+  [52, up({ nod: -0.04, hip: [0, 0.03], lean: 0.24, hands: [{ a: 1.05, l: 0.22 }, { a: 0.95, l: 0.22 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'flat', brow: 0.4 } })],
+  [58, up({ nod: -0.1, hip: [0, 0.02], lean: 0.2, hands: [{ a: 1.0, l: 0.22 }, { a: 0.9, l: 0.22 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'open', brow: 0.4 } })],
+  [64, up({ nod: -0.3, face: { eye: 'dot', mouth: 'flat', brow: 0 } })],   // a breath, and she looks up again
+  [70, up({ nod: -0.34, lean: -0.02, hands: [{ a: -0.85, l: 0.26 }, { a: -1.0, l: 0.265 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'smile', brow: -0.6 } })],   // two hands up and open, gentle
+  [74, up({ nod: -0.4, lean: -0.04, hands: [{ a: -1.05, l: 0.23 }, { a: -1.2, l: 0.23 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'smile', brow: -0.6 } })],
+  [84, up({ nod: -0.32, lean: -0.04, hands: [{ a: -1.05, l: 0.23 }, { a: -1.2, l: 0.23 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'open', brow: -0.6 } })],   // talks to it
+  [92, up({ nod: -0.4, lean: -0.04, hands: [{ a: -1.05, l: 0.23 }, { a: -1.2, l: 0.23 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'smile', brow: -0.6 } })],
+  [104, up({ nod: -0.42, lean: -0.04, hands: [{ a: -1.2, l: 0.25 }, { a: -1.3, l: 0.25 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -0.8 } })],   // the wand is coming
+  [112, up({ nod: -0.3, lean: 0, hip: [0, 0.02], hands: [{ a: -1.0, l: 0.2 }, { a: -1.15, l: 0.2 }], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'open', brow: -1 } })],   // caught
+  [114, up({ nod: -0.26, hip: [0, 0.01], hands: [{ a: -1.05, l: 0.21 }, { a: -1.2, l: 0.21 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: -0.6 } })],
+  [124, up({ nod: 0.1, lean: 0.04, hands: [{ a: 0.6, l: 0.15 }, { a: 0.4, l: 0.15 }], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'smile', brow: -0.8 } })],   // the wand hugged to her chest
+  [128, up({ nod: -0.2, lean: 0, hands: [{ a: 0.6, l: 0.15 }, { a: 0.4, l: 0.15 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: -0.8 } })]];   // and up at the cat yawning
+const HOPPOSE = (u) => ({ hip: [0.02, -0.16 - 0.2 * Math.sin(PI * u)], lean: 0.16, nod: -0.05, feet: [[0.16, 0.3 + 0.2 * Math.sin(PI * u), 0.6], [-0.14, 0.22 + 0.2 * Math.sin(PI * u), 0.3]], hands: [{ a: -0.5, l: 0.25 }, { a: 0.6, l: 0.25 }], hand: ['open', 'open'], knee: [1, 1], face: { eye: 'wide', mouth: 'open', brow: -1 } });
+function heroPose(f) {
+  const g = tw(f);
+  const act = (rows, g0, x, dir) => { const L = { ...H, dir }, i = rows.reduce((n, r, j) => (r[0] <= g - g0 ? j : n), 0), p = IB.wizardPose(rows[i][1], [x, FLOOR], L); p.prev = i > 0 && g - g0 - rows[i][0] < 2 ? IB.wizardPose(rows[i - 1][1], [x, FLOOR], L) : null; return { p, L, x }; };
+  if (g < 98) return act(H_ACT, 0, HX, -1);
+  if (g < GO) return act([[0, face({ ...P.stand, lean: 0.06, hands: [{ a: 1.3, l: 0.25 }, { a: 0.9, l: 0.24 }], hand: ['open', 'open'] }, { eye: 'wide', mouth: 'open', brow: -1 })]], 98, HX, 1);   // turned to go after it
+  if (g < STOPF) {
+    const x = heroRunX(g), u = HOP(g), L = { ...H, dir: 1 };
+    if (u != null) return { p: IB.wizardPose(HOPPOSE(u), [x, FLOOR], L), L, x };
+    const p = IB.run(x, FLOOR, L, (((g - GO) >> 1) % 8) / 8, { step: 0.26 });
+    return { p: { ...p, face: { eye: 'wide', mouth: 'open', brow: 0.6 } }, L, x };
+  }
+  return act(AFTER, STOPF, UNDER, 1);
+}
+
+/* ---------- the wand ---------- */
+function wandAt(f, cat, catOut, heroJ) {
+  const g = tw(f);
+  if (g < 52) return { grip: WAND0, ang: 0 };
+  if (g < 266 || (g < 268 && catOut)) return catOut ? { grip: [catOut.mouth[0] - Math.cos(catOut.ang + 0.2) * 0.39 * WLEN, catOut.mouth[1] - Math.sin(catOut.ang + 0.2) * 0.39 * WLEN], ang: catOut.ang + 0.2 } : null;
+  const hands = heroJ ? [(heroJ.hands[0][0] + heroJ.hands[1][0]) / 2, (heroJ.hands[0][1] + heroJ.hands[1][1]) / 2] : [UNDER + 40, 680];
+  const k = (g - 268) >> 1, n = 4;
+  if (k < n) { const u = Math.pow((k + 1) / (n + 1), 1.6), from = [CATX - 67, SHY - 68]; return { grip: [MG.lerp(from[0], hands[0] + 10, u), MG.lerp(from[1], hands[1], u)], ang: PI + 0.4 + k * 1.3 }; }   // tumbling down
+  return { grip: hands, ang: g < 292 ? -1.2 : -1.9 + 0.3, held: true };
+}
+
+function state(t) {
+  const f = IB.frame(t);
+  return { f, g: tw(f), cat: catAt(f), hero: heroPose(f) };
+}
+IB.actors = (t) => { const s = state(t); return { cat: s.cat, hero: s.hero.p }; };
+
+/* ---------- camera ---------- */
+const HH = IB.headAt(IB.wizardPose(read(0.1), [HX, FLOOR], H), H);
+const follow = (f) => ({ at: [MG.clamp((camCatX(f) * 0.55 + heroRunX(f) * 0.45), 760, 2900), 690], w: 1500 });
+const SHOTS = [
+  [0, { at: [520, 700], w: 1300 }],
+  [12, { at: [500, 720], w: 1220 }, 'push', 40],
+  [56, { at: [430, 790], w: 640 }, 'cut'],                     // the cat and the wand
+  [78, { at: [HH[0] - 40, HH[1] + 30], w: 560 }, 'cut'],       // her look
+  [94, follow, 'cut'],                                         // the chase
+  [150, { at: [3240, 640], w: 1300 }, 'cut'],                  // up onto the shelf
+  [196, { at: [3300, 650], w: 1200 }, 'cut'],                  // she cannot reach
+  [216, { at: [3320, 590], w: 900 }, 'cut'],                   // she coaxes
+  [256, { at: [CATX - 20, SHY - 60], w: 520 }, 'cut'],         // its slow blink
+  [270, { at: [3330, 630], w: 1000 }, 'cut'],                  // the drop and the catch
+  [288, { at: [CATX - 20, SHY - 56], w: 480 }, 'cut'],         // the yawn, and down to sleep
+];
+
+MG.scene({
+  title: 'wizard / familiar-cat-chase',
+  duration: 13.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const s = state(t), f = s.f, g = s.g, k = f >> 1;
+    IB.film(ctx, IB.shot(SHOTS, f), (ctx) => {
+      // the corridor: banners on a rail high on the wall, the pile of books, the shelf
+      [1260, 1720, 2180, 2640, 3060].forEach((x, i) => IB.banner(ctx, [x, 270], { w: 110, h: 290, fill: C.lavender, seed: 2010 + i * 7 }));
+      IB.bookStack(ctx, [1420, FLOOR], { n: 4, seed: 3521 }); IB.bookStack(ctx, [2720, FLOOR], { n: 3, seed: 3531 });
+      const knocked = g >= 138, books = IB.bookStack(ctx, [STACKX, FLOOR], { n: 7, seed: 3511, less: knocked ? 1 : 0 });
+      if (knocked) { const b = books[6], kk = Math.min(4, (g - 138) >> 1), u = kk / 4; IB.closedBook(ctx, [b.at[0] + 120 * u, MG.lerp(b.at[1], FLOOR - b.thick / 2, u * u) - 60 * Math.sin(PI * u)], { len: b.len, thick: b.thick, fill: b.fill, rot: u < 1 ? u * 2.6 : PI }); }
+      IB.wallShelf(ctx, SHX0, SHX1, SHY);
+      // the desk and her book
+      IB.desk(ctx, DX0, DX1, DTOP, FLOOR, { lw: 3, thick: 13, seed: 708 });
+      IB.closedBook(ctx, [470, DTOP - 11], { len: 100, thick: 22, fill: C.mint, seed: 2601 });
+      // the hero
+      const hp = s.hero;
+      IB.smear(ctx, hp.x, FLOOR - 9, 0.5 * HK, { h: 13, seed: 23 });
+      const hj = IB.wizard(ctx, hp.p, hp.L, (j) => { if (g < HERO_BOOK_DOWN) IB.flyingBook(ctx, [(j.hands[0][0] + j.hands[1][0]) / 2 - 6, (j.hands[0][1] + j.hands[1][1]) / 2], { s: 0.8, open: 2.2, rot: 0.75, fill: C.mint, flap: 0, seed: 1801 }); });
+      if (g >= HERO_BOOK_DOWN) IB.closedBook(ctx, [HX + 40, FLOOR - 11], { len: 84, thick: 22, fill: C.mint, rot: 0.05, seed: 2602 });
+      // the cat, and the wand on the desk, in its teeth, falling, caught
+      const c = s.cat;
+      if (c.at[1] >= FLOOR - 1) IB.smear(ctx, c.at[0], FLOOR - 7, 130, { h: 10, seed: 24 });
+      const w0 = wandAt(f, c, null, hj);
+      if (w0 && g < 52) IB.wand(ctx, w0.grip, w0.ang, { len: WLEN, w: 0.02 * HK, lw: 2.6 });
+      const co = IB.sideCat(ctx, c.at, c.pose, { dir: c.dir, s: CS, collar: C.yellow });
+      const w = c.carry || g >= 266 ? wandAt(f, c, c.carry ? co : null, hj) : null;
+      if (w) IB.wand(ctx, w.grip, w.ang, { len: WLEN, w: 0.02 * HK, lw: 2.6 });
+    });
+  },
+});
+</script>

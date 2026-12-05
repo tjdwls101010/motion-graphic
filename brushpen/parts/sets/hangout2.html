@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sets / hangout2</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/sets/hangout.js"></script>
+<script src="../../kit/sets/hangout2.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 시트콤 세트 견본 둘째(kit/sets/hangout2.js): 친구들 집의 게임 밤 소품 — 뒤집으면 모래가 다시 떨어지는 모래시계 IB.sandTimer(rot, 남은 모래 sand), 주전자 그림이 그려진 몸짓 퀴즈 카드 IB.charadeCard와 그 뒷면, 탁자 위 카드 더미 IB.cardDeck, 손잡이를 쥔 손에 맞춰 놓아 기울여 따르는 주전자 IB.teapot·IB.teapotAt. */
+const C = IB.C, FLOOR = 900;
+MG.scene({
+  title: 'sets / hangout2',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'sets/hangout2.js — a game night, a laundromat, a roof');
+    const k = Math.floor(IB.twos(t) * 12 + 1e-6), c = SAMPLE.grid(6, 3), view = (r, cx, cy, w) => { const h = (w * r[3]) / r[2]; return [cx - w / 2, cy - h / 2, w, h]; };
+    // game night: the sand timer turned over and running, a picture card, its back, the deck, a teapot pouring
+    SAMPLE.cell(ctx, c[0], view(c[0], 960, 820, c[0][2]), () => {
+      const n = k % 12, timer = n < 1 ? { rot: 0, sand: 0 } : n < 2 ? { rot: 1.5, sand: 0 } : n < 3 ? { rot: 3.35, sand: 0 } : { rot: 0, sand: 1 - (n - 3) / 8, k: k % 2 };
+      IB.sandTimer(ctx, [760, 900], { ...timer, s: 2 });
+      IB.charadeCard(ctx, [900, 790], { face: 'teapot', s: 1.6 }); IB.charadeCard(ctx, [1000, 790], { face: 'back', s: 1.6, rot: 0.1 });
+      IB.cardDeck(ctx, [950, 900], {});
+      const tilt = -(k % 6 < 3 ? 0.6 : 0.1), grip = [1180, 820];
+      IB.mug(ctx, [1080, 900], { dir: -1 });
+      IB.teapot(ctx, IB.teapotAt(grip, { dir: -1, rot: tilt, s: 1.3 }), { dir: -1, rot: tilt, s: 1.3, pour: tilt < -0.3 ? [1082, 866] : null });
+    }, 'sandTimer({ sand, rot }), charadeCard, cardDeck, teapot, teapotAt');
+  },
+});
+</script>

@@ -1,0 +1,268 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sitcom / charades-game-night</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/friends6.js"></script>
+<script src="../../kit/sets/hangout.js"></script>
+<script src="../../kit/sets/hangout2.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 몸짓 퀴즈를 하는 밤, 모자 쓴 친구가 주전자 그림 카드를 뽑아 몸으로 설명할수록 동작은 점점 엉뚱해지고 같은 편의 추측도 닭에서 화산 위 발레리나까지 커지는데, 모래시계가 다 떨어지자 상대 편 단발이 차를 따르며 한 번에 맞힌다. 원본에 없는 창작 장면이다. 전달하는 생각: 정답은 늘 가장 차분한 사람의 손에 이미 들려 있다.
+   Motion notes: 14 s, 336 frames, thirteen camera keys over six set-ups (IB.shot, on ones); actors, bubbles, steam and sand on twos. The flat's living room as a three-walled set (IB.stageBox, back line y 780): the grey sofa left (IB.sofaFront, floor 880, w 460) with curls (h 322) sat at its left end facing right and lanky (h 385) standing behind it, a lit floor lamp behind them; cap (h 304), the mimer, on his spot (x 880, floor 900); the low table front right (IB.lowTable, floor 960, top 852) with the deck (IB.cardDeck) and the sand timer (IB.sandTimer); the other team on the right: bun (h 316) on the floor beside the table (IB.friend.POSE.floorSit), bob (h 334) on a pouf (IB.pouf) with her teapot (IB.teapot, held by IB.teapotAt) and mug, beard (h 360) standing behind with his arms folded (POSE.armsFolded); a sash window on the back wall.
+   0 the wide (w 1440): cap, at the table, squats to the deck (6, hip 0.26 h down so a 304 px arm reaches), takes a card (10), lifts it beside his face (14); bob pours her tea (teapot tipped 0.6 rad, the stream 6-20). 20 a close-up on his face and the card (w 400): the teapot picture, his eyes widen (24) and the grin spreads (28), held 12. 40 the wide: the card back on the deck (40), a step back (44), the turn to his team (46, a blink drawing); bun flips the timer (44 grip, 46 1.5 rad, 48 3.35, 50 PI: the overshoot, 52 upright and running; the sand runs out over 202 frames, at 254). 60 a medium on cap (w 620, the timer in the frame's corner): the first mime, a teapot (POSE.teapot: the far arm the spout, the near hand on the back of the hip the handle; 60 wind-down, 62 at 0.6, 64 a drawing past at 1.12, 66 settled), two proud dips (72, 78). 84 a whip (8 frames) to his team (w 740): curls flings out her guess (92, bubble 94-112), lanky strokes his chin with the lid half down. 112 a whip (8) back, landing at 120: the pour (POSE.teapotPour, 124 half, 126 a drawing past, 128 settled), two glugs (the whole body dips, 134 and 140). 144 a whip (6) to the team: lanky over the sofa's back (150, bubble 152-170), curls nodding on fours and pointing. 170 the timer (a cut to w 520 and a snap in to 300), bun beside it giggling into her hand: 60 % of the sand gone. 184 cap (w 640): the boil (IB.friend.MOVE.boil, four hops on eights: squat, up, the top 0.1 h off the floor, landed; steam curls off his head on twos as the whistle). 214 a whip (6) to the team, landing at 220: curls springs up off the sofa (220 crouch, 222 up, 224 a drawing past, 226 the shout), lanky's arms go up (222) and out (224); the two bubbles land four frames apart (228 curls, 232 lanky). 248 the timer: the last grain falls on 254, empty and still. 262 the wide: the room frozen mid-guess, cap landed with his hands up; bob, eyes on her cup, tips the teapot and pours (264-280) and says it once (bubble 268-302, the smallest of the scene); the heads go to her two frames apart (274 curls, 276 lanky, 278 cap turns with a blink drawing, 280 bun looks back over her shoulder, 282 beard's nod). 302 a close-up on cap (w 400): held 10 frames, the grin goes (312), the arms come down to the sides (314) and drop past into the slump (316: nod 0.46), settled 318, dead still to the end.
+   Colours: the wide holds the six tops (the ensemble exception) and the sand's and the tea's mustard; the medium on cap only his green and the sand; the team shot curls's yellow and lanky's sky; the inserts the paper card or the sand with bun's lavender. */
+const C = IB.C, PI = Math.PI, F6 = IB.FRIENDS, P = IB.friend.POSE, M = IB.friend.MOVE;
+const SOFA_FLOOR = 880, BEHIND = 836, CAP_FLOOR = 900, TABLE_FLOOR = 960, BUN_FLOOR = 932, POUF_FLOOR = 920, BEARD_FLOOR = 872;
+const SOFA = [420, SOFA_FLOOR], SOFA_W = 460, SEAT_Y = SOFA_FLOOR - 85;
+const TABLE = [1100, TABLE_FLOOR], TABLE_TOP = 852, DECK = [1020, TABLE_TOP + 4], TIMER = [1162, TABLE_TOP + 2];
+const L = {
+  curls: { ...F6.curls, dir: 1 }, lanky: { ...F6.lanky, dir: 1 }, cap: { ...F6.cap, dir: 1 },
+  bun: { ...F6.bun, dir: -1 }, bob: { ...F6.bob, dir: -1 }, beard: { ...F6.beard, dir: -1 },
+};
+const AT = { curls: [290, SOFA_FLOOR], curlsUp: [300, 912], lanky: [480, BEHIND], cap: [880, CAP_FLOOR], bun: [1262, BUN_FLOOR], bob: [1420, POUF_FLOOR], beard: [1570, BEARD_FLOOR] };
+const TURN = 46, FLIP = 44, RUN0 = 52, EMPTY = 254, BOIL0 = 184;
+
+/* pose(name, spec) — a friend's pose from a spec on their own spot (spec.at moves it, spec.dir turns them round); spec.mix = [a, b, u] is the in-between of two specs (u > 1 a drawing past b); spec.reach / reach0 put the near / far hand on a stage point, spec.toFace the near hand on a point of the face. Returns { p, lk }. */
+function pose(name, spec) {
+  const lk = spec.dir ? { ...L[name], dir: spec.dir } : L[name];
+  if (spec.mix) { const [a, b, u] = spec.mix, A = pose(name, { ...a, dir: spec.dir }), B = pose(name, { ...b, dir: spec.dir }); return { p: IB.poseMix(A.p, B.p, u), lk }; }
+  const p = IB.friendPose(lk, spec.at || AT[name], spec);
+  if (spec.reach) p.hands[1] = spec.reach;
+  if (spec.reach0) p.hands[0] = spec.reach0;
+  if (spec.toFace) p.hands[1] = IB.friendFace(p, lk, spec.toFace);
+  return { p, lk };
+}
+const fc = (sp, face, more = {}) => ({ ...sp, ...more, face });
+
+/* ---------- cap: the card, then the mimes ---------- */
+const STAND = P.stand, GRIN = { eye: 'dot', mouth: 'smile', brow: 1 };
+const CARD_UP = { a: -0.3, l: 0.2 };   // the card held up beside his face
+const TEAPOT = { ...P.teapot, dir: -1 }, POUR = { ...P.teapotPour, dir: -1 };
+const WIND = fc({ ...STAND, hip: [0, 0.03], lean: 0.1, nod: 0.1, hands: [[0.05, 0.5], [0.0, 0.52]], dir: -1 }, { eye: 'closed', mouth: 'smile', brow: 0.6 });
+const DIP = { ...TEAPOT, hip: [0, 0.045], lean: 0.08, nod: 0.04 };
+const GLUG = { ...POUR, hip: [-0.05, 0.065], lean: 1.02, nod: 0.4, face: { eye: 'closed', mouth: 'flat', brow: 0.6 } };   // a swallow of tea poured: the whole body dips
+const BOIL = IB.friend.MOVE.boil.map(([k, sp]) => [k, { ...sp, dir: -1 }]);
+const LAND = BOIL[3][1], HANDS_UP = { hands: [{ a: -1.15, l: 0.27 }, { a: -2.0, l: 0.27 }] };   // the landing with the near arm back, so the face shows in the close-up
+const AT_DECK = [930, CAP_FLOOR], STEP = { at: [906, CAP_FLOOR], feet: [[0.1, 0], [-0.12, 0, 0.3]] };   // he draws the card standing at the table, and steps back from it to his spot
+const CAP = [
+  [0, fc({ ...STAND, at: AT_DECK, lean: 0.06, nod: 0.3, side: 0.6, hands: [[0.03, 0.5], [0.06, 0.5]] }, { eye: 'dot', mouth: 'smile', brow: 0.6 })],
+  [6, fc({ ...STAND, at: AT_DECK, hip: [0.02, 0.26], lean: 0.8, nod: 0.3, feet: [[0.14, 0], [-0.08, 0, 0.6]], reach: [DECK[0] - 6, DECK[1] - 22], hand: ['relax', 'open'] }, { eye: 'dot', mouth: 'smile', brow: 0.6 })],
+  [10, fc({ ...STAND, at: AT_DECK, hip: [0.02, 0.25], lean: 0.78, nod: 0.3, feet: [[0.14, 0], [-0.08, 0, 0.6]], reach: [DECK[0] - 4, DECK[1] - 18], hand: ['relax', 'grip'] }, { eye: 'dot', mouth: 'smile', brow: 0.6 })],
+  [14, fc({ ...STAND, at: AT_DECK, lean: 0.02, nod: 0.1, hands: [[0.03, 0.5], CARD_UP], hand: ['relax', 'grip'], card: 'up' }, { eye: 'dot', mouth: 'flat', brow: 0.2 })],
+  [24, fc({ ...STAND, at: AT_DECK, lean: -0.02, nod: 0.06, hands: [[0.03, 0.5], CARD_UP], hand: ['relax', 'grip'], card: 'up' }, { eye: 'wide', mouth: 'flat', brow: 1 })],
+  [28, fc({ ...STAND, at: AT_DECK, lean: -0.04, nod: 0.02, hands: [[0.03, 0.5], CARD_UP], hand: ['relax', 'grip'], card: 'up' }, { eye: 'dot', mouth: 'smile', brow: 1 })],
+  [40, fc({ ...STAND, at: AT_DECK, hip: [0.02, 0.24], lean: 0.76, nod: 0.24, feet: [[0.14, 0], [-0.08, 0, 0.6]], reach: [DECK[0] - 2, DECK[1] - 24], hand: ['relax', 'open'] }, { eye: 'dot', mouth: 'smile', brow: 0.6 })],
+  [44, fc({ ...STAND, ...STEP, lean: 0.04, hands: [[0.03, 0.5], [0.03, 0.5]] }, GRIN)],
+  [TURN, fc({ ...STAND, lean: 0.02, dir: -1 }, { eye: 'closed', mouth: 'smile', brow: 1 })],
+  [48, fc({ ...STAND, lean: -0.02, nod: -0.04, dir: -1, hands: [[0.03, 0.5], { a: -0.2, l: 0.2 }], hand: ['relax', 'open'] }, GRIN)],
+  [60, WIND],
+  [62, { mix: [WIND, TEAPOT, 0.6], dir: -1 }],
+  [64, { mix: [WIND, TEAPOT, 1.12], dir: -1 }],
+  [66, TEAPOT],
+  [72, DIP], [74, TEAPOT], [78, DIP], [80, TEAPOT],
+  [92, { ...TEAPOT, side: -0.6 }],
+  [112, TEAPOT],
+  [124, { mix: [TEAPOT, POUR, 0.5], dir: -1 }],
+  [126, { mix: [TEAPOT, POUR, 1.1], dir: -1 }],
+  [128, POUR],
+  [134, GLUG], [136, POUR],
+  [140, GLUG], [142, POUR],
+  [150, { ...POUR, face: { eye: 'dot', mouth: 'open', brow: 0.6 }, side: -1 }],
+  [176, { mix: [POUR, BOIL[0][1], 0.5], dir: -1 }],
+  ...[0, 1, 2, 3].flatMap((i) => IB.play(BOIL, BOIL0 + i * 8)),
+  [BOIL0 + 32, LAND],
+  [278, fc({ ...LAND, ...HANDS_UP, dir: 1 }, { eye: 'closed', mouth: 'open', brow: 1 })],
+  [280, fc({ ...LAND, ...HANDS_UP, dir: 1, side: 0.6 }, { eye: 'wide', mouth: 'open', brow: 1 })],
+  [312, fc({ ...LAND, ...HANDS_UP, dir: 1, side: 0.6 }, { eye: 'wide', mouth: 'flat', brow: 0.4 })],
+  [314, fc({ ...LAND, hip: [0, 0.04], lean: 0.06, nod: 0.1, dir: 1, hands: [{ a: 0.35, l: 0.25 }, { a: 2.55, l: 0.25 }], hand: ['open', 'open'] }, { eye: 'dot', mouth: 'flat', brow: 0 })],   // the arms come down out to the sides
+  [316, { ...P.slump, dir: 1, side: 0.4, hip: [0, 0.03], lean: 0.22, nod: 0.46, face: { eye: 'dot', mouth: 'frown', brow: -0.8 } }],
+  [318, { ...P.slump, dir: 1, side: 0.4, face: { eye: 'dot', mouth: 'frown', brow: -0.8 } }],
+];
+
+/* ---------- curls, sat at the sofa's end, and lanky behind it ---------- */
+const SEAT = (SOFA_FLOOR - SEAT_Y) / L.curls.h;
+const SIT = (sp) => ({ ...P.sofa, seat: SEAT, ...sp });
+const EAGER = { eye: 'dot', mouth: 'smile', brow: 0.8 };
+const CURLS = [
+  [0, SIT({ lean: 0.1, hands: [[0.2, 0.36], [0.19, 0.38]], face: EAGER })],
+  [8, SIT({ lean: 0.14, hands: [[0.17, 0.4], [0.2, 0.39]], hand: ['relax', 'relax'], face: EAGER })],
+  [12, SIT({ lean: 0.1, hands: [[0.2, 0.39], [0.17, 0.41]], face: EAGER })],
+  [16, SIT({ lean: 0.14, hands: [[0.17, 0.4], [0.2, 0.39]], face: EAGER })],
+  [60, SIT({ lean: 0.2, nod: 0.06, side: 0.4, lid: 0.4, hands: [[0.2, 0.34], { a: -0.3, l: 0.1 }], toFace: [16, 18], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: -0.6 } })],
+  [90, SIT({ lean: 0.18, nod: 0.02, hands: [[0.2, 0.34], { a: -0.2, l: 0.2 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'open', brow: 0.8 } })],
+  [92, SIT({ hip: [0.03, 0], lean: 0.34, nod: -0.1, hands: [[0.2, 0.34], { a: -0.35, l: 0.27 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [94, SIT({ hip: [0.03, 0], lean: 0.3, nod: -0.08, hands: [[0.2, 0.34], { a: -0.3, l: 0.27 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [116, SIT({ lean: 0.2, nod: 0.06, hands: [[0.2, 0.34], [0.18, 0.36]], face: { eye: 'dot', mouth: 'smile', brow: 0.6 } })],
+  ...[150, 154, 158, 162, 166].map((k, i) => [k, SIT({ lean: 0.22, nod: i % 2 ? 0.02 : 0.3, hands: [[0.2, 0.34], { a: -0.25, l: 0.26 }], hand: ['relax', 'point'], face: { eye: 'dot', mouth: 'open', brow: 1 } })]),
+  [170, SIT({ lean: 0.22, nod: 0.1, hands: [[0.2, 0.34], { a: -0.25, l: 0.26 }], hand: ['relax', 'point'], face: { eye: 'dot', mouth: 'smile', brow: 1 } })],
+  [220, SIT({ hip: [0.04, 0.01], lean: 0.5, nod: 0.1, hands: [[0.22, 0.32], [0.24, 0.33]], face: { eye: 'dot', mouth: 'flat', brow: 1 } })],
+  [222, { ...P.stand, at: AT.curlsUp, hip: [0, -0.06], lean: -0.1, nod: -0.16, feet: [[0.04, 0.04, 0.6], [-0.04, 0.05, 0.7]], hands: [{ a: -1.6, l: 0.27 }, { a: -1.1, l: 0.27 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  [224, { ...P.shout, at: AT.curlsUp, hip: [0.03, 0.03], lean: 0.36, hands: [{ a: -0.6, l: 0.27 }, { a: -0.3, l: 0.285 }], hand: ['open', 'open'] }],
+  [226, { ...P.shout, at: AT.curlsUp, lean: 0.3, hands: [{ a: -0.55, l: 0.26 }, { a: -0.35, l: 0.28 }], hand: ['open', 'open'] }],
+  [274, { ...P.shout, at: AT.curlsUp, lean: 0.2, nod: 0.02, side: 1, hands: [{ a: -0.55, l: 0.26 }, { a: -0.35, l: 0.28 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'flat', brow: 1 } }],
+];
+const LSTAND = (sp) => ({ ...P.stand, lean: 0.08, hands: [[0.1, 0.52], [0.12, 0.53]], ...sp });   // hands on the sofa's back
+const LANKY = [
+  [0, LSTAND({ face: { eye: 'dot', mouth: 'smile', brow: 0.4 } })],
+  [60, LSTAND({ nod: 0.1, side: 0.6, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } })],
+  [96, LSTAND({ lean: 0.04, nod: 0.18, lid: 0.45, hands: [[0.1, 0.52], [0.1, 0.6]], toFace: [14, 20], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: -0.8 } })],
+  [100, LSTAND({ lean: 0.04, nod: 0.24, lid: 0.45, hands: [[0.1, 0.52], [0.1, 0.6]], toFace: [14, 22], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: -0.8 } })],
+  [104, LSTAND({ lean: 0.04, nod: 0.18, lid: 0.45, hands: [[0.1, 0.52], [0.1, 0.6]], toFace: [14, 20], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: -0.8 } })],
+  [148, LSTAND({ lean: 0.1, nod: 0.06, hands: [[0.1, 0.52], { a: -0.3, l: 0.2 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 0.8 } })],
+  [150, LSTAND({ hip: [0.02, 0.01], lean: 0.36, nod: -0.14, hands: [[0.12, 0.52], { a: -0.4, l: 0.285 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [152, LSTAND({ hip: [0.02, 0.01], lean: 0.32, nod: -0.1, hands: [[0.12, 0.52], { a: -0.35, l: 0.285 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [176, LSTAND({ lean: 0.14, nod: 0.06, face: { eye: 'dot', mouth: 'smile', brow: 0.8 } })],
+  [222, LSTAND({ hip: [0, -0.02], lean: -0.04, nod: -0.16, hands: [{ a: -1.7, l: 0.27 }, { a: -1.3, l: 0.27 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [224, LSTAND({ hip: [0, 0.02], lean: 0.3, nod: -0.1, hands: [{ a: -0.8, l: 0.27 }, { a: -0.5, l: 0.285 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [230, LSTAND({ hip: [0, 0.01], lean: 0.36, nod: -0.16, hands: [{ a: -0.9, l: 0.27 }, { a: -0.55, l: 0.285 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [276, LSTAND({ hip: [0, 0.01], lean: 0.26, nod: 0.0, side: 1, hands: [{ a: -0.9, l: 0.27 }, { a: -0.55, l: 0.285 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'flat', brow: 1 } })],
+];
+
+/* ---------- the other team ---------- */
+const BUNS = (sp) => ({ ...P.floorSit, ...sp });
+const BUN = [
+  [0, BUNS({ face: { eye: 'dot', mouth: 'smile', brow: 0.4 } })],
+  [FLIP - 4, BUNS({ lean: 0.4, nod: 0.1, hands: [[0.18, 0.3], { a: 0.05, l: 0.2 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'smile', brow: 0.6 } })],
+  [FLIP, BUNS({ lean: 0.62, nod: 0.1, reach: [TIMER[0] + 6, TIMER[1] - 36], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0.6 } })],
+  [FLIP + 8, BUNS({ lean: 0.5, nod: 0.06, hands: [[0.18, 0.3], { a: -0.4, l: 0.2 }], hand: ['relax', 'point'], face: { eye: 'dot', mouth: 'open', brow: 1 } })],
+  [60, BUNS({ lean: 0.2, nod: 0.0, side: 0.3, face: { eye: 'dot', mouth: 'smile', brow: 0.6 } })],
+  [130, BUNS({ lean: 0.24, nod: 0.06, hands: [[0.18, 0.3], [0, 0]], toFace: [18, 14], hand: ['relax', 'relax'], face: { eye: 'closed', mouth: 'smile', brow: 0.6 } })],
+  [250, BUNS({ lean: 0.2, nod: 0.0, side: 0.3, face: { eye: 'dot', mouth: 'smile', brow: 0.6 } })],
+  [280, BUNS({ lean: 0.1, nod: -0.06, side: -1, face: { eye: 'dot', mouth: 'smile', brow: 1 } })],
+];
+const POUF_SEAT = 84 / L.bob.h;
+const BOBS = (sp) => ({ ...P.sofaMug, seat: POUF_SEAT, hands: [[0.16, 0.48], [0.1, 0.46]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0.2 }, ...sp });
+const POT_UP = [0.15, 0.53];   // the teapot hand lifted to pour
+const BOB = [
+  [0, BOBS({ pot: 0 })],
+  [4, BOBS({ hands: [[0.16, 0.48], POT_UP], nod: 0.2, pot: 0.3, face: { eye: 'dot', mouth: 'smile', brow: 0.2 } })],
+  [6, BOBS({ hands: [[0.16, 0.48], POT_UP], nod: 0.24, pot: 0.6, pour: true, face: { eye: 'dot', mouth: 'smile', brow: 0.2 } })],
+  [20, BOBS({ hands: [[0.16, 0.48], POT_UP], nod: 0.2, pot: 0.2, face: { eye: 'dot', mouth: 'smile', brow: 0.2 } })],
+  [24, BOBS({ pot: 0 })],
+  [32, BOBS({ lean: -0.06, nod: -0.14, hands: [[0.15, 0.55], [0.1, 0.46]], face: { eye: 'closed', mouth: 'flat' } })],
+  [46, BOBS({ pot: 0, face: { eye: 'closed', mouth: 'smile', brow: 0.3 } })],
+  [264, BOBS({ hands: [[0.16, 0.48], POT_UP], nod: 0.24, pot: 0.3, face: { eye: 'dot', mouth: 'smile', brow: 0.2 } })],
+  [266, BOBS({ hands: [[0.16, 0.48], POT_UP], nod: 0.28, pot: 0.62, pour: true, face: { eye: 'dot', mouth: 'smile', brow: 0.2 } })],
+  [268, BOBS({ hands: [[0.16, 0.48], POT_UP], nod: 0.26, pot: 0.6, pour: true, face: { eye: 'dot', mouth: 'open', brow: 0.2 } })],
+  [272, BOBS({ hands: [[0.16, 0.48], POT_UP], nod: 0.26, pot: 0.6, pour: true, face: { eye: 'dot', mouth: 'smile', brow: 0.2 } })],
+  [280, BOBS({ hands: [[0.16, 0.48], POT_UP], nod: 0.2, pot: 0.2, face: { eye: 'dot', mouth: 'smile', brow: 0.2 } })],
+  [284, BOBS({ pot: 0, face: { eye: 'closed', mouth: 'smile', brow: 0.3 } })],
+];
+const BEARD = [
+  [0, { ...P.armsFolded, face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }],
+  [90, { ...P.armsFolded, nod: 0.06, side: -0.2, face: { eye: 'dot', mouth: 'smile', brow: 0.8 } }],
+  [282, { ...P.armsFolded, nod: 0.2, side: 0.6, face: { eye: 'closed', mouth: 'smile', brow: 0.6 } }],
+  [286, { ...P.armsFolded, nod: 0.04, side: 0.6, face: { eye: 'dot', mouth: 'smile', brow: 0.8 } }],
+];
+
+/* ---------- the sand timer ---------- */
+function timerAt(f) {
+  if (f < FLIP + 2) return { rot: 0, sand: 0 };
+  if (f < FLIP + 4) return { rot: 1.5, sand: 0 };
+  if (f < FLIP + 6) return { rot: 3.35, sand: 0 };
+  if (f < RUN0) return { rot: PI, sand: 0 };
+  return { rot: 0, sand: 1 - Math.min(1, (f - RUN0) / (EMPTY - RUN0)), k: (f >> 1) & 1 };
+}
+
+/* ---------- reading the tables ---------- */
+const TABLES = { curls: CURLS, lanky: LANKY, cap: CAP, bun: BUN, bob: BOB, beard: BEARD };
+const on = (name, f) => pose(name, IB.held(TABLES[name], f));
+const withPrev = (name, f) => { const a = on(name, f); if (f >= 2) { const b = on(name, f - 2); if (b.lk.dir === a.lk.dir && !!IB.held(TABLES[name], f).at === !!IB.held(TABLES[name], f - 2).at) a.p.prev = b.p; } return a; };
+const g2 = (t) => IB.frame(IB.twos(t));
+IB.actors = (t) => {
+  const f = g2(t), A = {};
+  Object.keys(TABLES).forEach((n) => { A[n] = withPrev(n, f); A[n].spec = IB.held(TABLES[n], f); });
+  A.timer = timerAt(f);
+  return A;
+};
+
+/* ---------- the camera ---------- */
+const capHead = (f) => { const a = on('cap', f); return IB.friendHeadAt(a.p, a.lk); };
+const H20 = capHead(24);
+const WIDE = { at: [920, 676], w: 1440 };
+const CAPM = { at: [878, 722], w: 620 }, TEAM = { at: [420, 590], w: 740 }, INS = { at: [1148, 792], w: 300 };
+const SHOTS = [
+  [0, WIDE],
+  [20, { at: [H20[0] + 34, H20[1] + 18], w: 400 }, 'cut'],
+  [40, WIDE, 'cut'],
+  [60, CAPM, 'cut'],
+  [84, TEAM, 'whip', 8],
+  [112, CAPM, 'whip', 8],
+  [144, TEAM, 'whip', 6],
+  [170, { at: [INS.at[0], INS.at[1] - 10], w: 520 }, 'cut'],
+  [171, INS, 'snap'],
+  [184, { at: [866, 712], w: 640 }, 'cut'],
+  [214, { at: [430, 600], w: 780 }, 'whip', 6],
+  [248, INS, 'cut'],
+  [262, WIDE, 'cut'],
+  [302, (f) => { const h = capHead(302); return { at: [h[0] + 14, h[1] + 36], w: 400 }; }, 'cut'],
+];
+
+MG.scene({
+  title: 'sitcom / charades-game-night',
+  duration: 14, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const fr = IB.frame(t), f = g2(t), A = IB.actors(t);
+    IB.film(ctx, IB.shot(SHOTS, fr), (ctx, cam) => {
+      const lw = Math.min(3, 9 / cam.s), lk = (a) => ({ ...a.lk, lw: Math.min(IB.figLine(a.lk.h), 9 / cam.s) });
+      // the room
+      IB.stageBox(ctx, { x0: 140, x1: 1760, back: 780, front: 1180, top: -300, lw: lw * 0.75 });
+      IB.sashWindow(ctx, [1250, 780], { w: 250, h: 300, sill: 300, lw });
+      IB.floorLamp(ctx, [270, 826], { h: 430, lit: true, lw });
+      // lanky behind the sofa, the sofa, curls on it
+      IB.friend(ctx, A.lanky.p, lk(A.lanky));
+      IB.smear(ctx, SOFA[0], SOFA_FLOOR - 4, 600, { h: 14, seed: 62 });
+      IB.sofaFront(ctx, SOFA, { w: SOFA_W, fill: '#d4d4d4', lw });
+      if (!A.curls.spec.at) IB.friend(ctx, A.curls.p, lk(A.curls));
+      // beard, cap
+      IB.smear(ctx, AT.beard[0], BEARD_FLOOR - 4, 150, { h: 10, seed: 63 });
+      IB.friend(ctx, A.beard.p, lk(A.beard));
+      IB.smear(ctx, AT.cap[0], CAP_FLOOR - 4, 170, { h: 12, seed: 64 });
+      drawCap(ctx, A.cap, lk(A.cap), f);
+      if (A.curls.spec.at) { IB.smear(ctx, AT.curlsUp[0], AT.curlsUp[1] - 4, 150, { h: 12, seed: 65 }); IB.friend(ctx, A.curls.p, lk(A.curls)); }
+      // bob on the pouf with her teapot and mug
+      IB.smear(ctx, AT.bob[0], POUF_FLOOR - 4, 200, { h: 12, seed: 66 });
+      IB.pouf(ctx, [AT.bob[0] - 8, POUF_FLOOR], { w: 110, h: 84, lw });
+      drawBob(ctx, A.bob, lk(A.bob));
+      // bun on the floor, then the table in front of her feet
+      IB.smear(ctx, AT.bun[0] - 30, BUN_FLOOR - 4, 190, { h: 12, seed: 67 });
+      IB.friend(ctx, A.bun.p, lk(A.bun));
+      IB.smear(ctx, TABLE[0], TABLE_FLOOR - 4, 330, { h: 12, seed: 68 });
+      IB.lowTable(ctx, TABLE, { w: 280, lw });
+      IB.cardDeck(ctx, DECK, { lw: lw * 0.8 });
+      if (f >= FLIP && f < FLIP + 6) { const h = A.bun.p.hands[1]; IB.sandTimer(ctx, [h[0] - 4, h[1] + 33 - (f - FLIP) * 3], { ...A.timer, lw: lw * 0.8 }); }   // in her hand while she turns it
+      else IB.sandTimer(ctx, TIMER, { ...A.timer, lw: lw * 0.8 });
+      // the guesses
+      const say = (a, lines, f0, f1, [x, y], px) => IB.bubble(ctx, lines, t, IB.T(f0 / 2), { tip: IB.friendFace(a.p, a.lk, [34, 8]), x, y, until: IB.T(f1 / 2), px, w: Math.min(3, 9 / cam.s) });
+      say(A.curls, ['닭?'], 94, 112, [610, 622], 40);
+      say(A.lanky, ['절하는 백조!'], 152, 170, [606, 452], 42);
+      say(A.curls, ['고장 난', '스프링클러!!'], 228, 248, [240, 480], 44);
+      say(A.lanky, ['화산 위의', '발레리나!!!'], 232, 248, [690, 650], 44);
+      say(A.bob, ['주전자.'], 268, 302, [1290, 540], 38);
+    });
+  },
+});
+
+function drawCap(ctx, a, look, f) {
+  IB.friend(ctx, a.p, look, 'far');
+  if (a.spec.card === 'up') { const h = a.p.hands[1]; IB.charadeCard(ctx, [h[0] + 10 * look.dir, h[1] - 26], { face: 'teapot', s: 0.8, rot: 0.08 * look.dir, lw: look.lw * 0.7 }); }
+  else if (f >= 10 && f < 44) { const h = a.p.hands[1]; IB.charadeCard(ctx, [h[0] + 2, h[1] - 18], { face: 'back', s: 0.8, rot: 0.2, lw: look.lw * 0.7 }); }
+  IB.friend(ctx, a.p, look, 'near');
+  if (f >= BOIL0 && f < BOIL0 + 34) { const hd = IB.friendHeadAt(a.p, look); [-12, 6, 22].forEach((dx, j) => IB.smoke(ctx, [hd[0] + dx * look.dir, hd[1] - 22], { k: ((f - BOIL0) / 2 + j * 2) % 5, seed: 320 + f * 3 + j })); }   // the whistle: steam off the top of his head
+}
+function drawBob(ctx, a, look) {
+  const sp = a.spec, tilt = -(sp.pot || 0), j = IB.friend(ctx, a.p, look, 'far');
+  const mugAt = [a.p.hands[0][0] - 6, a.p.hands[0][1] + 14], rim = [mugAt[0], mugAt[1] - 36];
+  IB.mug(ctx, mugAt, { dir: -1, lw: look.lw * 0.8, seed: 3790 });
+  IB.teapot(ctx, IB.teapotAt(a.p.hands[1], { dir: -1, rot: tilt }), { dir: -1, rot: tilt, pour: sp.pour ? [rim[0] + 2, rim[1] + 2] : null, lw: look.lw * 0.8 });
+  IB.friend(ctx, a.p, look, 'near');
+}
+</script>

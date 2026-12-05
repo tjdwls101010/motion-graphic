@@ -11,7 +11,7 @@
 <script src="../../kit/cast/friends6.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 시트콤 출연진 견본(kit/cast/friends6.js): 새로 만든 이십 대 친구 여섯 IB.FRIENDS(노란 티에 어깨까지 오는 곱슬머리와 귀고리, 하늘색 셔츠에 앞머리를 세우고 네모 안경을 쓴 가장 키 큰 친구, 라벤더 카디건에 앞머리 내린 올림머리, 민트 티에 거꾸로 쓴 모자의 가장 작은 친구, 겨자색 스웨터에 턱까지 오는 잿빛 단발, 남색 스웨터에 수염)와 맞은편 집 이웃 아저씨를 키 순으로 세운다. 가운데 줄은 이름 붙은 포즈 IB.friend.POSE(소파, 스툴, 의자, 귓속말과 듣기, 탁자로 손 뻗기, 숨어 웅크리기, 환호, 손 뒤로 감추기, 쟁반 부채질, 창 올리기, 볶기)이고, 곁눈질(side)과 의심의 눈꺼풀(lid), 부푼 볼(cheeks)을 보인다. 아랫줄은 동작 IB.friend.MOVE(두 번 보기, 뿜기와 IB.spitSpray, 느린 박수, 이마 짚기, 튀어나오기)를 되풀이해 돌리고, 두 사람의 하이파이브 IB.highFive와 여섯의 단체 포옹 IB.groupHug, 어두운 방에서 눈만 그리는 IB.friendEye와 밝은 문간에 선 검은 실루엣 IB.friendSilhouette, 얼굴의 한 점 IB.friendFace를 보인다. */
+/* 시트콤 출연진 견본(kit/cast/friends6.js): 새로 만든 이십 대 친구 여섯 IB.FRIENDS(노란 티에 어깨까지 오는 곱슬머리와 귀고리, 하늘색 셔츠에 앞머리를 세우고 네모 안경을 쓴 가장 키 큰 친구, 라벤더 카디건에 앞머리 내린 올림머리, 민트 티에 거꾸로 쓴 모자의 가장 작은 친구, 겨자색 스웨터에 턱까지 오는 잿빛 단발, 남색 스웨터에 수염)와 맞은편 집 이웃 아저씨를 키 순으로 세운다. 가운데 줄은 이름 붙은 포즈 IB.friend.POSE(소파, 스툴, 의자, 귓속말과 듣기, 탁자로 손 뻗기, 숨어 웅크리기, 환호, 손 뒤로 감추기, 쟁반 부채질, 창 올리기, 볶기)이고, 곁눈질(side)과 의심의 눈꺼풀(lid), 부푼 볼(cheeks)을 보인다. 아랫줄은 동작 IB.friend.MOVE(두 번 보기, 뿜기와 IB.spitSpray, 느린 박수, 이마 짚기, 튀어나오기)를 되풀이해 돌리고, 게임 밤의 포즈(주전자 흉내 둘과 끓는 주전자처럼 뛰는 MOVE.boil, 바닥에 앉기, 팔짱, 외치는 추측, 맥 빠진 어깨)를 더하고, 두 사람의 하이파이브 IB.highFive와 여섯의 단체 포옹 IB.groupHug, 어두운 방에서 눈만 그리는 IB.friendEye와 밝은 문간에 선 검은 실루엣 IB.friendSilhouette, 얼굴의 한 점 IB.friendFace를 보인다. */
 const C = IB.C, FLOOR = 900, F6 = IB.FRIENDS;
 const who = (name, x, more = {}) => ({ ...F6[name], dir: 1, seed: (F6[name].seed || 1) + x / 10, ...more });
 const prevOf = (move, f) => (f >= 2 ? IB.held(move, f - 2) : null);
@@ -62,6 +62,13 @@ MG.scene({
       if (name === 'doubleTake' && ff >= 10 && ff < 14) { const hd = IB.friendHeadAt(pose, lk); IB.shake(ctx, hd[0] - 30, hd[1], 44, { a: Math.PI + 0.5, n: 2, seed: 60 + ff }); }   // where IB.friendHeadAt says the head is
       if (name === 'facepalm' && ff >= 6 && ff < 10) { const p = IB.friendFace(pose, lk, [16, -14]); IB.shake(ctx, p[0], p[1], 40, { a: -1.2, n: 2, seed: 70 + ff }); }   // IB.friendFace: the brow
     }, 'MOVE.' + name));
+    // the game-night poses: the two mimes of a teapot and the kettle's hop (MOVE.boil, looped), sitting on the floor, arms folded, a guess shouted, the slump
+    [[['teapot', 'cap', -1], ['teapotPour', 'cap', -1], ['boil', 'cap', -1]], [['floorSit', 'bun', 1], ['armsFolded', 'beard', -1]], [['shout', 'curls', 1], ['slump', 'cap', -1]]].forEach((pr, i) => SAMPLE.cell(ctx, c[17 + i], view(c[17 + i], 960, 712, 700), () => {
+      pr.forEach(([name, n, d], k) => {
+        const x = 740 + k * 220 + (pr.length < 3 ? 80 : 0), lk = who(n, x, { dir: d }), mv = IB.friend.MOVE[name], sp = mv ? IB.held(mv, f % 8) : IB.friend.POSE[name];
+        IB.smear(ctx, x, FLOOR - 8, 150, { h: 12, seed: 50 + i * 3 + k }); IB.friend(ctx, IB.friendPose(lk, [x, FLOOR], sp), lk);
+      });
+    }, pr.map(([n]) => n).join(' · ')));
     // a high five, a group hug, and eyes in the dark
     SAMPLE.cell(ctx, c[16], view(c[16], 960, 735, 700), () => {
       const ks = ['wind', 'meet', 'past', 'down', 'down', 'down'], k = ks[(f >> 1) % ks.length], A = who('cap', 860), B = who('lanky', 1060);

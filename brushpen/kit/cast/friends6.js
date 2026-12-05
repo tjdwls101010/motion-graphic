@@ -142,7 +142,13 @@
        hideHands  stood very straight, both hands behind the back, a fixed smile: nothing to see here
        fanUp / fanDown  on tiptoe fanning something overhead with a tray in the near hand (alternate them on twos)
        heave      both hands up on a window sash, pushing up, the body under it
-       stir       at a hob, the near hand stirring low in front, the far one on the pan's handle */
+       stir       at a hob, the near hand stirring low in front, the far one on the pan's handle
+       floorSit   sat on the floor, the knees drawn up, the hands on them
+       armsFolded stood with the forearms folded across the chest, a level look
+       teapot     a party mime of a teapot: the far hand on the hip (the handle), the near arm crooked out in front with the hand up (the spout), the knees a little bent, a proud grin
+       teapotPour the same mime tipped over the spout to pour: the body down past level, the back leg up for balance, the eyes shut and the mouth open on the glug
+       shout      a guess flung at a mimer: leaning in from the hips, the near hand thrown out open, the mouth wide
+       slump      the air gone out: the shoulders and the head down, the arms hanging, a frown */
   const STAND = { hip: [0, 0], feet: [[0.04, 0], [-0.036, 0]], hands: [[0.03, 0.5], [-0.012, 0.5]] };
   const SOFA_FEET = [[0.33, 0, -0.1], [0.27, 0, -0.1]];
   IB.friend.POSE = {
@@ -161,6 +167,12 @@
     fanDown: { hip: [0, -0.03], lean: -0.02, nod: -0.36, feet: [[0.06, 0.03, 0.55], [-0.05, 0.03, 0.55]], hands: [[0.06, 0.52], { a: -1.15, l: 0.285 }], hand: ['relax', 'grip'], face: { eye: 'closed', mouth: 'open', brow: -1 } },
     heave: { hip: [0.0, 0.02], lean: 0.04, nod: -0.3, feet: [[0.08, 0], [-0.08, 0, 0.3]], hands: [{ a: -1.35, l: 0.27 }, { a: -1.2, l: 0.27 }], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'frown', brow: -1 } },
     stir: { hip: [0, 0], lean: 0.1, nod: 0.3, feet: [[0.05, 0], [-0.05, 0]], hands: [{ a: 0.55, l: 0.27 }, { a: 0.75, l: 0.22 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'smile' } },
+    floorSit: { seat: 0.03, hip: [0, 0], lean: 0.14, nod: 0.06, feet: [[0.3, 0, -0.15], [0.25, 0, -0.15]], hands: [[0.2, 0.3], [0.18, 0.29]], hand: ['relax', 'relax'] },
+    armsFolded: { hip: [0, 0], lean: -0.03, nod: 0.02, feet: [[0.05, 0], [-0.04, 0]], hands: [[0.11, 0.62], [0.12, 0.6]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0 } },
+    teapot: { hip: [0, 0.02], lean: 0.04, nod: -0.08, feet: [[0.08, 0], [-0.07, 0]], hands: [[0.2, 0.75], [-0.07, 0.6]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'smile', brow: 1 } },
+    teapotPour: { hip: [-0.05, 0.03], lean: 0.95, nod: 0.15, feet: [[0.07, 0], [-0.26, 0.2, 1.2]], hands: [{ a: 1.15, l: 0.24 }, [-0.16, 0.6]], hand: ['relax', 'relax'], face: { eye: 'closed', mouth: 'open', brow: 0.6 } },
+    shout: { hip: [0.02, 0.01], lean: 0.26, nod: -0.12, feet: [[0.08, 0], [-0.07, 0, 0.3]], hands: [[0.04, 0.48], { a: -0.45, l: 0.27 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } },
+    slump: { hip: [0, 0.012], lean: 0.16, nod: 0.36, feet: [[0.04, 0], [-0.036, 0]], hands: [[0.05, 0.44], [0.03, 0.45]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'frown', brow: -0.6 } },
   };
   const P = IB.friend.POSE, face = (s, f) => ({ ...s, face: f });
   /* MOVE — acting as [frame, spec] tables from each move's first drawing (on twos), placed with IB.play and read with IB.held. Moves done standing start from STAND; a scene can spread its own seat or feet over each row.
@@ -169,7 +181,8 @@
        slowClap    hands apart at the chest, together, apart: three claps on threes-and-a-hold (the claps land on frames 6, 18, 30), a flat face.
        facepalm    the near hand up in two drawings to the brow; the head drops into it on the hit (6) past where it rests (nod 0.42), settles, held; the eyes shut.
        surprise    crouched low behind cover (0), up off the floor in one stretched drawing (4), the top of the jump past the cheer with the arms flung wide (6), landed into the cheer (8), held.
-       highFive    one side of a high five: the near hand drawn back (0), up (2), the slap (4: open, past the meeting point) and the bounce back (6). Use IB.highFive for the two poses that meet. */
+       highFive    one side of a high five: the near hand drawn back (0), up (2), the slap (4: open, past the meeting point) and the bounce back (6). Use IB.highFive for the two poses that meet.
+       boil        a party mime of a kettle coming to the boil, one hop of a cycle: squatted with both hands fluttering over the head (0), up off the floor stretched (2), the top with the knees tucked and the fingers spread the other way (4), landed into the squat (6); the mouth open on a whistle throughout. Place it every 8 frames for a run of hops. */
   IB.friend.MOVE = {
     doubleTake: [
       [0, face({ ...STAND, nod: 0.05 }, { eye: 'dot', mouth: 'smile' })],
@@ -216,6 +229,12 @@
       [2, face({ ...STAND, lean: 0.04, feet: [[0.06, 0], [-0.06, 0]], hands: [[0.03, 0.5], { a: -1.6, l: 0.27 }], hand: ['relax', 'open'] }, { eye: 'dot', mouth: 'open', brow: 0.8 })],
       [4, face({ ...STAND, lean: 0.12, feet: [[0.06, 0], [-0.06, 0]], hands: [[0.03, 0.5], { a: -1.15, l: 0.285 }], hand: ['relax', 'open'] }, { eye: 'closed', mouth: 'open', brow: 1 })],
       [6, face({ ...STAND, lean: 0.06, feet: [[0.06, 0], [-0.06, 0]], hands: [[0.03, 0.5], { a: -1.4, l: 0.27 }], hand: ['relax', 'open'] }, { eye: 'closed', mouth: 'smile', brow: 0.8 })],
+    ],
+    boil: [
+      [0, face({ hip: [0, 0.08], lean: 0.14, nod: -0.06, feet: [[0.07, 0], [-0.07, 0]], hands: [{ a: -1.3, l: 0.26 }, { a: -2.05, l: 0.25 }], hand: ['open', 'open'] }, { eye: 'closed', mouth: 'open', brow: 1 })],
+      [2, face({ hip: [0, -0.07], lean: -0.04, nod: -0.16, feet: [[0.04, 0.07, 0.9], [-0.05, 0.09, 1.0]], hands: [{ a: -1.3, l: 0.285 }, { a: -2.0, l: 0.285 }], hand: ['open', 'open'] }, { eye: 'wide', mouth: 'open', brow: 1 })],
+      [4, face({ hip: [0, -0.1], lean: 0.02, nod: -0.1, feet: [[0.08, 0.14, 0.4], [-0.04, 0.16, 0.5]], hands: [{ a: -1.15, l: 0.26 }, { a: -2.2, l: 0.25 }], hand: ['open', 'open'] }, { eye: 'wide', mouth: 'open', brow: 1 })],
+      [6, face({ hip: [0, 0.06], lean: 0.12, nod: -0.04, feet: [[0.07, 0], [-0.07, 0]], hands: [{ a: -1.4, l: 0.26 }, { a: -2.05, l: 0.25 }], hand: ['open', 'open'] }, { eye: 'closed', mouth: 'open', brow: 1 })],
     ],
   };
 

@@ -1,0 +1,203 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>heroes / giant-robot-combo</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../../kit/cast/heroes.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 거대 로봇 연계기: 거대 로봇이 하늘에서 광장의 매점 옆으로 떨어져 내려 팀 쪽으로 한 걸음 내딛자, 속도의 사람이 다리를 빙빙 돌아 비틀거리게 하고, 방패의 사람이 던진 방패가 무릎에 박혀 관절이 굳고, 힘의 사람의 올려치기에 로봇이 뒤로 넘어가는데, 비행사가 날아들어 그 등을 받쳐 매점 지붕 바로 위에서 멈춘다. 매점 노인이 내다보는 순간 로봇의 눈이 한 번 깜빡이고, 노인은 셔터를 내린다. 원본에 없는 창작 장면이다. 전달하는 생각: 큰 상대도 각자 한 곳씩 맡으면 쓰러뜨리고, 쓰러지는 곳까지 맡는다.
+   Motion notes: 12 s on a larger stage (plaza floor y 1000, a kiosk at x 40 with its old keeper on a step inside), heroes h 340, the robot props/heroics.js IB.giantRobot at s 1 (860 px, 2.5 heroes), an original design: a riveted boiler on piston legs, a can head with one lamp eye, clamp hands, a smokestack. The robot is a machine, on ones; the heroes, people and effects on twos. Shots: (1) 0-1.42 s low on the kiosk (w 1150): the keeper reads, looks up (14), the robot drops in feet first (16-26, its height closing on a square curve) and lands in a crouch beside the kiosk, sunk past it two frames (30 px jolt, a crater whose cracks run 0.4, 0.8, 1, twelve stones, a bank of dust 720 px wide); the keeper ducks. (2) 1.42-3.58 s the wide (w 2600): two passers-by bolt out of the plaza past the team; the robot straightens (a little past), takes one heavy step toward the team (IB.robotWalk: 18 frames, 280 px, the hip riding up 24 px and stamping down, 14 px jolt, dust) and raises its clamps. (3) 3.58-4.17 s a medium on the team: the shield-bearer slings his shield and points, the speedster goes (three after-images). (4) 4.17-5.42 s on the robot (w 1800): the speedster runs two loops round its legs (60 degrees a drawing; IB.whirlTrail's mint ribbon behind him, its far half behind the legs and its near half in front, as he is), the robot wobbles, peers down and flails. (5) 5.42-6.08 s the throw (MV.throw, the wind-up held 8 frames) and 6.08-6.75 s on the knee (w 900): the shield comes in spinning flat and wedges in the near knee (sparks three drawings, 16 px jolt); the leg locks and the robot buckles: the hip drops 46 px and it pitches forward 0.16 rad, 1.12 past it, back. (6) 6.75-7.5 s the strongwoman runs in on six long strides, crouches, springs (one smear drawing) and uppercuts its chin at 7.5 s: a punch-in (w 1050), a 28 px jolt, a burst and an air ring; its head snaps back past its mark. (7) 7.92-9.83 s the wide: it tips back about its rear heel, slow and then fast (0.96 rad on a square curve over 36 frames), its eye spinning and its clamps flung up, toward the kiosk; the flyer lifts off, arcs over it on full flames (speed lines) and comes down flat on the kiosk's roof under its back: the catch stops it 0.96 rad over, rocking 1.035, 1.05, 1.0, 0.975 of that (20 px jolt), the clamps falling limp over its belly. (8) 9.83-12 s on the kiosk (w 1150): the robot's head hangs over the roof, its eye flickers out on ones, the keeper rises behind the counter in three drawings and looks up, the eye blinks on for two frames, and he pulls the shutter down in two drawings (shake marks); held. The poster (0.72 of the length, 8.64 s) is the fall with the flyer arriving over it. The passers-by first walked past the kiosk in shot 1, but there was no place for them that the landing feet (two, 280 px apart) did not cover, and in front of the kiosk they hid its keeper. Colours: the four suits and the robot's yellow eye; the robot, kiosk and people white, grey and ink. */
+const C = IB.C, PI = Math.PI, FLOOR = 1000, KX = 40, HZ = IB.HEROES, H = 340, CV = IB.CIVILIANS;
+const ease = (u) => { u = MG.clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+const mixA = (a, b, u) => a.map((p, i) => p.map((v, j) => v + (b[i][j] - v) * u));
+
+/* ---------- the robot (on ones) ---------- */
+const LANDX = 520, DROP = 16, LAND = 26, STEP0 = 54, STEPN = 18, JAM = 152, UPPER = 180, CATCH = 216, FALL = -0.96;
+const STOOD0 = IB.robotWalk(LANDX, FLOOR, 0), STOOD = IB.robotWalk(LANDX, FLOOR, 1);
+const PIVOT = [Math.min(STOOD.feet[0][0], STOOD.feet[1][0]) - 88, FLOOR];   // it tips back about its rear heel
+const ARMS_DROP = [[-1.0, -1.5], [-0.75, -1.25]], ARMS_CROUCH = [[0.55, 1.25], [0.75, 1.45]], ARMS_UP = [[-0.55, -1.15], [-0.3, -0.95]], ARMS_OUT = [[-0.1, 0.35], [0.05, 0.55]], ARMS_FLUNG = [[-1.6, -2.0], [-1.25, -1.75]], ARMS_LIMP = [[1.75, 2.15], [1.55, 1.95]];
+const CROUCH = (dy) => ({ ...STOOD0, hip: [STOOD0.hip[0] - 10, STOOD0.hip[1] + dy], tilt: 0.3 * dy / 110, nod: 0.25 * dy / 110, arms: ARMS_CROUCH, grip: [0.6, 0.6] });
+const rotAt = (raw) => (raw < UPPER ? 0 : raw < CATCH ? FALL * ((raw - UPPER) / (CATCH - UPPER)) ** 2 : FALL * [1, 1.035, 1.05, 1.04, 1.0, 0.975, 0.985, 1.0][Math.min(7, raw - CATCH)]);
+const robotAt = (raw) => {
+  if (raw < LAND) {   // dropping in from the sky, feet first, falling faster every frame
+    const u = MG.clamp((raw - DROP) / (LAND - DROP), 0, 1), y = STOOD0.hip[1] + 110 - 1900 * (1 - u) * (1 - u);
+    return { ...STOOD0, hip: [LANDX, y], feet: [[LANDX - 70, y + 330, 0.3], [LANDX + 80, y + 300, 0.4]], tilt: -0.05, nod: -0.15, arms: ARMS_DROP, grip: [1, 1] };
+  }
+  if (raw < 44) return CROUCH(raw === LAND ? 150 : raw === LAND + 1 ? 130 : 110);   // the landing, sunk past its crouch and held
+  if (raw < STEP0) { const u = (raw - 44) / 10, e = u < 0.8 ? ease(u / 0.8) * 1.04 : 1.04 - 0.04 * (u - 0.8) / 0.2, c = CROUCH(110); return { ...STOOD0, hip: [MG.lerp(c.hip[0], STOOD0.hip[0], e), MG.lerp(c.hip[1], STOOD0.hip[1], e)], tilt: MG.lerp(c.tilt, STOOD0.tilt, e), nod: MG.lerp(c.nod, -0.02, e), arms: mixA(ARMS_CROUCH, STOOD0.arms, e), grip: [0.6, 0.6] }; }   // straightens up, a little past
+  if (raw < STEP0 + STEPN) return IB.robotWalk(LANDX, FLOOR, (raw - STEP0) / STEPN);   // one heavy step toward the team
+  const p = { ...STOOD, feet: STOOD.feet.map((f) => f.slice()), grip: [0.3, 0.3] }, up = ease((raw - 70) / 8);
+  p.arms = mixA(STOOD.arms, ARMS_UP, up); p.grip = [0.3 + 0.7 * up, 0.3 + 0.7 * up]; p.nod = -0.02 - 0.08 * up;
+  if (raw >= 100 && raw < JAM) {   // the speedster round its legs: it wobbles, peers down and flails, the wobble dying after he leaves
+    const u = raw - 100, env = u < 30 ? 1 : Math.max(0, 1 - (u - 30) / 22), w = Math.sin(u * 0.55) * env;
+    p.tilt += 0.06 * w; p.nod = 0.3 * Math.min(1, u / 6) * (0.6 + 0.4 * env) + 0.08 * w; p.arms = mixA(ARMS_UP, ARMS_OUT, Math.min(1, u / 8)).map(([a, b], i) => [a + 0.3 * w * (i ? 1 : -1), b + 0.4 * w]);
+    p.hip = [p.hip[0] + 12 * w, p.hip[1]];
+  }
+  if (raw >= JAM) {   // the knee locks: the hip drops 46 px and the body pitches forward 0.16 rad, past it and back
+    const b = raw - JAM, e = b < 6 ? [0, 0.6, 1.05, 1.12, 1.06, 1.0][b] : 1;
+    p.hip = [p.hip[0] + 18 * e, p.hip[1] + 46 * e]; p.tilt = STOOD.tilt + 0.16 * e; p.nod = 0.2; p.arms = ARMS_OUT; p.grip = [1, 1];
+  }
+  if (raw >= UPPER) {   // the uppercut: the head snaps back past its mark, and it tips back about its rear heel
+    const b = raw - UPPER;
+    p.nod = b < 2 ? -0.75 : b < 4 ? -0.55 : -0.6; p.rot = rotAt(raw); p.pivot = PIVOT;
+    p.arms = mixA(ARMS_OUT, ARMS_FLUNG, ease(b / 14)); p.eye = b >= 4 ? 'dizzy' : 'on';
+    if (raw >= CATCH) p.arms = mixA(ARMS_FLUNG, ARMS_LIMP, ease((raw - CATCH) / 10));
+    if (raw >= 246) p.eye = raw < 251 ? ['off', 'dizzy', 'off', 'off', 'dizzy'][raw - 246] : raw === 260 || raw === 261 ? 'on' : 'off';   // it flickers out, on ones, and blinks on once more just as the vendor looks up
+  }
+  return p;
+};
+
+/* ---------- the team ---------- */
+const X = { dash: 1400, anvil: 1570, flyer: 1740, warden: 1950 };   // the shield-bearer at the back, so his wind-up has room
+const L = (who, dir = -1) => ({ ...HZ[who], h: H, dir });
+const ST = IB.hero.POSE, MV = IB.hero.MOVE;
+const at = (who, x, sp, dir = -1) => IB.heroPose(L(who, dir), [x, FLOOR], sp);
+const READY = ST.ready;
+const wardenAt = (f) => {
+  if (f < 88) return at('warden', X.warden, { ...READY, shield: 'arm' });
+  if (f < 128) return at('warden', X.warden, f < 96 ? { ...READY, hands: [READY.hands[0], { a: -0.2, l: 0.285 }], hand: ['grip', 'point'], shield: 'back', face: { eye: 'dot', mouth: 'open', brow: 1 } } : { ...READY, shield: 'back' });   // slings the shield on his back and points: go
+  if (f >= 158) return at('warden', X.warden, { ...READY, shield: null, hand: ['grip', 'open'] });   // empty-handed, back on guard
+  const r = IB.held([[128, 0], [132, 1], [134, 2], [142, 3], [144, 4], [146, 5], [150, 6]], f), sp = MV.throw[r][1];
+  return at('warden', X.warden, sp);
+};
+const dashRun = (f) => {   // the loops round the robot's legs: 60 degrees a drawing, two loops from 100, out at 124
+  const a = -PI / 2 + ((f - 100) / 2) * (PI / 3), c = [STOOD.hip[0] + 10, FLOOR - 0.42 * H], rx = 300, ry = 62;
+  return { a, x: c[0] + Math.cos(a) * rx, y: FLOOR + Math.sin(a) * ry, near: Math.sin(a) > 0.05, dir: Math.sin(a) > 0 ? -1 : 1, c, rx, ry };
+};
+const dashAt = (f) => {
+  if (f < 96) return { p: at('dash', X.dash, f < 90 ? READY : { ...READY, hip: [0.02, 0.12], lean: 0.5, hands: [{ a: PI - 0.4, l: 0.25 }, { a: 0.6, l: 0.24 }] }), look: L('dash') };
+  if (f < 100) { const x = f < 98 ? 1180 : 960, lk = L('dash'); return { p: IB.run(x, FLOOR, lk, ((f / 2) % 4) / 4), look: lk, ghosts: 3, gx: 160 }; }
+  if (f < 124) { const r = dashRun(f), lk = { ...L('dash', r.dir), h: H * (1 + 0.05 * Math.sin(r.a)) }; return { p: IB.run(r.x, r.y, lk, ((f / 2) % 4) / 4), look: lk, loop: r }; }
+  if (f < 128) { const lk = L('dash', 1), x = f < 126 ? 1180 : 1400; return { p: IB.run(x, FLOOR, lk, ((f / 2) % 4) / 4), look: lk, ghosts: 2, gx: -150 }; }
+  const lk = L('dash'); return { p: IB.heroPose(lk, [X.dash, FLOOR], f < 130 ? MV.skid[2][1] : { ...ST.stand, face: { eye: 'shades', mouth: 'smile' } }), look: lk };
+};
+const AXP = 1120;   // where the strongwoman springs from, under the buckled robot's chin
+const anvilAt = (f) => {
+  const lk = L('anvil');
+  if (f < 162) return at('anvil', X.anvil, f >= 88 && f < 94 ? { ...READY, hands: [[0.17, 0.75], [0.19, 0.74]], hand: ['open', 'grip'] } : READY);   // a fist into her palm while the others go
+  if (f < 174) { const n = (f - 162) / 2, x = X.anvil - (n + 1) * (X.anvil - AXP) / 6; return IB.run(x, FLOOR, lk, (n % 4) / 4, { step: 0.27 }); }   // six long strides
+  if (f < 176) return at('anvil', AXP, { hip: [0.02, 0.2], lean: 0.55, nod: -0.3, feet: [[0.16, 0, 0], [-0.14, 0, 0.4]], hands: [{ a: PI / 2 + 0.6, l: 0.24 }, { a: PI / 2 + 0.2, l: 0.22 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 1 } });   // the crouch
+  if (f < 186) {   // the spring and the uppercut: her near fist on the robot's chin at 180
+    const chin = IB.robotPoints(robotAt(UPPER)).chin, sp = { hip: [0, -0.02], lean: -0.1, nod: -0.35, feet: [{ a: PI / 2 + 0.25, l: 0.5, pitch: 0.8 }, { a: PI / 2 + 0.5, l: 0.44, pitch: 0.9 }], hands: [{ a: PI / 2 + 0.7, l: 0.24 }, { a: -PI / 2 + 0.12, l: 0.285 }], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'open', brow: 1 }, wind: [0, 2] };
+    const p0 = IB.heroPose(lk, [AXP, FLOOR], sp), dx = chin[0] - p0.hands[1][0], dy = chin[1] - p0.hands[1][1] + 8, lift = [0, 0.55, 1, 1.04, 0.98][Math.min(4, (f - 176) / 2)];
+    return IB.heroPose(lk, [AXP + dx * Math.min(1, lift), FLOOR + dy * lift], { ...sp, smear: f === 178 });
+  }
+  const land = IB.held(MV.land.map(([k, s]) => [186 + k, s]).concat([[196, MV.rise[1][1]], [198, MV.rise[2][1]], [200, ST.stand]]), f);
+  return at('anvil', AXP + 40, land);
+};
+/* the flyer: lifts off at 196, arcs over the falling robot and gets under its back by the catch */
+const catchPose = (() => { const b = IB.robotPoints(robotAt(CATCH)).back, lk = L('flyer', 1); return IB.posed(lk, { hip: [b[0] - 0.46 * H, b[1] + 0.1 * H], lean: 1.2, nod: -0.7, feet: [{ a: PI - 0.25, l: 0.5, pitch: 0.8 }, { a: PI - 0.1, l: 0.49, pitch: 0.8 }], hands: [[b[0] - 14, b[1] + 6], [b[0] + 6, b[1] - 6]], hand: ['open', 'open'], thrust: 1 }); })();
+const FLIGHT = [[198, [1740, 700]], [200, [1640, 420]], [202, [1450, 210]], [204, [1200, 120]], [206, [860, 110]], [208, [520, 170]], [210, [250, 300]], [212, [90, 460]], [214, [catchPose.hip[0] - 60, catchPose.hip[1] + 40]]];
+const flyerAt = (f, k) => {
+  const lk = L('flyer');
+  if (f < 192) return at('flyer', X.flyer, f >= 88 && f < 94 ? { ...ST.stand, nod: 0.15 } : ST.stand);
+  if (f < 198) return at('flyer', X.flyer, { ...(f < 194 ? MV.liftoff[1][1] : MV.liftoff[2][1]), k });
+  if (f < CATCH) {   // flat out, on his flames, banking over the top and down
+    const r = IB.held(FLIGHT, f), nx = IB.held(FLIGHT, f + 2), d = nx[0] < r[0] ? -1 : 1, ang = Math.atan2(nx[1] - r[1], (nx[0] - r[0]) * d), lk2 = L('flyer', f >= 212 ? 1 : d);
+    return { ...IB.posed(lk2, { hip: r, lean: PI / 2 - 0.2 + ang * 0.6, nod: -0.4, feet: [{ a: PI - 0.15, l: 0.5, pitch: 0.9 }, { a: PI - 0.05, l: 0.49, pitch: 0.9 }], hands: [{ a: -0.2, l: 0.285 }, { a: 0.1, l: 0.285 }], hand: ['grip', 'open'], thrust: 1, k }), dir: lk2.dir, streak: true };
+  }
+  return { ...catchPose, k, dir: 1, thrust: f < CATCH + 4 ? 1.2 : 0.8 };
+};
+
+/* ---------- the people ---------- */
+const VENDOR = { ...CV.elder, dir: 1 }, RUNNERS = [{ ...CV.commuter, dir: 1 }, { ...CV.tall, dir: 1 }];   // the old man who keeps the kiosk stands on a step inside it (56 px), so he shows through the window
+const vendorAt = (f) => {
+  const base = { feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.14, 0.52], [0.18, 0.5]], hand: ['grip', 'grip'] };
+  if (f < 14) return IB.civilianPose(VENDOR, [KX - 40, FLOOR - 56], { ...base, nod: 0.35 });   // reading on the counter
+  if (f < 28) return IB.civilianPose(VENDOR, [KX - 40, FLOOR - 56], { ...base, nod: -0.35, face: { eye: 'wide', mouth: 'flat' } });
+  if (f < 250) return IB.civilianPose(VENDOR, [KX - 40, FLOOR - 56], { hip: [0, 0.32], lean: 0.6, nod: 0.5, feet: [[0.12, 0, 0], [-0.1, 0, 0.4]], hands: [{ a: -PI / 2 - 0.7, l: 0.15 }, { a: -PI / 2 - 0.4, l: 0.14 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'frown' } });   // ducked, hands over his head
+  const rise = IB.held([[250, 0.22], [252, 0.12], [254, 0.0]], f), up = { feet: [[0.06, 0, 0], [-0.05, 0, 0]], hip: [0, rise], lean: rise * 1.2, nod: -0.5, hands: [[0.16, 0.52 - rise], [0.2, 0.5 - rise]], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open' } };
+  if (f < 262) return IB.civilianPose(VENDOR, [KX - 40, FLOOR - 56], up);
+  if (f < 266) return IB.civilianPose(VENDOR, [KX - 40, FLOOR - 56], { ...up, hip: [0, -0.01], nod: -0.2, hands: [{ a: -PI / 2 + 0.25, l: 0.27 }, { a: -PI / 2 + 0.4, l: 0.27 }], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'flat' } });   // reaches up for the shutter
+  return IB.civilianPose(VENDOR, [KX - 40, FLOOR - 56], { ...up, hip: [0, 0.04], nod: 0.1, hands: [[0.17, 0.66], [0.2, 0.64]], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'flat' } });   // has pulled it down
+};
+const shutterAt = (f) => (f < 264 ? 0 : f < 266 ? 0.55 : 1);
+const runnerAt = (i, f) => {   // two passers-by in the plaza bolt from the landing, right past the team and away
+  const lk = RUNNERS[i];
+  if (f < LAND + 2) return null;
+  const n = (f - LAND - 2) / 2, x = 1000 + i * 130 + (n + 1) * IB.runLen(lk) / 8;
+  return x > 2500 ? null : { p: IB.run(x, FLOOR, lk, ((n + i * 2) % 4) / 4), look: lk };
+};
+
+/* ---------- the camera ---------- */
+const SHOTS = [
+  [0, { at: [250, 760], w: 1150 }],
+  [34, { at: [880, 620], w: 2600 }, 'cut'],
+  [86, { at: [1650, 790], w: 1150 }, 'cut'],
+  [100, { at: [STOOD.hip[0] + 20, 590], w: 1800 }, 'cut'],
+  [130, { at: [1820, 800], w: 950 }, 'cut'],
+  [146, (() => { const k = IB.robotPoints(robotAt(JAM)).knees[1]; return { at: [k[0] + 60, k[1] - 40], w: 900 }; })(), 'cut'],
+  [162, { at: [1180, 640], w: 1600 }, 'cut'],
+  [UPPER, (() => { const c = IB.robotPoints(robotAt(UPPER)).chin; return { at: [c[0] + 20, c[1] + 120], w: 1050 }; })(), 'snap'],
+  [190, { at: [900, 600], w: 2600 }, 'cut'],
+  [236, { at: [KX + 200, 540], w: 1150 }, 'cut'],
+];
+const JOLT = [[LAND, 30], [STEP0 + STEPN, 14], [JAM, 16], [UPPER, 28], [CATCH, 20]];
+
+const still = (p) => p && { ...p, k: 0, prev: undefined };
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)), d = dashAt(f); return { dash: still(d.p), warden: still(wardenAt(f)), anvil: still(anvilAt(f)), flyer: still(flyerAt(f, 0)), vendor: vendorAt(f), commuter: (runnerAt(0, f) || {}).p, teen: (runnerAt(1, f) || {}).p }; };
+
+MG.scene({
+  title: 'heroes / giant-robot-combo',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6), k = Math.floor(f / 2);
+    IB.film(ctx, IB.shot(SHOTS, raw, { jolt: JOLT }), (ctx) => {
+      IB.smear(ctx, 900, FLOOR - 9, 3200, { h: 14, seed: 7 });
+      const v = vendorAt(f);
+      IB.kiosk(ctx, [KX, FLOOR], { layer: 'back', inside: () => IB.civilian(ctx, v, VENDOR) });
+      IB.kiosk(ctx, [KX, FLOOR], { layer: 'front', shutter: shutterAt(f) });
+      if (f >= 264 && f < 270) IB.shake(ctx, KX + 150, FLOOR - 260, 40, { a: 0, n: 3, seed: 7000 + k });
+      // the passers-by run behind everything that happens downstage
+      [0, 1].forEach((i) => { const r = runnerAt(i, f); if (r) IB.civilian(ctx, r.p, r.look); });
+      // the team
+      const W = wardenAt(f); IB.hero(ctx, W, L('warden'));
+      const an = anvilAt(f), anL = L('anvil');
+      const fl = flyerAt(f, k);
+      // the speedster's far half, the robot, his near half
+      const d = dashAt(f), loop = d.loop;
+      const back = loop && loop.a - Math.min(4, (f - 100) / 2 * 1.05 + 1);   // the band runs back along the way he came, up to 4 rad
+      if (loop) IB.whirlTrail(ctx, loop.c, loop.rx, loop.ry, loop.a, back, { k, part: 'far', seed: 7100 });
+      if (d.ghosts) for (let g = d.ghosts; g >= 1; g--) IB.heroGhost(ctx, IB.run(d.p.hip[0] + g * d.gx, FLOOR, d.look, (((k - g) % 4) + 4) % 4 / 4), d.look, { fade: g });
+      if (d.ghosts) IB.speedLines(ctx, [d.p.hip[0] + Math.sign(d.gx) * 120, d.p.hip[1] - 60], d.gx > 0 ? PI : 0, { k, n: 5, len: 260, spread: 220, gap: 60 });
+      if (loop && !loop.near) IB.hero(ctx, d.p, d.look);
+      if (f >= LAND) IB.groundCrack(ctx, [LANDX, FLOOR - 4], { w: 520, k: [0.4, 0.8, 1][Math.min(2, (f - LAND) / 2)] || 1, sy: 0.12, seed: 7250 });
+      const rp = robotAt(raw), R = IB.giantRobot(ctx, { ...rp, k }, { seed: 7200 });
+      IB.debris(ctx, [LANDX, FLOOR - 8], tt - LAND / 24, { n: 12, v: 1100, floor: FLOOR - 2, s: 1.3, seed: 7260 });
+      IB.dustBurst(ctx, [LANDX, FLOOR], tt - LAND / 24, { w: 720, life: 1.1, r0: 34, seed: 7270 });
+      if (loop) IB.whirlTrail(ctx, loop.c, loop.rx, loop.ry, loop.a, back, { k, part: 'near', seed: 7100 });
+      if (!loop || loop.near) IB.hero(ctx, d.p, d.look);
+      // the robot's footfalls and its smoke
+      const fs = STOOD.feet[0][0] + 20, sn = IB.drawn(tt, (STEP0 + STEPN) / 24);
+      IB.dustBurst(ctx, [fs, FLOOR], tt - (STEP0 + STEPN) / 24, { w: 280, life: 0.7, r0: 22, seed: 7300 });   // the step
+      if (sn >= 0 && sn < 2) IB.thud(ctx, [fs, FLOOR], { half: 150, k: sn, seed: 7310 });
+      const puffs = []; for (let g = Math.max(0, k - 9); g <= k; g++) { const a = (k - g) / 10, src = IB.robotPoints(robotAt(g * 2)).stack; puffs.push({ x: src[0] - 40 * a, y: src[1] - 26 - 120 * a, r: 14 + 30 * a, age: 0.2 + 0.75 * a }); }
+      if (f < 246) IB.billow(ctx, puffs.reverse(), { lw: 2.6, seed: 7400 });
+      // the shield: in flight, then wedged in the knee
+      const relPt = (() => { const p = IB.heroPose(L('warden'), [X.warden, FLOOR], MV.throw[3][1]); return p.hands[1]; })(), kn = R.knees[1];
+      if (f >= 142 && f < JAM) { const u = (f - 142) / (JAM - 142), pt = [relPt[0] + (kn[0] + 50 - relPt[0]) * u, relPt[1] + (kn[1] - 30 - relPt[1]) * u - 160 * u * (1 - u)]; IB.kiteShield(ctx, pt, { s: 0.4 * H, tilt: 0.3, spin: f * 0.9, whirl: 1, k, seed: 7500 }); if (f < 146) IB.speedLines(ctx, pt, PI, { k, n: 4, len: 160, spread: 60, gap: 50 }); }
+      if (f >= JAM) IB.kiteShield(ctx, [kn[0] + 46, kn[1] - 26], { s: 0.4 * H, tilt: 0.55, rot: -0.9 + (rp.rot || 0), spin: 0.4, seed: 7500 });
+      const jn = IB.drawn(tt, JAM / 24); if (jn >= 0 && jn < 3) IB.ricochet(ctx, [kn[0] + 20, kn[1] - 10], { a: -0.3, k: jn, s: 0.8, seed: 7510 });
+      // the strongwoman, the uppercut
+      if (f === 178) { const j = IB.joints(an, anL); IB.punchSmear(ctx, j.sh, [an.hands[1][0] + 70, an.hands[1][1] + 260], an.hands[1], { fill: C.yellow, w: 40, lw: 3 }); }   // the fist came up from low behind her
+      IB.hero(ctx, { ...an, wind: f >= 176 && f < 186 ? [0, 2] : [0.3, 0], wave: f >= 162 && f < 200 ? k : 0 }, anL);   // the hem ripples while she runs, springs and lands, and is still in her holds
+      const un = IB.drawn(tt, UPPER / 24); if (un >= 0 && un < 2) { IB.burst(ctx, R.chin, { n: 7, a0: -PI + 0.2, da: 0.45, r0: 70 + un * 24, r1: 120 + un * 30, w: 3.4, seed: 7600 + un }); IB.shockRing(ctx, R.chin, { r: 60 + un * 40, k: un, seed: 7610 }); }
+      // the flyer
+      if (fl.streak) IB.speedLines(ctx, fl.hip, Math.atan2(IB.held(FLIGHT, f + 2)[1] - fl.hip[1], IB.held(FLIGHT, f + 2)[0] - fl.hip[0]), { k, n: 6, len: 320, spread: 140, gap: 90 });
+      IB.hero(ctx, fl, { ...L('flyer'), dir: fl.dir || -1 });
+      const cn = IB.drawn(tt, CATCH / 24); if (cn >= 0 && cn < 2) IB.burst(ctx, R.back, { n: 6, a0: PI * 0.6, da: 0.45, r0: 60 + cn * 20, r1: 100 + cn * 24, w: 3, seed: 7700 + cn });
+    });
+  },
+});
+</script>

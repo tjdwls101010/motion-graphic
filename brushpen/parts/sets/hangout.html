@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sets / hangout</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/sets/hangout.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 시트콤 세트 견본(kit/sets/hangout.js): 네 번째 벽이 빠진 세 벽 무대의 모서리 선 IB.stageBox(벽은 칠하지 않는다) 안의 모퉁이 카페 — 큰 창 IB.cafeWindow, 펜던트 등 IB.pendant, 메뉴판과 선반('wall')과 에스프레소 기계·빵 진열대를 올린 긴 카운터('counter') IB.cafeCounter, 초록 소파 IB.sofaFront와 옆에서 본 안락의자 IB.armchairSide('back'과 앉은 사람 위를 덮는 'arm'), 둥근 방석 IB.pouf, 낮은 탁자 IB.lowTable — 와 친구들의 집 — 복도로 열리는 현관문 IB.flatDoor('hall'과 'door' 두 겹, open 0..1), 스위치 IB.lightSwitch, 초인종 IB.doorbell, 스탠드 IB.floorLamp, 생일 깃발 IB.pennants와 케이크 IB.birthdayCake, 오븐 문이 내려 열리는 부엌 IB.kitchenRun('wall'과 'base'), 밀어 올리는 창 IB.sashWindow, 천장의 화재 경보기 IB.smokeAlarm과 소리 고리 IB.ringMarks, 식탁 IB.diningTable — 그리고 작은 소품: 쿠키 IB.cookie와 접시 IB.cookiePlate, 머그 IB.mug와 거기 떨어진 것의 물튀김 IB.coffeeSplash, 프라이팬 IB.fryPan(탄 정도 burnt), 부채질하는 쟁반 IB.serveTray, 포장 봉투 IB.takeawayBag(이름 없는 그릇 표시)와 상자 IB.takeawayBox, 접시 IB.dinnerPlate, 장바구니 IB.groceryBag와 날아가는 장 본 것 IB.grocery. 불 끈 방은 무대 위에 덮는 검정 IB.roomDark에 빛이 드는 자리만 구멍을 낸다(문틈 아래의 빛줄, 열린 문). */
+const C = IB.C, FLOOR = 900;
+MG.scene({
+  title: 'sets / hangout',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'sets/hangout.js — a corner café and a friends\' flat');
+    const f = IB.frame(t), k = Math.floor(IB.twos(t) * 12 + 1e-6), c = SAMPLE.grid(12, 4), view = (r, cx, cy, w) => { const h = (w * r[3]) / r[2]; return [cx - w / 2, cy - h / 2, w, h]; };
+    // the café, whole
+    const r0 = SAMPLE.span(c, 0, 1);
+    SAMPLE.cell(ctx, r0, view(r0, 960, 560, 2100), () => {
+      IB.stageBox(ctx, { x0: 80, x1: 1840, back: 780, front: 1000, top: 40 });
+      IB.cafeWindow(ctx, [460, 780], {});
+      IB.cafeCounter(ctx, [1400, 780], { layer: 'wall' });
+      IB.cafeCounter(ctx, [1400, 780], { layer: 'counter' });
+      [1250, 1520].forEach((x, i) => IB.pendant(ctx, [x, 300], { top: 0, lit: true, seed: 3300 + i * 10 }));
+      IB.sofaFront(ctx, [820, 860], {});
+      IB.armchairSide(ctx, 330, FLOOR + 20, 330, 1, {});
+      IB.pouf(ctx, [1130, FLOOR + 20], {});
+      const tb = IB.lowTable(ctx, [800, FLOOR + 20], {});
+      IB.cookiePlate(ctx, [800, tb.top], { n: 1 });
+      IB.mug(ctx, [720, tb.top], { coffee: true, dir: -1 });
+    }, 'stageBox, cafeWindow, cafeCounter, pendant, sofaFront, armchairSide, pouf, lowTable');
+    // the door swinging open on the hall, the switch and bell; then dark with holes of light
+    SAMPLE.cell(ctx, c[2], view(c[2], 960, 640, 760), () => {
+      const open = Math.min(1, ((k % 24) / 8));
+      const d = IB.flatDoor(ctx, [820, FLOOR], { open, layer: 'hall' });
+      IB.flatDoor(ctx, [820, FLOOR], { open, layer: 'door' });
+      IB.lightSwitch(ctx, [1110, 560], { on: open >= 1 });
+      IB.doorbell(ctx, [1110, 660], { pressed: k % 24 < 2 });
+      if (k % 24 < 2) IB.ringMarks(ctx, [1110, 660], { k: k % 2, r: 30, gap: 10 });
+      IB.floorLamp(ctx, [680, FLOOR], { lit: open >= 1, h: 380 });
+    }, 'flatDoor, lightSwitch, doorbell, floorLamp');
+    SAMPLE.cell(ctx, c[3], view(c[3], 960, 640, 760), () => {
+      const open = Math.max(0, Math.min(1, ((k % 24) - 6) / 6)), d = IB.flatDoor(ctx, [820, FLOOR], { open, layer: 'hall' });
+      IB.flatDoor(ctx, [820, FLOOR], { open, layer: 'door' });
+      const holes = open > 0 ? [[[820, d.opening[1]], [d.edge, d.opening[1]], [d.edge, FLOOR], [820, FLOOR]], [[820, FLOOR], [d.edge, FLOOR], [d.edge - 260, FLOOR + 140], [820 - 120, FLOOR + 140]]] : [[[820, FLOOR - 5], [1050, FLOOR - 5], [1050, FLOOR], [820, FLOOR]]];
+      IB.roomDark(ctx, { holes });
+    }, 'roomDark({ holes })');
+    // the flat's kitchen, oven opening, and the window going up
+    SAMPLE.cell(ctx, c[4], view(c[4], 960, 560, 900), () => {
+      const kit = IB.kitchenRun(ctx, [900, FLOOR], { layer: 'wall', w: 620, oven: Math.min(1, (k % 12) / 4) });
+      IB.kitchenRun(ctx, [900, FLOOR], { layer: 'base', w: 620, oven: Math.min(1, (k % 12) / 4) });
+      IB.fryPan(ctx, kit.hob, { burnt: (k % 12) / 11 });
+    }, 'kitchenRun({ oven }), fryPan({ burnt })');
+    SAMPLE.cell(ctx, c[5], view(c[5], 960, 560, 900), () => {
+      const w = IB.sashWindow(ctx, [800, FLOOR], { open: Math.min(1, (k % 12) / 6) });
+      IB.smokeAlarm(ctx, [1180, 240], { beep: k % 4 < 2, k: k % 2 });
+      IB.pennants(ctx, [1000, 380], [1400, 360], {});
+    }, 'sashWindow, smokeAlarm, pennants');
+    // the small things
+    SAMPLE.cell(ctx, c[6], view(c[6], 960, 800, 420), () => {
+      IB.cookiePlate(ctx, [860, 880], { n: 3 }); IB.cookiePlate(ctx, [990, 880], { n: 0 });
+      IB.cookie(ctx, [860, 760], { r: 18, rot: k * 0.4 }); IB.cookie(ctx, [960, 760], { r: 18, bite: true });
+      const rim = IB.mug(ctx, [1080, 880], { coffee: true, dir: 1 }); if (k % 6 < 3) IB.coffeeSplash(ctx, rim, { k: k % 6 });
+    }, 'cookiePlate, cookie, mug, coffeeSplash');
+    SAMPLE.cell(ctx, c[7], view(c[7], 960, 780, 420), () => {
+      IB.serveTray(ctx, [880, 860], { a: -Math.PI / 2 + (k % 2 ? 0.5 : -0.4) });
+      IB.takeawayBag(ctx, [1020, 900], {}); IB.takeawayBox(ctx, [1110, 900], { open: k % 4 < 2 });
+    }, 'serveTray, takeawayBag, takeawayBox');
+    SAMPLE.cell(ctx, c[8], view(c[8], 960, 780, 560), () => {
+      const tb = IB.diningTable(ctx, [960, FLOOR], { w: 440 });
+      IB.dinnerPlate(ctx, [880, tb.top], { food: 'noodles' }); IB.dinnerPlate(ctx, [1040, tb.top], { food: 'greens' });
+      IB.birthdayCake(ctx, [960, tb.top - 4], { s: 0.6 });
+    }, 'diningTable, dinnerPlate, birthdayCake');
+    SAMPLE.cell(ctx, c[9], view(c[9], 960, 760, 560), () => {
+      IB.groceryBag(ctx, [820, 900], {}); IB.groceryBag(ctx, [960, 900], { spill: true, rot: 0.2 });
+      ['lemon', 'apple', 'loaf', 'can', 'eggs'].forEach((kind, i) => IB.grocery(ctx, kind, [1070 + (i % 2) * 90, 640 + i * 50], { rot: k * 0.5 + i }));
+    }, 'groceryBag, grocery(kind)');
+    SAMPLE.cell(ctx, c[10], view(c[10], 960, 640, 760), () => {
+      IB.armchairSide(ctx, 960, FLOOR, 340, -1, { layer: 'back' });
+      IB.armchairSide(ctx, 960, FLOOR, 340, -1, { layer: 'arm' });
+      IB.sofaFront(ctx, [960, FLOOR + 160], { fill: '#d4d4d4', layer: 'back', w: 420 });
+    }, 'armchairSide, sofaFront back');
+    SAMPLE.cell(ctx, c[11], view(c[11], 960, 640, 760), () => {
+      IB.sofaFront(ctx, [960, FLOOR], { fill: '#d4d4d4', layer: 'seat', w: 420 });
+      IB.ringMarks(ctx, [960, 500], { k: k % 2, r: 60, n: 3, sides: 1, a: -Math.PI / 2 });
+    }, 'sofaFront seat, ringMarks');
+  },
+});
+</script>

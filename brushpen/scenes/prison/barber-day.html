@@ -1,0 +1,164 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prison / barber-day</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/cast/friends6.js"></script>
+<script src="../../kit/props/prison2.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 이발하는 날: 막 들어온 수감자가 이발 의자에 앉아 발뒤꿈치를 떨고 눈을 굴린다. 늙은 이발사는 바리캉을 켜고, 한 손을 그의 정수리에 얹은 채 뒷목에서 정수리까지 느리고 고르게 세 번 민다. 깎인 머리 뭉치가 가운 위로 떨어진다. 이발사가 앞으로 돌아와 면도칼로 거품 낀 목을 아래에서 위로 천천히 밀고, 그가 침을 삼키는 동안 칼은 멈춰 기다린다. 베인 데 없이 끝나고, 거울 속 짧은 머리의 자기 얼굴을 본 그의 어깨가 처음으로 내려간다. 원본에 없는 창작 장면이다. 전달하는 생각: 서두르지 않는 손이 겁먹은 사람을 진정시킨다.
+   Motion notes: 13 s, 6 shots, people on twos, the camera on ones. The barber's corner side on (floor y 900): the barber chair pumped low (IB.barberChair, seat 84, no headrest so the barber beside it is not crossed by it), the new man in it under a paper cape (IB.barberCape) that collects the clippings, the mirror on the side wall ahead of him with a shelf and the mint comb jar (IB.sideMirror). The new man is IB.INMATES.fresh (long shag, stubble; look.shorn takes the hair away from the back), the barber IB.INMATES.barber (h 350 here, so his hands come down onto the crown). (1) 0-66 the corner (w 920): the new man's near heel taps on alternate drawings and his head darts every 8 frames, a bead of sweat from 24; the barber holds the clippers up by his face and switches them on at 20 (zigzag buzz marks either side of the head, new every drawing), looks at them, and at 30 lays his far hand on the crown: the new man flinches (hip down 0.013 h, eyes shut) for 6 frames. (2) 66-96 his face (w 440): eyes up at the clippers held over him, a swallow at 76 (two drawings). (3) 96-180 the clipping (w 580): three strokes 26 frames apart; each a contact low by the ear, six drawings up the side of the head to the crown with the blade on the edge of what is cut (shorn 0 to 1/3 per stroke, the shag clipped away behind that edge and a stubble of dots left), lifted off, back down; tufts (IB.hairTuft) fall from the blade on twos (14 d² + 10 d px) and pile on the cape; on the first touch he flinches again, by the third stroke his eyes calm. (4) 180-240 the shave (w 470): the barber has come round in front, his far hand on the man's brow tipping his head back onto nothing (nod -0.38), lather on jaw and throat (pose.lather), the straight razor (IB.straightRazor) taking it off from the throat up 7.5 % a drawing; when the man swallows (frames 28-32 of the shot, eyes shut) the razor waits 12 frames, then goes on; lifted clean at 56. (5) 240-270 the mirror straight on (IB.mirrorInsert, pushing in 1920 to 1640 over 28 frames on ones): his reflection, shorn and clean-jawed, the barber's hand on his shoulder; a blink at 8. (6) 270-312 the chair again (w 680): the clippers down, the barber's hand on his shoulder with two pats on twos while the breath goes out of him (IB.breath, three drawings) and his shoulders drop (hip down 0.013 h, lean 0.05 to 0.17 a drawing past, settling at 0.15), eyes shut, then open with a small smile at 20 and held. Colours: the uniforms' sky and the comb jar's mint; the chair charcoal and steel, the cape paper. Poster (0.72, 9.36 s): the razor at his throat. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES;
+const L = (n, dir, more = {}) => ({ ...IN[n], dir, ...more });
+const BB = L('barber', 1, { h: 350 }), BBL = L('barber', -1, { h: 350 });
+
+/* ---------- shots (raw frames) ---------- */
+const FACE1 = 66, CLIP = 96, SHAVE = 180, MIRROR = 240, AFTER = 270, END = 312;
+const SHOTS = [
+  [0, { at: [930, 705], w: 920 }],
+  [FACE1, { at: [905, 690], w: 440 }, 'cut'],
+  [CLIP, { at: [870, 655], w: 580 }, 'cut'],
+  [SHAVE, { at: [900, 640], w: 470 }, 'cut'],
+  [MIRROR, { at: [960, 540], w: 1920 }, 'cut'],
+  [MIRROR + 1, { at: [900, 560], w: 1640 }, 'push', 28],   // a slow push into the reflection
+  [AFTER, { at: [900, 680], w: 680 }, 'cut'],
+];
+
+/* ---------- the chair and the new man ---------- */
+const CX = 860, BX = 795, BX2 = 965, SEAT = 84;   // the chair pumped down from its 128 so the barber's hands come to the crown from above
+const lookAt = (f) => {   // the new man's hair and stubble as the work goes on
+  const shorn = f < CLIP ? 0 : Math.min(1, clipShorn(f));
+  return L('fresh', 1, { shorn, stubble: f < SHAVE ? IN.fresh.stubble : null });
+};
+const SITN = { hip: [-0.018, 0.275], lean: 0.05, nod: 0.04, feet: [[0.34, 0.138, 0], [0.37, 0.138, 0]], hands: [[0.2, 0.38], [0.22, 0.38]], hand: ['relax', 'relax'], face: { eye: 'wide', mouth: 'flat' } };
+const jitter = (f, sp) => { const k = Math.floor(f / 2) % 2; return { ...sp, feet: [sp.feet[0], [0.37, 0.138 + (k ? 0.02 : 0), k ? 0.35 : 0]] }; };   // the near heel tapping, a drawing up, a drawing down
+/* the clipper passes: three, 26 frames apart from frame CLIP + 6: 0 contact low by the ear, 2..12 up the side of the head to the crown (six drawings), 14 lifted off, 16..24 back down to the next start */
+const PASS0 = CLIP + 6, PASSLEN = 26;
+const passAt = (f) => { const g = f - PASS0; if (g < 0) return null; const i = Math.floor(g / PASSLEN), n = g - i * PASSLEN; return i > 2 ? null : { i, n }; };
+const clipShorn = (f) => { const g = f - PASS0; if (g < 0) return 0; const i = Math.floor(g / PASSLEN), n = g - i * PASSLEN; if (i > 2) return 1; return (i + Math.min(1, Math.max(0, (n - 2) / 10))) / 3; };
+const newbie = (f) => {
+  if (f < FACE1) {
+    if (f >= 36 && f < 42) return jitter(f, { ...SITN, hip: [-0.018, 0.262], nod: 0.16, lean: 0.0, face: { eye: 'closed', mouth: 'flat' } });   // the hand on his head: he flinches
+    const dart = Math.floor(f / 8) % 3;
+    return jitter(f, { ...SITN, nod: [0.04, -0.06, 0.02][dart], sweat: f >= 24 });
+  }
+  if (f < CLIP) { const g = f - FACE1; return { ...SITN, nod: g < 8 ? -0.1 : g < 10 ? 0.0 : g < 12 ? 0.08 : 0.02, sweat: true, face: { eye: g >= 10 && g < 12 ? 'closed' : 'wide', mouth: 'flat' } }; }   // up at the buzz, a swallow
+  if (f < SHAVE) {
+    const p = passAt(f), first = p && p.i === 0 && p.n < 6;
+    if (first) return { ...SITN, hip: [-0.018, 0.262], lean: -0.02, nod: 0.14, sweat: true, face: { eye: 'closed', mouth: 'flat' } };   // the first touch at the nape
+    const calm = f >= PASS0 + 2 * PASSLEN;
+    return { ...SITN, nod: 0.16, lean: 0.06, sweat: !calm, face: { eye: calm ? 'dot' : 'wide', mouth: 'flat' } };   // head bowed for the clippers
+  }
+  if (f < MIRROR) {   // the shave: head back on the rest, throat up, lathered; a swallow halfway
+    const g = f - SHAVE, sw = g >= 28 && g < 32;
+    return { ...SITN, lean: -0.06, nod: sw ? -0.3 : -0.38, lather: true, shaved: shaved(f), face: { eye: sw ? 'closed' : 'wide', mouth: 'flat' } };
+  }
+  if (f < AFTER) return { ...SITN, nod: 0.0, face: { eye: f - MIRROR >= 8 && f - MIRROR < 10 ? 'closed' : 'wide', mouth: 'flat' } };
+  const g = f - AFTER, rows = [
+    [0, { ...SITN, nod: -0.02, face: { eye: 'dot', mouth: 'flat' } }],
+    [8, { ...SITN, hip: [-0.018, 0.282], lean: 0.12, nod: 0.12, face: { eye: 'closed', mouth: 'open' } }],   // the breath goes out, the shoulders drop
+    [10, { ...SITN, hip: [-0.018, 0.288], lean: 0.17, nod: 0.18, face: { eye: 'closed', mouth: 'open' } }],
+    [12, { ...SITN, hip: [-0.018, 0.285], lean: 0.15, nod: 0.15, face: { eye: 'closed', mouth: 'flat' } }],
+    [20, { ...SITN, hip: [-0.018, 0.285], lean: 0.15, nod: 0.06, face: { eye: 'dot', mouth: 'smile' } }],
+  ];
+  return IB.held(rows, g);
+};
+const SHAVE0 = SHAVE + 12;
+const shaved = (f) => { const g = f - SHAVE0; if (g < 0) return 0; const d = Math.floor(g / 2), run = d < 6 ? d : d < 12 ? 6 : d - 6; return Math.min(1, run * 0.075); };   // 7.5 % a drawing, held 12 frames while he swallows
+const newbiePose = (f) => IB.inmatePose(lookAt(f), [CX, FLOOR], newbie(f));
+
+/* ---------- the barber ---------- */
+const spot = (look, x, [px, py]) => [(px - x) / look.h, (FLOOR - py) / look.h];
+const face = (f, pt) => IB.friendFace(newbiePose(f), lookAt(f), pt);
+const BHOLD = { lean: 0.14, nod: 0.12, feet: [[0.05, 0, 0], [-0.04, 0, 0]], hands: [[0.12, 0.55], [0.2, 0.62]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat' } };
+const CLIPANG = -PI / 2 + 0.35;   // clippers pointing up the back of the head
+const barber = (f) => {
+  if (f < CLIP) {
+    const TEST = { ...BHOLD, lean: 0.06, nod: 0.1, hands: [[0.08, 0.52], [0.1, 0.76]], face: { eye: 'dot', mouth: 'flat' } };   // the clippers up by his own face
+    if (f < 20) return [IB.inmatePose(BB, [BX, FLOOR], TEST), BB, { buzz: false, ang: -PI / 2 + 0.2 }];
+    if (f < 30) return [IB.inmatePose(BB, [BX, FLOOR], { ...TEST, nod: 0.2 }), BB, { buzz: true, ang: -PI / 2 + 0.2 }];   // switched on: a look at it
+    const crown = face(f, [-10, -27]);
+    return [IB.inmatePose(BB, [BX, FLOOR], { ...BHOLD, lean: 0.2, nod: 0.2, hands: [spot(BB, BX, crown), [0.19, 0.74]], hand: ['relax', 'grip'] }), BB, { buzz: true, ang: -PI / 2 + 0.5 }];   // his far hand on the crown, the clippers held up over the head
+  }
+  if (f < SHAVE) {
+    const p = passAt(f), crown = face(f, [-10, -27]);
+    // the blade rides the edge of what is cut (shag's boundary, head units) up the side of his head: contact low by the ear, three drawings up to the crown, lifted, back down
+    const bx = -32 + clipShorn(f) * 56;
+    let tip;
+    if (!p) tip = face(f, [-34, 12]);
+    else if (p.n < 2) tip = face(f, [bx, 12]);
+    else if (p.n <= 12) tip = face(f, [bx, 12 - ((p.n - 2) / 10) * 38]);
+    else if (p.n <= 14) tip = face(f, [bx + 4, -36]);
+    else tip = face(f, [bx - 4, 14]);
+    const ang = CLIPANG - (lookAt(f).dir ? 0 : 0), grip = [tip[0] - Math.cos(ang) * 29 * BB.h / 340, tip[1] - Math.sin(ang) * 29 * BB.h / 340];
+    return [IB.inmatePose(BB, [BX, FLOOR], { ...BHOLD, lean: 0.24, nod: 0.24, hands: [spot(BB, BX, crown), spot(BB, BX, [grip[0] - 4, grip[1] + 8])], hand: ['relax', 'grip'] }), BB, { buzz: true, ang }];
+  }
+  if (f < MIRROR) {   // in front of him now, facing him: the razor at the throat, the far hand on his brow
+    const top = 40 - shaved(f) * 44, ty = Math.max(10, Math.min(34, top)), tx = ty > 19 ? 14 - (ty - 19) * 0.5 : 18, edge = face(f, [tx + 6, ty]), brow = face(f, [2, -18]);
+    const g = f - SHAVE, lifted = g >= 56;
+    const hand = lifted ? [edge[0] + 40, edge[1] - 10] : [edge[0] + 26, edge[1] + 2];
+    return [IB.inmatePose(BBL, [BX2, FLOOR], { lean: 0.34, nod: 0.3, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [spot(BBL, BX2, brow).map((v, i) => (i ? v : -v)), spot(BBL, BX2, hand).map((v, i) => (i ? v : -v))], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat' } }), BBL, { razor: true }];
+  }
+  // after: the clippers put down, a hand on his shoulder, two pats as the breath goes out of him, then left there
+  const g = f - AFTER, sh = IB.joints(newbiePose(f), lookAt(f)).sh, on = spot(BB, BX, [sh[0] - 6, sh[1] - 10]), up = [on[0] - 0.01, on[1] + 0.035];
+  const pat = g < 6 ? [0.1, 0.5] : g < 12 ? on : g < 14 ? up : g < 16 ? on : g < 18 ? up : on;
+  return [IB.inmatePose(BB, [BX, FLOOR], { ...BHOLD, lean: 0.16, nod: 0.18, hands: [[0.08, 0.5], pat], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: g >= 20 ? 'smile' : 'flat' } }), BB, {}];
+};
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { newbie: newbiePose(f), barber: barber(f)[0] }; };
+
+MG.scene({
+  title: 'prison / barber-day',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6), k = Math.floor(f / 2);
+    const cam = IB.shot(SHOTS, raw);
+    const thin = (look) => ({ ...look, lw: Math.min(IB.figLine(look.h), 8 / cam.s) }), plw = Math.min(3, 8 / cam.s);
+    const NL = thin(lookAt(f)), np = newbiePose(f), [bp, bl, b] = barber(f), BL = thin(bl);
+    const capeTufts = f < CLIP ? 0 : Math.min(14, Math.floor((f - PASS0) / 4));
+    const prop = b.razor ? (ctx, g) => IB.straightRazor(ctx, g.grip, Math.PI + 0.25, { s: g.s, lw: g.lw * 0.8 }) : (ctx, g) => IB.hairClippers(ctx, g.grip, b.ang == null ? -PI / 2 + 0.6 : b.ang, { s: g.s, buzz: b.buzz ? k : null, lw: g.lw * 0.8 });
+    IB.film(ctx, cam, (ctx) => {
+      if (raw >= MIRROR && raw < AFTER) {   // the mirror, straight on: him and the barber reflected, facing the other way
+        IB.mirrorInsert(ctx, [960, 540], {}, () => {
+          const R = { ...lookAt(f), dir: -1, h: 1500 }, Rb = { ...BB, dir: -1, h: 1570 };
+          const rp = IB.inmatePose(R, [900, 1830], { ...newbie(f), feet: [[0.1, 0, 0], [0.05, 0, 0]], hip: [0, 0] });
+          IB.inmate(ctx, IB.inmatePose(Rb, [1270, 1760], { lean: 0.16, nod: 0.12, hands: [[0.04, 0.48], [0.21, 0.74]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'smile' } }), { ...Rb, lw: 8 });
+          IB.inmate(ctx, rp, { ...R, lw: 8 });
+          IB.barberCape(ctx, rp, R, { tufts: 0, lw: 8 });
+        });
+        return;
+      }
+      IB.smear(ctx, 960, FLOOR - 9, 1600, { h: 14, seed: 41 });
+      IB.sideMirror(ctx, [1100, FLOOR], { z1: 200, y0: 190, y1: 390, lw: plw });
+      IB.barberChair(ctx, [CX, FLOOR], { layer: 'back', seat: SEAT, headrest: false, lw: plw });
+      if (b.razor) IB.inmateWith(ctx, bp, BL, prop);   // in front of him for the shave: the barber is beyond
+      IB.inmate(ctx, np, NL);
+      IB.barberChair(ctx, [CX, FLOOR], { layer: 'front', seat: SEAT, lw: plw });
+      const cape = IB.barberCape(ctx, np, NL, { tufts: capeTufts, shiver: f < CLIP ? k : null, lw: NL.lw });
+      if (!b.razor) IB.inmateWith(ctx, bp, BL, raw >= AFTER ? null : prop);
+      const ex = f - AFTER - 8;   // the breath going out of him, three drawings
+      if (ex >= 0 && ex < 6) IB.breath(ctx, IB.friendFace(np, NL, [6, 0]), { k: Math.floor(ex / 2), big: 0.35, seed: 70 + ex });
+      // clippings falling from the blade, on twos
+      const p = passAt(f);
+      for (let d = 0; d < 4; d++) {
+        const fs = f - d * 2, q = passAt(fs);
+        if (!q || q.n > 12) continue;
+        const from = face(fs, [-32 + clipShorn(fs) * 56, 12 - (Math.max(0, q.n - 2) / 10) * 38]), fall = d * d * 14 + d * 10;
+        if (from[1] + fall < cape.lap[1]) IB.hairTuft(ctx, [from[0] - 10 - d * 4, from[1] + fall], d * 0.9 + fs * 0.3, { s: NL.h / 340, lw: NL.lw, seed: 900 + fs });
+      }
+    });
+  },
+});
+</script>

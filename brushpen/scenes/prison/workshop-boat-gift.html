@@ -1,0 +1,171 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prison / workshop-boat-gift</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/cast/friends6.js"></script>
+<script src="../../kit/props/prison2.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 나무배 선물: 목공실 작업대에서 중년의 수감자가 작은 칼로 나무토막을 깎는다. 컷마다 대팻밥 더미가 늘고 토막은 배의 몸통이 되었다가 매끈해지고, 마지막에는 노란 돛이 달린다. 그는 다 된 배를 눈높이로 들어 돌려 본다. 면회실, 유리 칸막이 너머로 어린 딸이 의자에 무릎을 꿇고 앉아 있다. 그는 배를 카운터 위로 밀어 유리 아래 틈으로 넘기고, 딸은 두 손으로 받아 들어 올리고 활짝 웃는다. 원본에 없는 창작 장면이다. 전달하는 생각: 갇힌 시간도 누군가에게 건넬 것으로 바꿀 수 있다.
+   Motion notes: 13 s, 7 shots, people on twos, the camera on ones; the parolee (1786, IB.INMATES.lean) is the father, his visitors IB.INMATES.daughter (h 220, headK 1.32, yellow) and .visitor. (1) 0-48 the woodshop (w 860): a guard standing at the left (hands behind), the father on a stool at the end of the bench (IB.workbench, top 150 px up), the tool board on the wall with one chisel's outline empty (IB.toolBoard); he holds a sawn block in his far fist and whittles toward himself, a stroke every 12 frames in six drawings (four along the work, two back), a curled shaving (IB.shaving) off each stroke falling on twos to the pile under the bench (IB.shavingPile). (2) 48-120 the work on the bench, one day a cut (w 380, 18 frames each): the block with the hull pencilled on, the hull roughed with knife facets, smooth with its sheer, and rigged with its yellow sail (IB.woodBoat stages 0-3, s 0.78: 50 px long); the pile on the bench and the one on the floor grow (3, 9, 18, 28 shavings) and on the last day he sets the mast, then blows the dust off (IB.breath, three drawings). (3) 120-156 (w 520): he lifts it to his eye in three drawings, a drawing past, tips it one way and the other (rot -0.12, 0.1), and a small smile at 20. (4) 156-204 the visiting room (w 900): a counter with a glass partition across its middle in the oblique view (IB.visitCounter: open underneath, the pane from depth -40 to 90, its lower rail stepping up 56 px over a slot); the father on a stool at the left, the girl kneeling on a stool on the right (hip 0.15 h above standing, shins along the stool) with her mother behind her, a hand on her shoulder; a smile between them at 14, then he brings the boat up from his lap in two drawings and sets it down. (5) 204-246 the counter (w 460): he slides it on twos, 14 px a drawing slowing to 6 at the glass, the sail just clearing the slot's top (the boat is made to fit), her hand comes in open from her side; it stops under the glass for 8 frames, then her hand draws it the rest of the way. (6) 246-282 her face (w 440): both hands on it, lifted in three drawings to above her head (up 1.1 h, a drawing past), eyes wide and mouth open, then a smile at 10 and eyes shut at 18, held; her mother smiles. (7) 282-312 both through the glass (w 740): she sails it in the air over the counter, a loop of four drawings on twos (up, over, down, back); he leans to the glass, smiling, eyes shut at 10. Colours: the uniform's sky and the yellow of the sail and the girl's top (one accent); the mother grey, the guard charcoal. Poster (0.72, 9.36 s): the boat at the slot between his hand and hers. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES;
+const L = (n, dir, more = {}) => ({ ...IN[n], dir, ...more });
+const DAD = L('lean', 1), KID = L('daughter', -1), MOM = L('visitor', -1), GR = L('gateman', 1);
+
+/* ---------- shots (raw frames) ---------- */
+const DAYS = 48, DAY = 18, HOLD = 120, VISIT = 156, SLIDE = 204, HER = 246, BOTH = 282;
+const SHOTS = [
+  [0, { at: [790, 690], w: 860 }],
+  [DAYS, { at: [735, 730], w: 380 }, 'cut'],
+  [HOLD, { at: [690, 690], w: 520 }, 'cut'],
+  [VISIT, { at: [960, 690], w: 900 }, 'cut'],
+  [SLIDE, { at: [950, 730], w: 460 }, 'cut'],
+  [HER, { at: [1060, 680], w: 440 }, 'cut'],
+  [BOTH, { at: [960, 680], w: 740 }, 'cut'],
+];
+
+/* ---------- the woodshop ---------- */
+const STX = 640, BENCH = 690, BTOP = FLOOR - 150, BOATX = 738, BS = 0.78;   // BS: the boat's size, small enough to pass under the glass
+const SITW = { hip: [0, 0.231], lean: 0.3, nod: 0.3, feet: [[0.27, 0, 0], [0.21, 0, 0]] };
+const spot = (look, x, [px, py]) => [(px - x) / look.h, (FLOOR - py) / look.h];
+/* the knife's stroke: four drawings from the far end of the work toward him, a shaving off on the last */
+const stroke = (n) => [[BOATX + 26, BTOP - 16], [BOATX + 16, BTOP - 14], [BOATX + 6, BTOP - 12], [BOATX - 6, BTOP - 10], [BOATX + 8, BTOP - 22], [BOATX + 22, BTOP - 20]][Math.min(5, n)];
+const stageAt = (f) => (f < DAYS ? 0 : f < HOLD ? Math.min(3, Math.floor((f - DAYS) / DAY)) : 3);
+const carve = (f) => {   // the carving drawings: stroke index (0..5) every 2 frames, a 12-frame cycle
+  const n = Math.floor((((f % 12) + 12) % 12) / 2);
+  return n;
+};
+const dadShop = (f) => {
+  const st = stageAt(f), hold = [BOATX - 24, BTOP - 10];
+  if (f < HOLD && !(f >= DAYS + 3 * DAY)) {
+    const n = carve(f), k = stroke(n);
+    return { ...SITW, hands: [spot(DAD, STX, hold), spot(DAD, STX, k)], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat' } };
+  }
+  if (f < HOLD) {   // the last day: the sail fitted, then a breath to blow the dust off
+    const g = f - DAYS - 3 * DAY;
+    return { ...SITW, nod: g >= 8 ? 0.38 : 0.3, hands: [spot(DAD, STX, hold), spot(DAD, STX, [BOATX + 2, BTOP - 54])], hand: ['grip', g < 8 ? 'grip' : 'relax'], face: { eye: 'dot', mouth: g >= 8 && g < 14 ? 'open' : 'flat' } };
+  }
+  const g = f - HOLD, rows = [
+    [0, { ...SITW, hands: [spot(DAD, STX, hold), spot(DAD, STX, [BOATX + 10, BTOP - 10])], hand: ['grip', 'relax'], face: { eye: 'dot', mouth: 'flat' } }],
+    [2, { ...SITW, lean: 0.2, nod: 0.12, hands: [[0.24, 0.5], [0.2, 0.46]], hand: ['grip', 'relax'], face: { eye: 'dot', mouth: 'flat' } }],
+    [4, { ...SITW, lean: 0.06, nod: 0.0, hands: [[0.29, 0.54], [0.24, 0.5]], hand: ['grip', 'relax'], face: { eye: 'dot', mouth: 'flat' } }],
+    [6, { ...SITW, lean: 0.02, nod: -0.03, hands: [[0.3, 0.58], [0.24, 0.52]], hand: ['grip', 'relax'], face: { eye: 'dot', mouth: 'flat' } }],   // a drawing past
+    [8, { ...SITW, lean: 0.04, nod: -0.01, hands: [[0.3, 0.57], [0.24, 0.51]], hand: ['grip', 'relax'], face: { eye: 'dot', mouth: 'flat' } }],
+    [20, { ...SITW, lean: 0.04, nod: -0.01, hands: [[0.3, 0.57], [0.24, 0.51]], hand: ['grip', 'relax'], face: { eye: 'dot', mouth: 'smile' } }],
+  ];
+  return IB.held(rows, g);
+};
+const boatInShop = (f, dadPose) => {   // [at, rot] of the boat: on the bench, then in his far fist
+  if (f < HOLD + 2) return [[BOATX, BTOP], 0];
+  const hand = dadPose.hands[0];
+  const g = f - HOLD, rot = g >= 10 && g < 14 ? -0.12 : g >= 14 && g < 18 ? 0.1 : 0;
+  return [[hand[0] + 4, hand[1] - 4], rot];
+};
+/* shavings: one off each knife stroke while carving, falling on twos to the pile on the floor under the bench's end */
+const PILE = [BOATX - 10, FLOOR - 4];
+const strokesBefore = (f) => (f < 0 ? 0 : Math.floor(f / 12));
+
+/* ---------- the visiting room ---------- */
+const PART = 960, CTOP = FLOOR - 156, DX = 800, KX = 1080, MX = 1150, KSEAT = 98;
+const KNEEL = { hip: [0, -0.15], lean: 0.18, nod: 0.06, feet: [[-0.22, 0.43, 1.3], [-0.24, 0.43, 1.3]], hands: [[0.22, 0.66], [0.24, 0.66]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat' } };
+const DSIT = { hip: [0, 0.231], lean: 0.2, nod: 0.06, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.24, 0.47], [0.26, 0.47]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat' } };
+/* the boat's x on the counter: up from his lap, set down, slid on twos to under the glass, then hers */
+const SL = [[VISIT + 30, null], [VISIT + 34, 866], [SLIDE + 6, 870], [SLIDE + 8, 884], [SLIDE + 10, 898], [SLIDE + 12, 912], [SLIDE + 14, 926], [SLIDE + 16, 940], [SLIDE + 18, 952], [SLIDE + 20, 962], [SLIDE + 22, 968], [SLIDE + 30, 978], [SLIDE + 32, 990], [SLIDE + 34, 1000]];
+const boatX = (f) => IB.held(SL, f);
+const dadVisit = (f) => {
+  const bx = boatX(f);
+  if (f < VISIT + 26) return { ...DSIT, face: { eye: 'dot', mouth: f >= VISIT + 14 ? 'smile' : 'flat' } };
+  if (f < VISIT + 34) return { ...DSIT, lean: 0.12, hands: [[0.22, 0.4], [0.26, 0.44]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile' } };   // the boat up from his lap
+  if (f < SLIDE + 24) return { ...DSIT, lean: 0.2 + Math.max(0, (bx - 870) / 100) * 0.3, nod: 0.18, hands: [[0.24, 0.47], spot(DAD, DX, [bx - 26, CTOP - 6])], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat' } };
+  if (f < BOTH) return { ...DSIT, lean: 0.46, nod: 0.12, hands: [[0.26, 0.47], spot(DAD, DX, [934, CTOP - 6])], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat' } };
+  const g = f - BOTH;
+  return { ...DSIT, lean: 0.32, nod: -0.02, hands: [[0.24, 0.47], [0.3, 0.47]], hand: ['relax', 'relax'], face: { eye: g >= 10 ? 'closed' : 'dot', mouth: 'smile' } };
+};
+const kidVisit = (f) => {
+  if (f < SLIDE + 24) return { ...KNEEL, nod: f >= VISIT + 30 ? 0.16 : 0.06, face: { eye: f >= VISIT + 30 ? 'wide' : 'dot', mouth: f >= VISIT + 14 && f < VISIT + 30 ? 'smile' : 'flat' } };
+  const bx = boatX(f);
+  if (f < HER) return { ...KNEEL, lean: 0.3, nod: 0.2, hands: [[0.22, 0.66], spot(KID, KX, [bx + 28, CTOP - 8]).map((v, i) => (i ? v : -v))], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open' } };
+  const g = f - HER, rows = [
+    [0, { ...KNEEL, lean: 0.28, nod: 0.22, hands: [[0.3, 0.68], [0.32, 0.68]], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'open' } }],
+    [4, { ...KNEEL, lean: 0.14, nod: 0.04, hands: [[0.26, 0.86], [0.28, 0.86]], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'open' } }],
+    [6, { ...KNEEL, lean: 0.06, nod: -0.1, hands: [[0.24, 1.02], [0.26, 1.02]], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'open' } }],
+    [8, { ...KNEEL, lean: 0.03, nod: -0.16, hands: [[0.24, 1.1], [0.26, 1.1]], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'open' } }],
+    [10, { ...KNEEL, lean: 0.04, nod: -0.14, hands: [[0.24, 1.08], [0.26, 1.08]], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'smile' } }],
+    [18, { ...KNEEL, lean: 0.04, nod: -0.14, hands: [[0.24, 1.08], [0.26, 1.08]], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'smile' } }],
+  ];
+  if (f < BOTH) return IB.held(rows, g);
+  const q = Math.floor((f - BOTH) / 2) % 4, b = [0, 0.5, 1, 0.5][q], fw = [0, 0.02, 0, -0.02][q];   // sailing it through the air over the counter: a little loop of four drawings on twos, up and over and down and back
+  return { ...KNEEL, lean: 0.06 + b * 0.04, nod: -0.1, hands: [[0.28 + fw, 1.02 + b * 0.06], [0.3 + fw, 1.02 + b * 0.06]], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'smile' } };
+};
+const momVisit = (f) => {
+  const sh = IB.joints(IB.inmatePose(KID, [KX, FLOOR], kidVisit(f)), KID).sh;
+  return { lean: 0.08, nod: 0.12, hands: [[0.04, 0.5], spot(MOM, MX, [sh[0] + 4, sh[1] - 4]).map((v, i) => (i ? v : -v))], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: f >= HER ? 'smile' : 'flat' } };
+};
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return f < VISIT ? { dad: IB.inmatePose(DAD, [STX, FLOOR], dadShop(f)) } : { dad: IB.inmatePose(DAD, [DX, FLOOR], dadVisit(f)), kid: IB.inmatePose(KID, [KX, FLOOR], kidVisit(f)), mom: IB.inmatePose(MOM, [MX, FLOOR], momVisit(f)) }; };
+
+MG.scene({
+  title: 'prison / workshop-boat-gift',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6), k = Math.floor(f / 2);
+    const cam = IB.shot(SHOTS, raw);
+    const thin = (look) => ({ ...look, lw: Math.min(IB.figLine(look.h), 8 / cam.s) }), plw = Math.min(3, 8 / cam.s);
+    IB.film(ctx, cam, (ctx) => {
+      IB.smear(ctx, 960, FLOOR - 9, 2400, { h: 14, seed: 51 });
+      if (raw < VISIT) {   // the woodshop
+        const st = stageAt(raw), dp = IB.inmatePose(DAD, [STX, FLOOR], dadShop(f));
+        const days = raw < DAYS ? 0 : Math.floor((raw - DAYS) / DAY) + 1, n0 = [3, 9, 18, 28, 32][Math.min(4, days)];
+        IB.toolBoard(ctx, [860, 466], { lw: plw, missing: ['chisel'] });
+        IB.prisonBench(ctx, [STX, FLOOR], { w: 76, lw: plw });
+        IB.shavingPile(ctx, PILE, n0 + (raw < HOLD ? strokesBefore(raw % DAY) : 0), { s: 1.1, lw: plw });
+        IB.workbench(ctx, [BENCH, FLOOR], { w: 400, vise: false, lw: plw });
+        if (raw >= DAYS && raw < HOLD) IB.shavingPile(ctx, [BOATX + 70, BTOP], [2, 6, 10, 12][st], { s: 0.9, lw: plw * 0.8, seed: 5200 });   // what is on the bench this day
+        const carving = raw < HOLD && !(raw >= DAYS + 3 * DAY);
+        IB.inmate(ctx, dp, thin(DAD), 'far');
+        const [bat, brot] = boatInShop(f, dp);
+        IB.woodBoat(ctx, bat, { stage: st, rot: brot, s: BS, lw: plw * 0.9 });
+        if (carving) { const { grip } = IB.holdAt(dp, DAD); IB.whittleKnife(ctx, grip, PI - 0.5, { s: 1.0, lw: plw * 0.8 }); }
+        IB.inmate(ctx, dp, thin(DAD), 'near');
+        if (carving) for (let d = 0; d < 4; d++) {   // the shaving of the last stroke, falling
+          const fs = f - d * 2; if (carve(fs) !== 3 && d === 0) continue;
+          const since = (((f - (Math.floor(f / 12) * 12 + 6)) % 12) + 12) % 12; if (since > 8) break;
+          const y = BTOP - 10 + since * since * 1.6, x = BOATX - 10 - since * 2;
+          if (y < FLOOR - 10) IB.shaving(ctx, [x, y], since * 0.7, { s: 1.0, lw: plw });
+          break;
+        }
+        const ex = raw - (DAYS + 3 * DAY + 8);
+        if (ex >= 0 && ex < 6) IB.breath(ctx, IB.friendFace(dp, DAD, [6, 0]), { k: Math.floor(ex / 2), big: 0.3, seed: 60 + ex });
+        if (raw < DAYS) IB.inmate(ctx, IB.inmatePose(GR, [470, FLOOR], IB.inmate.POSE.behind), thin(GR));
+        return;
+      }
+      // the visiting room
+      IB.prisonBench(ctx, [DX, FLOOR], { w: 76, lw: plw });
+      IB.prisonBench(ctx, [KX, FLOOR], { w: 64, ht: KSEAT, lw: plw });
+      const { top } = IB.visitCounter(ctx, [PART, FLOOR], { layer: 'counter', x0: 860, x1: 1060, lw: plw });
+      const dp = IB.inmatePose(DAD, [DX, FLOOR], dadVisit(f)), kp = IB.inmatePose(KID, [KX, FLOOR], kidVisit(f)), mp = IB.inmatePose(MOM, [MX, FLOOR], momVisit(f));
+      IB.inmate(ctx, mp, thin(MOM));
+      const bx = boatX(f);
+      const kidHas = f >= HER;
+      IB.inmate(ctx, kp, thin(KID), kidHas ? 'far' : undefined);
+      if (kidHas) { const { grip } = IB.holdAt(kp, KID); IB.woodBoat(ctx, [grip[0] - 4, grip[1] + 6], { stage: 3, dir: -1, s: BS, lw: plw * 0.9 }); IB.inmate(ctx, kp, thin(KID), 'near'); }
+      IB.inmate(ctx, dp, thin(DAD));
+      if (!kidHas && bx != null) IB.woodBoat(ctx, [bx, top], { stage: 3, s: BS, lw: plw * 0.9 });
+      else if (!kidHas && f >= VISIT + 26) { const { grip } = IB.holdAt(dp, DAD); IB.woodBoat(ctx, [grip[0] + 4, grip[1] - 2], { stage: 3, s: BS, lw: plw * 0.9 }); }
+      IB.visitCounter(ctx, [PART, FLOOR], { layer: 'glass', x0: 860, x1: 1060, lw: plw });
+    });
+  },
+});
+</script>

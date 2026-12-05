@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / prison2-mail</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/props/prison2.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 우편 호출. 사람이 감방 안쪽과 창살 사이에 서는 감방 줄(IB.cellRow, 창살 위로 다시 그리는 손 IB.overBars), 감방 벽에 긁은 날짜(IB.cellTally), 손으로 쓴 번호(IB.handDigits), 봉투의 앞면과 뒷면, 열리는 덮개와 미끄러져 나오는 편지(IB.mailEnvelope), 교도관이 쥔 봉투 묶음(IB.inmateWith로 주먹에 쥔 IB.mailStack), 손가락에 들린 노란 봉투의 인서트(IB.mailInsert)다.
+   Motion notes: 4 s loop. The hand comes out between the bars and back on twos; the tally gains a mark drawn on over three drawings; the envelope's flap lifts in two drawings and the letter slides up in two; the bundle loses its top envelope every 12 frames. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES;
+MG.scene({
+  title: 'props / prison2-mail',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.cellRow, IB.overBars, IB.inmateWith, IB.cellTally, IB.handDigits, IB.mailEnvelope, IB.mailStack, IB.mailInsert');
+    const c = SAMPLE.grid(6, 3), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
+    SAMPLE.cell(ctx, c[0], [190, 420, 1060, 560], () => {
+      const L = { ...IN.elder, dir: 1 }, out = k % 24 >= 8 && k % 24 < 16;
+      const pose = IB.inmatePose(L, [460, FLOOR], { lean: 0.1, hands: [[0.12, 0.62], out ? [0.36, 0.6] : [0.13, 0.6]], hand: ['grip', out ? 'open' : 'grip'] });
+      const me = () => IB.inmate(ctx, pose, L);
+      IB.smear(ctx, 700, FLOOR - 9, 1100, { h: 12, seed: 3 });
+      IB.cellRow(ctx, [250, FLOOR], { n: 2, cellW: 320, tally: { i: 1, n: 12 }, inside: (i) => i === 0 && me(), front: (i) => i === 0 && IB.overBars(ctx, me, pose.hands, 0.075 * L.h) });
+    }, 'cellRow · inside(i) · front(i) with overBars');
+    SAMPLE.cell(ctx, c[1], [760, 380, 400, 225], () => IB.cellTally(ctx, [800, 430], 9 + Math.min(Math.floor((f % 48) / 16), 1), { fresh: f % 48 < 16 ? 1 : Math.min(1, ((f % 48) - 16) / 6), lw: 3 }), 'cellTally · fresh');
+    SAMPLE.cell(ctx, c[2], [660, 380, 600, 338], () => { IB.handDigits(ctx, [700, 440], '0417', { size: 70, w: 6 }); IB.handDigits(ctx, [700, 560], '2290 1153', { size: 44, w: 4, slant: 0.2 }); }, 'handDigits');
+    SAMPLE.cell(ctx, c[3], [660, 380, 600, 338], () => {
+      const g = f % 48, flap = g < 12 ? 0 : g < 14 ? 0.35 : g < 16 ? 0.8 : 1, sheet = g < 18 ? 0 : g < 20 ? 0.35 : g < 22 ? 0.7 : 0.78;
+      IB.mailEnvelope(ctx, [800, 560], { s: 3.6, front: true, num: '0417', stamp: C.paper, fill: C.yellow, lw: 3 });
+      IB.mailEnvelope(ctx, [1100, 580], { s: 3.6, front: false, flap, sheet, fill: C.yellow, lw: 3 });
+    }, 'mailEnvelope · front · back: flap, sheet');
+    SAMPLE.cell(ctx, c[4], [760, 420, 520, 293], () => {
+      const L = { ...IN.guard, dir: -1 }, n = 5 - (Math.floor(f / 12) % 4);
+      IB.smear(ctx, 1000, FLOOR - 9, 300, { h: 12, seed: 4 });
+      IB.inmateWith(ctx, IB.inmatePose(L, [1000, FLOOR], { lean: 0.04, hands: [[0.06, 0.5], [0.27, 0.6]], hand: ['relax', 'grip'] }), L, (ctx, g) => IB.mailStack(ctx, g.grip, { n, s: g.s, d: g.d, lw: g.lw * 0.7 }));
+    }, 'inmateWith · mailStack (n)');
+    SAMPLE.cell(ctx, c[5], [0, 0, 1920, 1080], () => IB.mailInsert(ctx, [980, 560 + (f % 48 < 2 ? 260 : f % 48 < 4 ? 40 : 0)], { num: '0417' }), 'mailInsert');
+  },
+});
+</script>

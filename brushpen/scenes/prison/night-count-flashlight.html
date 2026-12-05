@@ -1,0 +1,147 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prison / night-count-flashlight</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/noir.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/cast/friends6.js"></script>
+<script src="../../kit/props/prison2.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 밤 점호: 불 꺼진 감방 줄을 교도관이 손전등을 들고 한 칸씩 비추며 지나간다. 가운데 감방의 젊은 수감자는 무릎에 편지를 받치고 쓰다가, 빛줄기가 바닥을 타고 다가오자 편지를 담요 밑에 밀어 넣고 누워 자는 척한다. 교도관은 그 앞을 지나쳤다가 멈추고 돌아서서 그를 비춘다. 빛이 오래 머문다. 담요 끝으로 편지 귀퉁이와 연필이 삐져나와 있고, 그는 눈을 꼭 감고 숨을 참는다. 교도관은 한 박자 보다가 빛을 거두고 지나간다. 그는 숨을 내쉬고 한쪽 눈을 뜬 뒤 편지를 다시 꺼낸다. 원본에 없는 창작 장면이다. 전달하는 생각: 들키지 않은 것인지 봐준 것인지 모르는 순간이 밤을 견디게 한다.
+   Motion notes: 12 s, 7 shots, people on twos, the camera on ones. Night without a dark fill: the graphite veil over the top of the frame (props/noir.js IB.nightVeil, 340 px, alpha 0.14) and the torch's light only as a pale yellow line fan with a faint wash (IB.lightFan: half 0.16 rad, 7 rays); the light into a cell is drawn inside it, so the bars cross it. A row of three cells 420 wide (IB.cellRow), so a man lies full length on the bunk: the rig leaned back 90 degrees, head turned up, under a grey blanket (IB.bunkBlanket). The young man is IB.INMATES.kid (2290). (1) 0-56 the row (w 1400): the guard walks in from the left, the light leading on the floor, stops at the first cell's left pier and lights the sleeper (aim 0.5 then 0.22 rad) for 30 frames, the young man sitting up writing in the middle cell. (2) 56-80 his cell (w 620): knees up, the letter on them (IB.letterSheet), the pencil along a line in three drawings; at 60 the light on the floor comes in from the left; at 62 his head comes up, eyes wide; 66 the letter shoved under, he goes down (blanket pulled up 0.5, 0.62, 0.86, 1 in the same drawings), 68 lying a drawing past, 70 still, eyes shut; the guard comes into frame at 72. (3) 80-140 the row closer (w 1120): the guard walks past his cell (IB.stroll, 38 drawings), stops beyond it at 124, a beat of 4 frames, turns back and the light sweeps in from his feet to his face in three drawings (aim pi - 0.62, - 0.4, - 0.26), held. (4) 140-168 the insert (w 280): the letter's written half hanging out under the blanket's hem with the pencil across it, the light's lines over it. (5) 168-212 his face from inside the cell (w 380, the bars behind him): eyes shut, at 4 his cheek puffs (the held breath), at 12 a bead of sweat; nothing else moves for 44 frames. (6) 212-238 the guard's face (w 440): he leans in at 8 for 14 frames, a slow blink at 20; nothing said. (7) 238-288 his cell from inside (w 600): the light lifted off him in three drawings and gone, the guard turns and walks on behind the wall; at 12 the breath goes out of him (IB.breath turned to rise from a face-up mouth, three drawings), at 26 an eye opens, at 32 he draws the letter out and up in two drawings, a drawing past, and at 42 a small smile, held. Colours: the uniforms' sky, the light's yellow; the guard charcoal, the blankets grey. Poster (0.72, 8.64 s): his face in the light, breath held. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES;
+const L = (n, dir, more = {}) => ({ ...IN[n], dir, ...more });
+const KID = L('kid', 1), CUR = L('curly', -1), KN = L('knit', 1), GR = L('guard', 1), GL = L('guard', -1);
+
+/* ---------- shots (raw frames) ---------- */
+const WRITE = 56, PASS = 80, INS = 140, FACE = 168, GFACE = 212, AFTER = 238, END = 288;
+const SHOTS = [
+  [0, { at: [700, 650], w: 1400 }],
+  [WRITE, { at: [880, 700], w: 620 }, 'cut'],
+  [PASS, { at: [930, 660], w: 1120 }, 'cut'],
+  [INS, { at: [930, 772], w: 280 }, 'cut'],
+  [FACE, { at: [810, 728], w: 380 }, 'cut'],
+  [GFACE, { at: [1100, 590], w: 440 }, 'cut'],
+  [AFTER, { at: [880, 705], w: 600 }, 'cut'],
+];
+
+/* ---------- the row: three cells 420 wide (a man lies full length on the bunk) ---------- */
+const X0 = 200, CW = 420, CELLX = [240, 700, 1160], BUNK = FLOOR - 142;
+/* lying on the back on the bunk: the rig leaned back 90 degrees (the head goes behind, to the left for dir 1), the head turned to face up */
+const LIE = { hip: [0, 0.1], lean: -PI / 2 + 0.06, nod: -0.78, feet: [[0.5, 0.41, -1.3], [0.49, 0.405, -1.3]], hands: [[0.1, 0.43], [0.12, 0.44]], hand: ['relax', 'relax'], face: { eye: 'closed', mouth: 'flat' } };
+/* sitting up against the wall at the bunk's head, knees up, the letter on them */
+const SITUP = { hip: [0, 0.1], lean: 0.1, nod: 0.34, feet: [[0.4, 0.41, -0.2], [0.38, 0.405, -0.2]], hands: [[0.28, 0.58], [0.3, 0.6]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat' } };
+const sleeper = (look, x) => IB.inmatePose(look, [x, FLOOR], LIE);
+const KX = 880;   // the young man's hip on his bunk: lying, his head at the bunk's left end
+const lieAt = (look, x) => [x - (look.dir || 1) * 0.17 * look.h, BUNK];   // where a blanket's top edge crosses his chest
+
+/* the young man: writing, the light coming, hiding, still, breath held, the light gone, out again */
+const kidSpec = (f) => {
+  if (f < 60) { const w = Math.floor(f / 2) % 3; return { ...SITUP, hands: [[0.28, 0.58], [0.3 + [0, 0.012, 0.024][w], 0.6 - [0, 0.006, 0][w]]] }; }   // the pencil going along a line
+  const rows = [
+    [60, { ...SITUP, nod: 0.3 }],
+    [62, { ...SITUP, lean: 0.04, nod: -0.08, face: { eye: 'wide', mouth: 'flat' } }],   // the light on the floor: his head up
+    [66, { ...SITUP, lean: -0.32, nod: -0.24, hands: [[0.22, 0.47], [0.2, 0.46]], hand: ['relax', 'relax'], face: { eye: 'wide', mouth: 'flat' } }],   // the letter shoved under, going down
+    [68, { ...LIE, lean: -PI / 2 + 0.5, nod: -0.5, feet: [[0.46, 0.41, -1.1], [0.45, 0.405, -1.1]], face: { eye: 'wide', mouth: 'flat' } }],
+    [70, { ...LIE, lean: -PI / 2 - 0.04, nod: -0.82, face: { eye: 'closed', mouth: 'flat' } }],   // down a drawing past
+    [72, { ...LIE }],
+    [FACE + 4, { ...LIE, puff: true }],   // holding his breath
+    [FACE + 12, { ...LIE, puff: true, sweat: true }],
+    [AFTER + 12, { ...LIE, nod: -0.74, face: { eye: 'closed', mouth: 'open' } }],   // the breath goes out
+    [AFTER + 18, { ...LIE, face: { eye: 'closed', mouth: 'flat' } }],
+    [AFTER + 26, { ...LIE, nod: -0.72, face: { eye: 'dot', mouth: 'flat' } }],   // an eye open
+    [AFTER + 32, { ...LIE, lean: -PI / 2 + 0.28, nod: -0.42, hands: [[0.12, 0.47], [0.22, 0.5]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat' } }],
+    [AFTER + 34, { ...LIE, lean: -PI / 2 + 0.36, nod: -0.36, hands: [[0.12, 0.47], [0.2, 0.62]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat' } }],
+    [AFTER + 36, { ...LIE, lean: -PI / 2 + 0.34, nod: -0.38, hands: [[0.12, 0.47], [0.2, 0.61]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat' } }],
+    [AFTER + 42, { ...LIE, lean: -PI / 2 + 0.34, nod: -0.42, hands: [[0.12, 0.47], [0.2, 0.61]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile' } }],
+  ];
+  return IB.held(rows, f);
+};
+const kidPose = (f) => IB.inmatePose(KID, [KX, FLOOR], kidSpec(f));
+const blanketCover = (f) => (f < 66 ? 0.5 : f < 68 ? 0.62 : f < 70 ? 0.86 : 1);
+/* the letter: on his knees, under the blanket with a corner out by his hip, in his hand again */
+const UNDER = [KX + 30, BUNK + 10];
+const letterAt = (f, pose) => {
+  if (f < 66) { const { grip } = IB.holdAt(pose, KID); return { at: [grip[0] + 10, grip[1] - 20], rot: -0.45, under: false }; }
+  if (f < AFTER + 34) return { at: UNDER, rot: PI + 0.1, under: true };   // upside down: the written half is the part that shows
+  const { grip } = IB.holdAt(pose, KID); return { at: [grip[0] + 6, grip[1] - 22], rot: -0.3, under: false };
+};
+
+/* ---------- the guard ---------- */
+/* walks in from the left; lights the first cell from its left; walks on past the young man's cell, stops beyond it, turns back and lights him; then turns away and goes on */
+const SW = IB.walkLen(GR, 0.21) / 12, G0 = 70, STOP0 = 218, STOP1 = 1146;
+const TORCH = { hip: [0, 0], lean: 0.06, nod: 0.18, feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.04, 0.5], [0.2, 0.62]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat' } };
+const n0 = Math.round((STOP0 - G0) / SW), n1 = Math.round((STOP1 - STOP0) / SW), W1 = 46, ARRIVE = W1 + 2 * n1;
+const FACEPT = [KX - 0.3 * KID.h, BUNK - 18];   // his face on the bunk
+/* [pose, look, the torch's aim (rad on screen), which cell the light is in (or -1)] */
+const guard = (f) => {
+  if (f < 2 * n0 - 2) { const w = IB.stroll(GR, [STOP0 - n0 * SW, FLOOR], -2, n0, f); return [w.pose, GR, 0.75, -1]; }
+  if (f < W1) return [IB.inmatePose(GR, [STOP0, FLOOR], TORCH), GR, f < 2 * n0 + 2 ? 0.5 : 0.22, 0];
+  if (f < ARRIVE + 4) { const w = IB.stroll(GR, [STOP0, FLOOR], W1, n1, f); return [w.pose, GR, 0.75, -1]; }
+  if (f < ARRIVE + 8) return [IB.inmatePose(GR, [STOP1, FLOOR], { ...TORCH, nod: 0.1 }), GR, 0.7, -1];   // stopped; a beat
+  if (f < AFTER) {   // turned back: the light on him, sweeping in from his feet to his face in three drawings, then held
+    const g = f - ARRIVE - 8, lean = f >= GFACE + 8 && f < GFACE + 22 ? { lean: 0.12, nod: 0.26 } : {};
+    const aim = g < 2 ? PI - 0.62 : g < 4 ? PI - 0.4 : g < 6 ? PI - 0.26 : PI - 0.22;
+    return [IB.inmatePose(GL, [STOP1, FLOOR], { ...TORCH, ...lean, face: { eye: f >= GFACE + 20 && f < GFACE + 22 ? 'closed' : 'dot', mouth: 'flat' } }), GL, aim, 1];
+  }
+  // the light lifted off him in three drawings; he turns away and walks on
+  if (f < AFTER + 6) return [IB.inmatePose(GL, [STOP1, FLOOR], { ...TORCH, nod: 0.1 }), GL, [PI - 0.4, PI - 0.75, PI - 1.1][Math.floor((f - AFTER) / 2)], -1];
+  const w = IB.stroll(GR, [STOP1, FLOOR], AFTER + 8, 30, f);
+  return [f < AFTER + 8 ? IB.inmatePose(GR, [STOP1, FLOOR], TORCH) : w.pose, GR, 0.75, -1];
+};
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { kid: kidPose(f), guard: guard(f)[0] }; };
+
+MG.scene({
+  title: 'prison / night-count-flashlight',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    IB.nightVeil(ctx, { h: 340, alpha: 0.14 });
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6), k = Math.floor(f / 2);
+    const cam = IB.shot(SHOTS, raw);
+    const thin = (look) => ({ ...look, lw: Math.min(IB.figLine(look.h), 8 / cam.s) }), plw = Math.min(3, 8 / cam.s);
+    const [gp, gl, aim, cell] = guard(f), { grip } = IB.holdAt(gp, gl), s = GR.h / 340, lens = [grip[0] + Math.cos(aim) * 27 * s, grip[1] + Math.sin(aim) * 27 * s];
+    const kp = kidPose(f), lt = letterAt(f, kp), inCell = (raw >= FACE && raw < GFACE) || raw >= AFTER;   // the young man seen from inside his cell: the bars behind him
+    const light = (c) => { if (cell === c) IB.lightFan(ctx, lens, aim, { half: 0.16, len: c === 1 ? 420 : 390, n: 7, wash: 0.1, k: 0, w: 2.2, start: 6, seed: 7300 + c * 40 }); };
+    const drawGuard = () => { IB.inmate(ctx, gp, thin(gl), 'far'); IB.guardTorch(ctx, grip, aim, { s, lw: plw }); IB.inmate(ctx, gp, thin(gl), 'near'); if (cell < 0) IB.lightFan(ctx, lens, aim, { half: 0.16, len: 300, n: 6, wash: 0.08, k, w: 2, start: 6, seed: 7500 }); };
+    const drawKid = () => {
+      if (lt.under) IB.letterSheet(ctx, lt.at, { rot: lt.rot, w: 60, lw: plw * 0.8 });
+      if (lt.under) IB.inmate(ctx, kp, thin(KID)); else IB.inmate(ctx, kp, thin(KID), 'far');
+      IB.bunkBlanket(ctx, lieAt(KID, KX), { len: 0.72 * KID.h, cover: blanketCover(f), lw: plw, seed: 5420 });
+      if (lt.under && f < AFTER + 34) IB.pen(ctx, [UNDER[0] + 30, BUNK + 38], 0.12, { s: KID.h / 340, lw: plw * 0.8 });   // the pencil across the corner that hangs out under the hem
+      if (!lt.under) { IB.letterSheet(ctx, lt.at, { rot: lt.rot, w: 60, lw: plw * 0.8 }); if (f < 66) IB.pen(ctx, IB.holdAt(kp, KID).grip, -0.9, { s: KID.h / 340, lw: plw * 0.8 }); IB.inmate(ctx, kp, thin(KID), 'near'); }
+    };
+    IB.film(ctx, cam, (ctx) => {
+      IB.smear(ctx, 760, FLOOR - 9, 2600, { h: 14, seed: 61 });
+      if (inCell) drawGuard();   // beyond the wall and the bars
+      IB.cellRow(ctx, [X0, FLOOR], {
+        n: 3, cellW: CW, lw: plw,
+        inside: (i) => {
+          if (i === 0) { IB.inmate(ctx, sleeper(CUR, CELLX[0] + 230), thin(CUR)); IB.bunkBlanket(ctx, lieAt(CUR, CELLX[0] + 230), { dir: -1, len: 0.72 * CUR.h, lw: plw, seed: 5400 }); }
+          if (i === 2) { IB.inmate(ctx, sleeper(KN, CELLX[2] + 190), thin(KN)); IB.bunkBlanket(ctx, lieAt(KN, CELLX[2] + 190), { len: 0.72 * KN.h, lw: plw, seed: 5410 }); }
+          if (i === 1 && !inCell) drawKid();
+          if (!inCell) light(i);
+        },
+      });
+      if (inCell) { drawKid(); light(1); } else drawGuard();   // from inside: the young man and the light on him nearest (the guard was drawn first, beyond the bars)
+      const ex = f - AFTER - 12;
+      if (ex >= 0 && ex < 6) {   // the breath going up out of him (he lies face up): IB.breath turned to rise from his mouth
+        const m = IB.friendFace(kp, KID, [17, 10]);
+        ctx.save(); ctx.translate(m[0], m[1]); ctx.rotate(-PI / 2 + 0.3); IB.breath(ctx, [-40, -12], { k: Math.floor(ex / 2), big: 0.3, seed: 80 + ex }); ctx.restore();
+      }
+    });
+  },
+});
+</script>

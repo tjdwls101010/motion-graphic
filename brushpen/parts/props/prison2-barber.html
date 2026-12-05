@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / prison2-barber</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/props/prison2.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 교도소 이발소. 이발 의자(IB.barberChair, 뒤 층과 앞 팔걸이), 그 위에 앉은 사람을 덮는 이발 가운과 그 위에 떨어진 머리카락(IB.barberCape, IB.hairTuft), 줄 달린 바리캉과 떨림 표시(IB.hairClippers), 접이식 면도칼(IB.straightRazor), 옆벽의 거울과 선반의 민트색 빗 소독병(IB.sideMirror, IB.combJar), 정면으로 본 거울 인서트와 그 안의 비친 모습(IB.mirrorInsert)이다. 덥수룩한 머리가 뒤에서부터 깎여 나가는 새 수감자(IB.INMATES.fresh의 shorn)와 면도 거품(pose.lather, shaved)은 cast/inmates.js의 것이다.
+   Motion notes: 4 s loop. The clippers buzz on twos; tufts fall on twos and pile on the cape; shorn goes 0 to 1 in 8 steps; the lather clears from the throat up in 6 steps. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES;
+MG.scene({
+  title: 'props / prison2-barber',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.barberChair, IB.barberCape, IB.hairTuft, IB.hairClippers, IB.straightRazor, IB.sideMirror, IB.combJar, IB.mirrorInsert');
+    const c = SAMPLE.grid(6, 3), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
+    const L = { ...IN.fresh, dir: 1, shorn: Math.min(1, Math.floor((f % 48) / 5) / 8) }, CX = 900;
+    const pose = IB.inmatePose(L, [CX, FLOOR], { hip: [0, 0.143], lean: 0.08, nod: 0.06, feet: [[0.34, 0.13, 0], [0.37, 0.13, 0]], hands: [[0.2, 0.36], [0.22, 0.36]] });
+    SAMPLE.cell(ctx, c[0], [600, 420, 700, 520], () => {
+      IB.smear(ctx, 940, FLOOR - 9, 500, { h: 12, seed: 3 });
+      IB.barberChair(ctx, [CX, FLOOR], { layer: 'back' });
+      IB.inmate(ctx, pose, L);
+      IB.barberCape(ctx, pose, L, { tufts: Math.floor((f % 48) / 4), shiver: k });
+      IB.barberChair(ctx, [CX, FLOOR], { layer: 'front' });
+    }, 'barberChair · barberCape (tufts, shiver) · fresh.shorn');
+    SAMPLE.cell(ctx, c[1], [740, 380, 440, 248], () => { IB.hairClippers(ctx, [880, 520], -0.4, { s: 2.6, buzz: k }); IB.straightRazor(ctx, [1060, 520], -0.6, { s: 2.6 }); }, 'hairClippers (buzz) · straightRazor');
+    SAMPLE.cell(ctx, c[2], [760, 380, 400, 225], () => { for (let i = 0; i < 6; i++) { const g = (f + i * 7) % 24; IB.hairTuft(ctx, [820 + i * 50, 420 + g * 7], g * 0.3 + i, { s: 2 }); } }, 'hairTuft · falling on twos');
+    SAMPLE.cell(ctx, c[3], [700, 420, 700, 520], () => { IB.smear(ctx, 960, FLOOR - 9, 400, { h: 12, seed: 4 }); IB.sideMirror(ctx, [900, FLOOR]); IB.combJar(ctx, [1250, FLOOR - 40], { s: 2 }); }, 'sideMirror · combJar on its shelf and alone (s 2)');
+    SAMPLE.cell(ctx, c[4], [780, 540, 300, 200], () => {
+      const S = { ...IN.fresh, dir: 1, shorn: 1, stubble: null }, p = IB.inmatePose(S, [900, FLOOR], { nod: -0.15, lather: true, shaved: Math.min(1, Math.floor((f % 48) / 6) / 6) });
+      IB.inmate(ctx, p, S);
+    }, 'pose.lather · shaved');
+    SAMPLE.cell(ctx, c[5], [0, 0, 1920, 1080], () => IB.mirrorInsert(ctx, [960, 540], {}, () => { const R = { ...IN.shorn, dir: -1, h: 1500 }; IB.inmate(ctx, IB.inmatePose(R, [1060, 1900], { hands: [[0.03, 0.4], [-0.01, 0.4]] }), R); }), 'mirrorInsert (the reflection inside)');
+  },
+});
+</script>

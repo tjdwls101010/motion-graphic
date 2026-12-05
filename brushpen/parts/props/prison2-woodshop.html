@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / prison2-woodshop</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/props/prison2.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 목공실과 면회실. 바이스가 달린 작업대(IB.workbench), 공구판과 빠진 공구의 빈 윤곽(IB.toolBoard), 깎는 칼(IB.whittleKnife), 말린 대팻밥과 그 더미(IB.shaving, IB.shavingPile), 나무토막에서 돛단 배까지 네 단계의 작은 나무배(IB.woodBoat), 유리 칸막이와 그 아래 틈이 있는 면회실 카운터(IB.visitCounter)다.
+   Motion notes: 4 s loop. The boat steps through its four stages every 12 frames; shavings fall on twos and the pile grows; the knife strokes on twos. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES;
+MG.scene({
+  title: 'props / prison2-woodshop',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.workbench, IB.toolBoard, IB.whittleKnife, IB.shaving, IB.shavingPile, IB.woodBoat, IB.visitCounter');
+    const c = SAMPLE.grid(6, 3), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
+    SAMPLE.cell(ctx, c[0], [560, 480, 760, 428], () => { IB.smear(ctx, 900, FLOOR - 9, 600, { h: 12, seed: 3 }); IB.workbench(ctx, [780, FLOOR]); IB.shavingPile(ctx, [960, FLOOR - 150], 8 + (k % 24)); }, 'workbench · shavingPile (n grows)');
+    SAMPLE.cell(ctx, c[1], [740, 360, 440, 248], () => IB.toolBoard(ctx, [780, 380], { missing: k % 24 < 12 ? [] : ['chisel'] }), 'toolBoard · missing');
+    SAMPLE.cell(ctx, c[2], [760, 380, 400, 225], () => { IB.whittleKnife(ctx, [860, 500], -0.3 + (k % 4) * 0.08, { s: 2.4 }); for (let i = 0; i < 4; i++) { const g = (f + i * 6) % 24; IB.shaving(ctx, [1000 + i * 30, 420 + g * 6], g * 0.4, { s: 2 }); } }, 'whittleKnife · shaving (falling)');
+    SAMPLE.cell(ctx, c[3], [700, 380, 520, 293], () => [0, 1, 2, 3].forEach((st) => IB.woodBoat(ctx, [790 + st * 110, 580], { stage: st, s: 1.4 })), 'woodBoat · stage 0..3');
+    SAMPLE.cell(ctx, c[4], [760, 380, 400, 225], () => IB.woodBoat(ctx, [960, 540], { stage: Math.floor(f / 12) % 4, s: 2.6, rot: -0.1 }), 'woodBoat · s 2.6');
+    SAMPLE.cell(ctx, c[5], [600, 480, 720, 405], () => {
+      IB.smear(ctx, 960, FLOOR - 9, 700, { h: 12, seed: 4 });
+      const at = [960, FLOOR], { top, slot } = IB.visitCounter(ctx, at, { layer: 'counter' }), u = (f % 48) / 48;
+      IB.woodBoat(ctx, [slot[0] - 120 + u * 240, top], { stage: 3, s: 1.1 });
+      IB.visitCounter(ctx, at, { layer: 'glass' });
+    }, 'visitCounter · counter, then glass over · the slot');
+  },
+});
+</script>

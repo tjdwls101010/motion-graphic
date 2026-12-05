@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / voyagers</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 원양 여객선의 승객과 선원. 이 저장소에서 새로 만든 열두 사람(IB.VOYAGERS, IB.voyagerLook: 갑판원, 스케치하는 승객, 항해사, 망루 견시원, 웨이터, 신사, 부인, 아이, 지각한 승객, 수부, 할머니, 짐꾼)을 그 시대 옷과 모자로 옆모습 리그에 세우고(IB.voyager, IB.voyagerPose), 모자 흔들기·쟁반 들고 버티기·종 치기·밧줄 당기기·틈 너머로 손 뻗기·스케치의 동작(IB.voyager.POSE, IB.voyager.MOVE, 사이 그림은 IB.voyager.mix)과 손에 든 것(IB.voyagerHat, IB.suitcase, IB.sketchbook), 클로즈업의 손(IB.handInsert)을 보인다.
+   Motion notes: 4 s loop. The line-up holds still; each move cell plays its MOVE on twos from frame 0 and loops (waveHat then waveLoop, ringBell, haul, reach, sketch, trayRoll on a floor tipped ±0.08 rad on ones with the carrier standing plumb on it). The insert hands go reach → open → grip on 16 frames each. */
+const C = IB.C, ctxRef = { c: null }, FL = 900, H = 520;
+const NAMES = Object.keys(IB.VOYAGERS);
+const at = (move, f, loop) => { const n = move[move.length - 1][0] + 2; return IB.held(move, loop ? f % n : Math.min(f, n - 2)); };
+const one = (name, spec, x, more = {}, between) => { const lk = IB.voyagerLook(name, H, { dir: 1, seed: 30, ...more }); IB.smear(ctxRef.c, x, FL - 10, 0.5 * lk.h, { h: 13, seed: 3 }); return IB.voyager(ctxRef.c, IB.voyagerPose(spec, [x, FL], lk), lk, between); };
+const M = IB.voyager.MOVE, P = IB.voyager.POSE;
+const CELLS = [
+  ['line-up: VOYAGERS (×0.5)', () => { const c = ctxRef.c; c.save(); c.translate(0, 450); c.scale(0.5, 0.5); NAMES.forEach((n, i) => { const lk = IB.voyagerLook(n, 640, { dir: i % 2 ? -1 : 1, seed: 10 + i }); IB.smear(c, 160 + i * 320, 1180, 200, { h: 13, seed: i }); IB.voyager(c, IB.voyagerPose(P.stand, [160 + i * 320, 1190], lk), lk); }); c.restore(); }, true],
+  ['waveHat → waveLoop (latecomer)', (f) => one('latecomer', f < 16 ? at(M.waveHat, f) : at(M.waveLoop, f - 16, true), 960)],
+  ['ringBell (lookout) + shipBell', (f) => { const k = at(M.ringBell, f % 30, false), lk = IB.voyagerLook('lookout', H, { dir: 1, seed: 40 }), p = IB.voyagerPose(k, [900, FL], lk), ph = f % 30, sw = ph >= 6 && ph < 14 ? [0.45, 0.3, -0.2, -0.1][(ph - 6) >> 1] : 0; IB.shipBell(ctxRef.c, [1080, 220], { swing: sw, lanyard: p.hands[1], ring: ph >= 6 ? (ph - 6) >> 1 : null, from: [1300, 220] }); IB.smear(ctxRef.c, 900, FL - 10, 0.5 * H, { h: 13 }); IB.voyager(ctxRef.c, p, lk); }],
+  ['haul (sailor)', (f) => { const lk = IB.voyagerLook('sailor', H, { dir: 1, seed: 50 }), p = IB.voyagerPose(at(M.haul, f, true), [800, FL], lk); IB.rope(ctxRef.c, [[620, 960], p.hands[1], p.hands[0], [1500, 260]], { lw: 3 }); IB.smear(ctxRef.c, 800, FL - 10, 0.5 * H, { h: 13 }); IB.voyager(ctxRef.c, p, lk); }],
+  ['reach (deckhand)', (f) => one('deckhand', at(M.reach, f % 48, false), 800)],
+  ['sketch (sketcher) + sketchbook', (f) => one('sketcher', at(M.sketch, f, true), 900, {}, (j) => IB.sketchbook(ctxRef.c, [j.hands[0][0] - 30, j.hands[0][1] + 20], { ang: -0.9, s: 0.75, lines: 1 + ((f >> 2) % 9) }))],
+  ['trayRoll on a tilted floor (waiter) + trayStack', (f) => { const c = ctxRef.c, tilt = 0.08 * Math.sin((f / 96) * 2 * Math.PI), lk = IB.voyagerLook('waiter', H, { dir: 1, seed: 60 }); c.save(); c.translate(960, FL); c.rotate(tilt); c.translate(-960, -FL); IB.smear(c, 900, FL - 10, 0.5 * H, { h: 13 }); const sp = { ...at(M.trayRoll, f % 48, false), tilt }; const p = IB.voyagerPose(sp, [900, FL], lk); IB.voyager(c, p, lk, (j) => { void j; }); c.restore(); c.save(); c.translate(960, FL); c.rotate(tilt); c.translate(-960, -FL); const hd = p.hands[1]; c.restore(); const m = [960 + (hd[0] - 960) * Math.cos(tilt) - (hd[1] - FL) * Math.sin(tilt), FL + (hd[0] - 960) * Math.sin(tilt) + (hd[1] - FL) * Math.cos(tilt)]; IB.trayStack(c, [m[0], m[1] - 14], { levels: [{ items: [['dome', -40], ['dome', 40]] }, { items: [['cup', -50], ['pot', 10], ['cup', 60]], dx: 6 * Math.sin(f / 8) }, { items: [['glass', -30], ['glass', 30]], dx: 10 * Math.sin(f / 8) }] }); }],
+  ['handInsert: reach, open, grip; suitcase; hat off', (f) => { const c = ctxRef.c, kind = ['reach', 'open', 'grip'][(f >> 4) % 3]; IB.handInsert(c, [520, 420], 0, { kind, s: 0.9, sleeve: C.navy }); IB.handInsert(c, [1400, 470], Math.PI, { kind: 'reach', s: 0.9, sleeve: C.bg, cuff: 'white', skin: C.skin[0], dir: -1 }); IB.suitcase(c, [500, 760], { w: 220, h: 150 }); IB.voyagerHat(c, [1100, 820], IB.voyagerLook('sketcher', H), { rot: 0.1 }); IB.voyagerHat(c, [1500, 820], IB.voyagerLook('officer', H), { rot: -0.1 }); }],
+];
+MG.scene({
+  title: 'cast / voyagers',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'voyagers: passengers and crew, their moves and hands (cast/voyagers.js)');
+    const c = SAMPLE.grid(CELLS.length, 4), f = Math.floor(t * 24 + 1e-6);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], [0, 0, 1920, 1080], () => draw(f), label));
+  },
+});
+</script>

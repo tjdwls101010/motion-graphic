@@ -1,0 +1,217 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>liner / departure-streamers</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 출항: 기적이 울리고 여객선이 부두를 떠나자, 난간의 승객과 부두의 사람들 사이에 이어진 종이 테이프가 팽팽해지다가 하나씩 끊어진다. 그때 여행 가방을 든 지각한 승객이 부두를 달려와, 들려 올라가는 현문 사다리 끝에 뛰어오르고, 문간의 갑판원이 그 손목을 잡아 배 안으로 끌어올린다. 원본에 없는 창작 장면이다. 전달하는 생각: 떠나는 것은 천천히 시작되지만, 붙잡는 것은 한순간이다.
+   Motion notes: 12 s, 288 frames, six shots (IB.shot, on ones). The ship moves on ones (a machine): still until 30, then 0.026 px/frame² on the wide's scale (shipDX), the same timeline scrolling the close hull in the other sets. 0-2.25 s the wide (push 1920 to 1700): the liner (IB.liner s 1.2, bow left) behind a pier crowd of six (h 280) waving hats and hands (waveLoop, 8 frames a wave, staggered by 2-6 frames), seven paper streamers (IB.streamer, yellow and lavender) from the boat-deck rail to their hands; the whistle blows at 8 (horn: a steam jet and sound marks for 4 drawings) and the crowd's hats come off on it. 2.25 s the rail (deck end-on, IB.deckEdge): a lady, a gentleman waving his bowler and a child holding a streamer in both hands, the streamers running down out of frame and tightening as their far ends recede (sag from IB.streamerSag, taut at about 96); smoke crossing overhead. 4.25 s the pier (w 1920): three people holding streamers up to the moving hull's rail; each streamer's length is its distance on its snap frame (118, 128, 140), so it hangs, straightens and snaps: the two pieces spring back and fall over eight drawings, and the holder's hand jerks up and drops. 6.5 s the gangway (the camera follows the door on ones): a latecomer (h 400) runs in from the right on IB.run (73.5 px a drawing), the gangway's foot is hoisted off the pier from 176 (its angle on twos from 0.78 to 0.3 rad), he leaps at 200 (crouch, tucked in the air, landing on the ramp at 206), climbs two steps and reaches up; the deckhand in the door reaches down. 9.25 s an insert (IB.handInsert): the two hands close in over three drawings, the deckhand's fist shuts on the wrist at 230 with a punch-in and a 20 px jolt, and they pull away up-left. 10 s the door (w 1100): he is hauled over the sill in three drawings, straightens, and lifts his boater to the pier (waveHat); held from 274 to the end. Colours: yellow (funnels, streamers, the boater), lavender (streamers), blue (water). */
+const C = IB.C, PI = Math.PI, M = IB.voyager.MOVE, PO = IB.voyager.POSE;
+const GO = 30, ACC = 0.026, shipDX = (f) => (f > GO ? 0.5 * ACC * (f - GO) * (f - GO) : 0);   // the ship's move on the wide's scale, on ones
+
+/* ---------- A: the wide ---------- */
+const WL = 720, SA = 1.0, PIER = 1030, X0 = 1000, HA = 300;
+const onShip = (f, lx, ly) => [X0 - shipDX(f) - lx * SA, WL + ly * SA];
+const CROWD = [   // name, x, dir, which hand holds a streamer, the wave's phase (frames), hat off on the whistle
+  ['porter', 170, 1, 0, 2, true], ['lady', 430, -1, 0, 0, false], ['gentleman', 690, 1, 0, 6, true], ['child', 900, 1, 0, 4, false], ['elder', 1230, -1, 0, 2, false], ['latecomer', 1500, 1, 0, 6, true], ['porter', 1760, -1, 0, 0, true],
+].map(([name, x, dir, si, ph, hat], i) => ({ name, x, dir, si, ph, hat, hold: [0, 2, 1, 3, 1, 0, 2][i], look: IB.voyagerLook(name, HA, { dir, seed: 30 + i * 7, ...(i === 5 ? { hatColor: C.paper, ribbon: C.ink, top: '#9a9a9a', bottom: '#9a9a9a' } : {}) }) }));
+const crowdPose = (c, f) => {
+  const g = f - (f % 2), hatted = c.hat && g >= 10 + c.ph;
+  let sp;
+  if (!hatted) sp = g < 10 + c.ph ? PO.stand : IB.held(M.waveLoop, (g - 10 - c.ph) % 8);
+  else sp = g < 24 + c.ph ? IB.held(M.waveHat, g - 10 - c.ph) : IB.held(M.waveLoop, (g - 24 - c.ph) % 8);
+  if (!c.hat && sp.hatIn != null) sp = { ...sp, hatIn: null, hand: ['relax', 'open'] };
+  const hold = [{ a: -0.95, l: 0.27 }, { a: -0.4, l: 0.27 }, { a: 0.45, l: 0.21 }, { a: -1.3, l: 0.26 }][c.hold];
+  sp = { ...sp, hands: [hold, c.hold === 3 ? { a: -1.2, l: 0.26 } : sp.hands[1]], hand: ['grip', c.hold === 3 ? 'grip' : (sp.hand || [])[1] || 'relax'] };   // the far hand holds the streamer: high, out, at the chest, or both hands up (the child)
+  return IB.voyagerPose(sp, [c.x, PIER], c.look);
+};
+const STREAM_A = CROWD.map((c, i) => ({ c: i, lx: [-560, -300, -60, 220, 120, 360, 470][i], ly: i % 2 ? -205 : -264, color: i % 2 ? C.lavender : C.yellow }));
+
+/* ---------- B: the rail, a lifeboat overhead ---------- */
+const BX = 4000, BF = 980, HB = 560, RAILH = 300, CAP = BF - RAILH - 2;
+const LB = [['child', BX + 240], ['lady', BX + 520], ['gentleman', BX + 860]].map(([n, x], i) => ({ n, x, look: IB.voyagerLook(n, HB, { dir: -1, seed: 60 + i * 9 }) }));
+const railPose = (who, f) => {
+  const g = f - (f % 2), w = IB.held(M.waveLoop, (g + (who.n === 'lady' ? 4 : 0)) % 8);
+  const sp = who.n === 'child' ? { hip: [0.01, -0.33], lean: 0.12, nod: -0.08, feet: [[0.06, 0.31, 0.3], [-0.04, 0.31, 0.3]], hands: [{ p: [who.x - 70, CAP + 4] }, { p: [who.x - 46, CAP + 2] }], hand: ['grip', 'grip'], face: { mouth: 'open', brow: -0.5 } }
+    : who.n === 'lady' ? { ...w, hatIn: null, hand: ['grip', 'open'], hands: [{ p: [who.x - 120, CAP + 2] }, w.hands[1]] }
+      : { ...w, hands: [{ a: 0.15, l: 0.27 }, w.hands[1]], hand: ['grip', 'grip'] };
+  return IB.voyagerPose(sp, [who.x, BF], who.look);
+};
+const farEnd = (f, i) => [BX - 760 - i * 120 - shipDX(f) * 2.2, BF + 560 + i * 40 + shipDX(f) * 1.4];
+const LENB = [1080, 1220, 1500];
+
+/* ---------- C: the pier, the hull going by ---------- */
+const CX = 8000, CF = 1000, HC = 540, HULL_C = { top: 150, wl: 720 };
+const scrollC = (f) => 3 * shipDX(f);
+const LC = [['porter', CX - 300], ['elder', CX + 120], ['child', CX + 520]].map(([n, x], i) => ({ n, x, look: IB.voyagerLook(n, HC, { dir: -1, seed: 80 + i * 9 }) }));
+const SNAPS = [118, 140, 128];
+const anchorC = (f, i) => [LC[i].x - 260 - i * 40 - scrollC(f), HULL_C.top - 120];
+const holdC = (who, i, f) => {   // holding up, then the jerk and the drop when the streamer goes
+  const g = f - (f % 2), s = SNAPS[i], n = (g - s) / 2;
+  const up = { hip: [0, 0.004], lean: -0.04, nod: -0.14, hands: [{ a: 1.4, l: 0.26 }, { a: -1.5, l: 0.27 }], hand: ['relax', 'grip'], face: { mouth: 'open', brow: -0.4 } };
+  if (who.n === 'elder' && g < s) { const w = IB.held(M.waveLoop, g % 8); up.hands = [w.hands[1], { a: -1.45, l: 0.26 }]; up.hand = ['open', 'grip']; }
+  if (who.n === 'child') { up.hands = [{ a: -1.35, l: 0.26 }, { a: -1.5, l: 0.27 }]; up.hand = ['grip', 'grip']; }
+  if (n < 0) return up;
+  if (n === 0) return { ...up, hip: [-0.02, 0.006], lean: -0.12, nod: -0.2, hands: [up.hands[0], { a: -1.85, l: 0.27 }], face: { eye: 'wide', mouth: 'open', brow: -1 } };
+  if (n === 1) return { ...up, hip: [-0.025, 0.008], lean: -0.1, nod: -0.16, hands: [up.hands[0], { a: -1.4, l: 0.25 }], face: { eye: 'wide', mouth: 'open', brow: -1 } };
+  return { ...up, hip: [-0.01, 0.006], lean: 0.02, nod: 0.06, hands: [{ a: 1.45, l: 0.27 }, { a: n < 4 ? 0.2 : 0.9, l: 0.24 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 1 } };
+};
+const handC = (i, f) => { const w = LC[i]; return IB.voyagerPose(holdC(w, i, f), [w.x, CF], w.look); };
+const LENC = SNAPS.map((s, i) => { const p = handC(i, s - 2).hands[1], a = anchorC(s, i); return Math.hypot(p[0] - a[0], p[1] - a[1]); });
+
+/* ---------- D and F: the gangway and the door ---------- */
+const DX = 12000, PD = 960, SILL = 560, WLD = 700, HD = 400, RL = 560;
+const doorX = (f) => DX + 300 - shipDX(f);
+const TH0 = Math.asin((PD - 8 - SILL) / RL), HOIST = 176;
+const THETA = [[0, TH0], [HOIST, TH0 - 0.03], [HOIST + 4, TH0 - 0.08], [HOIST + 8, TH0 - 0.14], [HOIST + 12, TH0 - 0.2], [HOIST + 16, TH0 - 0.26], [HOIST + 20, TH0 - 0.31], [HOIST + 24, TH0 - 0.36], [HOIST + 28, TH0 - 0.41], [HOIST + 32, TH0 - 0.45], [HOIST + 38, TH0 - 0.48]];
+const ramp = (f) => { const top = [doorX(f) + 64, SILL], th = IB.held(THETA, f - (f % 2)); return { top, th, foot: [top[0] + RL * Math.cos(th), top[1] + RL * Math.sin(th)], at: (u) => [top[0] + u * RL * Math.cos(th), top[1] + u * RL * Math.sin(th)] }; };
+const LATE = IB.voyagerLook('latecomer', HD, { dir: -1, seed: 101 }), HAND = IB.voyagerLook('deckhand', HD, { dir: 1, seed: 111 });
+const RUN0 = 172, JUMP = 200, STEP = IB.runLen(LATE) / 8;
+const runX = (n) => DX + 1590 - n * STEP;
+function latePose(f) {
+  const g = f - (f % 2);
+  if (g < RUN0) return null;
+  if (g < JUMP) { const n = (g - RUN0) / 2, p = IB.run(runX(n), PD, LATE, (n % 8) / 8); return { ...p, case: 0, caseRot: Math.sin(n * 1.6) * 0.35 }; }
+  const R = ramp(g), xj = runX((JUMP - RUN0) / 2 - 1), base = { case: 0, caseRot: 0.1 };
+  if (g < JUMP + 2) return IB.voyagerPose({ ...base, hip: [0.02, 0.1], lean: 0.45, nod: -0.2, feet: [[0.06, 0, 0.3], [-0.12, 0, 0.6]], hands: [{ a: 2.3, l: 0.25 }, { a: 1.9, l: 0.25 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 1 } }, [xj, PD], LATE);
+  if (g < JUMP + 6) { const k = (g - JUMP - 2) / 2, land = R.at(0.86), x = MG.lerp(xj - 40, land[0] + 30, [0.4, 0.8][k]), y = MG.lerp(PD - 90, land[1] + 10, [0.3, 0.75][k]) - [70, 30][k]; return IB.voyagerPose({ ...base, hip: [0, -0.1], lean: 0.3, nod: -0.25, feet: [[0.14, 0.22, -0.4], [-0.02, 0.18, 0.8]], hands: [{ a: -0.9, l: 0.27 }, { a: -0.6, l: 0.28 }], hand: ['grip', 'open'], caseRot: 0.7, face: { eye: 'wide', mouth: 'open', brow: -1 } }, [x, y], LATE); }
+  // on the ramp: the feet on its deck, climbing toward the door, then reaching up
+  const steps = [[JUMP + 6, 0.86, 0.9, 0], [JUMP + 10, 0.78, 0.88, 1], [JUMP + 14, 0.72, 0.78, 2], [JUMP + 18, 0.66, 0.74, 3]];
+  const row = IB.heldRow(steps, g, steps[0]), k = row[3], fa = R.at(row[1]), fb = R.at(row[2]), mid = R.at((row[1] + row[2]) / 2);
+  const reach = g >= JUMP + 16, hands = reach ? [{ a: 1.9, l: 0.24 }, { a: -0.75, l: 0.285 }] : [{ a: 1.6, l: 0.25 }, { a: -0.3 + (k % 2) * 0.3, l: 0.24 }];
+  const p = IB.voyagerPose({ ...base, hip: [0, 0.04], lean: 0.28 + (k === 0 ? 0.12 : 0), nod: -0.2, feet: [{ p: [fa[0], fa[1] - 0.05 * HD, -0.5] }, { p: [fb[0], fb[1] - 0.05 * HD, -0.5] }], hands, hand: ['grip', reach ? 'open' : 'grip'], face: { eye: reach ? 'wide' : 'dot', mouth: 'open', brow: -0.8 } }, [mid[0] + 0.02 * HD, mid[1]], LATE);
+  return p;
+}
+const handPose = (f) => {   // the deckhand in the door: watching the hoist, waving the runner on, reaching down
+  const g = f - (f % 2), x = doorX(f) - 6;
+  let sp;
+  if (g < 186) sp = { hip: [0, 0.004], lean: 0.02, nod: 0.06, hands: [{ a: 1.4, l: 0.27 }, { a: 1.1, l: 0.26 }], face: { mouth: 'flat', brow: 0.2 } };
+  else if (g < 188) sp = { hip: [0.005, 0.004], lean: 0.04, nod: 0.1, hands: [{ a: 1.4, l: 0.27 }, { a: 1.1, l: 0.26 }], face: { eye: 'wide', mouth: 'open', brow: -1 } };
+  else if (g < 208) sp = { ...IB.held(M.waveLoop, (g - 188) % 8), hand: ['relax', 'open'], hands: [{ a: 1.2, l: 0.26 }, IB.held(M.waveLoop, (g - 188) % 8).hands[1]], face: { eye: 'wide', mouth: 'open', brow: -0.6 } };
+  else if (g < 212) sp = { hip: [0.03, 0.03], lean: 0.3, nod: 0.2, feet: [[0.1, 0, 0], [-0.06, 0, 0.3]], hands: [{ a: 3.6, l: 0.24 }, { a: 0.6, l: 0.27 }], hand: ['grip', 'open'], face: { eye: 'wide', mouth: 'flat', brow: -0.6 } };
+  else sp = { hip: [0.05, 0.04], lean: 0.42, nod: 0.28, feet: [[0.12, 0, 0], [-0.06, 0, 0.4]], hands: [{ a: 3.7, l: 0.24 }, { a: 0.75, l: 0.285 }], hand: ['grip', 'open'], face: { eye: 'wide', mouth: 'open', brow: -0.8 } };
+  return IB.voyagerPose(sp, [x, SILL], HAND);
+};
+/* F: hauled in over the sill (240-252), standing, the boater lifted to the pier (waveHat from 258) */
+const IN = 240;
+const lateIn = (f) => {
+  const g = f - (f % 2), x0 = doorX(f), n = (g - IN) / 2;
+  const rows = [
+    { at: [x0 + 150, SILL + 150], sp: { hip: [0, 0.04], lean: 0.36, nod: -0.3, feet: [[0.1, 0.02, -0.4], [-0.08, -0.06, -0.4]], hands: [{ a: 1.8, l: 0.24 }, { a: -0.85, l: 0.285 }], hand: ['grip', 'grip'], case: 0, face: { eye: 'wide', mouth: 'open', brow: -1 } } },
+    { at: [x0 + 105, SILL + 70], sp: { hip: [0, 0.06], lean: 0.5, nod: -0.2, feet: [[0.0, 0.05, 0], [-0.14, -0.1, 0.6]], hands: [{ a: 1.6, l: 0.24 }, { a: -0.7, l: 0.27 }], hand: ['grip', 'grip'], case: 0, face: { eye: 'closed', mouth: 'open', brow: 1 } } },
+    { at: [x0 + 60, SILL], sp: { hip: [0, 0.12], lean: 0.6, nod: 0.1, feet: [[0.06, 0, 0], [-0.12, 0.12, 0.8]], hands: [{ a: 1.4, l: 0.22 }, { a: 0.6, l: 0.25 }], hand: ['grip', 'open'], case: 0, face: { eye: 'closed', mouth: 'open', brow: 1 } } },
+    { at: [x0 + 20, SILL], sp: { hip: [0, 0.07], lean: 0.32, nod: 0.12, feet: [[0.06, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.4, l: 0.24 }, { a: 1.0, l: 0.24 }], hand: ['grip', 'relax'], case: 0, face: { eye: 'closed', mouth: 'open', brow: 1 } } },
+    { at: [x0 + 20, SILL], sp: { hip: [0, 0.01], lean: 0.06, nod: 0.02, feet: [[0.06, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.45, l: 0.26 }, { a: 1.2, l: 0.26 }], hand: ['grip', 'relax'], case: 0, face: { eye: 'dot', mouth: 'open', brow: 0.4 } } },
+  ];
+  if (n < 6) { const r = rows[Math.min(4, [0, 0, 1, 2, 3, 3][n])]; return IB.voyagerPose(r.sp, r.at, LATE); }
+  const r = rows[4], wv = g < 258 ? r.sp : g < 274 ? IB.held(M.waveHat, g - 258) : IB.held(M.waveHat, 14);
+  return IB.voyagerPose({ ...wv, feet: r.sp.feet, case: 0, hands: [r.sp.hands[0], wv.hands[1]], hand: ['grip', (wv.hand || [])[1] || 'relax'], face: g >= 264 ? { eye: 'closed', mouth: 'smile', brow: -0.4 } : wv.face }, r.at, LATE);
+};
+const handIn = (f) => {
+  const g = f - (f % 2), n = (g - IN) / 2, x = doorX(f) - 20;
+  const haul = [{ hip: [-0.02, 0.05], lean: -0.1, nod: 0.1, feet: [[0.1, 0, -0.2], [-0.12, 0, 0]], hands: [{ a: 0.7, l: 0.26 }, { a: 0.55, l: 0.24 }], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'flat', brow: 1 } }, { hip: [-0.06, 0.05], lean: -0.22, nod: 0.06, feet: [[0.1, 0, -0.3], [-0.14, 0, 0]], hands: [{ a: 0.3, l: 0.2 }, { a: 0.2, l: 0.18 }], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'open', brow: 1 } }];
+  const rest = { hip: [-0.06, 0.004], lean: -0.04, nod: 0.0, feet: [[0.04, 0, 0], [-0.16, 0, 0]], hands: [{ a: 1.4, l: 0.27 }, { a: 1.6, l: 0.27 }], face: { eye: 'dot', mouth: 'smile', brow: -0.3 } };
+  const sp = n < 2 ? haul[0] : n < 4 ? haul[1] : n < 6 ? IB.voyager.mix(haul[1], rest, 0.5) : rest;
+  return IB.voyagerPose(sp, [x - (n >= 2 ? 80 : 0), SILL], HAND);
+};
+
+/* ---------- E: the hands ---------- */
+const EX = 16000, CLASP = 230;
+const hands = (f) => {
+  const g = f - (f % 2), k = (g - 222) / 2, D = [980, 700, 520, 450, 215, 205][Math.min(5, k)], pull = g >= CLASP + 2 ? [50, 110, 150, 170][Math.min(3, (g - CLASP - 2) / 2)] : 0, v = [0.8, 0.6];   // the wrists close in, the fingertips nearly touch at 228, the fist shuts on the wrist at 230
+  return { top: [EX - (v[0] * D) / 2 - pull, 560 - (v[1] * D) / 2 - pull * 0.6], low: [EX + (v[0] * D) / 2 - pull, 560 + (v[1] * D) / 2 - pull * 0.6], shut: g >= CLASP };
+};
+
+function state(t) {
+  const f = IB.frame(t);
+  return { f, k: f >> 1 };
+}
+IB.actors = (t) => { const f = IB.frame(t); return { latecomer: f < IN ? latePose(f) : lateIn(f), deckhand: f < IN ? handPose(f) : handIn(f), porter: handC(0, f), elder: handC(1, f), child: handC(2, f), lady: railPose(LB[1], f), gent: crowdPose(CROWD[2], f) }; };
+
+/* ---------- camera ---------- */
+const follow = (w, dy = 0, dx = 250) => (f) => ({ at: [doorX(f) + dx, 540 + dy], w });
+const SHOTS = [
+  [0, { at: [960, 540], w: 1920 }],
+  [6, { at: [940, 570], w: 1760 }, 'push', 48],
+  [54, { at: [BX + 280, 540], w: 1920 }, 'cut'],
+  [102, { at: [CX + 40, 540], w: 1920 }, 'cut'],
+  [156, follow(1920, 0, 420), 'cut'],
+  [222, { at: [EX, 560], w: 1920 }, 'cut'],
+  [240, follow(1320, -80, 90), 'cut'],
+];
+
+MG.scene({
+  title: 'liner / departure-streamers',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), k = f >> 1, cam = IB.shot(SHOTS, f, { jolt: [[CLASP, 20]] });
+    IB.film(ctx, cam, (ctx) => {
+      if (f < 54) {   // A
+        IB.seaStrokes(ctx, { x0: -200, x1: 2200, y0: WL + 4, y1: PIER - 4, k, rows: 4, drift: 0 });
+        const ship = IB.liner(ctx, { at: [X0 - shipDX(f), WL], s: SA, dir: -1, k, horn: (f - 8) >> 1, wind: -9 });
+        IB.bowWave(ctx, [ship.bow[0] + 12, WL], { k, dir: -1, s: 1.1, speed: MG.clamp((f - GO) / 40) });
+        CROWD.forEach((c, i) => IB.smear(ctx, c.x, PIER - 9, 0.45 * c.look.h, { h: 11, seed: 5 + i }));
+        const poses = CROWD.map((c) => crowdPose(c, f));
+        STREAM_A.forEach((s, i) => { const a = onShip(f, s.lx, s.ly), b = poses[s.c].hands[0]; IB.streamer(ctx, a, b, { len: Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.1, color: s.color, k, w: 7, lw: 2, seed: 300 + i * 7 }); });
+        CROWD.forEach((c, i) => IB.voyager(ctx, poses[i], c.look));
+        IB.pier(ctx, { x0: -200, x1: 2200, y: PIER, water: 1140 });
+        return;
+      }
+      if (f < 102) {   // B
+        IB.funnelSmoke(ctx, [BX - 700, 40], { k, wind: 16, rise: 3, r0: 40, r1: 120, lw: 3.4, seed: 900 });
+        const b1 = IB.davit(ctx, [BX - 420, BF], { h: 1000, reach: 50, dir: -1 }), b2 = IB.davit(ctx, [BX + 380, BF], { h: 1000, reach: 50, dir: -1 });
+        const boat = IB.lifeboat(ctx, [BX - 20, 250], { len: 660 });
+        IB.boatFalls(ctx, b1, boat.hooks[0], {}); IB.boatFalls(ctx, b2, boat.hooks[1], {});
+        const poses = LB.map((w) => railPose(w, f));
+        LB.forEach((w, i) => IB.smear(ctx, w.x, BF - 10, 0.42 * w.look.h, { h: 13, seed: 20 + i }));
+        [2, 1, 0].forEach((i) => IB.voyager(ctx, poses[i], LB[i].look));
+        IB.shipRail(ctx, BX - 800, BX + 1400, BF, { h: RAILH, sp: 150 });
+        poses.forEach((p, i) => { const h = i === 0 ? p.hands[1] : p.hands[0], e = farEnd(f, i); IB.streamer(ctx, h, e, { len: LENB[i], color: i === 1 ? C.lavender : C.yellow, k, w: 9, lw: 2.4, seed: 400 + i * 5 }); });
+        return;
+      }
+      if (f < 156) {   // C
+        IB.hullSide(ctx, { x0: CX - 1400, x1: CX + 1400, top: HULL_C.top, wl: HULL_C.wl, scroll: scrollC(f) });
+        IB.shipRail(ctx, CX - 1400, CX + 1400, HULL_C.top, { h: 150, sp: 120 });
+        IB.seaStrokes(ctx, { x0: CX - 1100, x1: CX + 1100, y0: HULL_C.wl + 4, y1: CF - 4, k, rows: 5, drift: -4 });
+        IB.bowWave(ctx, [CX - 1200, HULL_C.wl], { k, dir: -1, s: 2, speed: 0 });
+        const poses = LC.map((w, i) => handC(i, f));
+        LC.forEach((w, i) => IB.smear(ctx, w.x, CF - 10, 0.45 * w.look.h, { h: 13, seed: 40 + i }));
+        poses.forEach((p, i) => { const s = SNAPS[i], snapped = f >= s ? { u: 0.45 + i * 0.08, n: (f - s) >> 1 } : null; IB.streamer(ctx, anchorC(f, i), p.hands[1], { len: LENC[i], color: i === 1 ? C.lavender : C.yellow, k, w: 9, lw: 2.4, seed: 500 + i * 5, snap: snapped }); });
+        LC.forEach((w, i) => IB.voyager(ctx, poses[i], w.look));
+        IB.pier(ctx, { x0: CX - 1200, x1: CX + 1200, y: CF, water: 1250 });
+        return;
+      }
+      if (f < 222 || f >= IN) {   // D and F
+        const R = ramp(f), dx = doorX(f);
+        IB.hullSide(ctx, { x0: dx - 1700, x1: dx + 1900, top: -200, wl: WLD, scroll: 0, door: { x: dx, w: 320, h: 530, sill: SILL } });
+        IB.seaStrokes(ctx, { x0: dx - 1700, x1: dx + 1900, y0: WLD + 4, y1: PD - 4, k, rows: 5, drift: -5 });
+        IB.gasLamp(ctx, [DX + 1500, PD], { h: 460 });
+        IB.steamerTrunk(ctx, [DX - 260, PD], { w: 150, h: 104 });
+        IB.bollard(ctx, [DX + 860, PD], { s: 1.2 });
+        IB.rope(ctx, [R.foot, [R.foot[0] - 40, R.foot[1] - 300], [R.foot[0] - 120, -200]], { lw: 2.6 });
+        IB.gangway(ctx, R.top, R.foot, {});
+        const hp = f < IN ? handPose(f) : handIn(f), lp = f < IN ? latePose(f) : lateIn(f);
+        if (lp && f < IN && f - (f % 2) < JUMP) IB.smear(ctx, lp.hip[0], PD - 9, 0.4 * HD, { h: 11, seed: 60 + (k % 3) });
+        IB.voyager(ctx, hp, HAND);
+        if (lp) IB.voyager(ctx, lp, LATE);
+        IB.pier(ctx, { x0: DX - 1200, x1: DX + 2600, y: PD, water: 1250 });
+        return;
+      }
+      // E: the hands
+      const H = hands(f);
+      IB.handInsert(ctx, H.low, Math.atan2(H.top[1] - H.low[1], H.top[0] - H.low[0]), { kind: H.shut ? 'grip' : 'reach', s: 1.05, skin: LATE.skin, sleeve: LATE.top, cuff: 'white', dir: -1, seed: 9910 });
+      IB.handInsert(ctx, H.top, Math.atan2(H.low[1] - H.top[1], H.low[0] - H.top[0]) + (H.shut ? 0.1 : 0), { kind: H.shut ? 'grip' : 'open', s: 1.05, skin: HAND.skin, sleeve: HAND.top, seed: 9930 });
+    });
+  },
+});
+</script>

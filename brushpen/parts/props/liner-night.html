@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / liner-night</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 밤의 견시와 선교. 어두운 채움 없이 선과 흑연, 옅은 노란 불빛만으로 그린 밤(IB.starField, IB.lampGlow), 앞 돛대의 망루(IB.crowsNest, 뒤와 앞 두 겹 사이에 사람이 선다)와 종(IB.shipBell: 흔들림, 늦게 따라오는 추, 울림 표시), 조타륜(IB.shipWheel: 비스듬히 본 바퀴가 돈다)과 기관 전령기(IB.telegraph), 선교 창(IB.wheelhouse), 선으로만 그린 빙산(IB.iceberg: 어둠에서 떠오르는 옅은 모양 ghost와 흑연 안개 haze, 물속 덩어리)과 위에서 본 빙산(IB.icebergPlan), 위에서 본 배(IB.linerPlan)와 항적, 얼음 조각(IB.iceChunks)을 같은 붓펜으로 그린다.
+   Motion notes: 4 s loop. The bell swings 0.45 rad and strikes on twos, its clapper lagging; the wheel spins 0.35 rad a drawing; the telegraph's lever swings from ahead to astern at 2 s and rings; the iceberg comes out of the dark (ghost 1 to 0 over 3 s); the overhead ship turns 0.25 rad, its wake redrawn on twos. */
+const C = IB.C, PI = Math.PI, ctxRef = { c: null };
+const CELLS = [
+  ['starField, lampGlow', (f) => { IB.starField(ctxRef.c, { moon: [1500, 260, 60], y1: 1080 }); [[500, 700], [800, 760], [1100, 700]].forEach((p, i) => IB.lampGlow(ctxRef.c, p, { r: 14, len: 30, lw: 3, k: f >> 1, seed: 40 + i })); }],
+  ['crowsNest (back, front) and shipBell', (f) => { const c = ctxRef.c, ph = f % 24, sw = [0, 0.45, 0.25, -0.3, -0.12, 0.05][Math.min(5, ph >> 1)] * (ph < 12 ? 1 : 0); IB.crowsNest(c, [900, 700], { layer: 'back', r: 150, h: 160, night: true, mast: [0, 1200] }); IB.crowsNest(c, [900, 700], { r: 150, h: 160, night: true, mast: [0, 1200] }); IB.shipBell(c, [1180, 420], { s: 1.6, swing: sw, from: [912, 420], ring: ph >= 2 && ph < 8 ? (ph - 2) >> 1 : null, night: true }); }],
+  ['shipWheel, telegraph', (f) => { IB.shipWheel(ctxRef.c, [620, 560], { r: 200, rot: (f >> 1) * 0.35, squash: 0.5, stand: 1000 }); IB.telegraph(ctxRef.c, [1350, 1000], { s: 2.4, handle: f < 48 ? -0.9 : 0.9, ring: f >= 48 ? (f - 48) >> 1 : null }); }],
+  ['wheelhouse (night)', (f) => IB.wheelhouse(ctxRef.c, { x0: 200, x1: 1720, y0: 220, y1: 700, horizon: 520, tilt: 0.04 * Math.sin(f / 15), night: true, k: f >> 1 })],
+  ['iceberg (ghost, haze, under)', (f) => { IB.seaStrokes(ctxRef.c, { y0: 700, y1: 1080, k: f >> 1, color: '#7a7a7a' }); IB.iceberg(ctxRef.c, [960, 700], { w: 900, ghost: MG.clamp(1 - f / 72), haze: true, under: true }); }],
+  ['icebergPlan, linerPlan, iceChunks', (f) => { IB.icebergPlan(ctxRef.c, [1500, 330], { r: 200, k: f >> 1, night: true }); IB.linerPlan(ctxRef.c, [800, 640], { ang: -0.25 * (f / 96), s: 0.6, night: true, k: f >> 1 }); IB.iceChunks(ctxRef.c, [{ x: 300, y: 950, r: 40 }, { x: 420, y: 980, r: 26, rot: 1 }, { x: 520, y: 940, r: 34, rot: 2 }]); }],
+];
+MG.scene({
+  title: 'props / liner-night',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'a night watch: nest and bell, bridge, iceberg, overhead (props/liner.js)');
+    const c = SAMPLE.grid(CELLS.length, 3), f = Math.floor(t * 24 + 1e-6);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], [0, 0, 1920, 1080], () => draw(f), label));
+  },
+});
+</script>

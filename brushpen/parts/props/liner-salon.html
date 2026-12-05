@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / liner-salon</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 식당. 바다의 수평선이 기울어 보이는 아치 창(IB.salonWindow), 방이 기울어도 수직으로 매달리는 샹들리에(IB.chandelier: 늘어진 수정이 한 장 늦게 따라온다), 흰 식탁보의 둥근 식탁(IB.salonTable), 옆에서 본 곡목 의자(IB.salonChair), 식기(IB.tableware: 접시, 와인 잔, 찻잔, 찻주전자, 덮개, 꽃병)와 웨이터의 쟁반 탑(IB.trayStack: 층마다 미끄러지고 기운다)을 그린다.
+   Motion notes: 4 s loop. The room rolls ±0.07 rad on ones (a 4 s period); the chandelier hangs plumb (its swing is minus the roll) and its drops lag one drawing; the horizon in the windows tips the other way; the plate and the glass slide toward the low side on twos; the trays sway level by level. */
+const C = IB.C, PI = Math.PI, ctxRef = { c: null };
+const CELLS = [
+  ['salonWindow, chandelier (a rolling room)', (f) => { const c = ctxRef.c, roll = 0.07 * Math.sin((f / 96) * 2 * PI), prev = 0.07 * Math.sin((((f >> 1) * 2 - 2) / 96) * 2 * PI); c.save(); c.translate(960, 540); c.rotate(roll); c.translate(-960, -540); [500, 1420].forEach((x, i) => IB.salonWindow(c, [x, 900], { w: 260, h: 600, horizon: 300, tilt: -roll, k: f >> 1, seed: 9000 + i * 20 })); IB.chandelier(c, [960, 40], { len: 240, swing: -roll, lag: (prev - roll) * 3, s: 1.5 }); c.restore(); }],
+  ['salonTable, salonChair, tableware', (f) => { const c = ctxRef.c, top = IB.salonTable(c, [960, 1000], { r: 300, h: 300 }); IB.salonChair(c, [480, 1000], { dir: 1, seat: 230 }); IB.salonChair(c, [1440, 1000], { dir: -1, seat: 230 }); const sl = Math.min(1, (f % 48) / 40); ['plate', 'glass', 'cup', 'pot', 'dome', 'vase'].forEach((kd, i) => IB.tableware(c, kd, [720 + i * 95 + (i < 2 ? sl * 40 : 0), top], { s: 1.2, food: true, rot: i === 1 ? sl * 0.2 : 0 })); }],
+  ['trayStack', (f) => IB.trayStack(ctxRef.c, [960, 900], { w: 340, rot: 0.06 * Math.sin(f / 8), levels: [{ items: [['dome', -80], ['dome', 80]] }, { items: [['cup', -100], ['pot', 10], ['cup', 110]], dx: 14 * Math.sin(f / 8 + 1), rot: 0.04 * Math.sin(f / 8 + 1) }, { items: [['glass', -60], ['glass', 0], ['glass', 60]], dx: 24 * Math.sin(f / 8 + 2), rot: 0.06 * Math.sin(f / 8 + 2) }] })],
+];
+MG.scene({
+  title: 'props / liner-salon',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'the dining salon: windows, chandelier, tables, chairs, tableware, trays (props/liner.js)');
+    const c = SAMPLE.grid(CELLS.length, 3), f = Math.floor(t * 24 + 1e-6);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], [0, 0, 1920, 1080], () => draw(f), label));
+  },
+});
+</script>

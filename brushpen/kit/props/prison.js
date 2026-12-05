@@ -258,9 +258,15 @@
       IB.ink(ctx, body, { closed: true, fill: C.paper, w: lw, seed: seed + 20 });
       for (const u of [0.33, 0.67]) IB.ink(ctx, [[L + w * u, rim + 10], [L + w * u + (u < 0.5 ? -3 : 3), bot - 6]], { w: lw * 0.45, color: DARK, seed: seed + 21 + u * 10 });
       IB.shade(ctx, L + 4, rim + 4, w - 8, 26, { from: 'top', seed: seed + 23, alpha: 0.35 });
-      if (heap > 0.5) { IB.ink(ctx, [[L + w * 0.42, rim - 6], [L + w * 0.44, rim + 40], [L + w * 0.52, rim + 58], [L + w * 0.62, rim + 52], [L + w * 0.72, rim + 62], [L + w * 0.8, rim + 44], [L + w * 0.82, rim - 6]], { closed: true, fill: C.paper, w: lw * 0.8, seed: seed + 24 }); IB.ink(ctx, [[L + w * 0.6, rim + 6], [L + w * 0.61, rim + 44]], { w: lw * 0.45, seed: seed + 25 }); }   // a sheet hanging over the front, its hem in soft folds
+      // (the sheet hanging over the front is drawn after the rim, below)
     }
     IB.tube(ctx, [[L - 4, rim], [R + 4, rim]], { w: 12, edge: lw * 0.6, fill: STEEL, seed: seed + 30 });
+    if (heap > 0.5 && !cut) {   // a sheet pulled over the front rim: it covers the rim, hangs in two soft folds and one corner drops lower than the rest
+      IB.ink(ctx, [[L + w * 0.36, rim - 12], [L + w * 0.37, rim + 24], [L + w * 0.41, rim + 66], [L + w * 0.5, rim + 46], [L + w * 0.62, rim + 54], [L + w * 0.74, rim + 40], [L + w * 0.83, rim + 14], [L + w * 0.84, rim - 12], [L + w * 0.6, rim - 18]], { closed: true, fill: C.paper, w: lw * 0.85, seed: seed + 24 });
+      IB.ink(ctx, [[L + w * 0.47, rim - 4], [L + w * 0.45, rim + 40]], { w: lw * 0.45, seed: seed + 25 });
+      IB.ink(ctx, [[L + w * 0.64, rim - 2], [L + w * 0.66, rim + 42]], { w: lw * 0.45, seed: seed + 26 });
+      IB.shade(ctx, L + w * 0.38, rim + 50, w * 0.42, 16, { from: 'top', seed: seed + 27, alpha: 0.3 });
+    }
     ctx.restore();
     return { rim, top, L, R };
   };

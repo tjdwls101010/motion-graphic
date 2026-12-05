@@ -258,21 +258,21 @@
       IB.ink(ctx, body, { closed: true, fill: C.paper, w: lw, seed: seed + 20 });
       for (const u of [0.33, 0.67]) IB.ink(ctx, [[L + w * u, rim + 10], [L + w * u + (u < 0.5 ? -3 : 3), bot - 6]], { w: lw * 0.45, color: DARK, seed: seed + 21 + u * 10 });
       IB.shade(ctx, L + 4, rim + 4, w - 8, 26, { from: 'top', seed: seed + 23, alpha: 0.35 });
-      if (heap > 0.5) { IB.ink(ctx, [[L + w * 0.5, rim - 6], [L + w * 0.52, rim + 34], [L + w * 0.58, rim + 58], [L + w * 0.63, rim + 46], [L + w * 0.68, rim + 66], [L + w * 0.74, rim + 40], [L + w * 0.78, rim - 6]], { closed: true, fill: C.paper, w: lw * 0.8, seed: seed + 24 }); IB.ink(ctx, [[L + w * 0.62, rim + 4], [L + w * 0.63, rim + 40]], { w: lw * 0.45, seed: seed + 25 }); }   // a sheet hanging over the front, its hem in folds
+      if (heap > 0.5) { IB.ink(ctx, [[L + w * 0.42, rim - 6], [L + w * 0.44, rim + 40], [L + w * 0.52, rim + 58], [L + w * 0.62, rim + 52], [L + w * 0.72, rim + 62], [L + w * 0.8, rim + 44], [L + w * 0.82, rim - 6]], { closed: true, fill: C.paper, w: lw * 0.8, seed: seed + 24 }); IB.ink(ctx, [[L + w * 0.6, rim + 6], [L + w * 0.61, rim + 44]], { w: lw * 0.45, seed: seed + 25 }); }   // a sheet hanging over the front, its hem in soft folds
     }
     IB.tube(ctx, [[L - 4, rim], [R + 4, rim]], { w: 12, edge: lw * 0.6, fill: STEEL, seed: seed + 30 });
     ctx.restore();
     return { rim, top, L, R };
   };
-  /* heapOver(ctx, at, opts) — the heap of sheets of IB.laundryCart on its own, for a cutaway bin: drawn over a figure curled up inside so only what the scene wants shows. Same at, w, ht, heap, breathe, dent as the cart; opts.gap [x0, x1] leaves a hollow in the heap's underside where a face looks out. */
+  /* heapOver(ctx, at, opts) — the heap of sheets of IB.laundryCart on its own, for a cutaway bin: drawn over a figure curled up inside so only what the scene wants shows. Same at, w, ht, heap, breathe, dent as the cart; opts.under (40) is how far below the rim the heap's underside hangs (less leaves more room for a face under it). */
   IB.heapOver = (ctx, [x, floor], o = {}) => {
-    const { w = 260, ht = 210, heap = 1, breathe = 0, dent = null, lw = 3, seed = 2950 } = o, L = x - w / 2, R = x + w / 2, rim = floor - ht, hh = 70 * heap, b = breathe;
-    const pts = [[L + 6, rim + 40], [L + 10, rim - hh * 0.55], [L + w * 0.22, rim - hh * 0.9], [L + w * 0.4, rim - hh * 0.78 - b * 0.5], [L + w * 0.55, rim - hh - b], [L + w * 0.75, rim - hh * 0.82 - b * 0.4], [R - 8, rim - hh * 0.5], [R - 6, rim + 36], [L + w * 0.72, rim + 52], [L + w * 0.45, rim + 30], [L + w * 0.25, rim + 46]];
+    const { w = 260, ht = 210, heap = 1, breathe = 0, dent = null, under = 40, lw = 3, seed = 2950 } = o, L = x - w / 2, R = x + w / 2, rim = floor - ht, hh = 70 * heap, b = breathe, u = under;
+    const pts = [[L + 6, rim + u], [L + 10, rim - hh * 0.55], [L + w * 0.22, rim - hh * 0.9], [L + w * 0.4, rim - hh * 0.78 - b * 0.5], [L + w * 0.55, rim - hh - b], [L + w * 0.75, rim - hh * 0.82 - b * 0.4], [R - 8, rim - hh * 0.5], [R - 6, rim + u - 4], [L + w * 0.72, rim + u + 12], [L + w * 0.45, rim + u - 10], [L + w * 0.25, rim + u + 6]];
     if (dent) { const i = pts.slice(1, 7).reduce((bi, p, j) => (Math.abs(p[0] - dent[0]) < Math.abs(pts[bi][0] - dent[0]) ? j + 1 : bi), 1); pts[i] = [pts[i][0], pts[i][1] + dent[1]]; }
     IB.ink(ctx, pts, { closed: true, fill: C.paper, w: lw, seed });
     IB.ink(ctx, [[L + w * 0.3, rim - hh * 0.55], [L + w * 0.42, rim - hh * 0.4 - b * 0.3], [L + w * 0.5, rim - hh * 0.6 - b * 0.6]], { w: lw * 0.55, seed: seed + 1 });
     IB.ink(ctx, [[L + w * 0.62, rim + 8], [L + w * 0.7, rim - hh * 0.3]], { w: lw * 0.55, seed: seed + 2 });
-    IB.shade(ctx, L + w * 0.3, rim + 26, w * 0.5, 20, { from: 'bottom', seed: seed + 3, alpha: 0.4 });
+    IB.shade(ctx, L + w * 0.3, rim + u - 14, w * 0.5, 20, { from: 'bottom', seed: seed + 3, alpha: 0.4 });
   };
 
   /* washer(ctx, at, opts) — an industrial front-loading washer seen straight on, `at` = [its left edge, the floor]: a paper cabinet 240 x 300 with a control strip (three knobs, a dial), a round porthole with a steel ring and, inside, a sheet tumbling: `spin` turns it (a machine: move it on ones). */

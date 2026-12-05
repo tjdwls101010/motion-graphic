@@ -1,0 +1,135 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wizard / library-sneeze-books</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/office.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 한밤의 도서관: 아이가 지팡이 불빛 아래 노란 책 한 권을 띄워 높은 칸에 꽂으려다 코가 근질거려 고개가 세 번 젖혀지고 에취, 재채기와 함께 터진 주문에 서가의 책이 전부 튀어나와 표지를 날개처럼 퍼덕이며 새 떼처럼 천장 아래를 돈다. 아이는 지팡이를 지휘봉처럼 저어 한 박에 한 칸씩 책을 제자리로 불러들이는데, 마지막 노란 책만은 제 칸을 지나쳐 아이 머리 위에 털썩 내려앉는다. 원본에 없는 창작 장면이다. 전달하는 생각: 어질러진 것은 박자를 맞춰 하나씩 돌려놓으면 된다, 마지막 하나만 빼고.
+   Motion notes: 12.5 s, 300 frames, six shots (IB.shot, on ones). The library at night: an arched window of charcoal panes with a paper moon (the only night in the picture), two bookcases (IB.bookcase, 360 x 860, four shelves, 64 books of lavender, paper and charcoal), a reading table with a floating candle; the pupil (IB.WIZARDS.plait, h 340, mustard trim) at x 1440 facing the shelves. 0-1.9 s the room (1920 pushing to 1560 from 8 over 38 frames): she floats the yellow book up from her wand to its gap on the top shelf, 18 drawings easing out (rise 470 px), a sparkle trail under it and a lit tip. 1.9 s her medium (w 640): IB.wizard.MOVE.sneeze from 52, the three held drawings back (8, 8, 12 frames) and the sneeze at 80 (a four-line burst at the mouth for two drawings, a yellow flash at the wand tip, an 18 px jolt). 3.5 s the room (1920): every book pops off its shelf in a wave from her side outward (two frames a 120 px column), shut on the first drawing, opening on the second and flapping from the third, and joins one flock wheeling under the ceiling (orbits 380-740 px wide, one turn in 96 frames, on twos); she ducks. 5.5 s under the flock (w 800): she looks up, sets her face at 156 and raises the wand. 7.33 s the room (w 1780): she conducts two bars of IB.wizard.MOVE.conduct (four beats of 8 frames), and on each beat one shelf's row streams home, three books a drawing, each in six drawings, shutting over its last three and standing back into its slot. 10.17 s her medium (w 760): the yellow book, the last one out, circles down past its gap and lands shut on her head at 264 (two drawings of burst lines, her knees giving 0.02 h); her eyes go up to it and she holds dead still to the end. Everyone and every book on twos, the camera on ones; the candle flickers on threes. Colours: lavender (the books), yellow (the one book, the wand light, the candle), her mustard trim. */
+const F = IB.FIG, FLOOR = 980, HK = 340, PI = Math.PI, C = IB.C;
+const HX = 1440, BC = [[620, FLOOR], [1010, FLOOR]], BO = { w: 360, h: 860, shelves: 4 };
+const H = IB.wizardLook('plait', HK, { dir: -1, seed: 61 });
+const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
+
+/* ---------- the books: every slot of both cases, and which one is the yellow book ---------- */
+const S0 = IB.bookcaseSlots(BC[0], { ...BO, seed: 2400 }), S1raw = IB.bookcaseSlots(BC[1], { ...BO, seed: 2460 });
+const YI = S1raw.filter((b) => b.shelf === 0).reduce((a, b) => (Math.abs(b.x - 1110) < Math.abs(a.x - 1110) ? b : a)).i;   // the yellow book's gap: top shelf, near her
+const BOOKS = S0.map((b) => ({ ...b, c: 0 })).concat(S1raw.map((b) => ({ ...b, c: 1, fill: b.i === YI ? C.yellow : b.fill })));
+const YB = BOOKS.findIndex((b) => b.c === 1 && b.i === YI);
+const SNEEZE = 80, POP = 84, CONDUCT = 176, BONK = 264;
+// launch: a wave out from her side, two frames a 120 px column, the lower shelves a drawing later
+BOOKS.forEach((b, n) => {
+  b.n = n; b.s = (b.h / 70) * 0.55;
+  b.launch = n === YB ? SNEEZE + 2 : POP + Math.floor((1190 - b.x) / 120) * 2 + (b.shelf % 2) * 2;
+  const row = b.shelf * 2 + (1 - b.c), inRow = BOOKS.filter((q) => q.c === b.c && q.shelf === b.shelf && q.x < b.x).length;   // home a shelf a beat: top shelf of the near case first
+  b.home = n === YB ? Infinity : CONDUCT + 2 + row * 8 + Math.floor(inRow / 3) * 2;
+  b.th0 = 0.7 + ((n * 2.39) % (2 * PI)); b.rx = 300 + (n % 6) * 95; b.ry = 70 + ((n * 7) % 5) * 38; b.cy = 250 + ((n * 3) % 7) * 26;
+});
+const OMEGA = (2 * PI) / 96, CX = 960;
+const orbit = (b, g) => { const th = b.th0 - OMEGA * (g - b.launch); return [CX + b.rx * Math.cos(th), b.cy + b.ry * Math.sin(th) + ((g >> 1) % 2 ? -5 : 4)]; };
+const ease = (u) => u * u * (3 - 2 * u);
+/* where book b is on drawing g (on twos): null while it stands in its slot */
+function bookAt(b, g) {
+  if (b.n === YB) return yellow(g);
+  if (g < b.launch || g >= b.home + 12) return null;
+  const slot = [b.x, b.y], n = (g - b.launch) >> 1, flap = ((g >> 1) + b.n) % 2;
+  if (g < b.home) {
+    if (n === 0) return { at: [slot[0], slot[1] - 18], open: 0.3, flap: 0, rot: 0.15 * (b.n % 2 ? 1 : -1), s: b.s };   // jumps out of its slot, still shut
+    const o = orbit(b, g), u = Math.min(1, (n - 1) / 4), e = 1 - (1 - u) * (1 - u), from = [slot[0] + (b.x > CX ? -40 : 40), slot[1] - 90];
+    return { at: [MG.lerp(from[0], o[0], e), MG.lerp(from[1], o[1], e)], open: n === 1 ? 1.0 : 1.9, flap: n === 1 ? 0 : flap, rot: n === 1 ? 0.3 : Math.sin(b.th0 - OMEGA * (g - b.launch)) * 0.35, s: b.s };
+  }
+  const m = (g - b.home) >> 1, u = ease((m + 1) / 6), o = orbit(b, b.home);   // home in six drawings, shutting over the last three
+  return { at: [MG.lerp(o[0], slot[0], u), MG.lerp(o[1], slot[1], u)], open: m < 3 ? 1.9 : [1.0, 0.5, 0.3][m - 3], flap: m < 3 ? flap : 0, rot: MG.lerp(0.3, 0, u), s: b.s };
+}
+/* the yellow book: floated up to its gap, blown off with the rest, circling alone after them, then down onto her head */
+const YS = BOOKS[YB], GAP = [YS.x, YS.y], RISE0 = [HX - 120, FLOOR - 300];
+const LOOP = [GAP[0] + 220, GAP[1] + 40];
+const HEADTOP = (() => { const p = IB.wizardPose(P.stand, [HX, FLOOR], H), hd = IB.headAt(p, H); return [hd[0], hd[1] - 0.06 * HK]; })();
+function yellow(g) {
+  if (g < 8) return { at: RISE0, shut: true, rot: -PI / 2 };
+  if (g < SNEEZE + 2) { const n = Math.min(18, (g - 8) >> 1), e = 1 - Math.pow(1 - n / 18, 2.2), sway = Math.sin(n * 0.9) * 0.08 * (1 - n / 18); return { at: [MG.lerp(RISE0[0], GAP[0] + 6, e), MG.lerp(RISE0[1], GAP[1] - 26, e)], shut: true, rot: -PI / 2 + sway, hover: n >= 18 }; }
+  if (g < 236) { const b = YS, o = orbit(b, g); return { at: o, open: 1.9, flap: ((g >> 1) + 1) % 2, rot: Math.sin(b.th0 - OMEGA * (g - b.launch)) * 0.35, s: b.s }; }
+  if (g < 248) { const n = (g - 236) >> 1, u = ease((n + 1) / 6), o = orbit(YS, 236); return { at: [MG.lerp(o[0], LOOP[0] + 150, u), MG.lerp(o[1], LOOP[1], u)], open: 1.9, flap: (g >> 1) % 2, rot: -0.2, s: YS.s }; }   // breaks off the flock and over to her
+  if (g < BONK - 2) {   // one loop past its gap, then down in a tightening spiral onto her
+    const n = (g - 248) >> 1, u = n / 7, th = u * PI * 2.2, r = 150 * (1 - u);
+    return { at: [MG.lerp(LOOP[0], HEADTOP[0], u) + Math.cos(th) * r, MG.lerp(LOOP[1], HEADTOP[1] - 80, u) + Math.sin(th) * r * 0.45], open: MG.lerp(1.9, 1.0, u), flap: (g >> 1) % 2, rot: Math.sin(th) * 0.4, s: YS.s };
+  }
+  if (g < BONK) return { at: [HEADTOP[0] + 8, HEADTOP[1] - 70], open: 0.3, flap: 0, rot: PI / 2 - 0.2, s: YS.s };   // shut, dropping flat
+  return { at: HEADTOP, onHead: true };
+}
+
+/* ---------- her acting table: [frame, spec] on twos ---------- */
+const face = (spec, f) => ({ ...spec, face: { ...(spec.face || {}), ...f } });
+const aim = { ...P.ready, hip: [0.004, 0.004], lean: -0.04, nod: -0.16, hands: [P.ready.hands[0], { a: -0.95, l: 0.27 }], wand: { i: 1, a: -1.05 }, face: { mouth: 'flat', brow: 0.3 } };
+const set = face({ ...P.lookUp, nod: -0.22, lean: -0.05 }, { eye: 'dot', mouth: 'flat', brow: 0.9 });
+const pointGap = face({ ...P.beatUp, hands: [P.beatUp.hands[0], { a: -1.1, l: 0.28 }], wand: { i: 1, a: -1.2 } }, { mouth: 'flat', brow: 0.6 });
+const bonk = face({ ...P.stand, hip: [0, 0.022], nod: 0.12, hands: [{ a: 1.2, l: 0.24 }, { a: 0.9, l: 0.24 }], hand: ['open', 'grip'], wand: { i: 1, a: 0.6 } }, { eye: 'closed', mouth: 'flat', brow: 1 });
+const after = face({ ...P.stand, nod: -0.08, hands: [{ a: 1.35, l: 0.26 }, { a: 1.05, l: 0.26 }], wand: { i: 1, a: 0.9 } }, { eye: 'wide', mouth: 'flat', brow: -0.6 });
+const H_ACT = [[0, P.ready], [6, aim], ...IB.play(MV.sneeze, 52), [86, { ...P.duck, hip: [0, 0.06], lean: 0.4, nod: 0.2 }], [88, P.duck],
+  [134, face({ ...P.lookUp, nod: -0.25 }, { eye: 'wide' })], [136, P.lookUp], [156, set], [164, P.ready], [170, P.beatUp],
+  ...IB.play(MV.conduct, CONDUCT), ...IB.play(MV.conduct, CONDUCT + 32), [240, P.beatUp], [248, pointGap], [256, face(P.lookUp, { mouth: 'flat' })], [BONK, bonk], [BONK + 2, { ...bonk, hip: [0, 0.012], nod: 0.06 }], [BONK + 4, after], [284, face(after, { eye: 'closed' })], [288, face(after, { mouth: 'frown' })]];
+function drawing(act, f) { let i = 0; while (i + 1 < act.length && act[i + 1][0] <= f) i++; return { spec: act[i][1], prev: i > 0 && f - act[i][0] < 2 ? act[i - 1][1] : null }; }
+const heroPose = (f) => { const d = drawing(H_ACT, f), p = IB.wizardPose(d.spec, [HX, FLOOR], H); p.prev = d.prev ? IB.wizardPose(d.prev, [HX, FLOOR], H) : null; return p; };
+
+function state(t) {
+  const f = IB.frame(t), g = f - (f % 2);
+  return { f, g, hero: heroPose(f), books: BOOKS.map((b) => bookAt(b, g)) };
+}
+IB.actors = (t) => { const s = state(t); return { pupil: s.hero, books: s.books.map((q) => (q ? q.at.map(Math.round) : 0)) }; };
+
+/* ---------- camera ---------- */
+const HD = IB.headAt(IB.wizardPose(P.ready, [HX, FLOOR], H), H);
+const SHOTS = [
+  [0, { at: [960, 540], w: 1920 }],
+  [8, { at: [1060, 545], w: 1560 }, 'push', 38],
+  [46, { at: [HD[0] - 70, HD[1] + 75], w: 640 }, 'cut'],      // her medium: the sneeze
+  [POP, { at: [960, 540], w: 1920 }, 'cut'],                     // every book off its shelf
+  [132, { at: [HX - 220, 560], w: 980 }, 'cut'],                 // under the flock
+  [CONDUCT, { at: [1000, 560], w: 1400 }, 'cut'],                 // conducting them home
+  [244, { at: [HX - 60, 590], w: 900 }, 'cut'],                  // the last one
+  [BONK + 8, { at: [HEADTOP[0] - 10, HEADTOP[1] + 70], w: 560 }, 'cut'],   // in on her face under it
+];
+
+MG.scene({
+  title: 'wizard / library-sneeze-books',
+  duration: 12.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const s = state(t), f = s.f, g = s.g, k = f >> 1;
+    IB.film(ctx, IB.shot(SHOTS, f, { jolt: [[SNEEZE, 18]] }), (ctx) => {
+      IB.archWindow(ctx, [210, 180], { w: 240, h: 560 });
+      const home = (n) => s.books[n] === null && !(n === YB);
+      IB.bookcase(ctx, BC[0], { ...BO, seed: 2400, gone: (i) => !home(i) });
+      IB.bookcase(ctx, BC[1], { ...BO, seed: 2460, gone: (i) => i === YI || !home(S0.length + i) });
+      // the reading table behind her, its candle
+      IB.desk(ctx, 1640, 1900, FLOOR - 250, FLOOR, { lw: 3, thick: 16, seed: 730 });
+      IB.floatCandle(ctx, [1770, FLOOR - 400], { flicker: Math.floor(f / 3) % 2, h: 70, w: 22, lw: 2.8, seed: 1913 });
+      IB.floatCandle(ctx, [1560, 250], { flicker: (Math.floor(f / 3) + 1) % 2, h: 70, w: 22, lw: 2.8, seed: 1926 });
+      // her
+      IB.smear(ctx, HX, FLOOR - 9, 0.5 * HK, { h: 13, seed: 9 });
+      const j = IB.wizard(ctx, s.hero, H);
+      const sp = s.hero.wand ? j.tip : null;
+      if (sp && f >= 6 && f < 46) IB.spark(ctx, sp, { k, r: 12 });
+      if (sp && f >= SNEEZE && f < SNEEZE + 4) IB.poof(ctx, sp, { k: 0, r: 34 + ((f - SNEEZE) >> 1) * 10, lw: 2.6, seed: 1100 + k });
+      if (f >= SNEEZE && f < SNEEZE + 4) IB.burst(ctx, [j.headAt[0] - 0.09 * HK, j.headAt[1] + 0.03 * HK], { n: 4, a0: PI - 0.7, da: 0.45, r0: 24 + ((f - SNEEZE) >> 1) * 14, r1: 62 + ((f - SNEEZE) >> 1) * 20, w: 3, seed: 500 + k });
+      if (sp && f >= 172 && f < 244 && (f % 8) < 4) IB.spark(ctx, sp, { k, r: 10 });   // the tip lit on each beat
+      // the books in the air, and the yellow one
+      s.books.forEach((q, n) => { if (!q || n === YB) return; IB.flyingBook(ctx, q.at, { fill: BOOKS[n].fill, open: q.open, flap: q.flap, rot: q.rot, s: q.s, thick: 1.9, lw: 2.6, seed: 1800 + n * 3 }); });
+      const y = s.books[YB];
+      if (y.onHead) { IB.closedBook(ctx, [j.headAt[0] + 0.12 * HK, j.headAt[1] - 0.1 * HK], { len: YS.h * 0.78, thick: 20, rot: PI + 0.12, fill: C.yellow, lw: 2.8 }); if (f < BONK + 4) IB.burst(ctx, [j.headAt[0], j.headAt[1] - 0.12 * HK], { n: 5, a0: -2.9, da: 0.55, r0: 60 + ((f - BONK) >> 1) * 12, r1: 96 + ((f - BONK) >> 1) * 16, w: 3, seed: 520 + k }); }
+      else if (y.shut) { IB.closedBook(ctx, y.at, { len: YS.h * 0.78, thick: 20, rot: y.rot, fill: C.yellow, lw: 2.8 }); if (g >= 10 && !y.hover) IB.sparkTrail(ctx, [1, 2, 3, 4].map((i) => { const q = yellow(g - i * 2); return [q.at[0] + 12, q.at[1] + 40]; }), { k, r: 8 }); }
+      else IB.flyingBook(ctx, y.at, { fill: C.yellow, open: y.open, flap: y.flap, rot: y.rot, s: y.s, thick: 1.9, lw: 2.6, seed: 1890 });
+    });
+  },
+});
+</script>

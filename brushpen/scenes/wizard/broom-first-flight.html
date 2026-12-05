@@ -14,12 +14,12 @@
 <script src="../../kit/camera.js"></script>
 <script>
 /* 첫 비행 수업: 잔디밭에 빗자루를 놓고 선 아이들이 선생님의 신호에 올라타 차고 오르는데, 주인공의 빗자루만 꿈쩍 않다가 세 번째 발돋움에 확 치솟아 지그재그로 날고, 고목에 부딪힐 뻔해 수관을 스치며 잎을 흩뿌리고, 한 바퀴 공중제비를 돌다 땅에 처박힌다. 어지러운 별이 도는 더미에서 다시 올라탄 두 번째는 반듯하게 떠올라 씩 웃는다. 원본에 없는 창작 장면이다. 전달하는 생각: 처음 뜨는 것보다 떨어진 다음 다시 뜨는 것이 비행이다.
-   Motion notes: 12.5 s, 300 frames, seven shots (IB.shot, on ones). 0-2.33 s the lawn wide (1760 pushing to 1580): the flying master (sky robe, h 440) at x 280 raises his wand at 6; three pupils (h 330) beside brooms lying in the grass mount them with IB.wizard.MOVE.mount from 16 and the two others kick off at 40, rising 120 px on IB.settle (tau 0.12) over 7 drawings to a dead-still hover, a small smear on the grass under each. 2.33 s a cut to the hero (w 700): crouch-and-push tries at 40 (in the wide, as the others rise), 60 and 72, frowning from 64, and nothing, the fourth (84-86) lurches the broom up 120 then 200 px in two drawings. 3.67 s the camera rides her on ones (a view on her flight path, 3 frames behind, 220 px ahead): a zig-zag of ±70 px over 16 frames across 450 px, the broom tipped along its own slope and the rider cycling IB.wizard.MOVE.wobble. 6.08 s an ease (14 frames) to a 1300 px frame on the old tree (h 520, 600 px past the zig-zag): she climbs at it, pulls up nose-high 0.9 rad over the crown at 152-158, the crown shakes three drawings and six leaves tumble out on twos, then one loop of 110 px radius in 12 drawings (the whole rider turned about the seat, eyes shut, clutching), a dive and the crash at 192 (IB.thud two drawings, a 22 px jolt). 8.17 s her heap (w 640): sprawled on the grass, the broom beside her, three dizzy stars circling her head on twos for 1.5 s. 9.67 s she is astride again beside the tree (w 1200): a crouch, a push and a steady rise of 140 px over eight drawings, no wobble; 11.08 s a cut in to her face (w 600) for the grin, held to the end. Pupils and effects on twos with pose.prev for two frames; the camera on ones. Colours: the master's sky, the hero's yellow (her trim and every broom's straw), the tree's mint. */
+   Motion notes: 12.5 s, 300 frames, seven shots (IB.shot, on ones). 0-2.33 s the lawn wide (1760 pushing to 1580): the flying master (sky robe, h 440) at x 280 raises his wand at 6; three pupils (h 330) holding their brooms upright like staffs, straw on the grass, swing them down to the hip at 14 and mount them with IB.wizard.MOVE.mount from 16 and the two others kick off at 40, rising 120 px on IB.settle (tau 0.12) over 7 drawings to a dead-still hover, a small smear on the grass under each. 2.33 s a cut to the hero (w 700): crouch-and-push tries at 40 (in the wide, as the others rise), 60 and 72, frowning from 64, and nothing, the fourth (84-86) lurches the broom up 120 then 200 px in two drawings. 3.67 s the camera rides her on ones (a view on her flight path, 3 frames behind, 220 px ahead): a zig-zag of ±70 px over 16 frames across 450 px, the broom tipped along its own slope and the rider cycling IB.wizard.MOVE.wobble. 6.08 s an ease (14 frames) to a 1300 px frame on the old tree (h 520, 600 px past the zig-zag): she climbs at it, pulls up nose-high 0.9 rad over the crown at 152-158, the crown shakes three drawings and six leaves tumble out on twos, then one loop of 110 px radius in 12 drawings (the whole rider turned about the seat, eyes shut, clutching), a dive and the crash at 192 (IB.thud two drawings, a 22 px jolt). 8.17 s her heap (w 640): sprawled on the grass, the broom beside her, three dizzy stars circling her head on twos for 1.5 s. 9.67 s she is astride again beside the tree (w 1200): a crouch, a push and a steady rise of 140 px over eight drawings, no wobble; 11.08 s a cut in to her head and shoulders (w 460) for the grin, held to the end. Pupils and effects on twos with pose.prev for two frames; the camera on ones. Colours: the master's sky, the hero's yellow (her trim and every broom's straw), the tree's mint. */
 const F = IB.FIG, FLOOR = 960, HT = 440, HK = 330, PI = Math.PI;
 const MX = 280, AX = 560, BX = 900, HX = 1400, TREE = 2120, LAND = TREE + 560;
 const M = { ...IB.WIZARDS.master, h: HT, dir: 1, seed: 13 };
-const A = { ...IB.WIZARDS.friend, h: HK, dir: 1, seed: 33 };
-const B = { ...IB.WIZARDS.swot, h: HK, dir: 1, seed: 53 };
+const A = IB.wizardLook('beanie', HK, { dir: 1, seed: 33 });   // two classmates of their own heights: a tall one in a knitted cap, a small one with cropped hair
+const B = IB.wizardLook('crop', HK, { dir: 1, seed: 53 });
 const H = { ...IB.WIZARDS.hero, h: HK, dir: 1, seed: 73 };
 const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
 const noWand = (s) => ({ ...s, wand: undefined, hand: ['relax', 'relax'] });
@@ -27,7 +27,8 @@ const withFace = (s, face) => ({ ...s, face });
 
 /* ---------- the pupils on the ground: [frame, spec] on twos ---------- */
 const MOUNT = MV.mount, ASTRIDE = MOUNT[2][1], CROUCH = MOUNT[3][1], PUSH = MOUNT[4][1];
-const grounded = (extra) => [[0, noWand(P.stand)], ...IB.play(MOUNT, 16).slice(0, 3), ...extra];
+const UPRIGHT = { ...noWand(P.stand), hand: ['grip', 'grip'], broom: [0.17, 0.3, -1.45] }, TIP = { ...noWand(P.stand), hip: [0, 0.006], lean: 0.04, hand: ['grip', 'grip'], broom: [-0.08, 0.4, -0.75] };   // stood up like a staff, straw on the grass; then swung down to the hip in one in-between
+const grounded = (extra) => [[0, UPRIGHT], [14, TIP], ...IB.play(MOUNT, 16).slice(0, 3), ...extra];
 const A_ACT = grounded([[40, CROUCH], [42, PUSH]]), B_ACT = grounded([[40, CROUCH], [42, PUSH]]);
 const frown = { mouth: 'flat', brow: 0.7 }, shout = { eye: 'wide', mouth: 'open', brow: -1 };
 const H_ACT = grounded([[40, CROUCH], [42, PUSH], [44, ASTRIDE], [60, withFace(CROUCH, { mouth: 'flat' })], [62, withFace(PUSH, { mouth: 'flat' })], [64, withFace(ASTRIDE, frown)], [72, withFace({ ...CROUCH, hip: [0.01, 0.11], lean: 0.36 }, frown)], [74, withFace(PUSH, frown)], [76, withFace(ASTRIDE, frown)], [82, withFace({ ...CROUCH, hip: [0.012, 0.12], lean: 0.4 }, { mouth: 'frown', brow: 1 })], [84, withFace(PUSH, { mouth: 'frown', brow: 1 })]]);
@@ -58,7 +59,7 @@ function flight(fc) {
   const u = Math.min(1, (t - 190) / 2);
   return { at: [MG.lerp(LOOP[0] + 20, LAND - 30, u), MG.lerp(LOOP[1] + R, FLOOR - 0.35 * HK, u)], ang: 0.7, st: { legs: 'dangle', lean: 0.1, face: shout } };
 }
-const heap = { hip: [0.05, 0.47], lean: -0.38, nod: 0.12, feet: [[0.44, 0, -0.5], [0.33, 0.04, -0.3]], hands: [{ a: 2.5, l: 0.27 }, { a: 2.25, l: 0.26 }], hand: ['open', 'open'] };
+const heap = { hip: [0.05, 0.47], lean: -0.38, nod: 0.12, feet: [[0.6, 0, -0.55], [0.5, 0.01, -0.4]], hands: [{ a: 2.5, l: 0.27 }, { a: 2.25, l: 0.26 }], hand: ['open', 'open'] };
 function heroPose(f) {
   if (f < LURCH) { const d = drawing(H_ACT, f), p = IB.wizardPose(d.spec, [HX, FLOOR], H); p.prev = d.prev ? IB.wizardPose(d.prev, [HX, FLOOR], H) : null; return p; }
   if (f < CRASH) {
@@ -110,10 +111,9 @@ const SHOTS = [
   [182, { at: [TREE + 330, 640], w: 1300 }, 'ease', 10],  // down to the crash
   [CRASH + 2, { at: [LAND - 20, 840], w: 620 }, 'cut'],   // the heap
   [AGAIN, { at: [LAND - 240, 620], w: 1200 }, 'cut'],    // again, steady
-  [266, { at: [GRIN[0] + 40, GRIN[1] + 110], w: 600 }, 'cut'],   // the grin
+  [266, { at: [GRIN[0] + 30, GRIN[1] + 62], w: 460 }, 'cut'],   // the grin: head and shoulders
 ];
 
-function lying(ctx, x, seed) { IB.broom(ctx, [x - 0.3 * HK, FLOOR - 9], { ang: -0.02, len: 0.78 * HK, bristle: 0.3 * HK, spread: HK / 300, lw: 2.8, seed }); }
 function rider(ctx, p, look, f) {
   if (p.turn) { ctx.save(); ctx.translate(p.seat[0], p.seat[1]); ctx.rotate(p.turn); ctx.translate(-p.seat[0], -p.seat[1]); }
   const j = IB.wizard(ctx, p, look);
@@ -140,12 +140,10 @@ MG.scene({
       if (jm.tip && f >= 8 && f < 26) IB.spark(ctx, jm.tip, { k, r: 15 });
       // the two others: brooms in the grass, then aloft
       [[s.A, A, AX], [s.B, B, BX]].forEach(([p, look, x], i) => {
-        if (f < 16) lying(ctx, x, 1700 + i * 30);
         IB.smear(ctx, x, FLOOR - 9, f < LIFT ? 0.5 * HK : 0.28 * HK, { h: f < LIFT ? 13 : 8, seed: 8 + i });
         IB.wizard(ctx, p, look);
       });
       // the hero
-      if (f < 16) lying(ctx, HX, 1760);
       if (f < LURCH || f >= CRASH) { const x = f < CRASH ? HX : LAND; IB.smear(ctx, x + (f >= CRASH && f < AGAIN ? 0.18 * HK : 0), FLOOR - 9, f >= 248 ? 0.28 * HK : 0.6 * HK, { h: 13, seed: 9 }); }
       if (f >= CRASH && f < CRASH + 4) IB.thud(ctx, [LAND + 0.1 * HK, FLOOR], { half: 120, k: (f - CRASH) >> 1, seed: 400 });
       const jh = rider(ctx, s.H, H, f);

@@ -15,11 +15,11 @@
 <script src="../../kit/camera.js"></script>
 <script>
 /* 마법 학교의 띄우기 수업: 선생님이 지팡이를 돌려 튕기자 깃털이 사뿐히 떠오르고, 반 아이들이 따라 하자 앞자리 아이의 깃털은 곱게 뜨는데 주인공의 깃털은 꼼짝 않다가 파르르 떨고, 조금 뜨더니 얼굴 앞으로 쏘아 올라 펑 터져 얼굴이 새까매진다. 선생님이 한쪽 눈썹을 치켜올리고 새 깃털을 띄워 보내자, 그을린 얼굴 그대로 다시 해 본 두 번째는 깃털이 곱게 떠오른다. 원본에 없는 창작 장면이다. 전달하는 생각: 실패한 얼굴로 다시 하는 두 번째가 진짜 배움이다.
-   Motion notes: 13 s, 312 frames, seven shots (IB.shot, on ones). 0-2.25 s the classroom wide (1920, pushing to 1700 from 0.5 s): teacher h 400 at x 330 facing right behind a lectern, three pupils h 296 (0.74, headK 1.25) facing her behind desks whose tops are 0.42 h up; she plays IB.wizard.MOVE.flick at frame 10 (seven drawings, 14 frames) and her feather rises off the lectern from 26 (12 drawings, 150 px, swaying ±0.35 rad and 14 px, then still). The pupils flick at 36 (swot), 40 (hero), 44 (friend). 2.25 s a cut to the swot's desk (w 900): her feather rises 52-88 with a sparkle trail six drawings long. 3.75 s a cut to the hero (w 760): nothing, a frown, she bends over the desk (lean 0.42, nod 0.25), the feather twitches 5, 0, 8, 0, 12 px on twos, hovers up 24-44 px with her face closer, shoots up as one stretched drawing (124) and goes off in her face at 126 (IB.poof, ten drawings), the camera snapping in to w 520 and shaking 20 px; she plays MOVE.recoil from 126. 5.83 s a cut to her blackened face (IB.soot, w 760) held 2 s, blinking at 156. 7.33 s the teacher's face (w 400): the brow flat at the cut, up in two drawings (184 half, 186 full: one brow arched high with its front end past the forehead, the head tipped down 0.1) and held dead still for 0.75 s; at 202 the camera eases out to 600 in 8 frames and she flicks (204) and a spark leaves the frame. 9.25 s the hero and the swot (w 860, pushing to 740 from 266): a new feather drifts down onto the desk in 14 drawings (222-250), the hero readies (254), flicks (262) and the feather rises like the swot's (278-310), her sooty face breaking into a white grin at 290, held to the end. Everyone moves on twos and passes the drawing before as pose.prev for its first two frames; holds are dead still. Colours: the teacher's lavender, the yellow of the hero's trim and every spark, the swot's sky. */
+   Motion notes: 13 s, 312 frames, seven shots (IB.shot, on ones). 0-2.25 s the classroom wide (1920, pushing to 1700 from 0.5 s): teacher h 400 at x 330 facing right behind a lectern, three pupils h 296 (0.74, headK 1.25) facing her behind desks whose tops are 0.42 h up; she plays IB.wizard.MOVE.flick at frame 10 (seven drawings, 14 frames) and her feather rises off the lectern from 26 (12 drawings, 150 px, swaying ±0.35 rad and 14 px, then still). The pupils flick at 36 (swot), 40 (hero), 44 (friend). 2.25 s a cut to the swot's desk (w 900): her feather rises 52-88 with a sparkle trail six drawings long. 3.75 s a cut to the hero (w 760): nothing, a frown, she bends over the desk (lean 0.42, nod 0.25), the feather twitches 5, 0, 8, 0, 12 px on twos, hovers up 24-44 px with her face closer, shoots up as one stretched drawing (124) and goes off in her face at 126 (IB.poof, ten drawings), the camera snapping in to w 520 and shaking 20 px; she plays MOVE.recoil from 126. 5.83 s a cut to her blackened face (IB.soot, w 440: head and shoulders) held 2 s, blinking at 156. 7.33 s the teacher's face (w 400): the brow flat at the cut, up in two drawings (184 half, 186 full: one brow arched high with its front end past the forehead, the head tipped down 0.1) and held dead still for 0.75 s; at 202 the camera eases out to 600 in 8 frames and she flicks (204) and a spark leaves the frame. 9.25 s the hero and the swot (w 860, pushing to 640 from 266): a new feather drifts down onto the desk in 14 drawings (222-250), the hero readies (254), flicks (262) and the feather rises like the swot's (278-310), her sooty face breaking into a white grin at 290, held to the end. Everyone moves on twos and passes the drawing before as pose.prev for its first two frames; holds are dead still. Colours: the teacher's lavender, the yellow of the hero's trim and every spark, the swot's sky. */
 const F = IB.FIG, FLOOR = 980, HT = 440, HK = 326, PI = Math.PI;
 const TX = 300, SX = 960, HX = 1560, DESK = FLOOR - 0.42 * HK;
 const T = { ...IB.WIZARDS.teacher, h: HT, dir: 1, seed: 11 };
-const S = { ...IB.WIZARDS.swot, h: HK, dir: -1, seed: 31 };
+const S = IB.wizardLook('bob', HK, { dir: -1, seed: 31 });   // the classmate in front: a freckled girl with a ginger bob
 const H = { ...IB.WIZARDS.hero, h: HK, dir: -1, seed: 51 };
 const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
 const deskOf = (x) => [x - 0.62 * HK, x - 0.2 * HK];   // a desk in front of a pupil facing left
@@ -65,15 +65,15 @@ IB.actors = (t) => { const s = state(t); return { teacher: s.T, swot: s.S, hero:
 const POOF = 126, HIT = IB.headAt(pose(H_ACT, 124, [HX, FLOOR], H), H), SOOTY = IB.headAt(IB.wizardPose(P.steady, [HX, FLOOR], H), H), BROW = IB.headAt(IB.wizardPose(P.stand, [TX, FLOOR], T), T);   // the face the feather goes off in, and where it stands afterwards
 const SHOTS = [
   [0, { at: [950, 620], w: 1860 }],
-  [12, { at: [900, 650], w: 1680 }, 'push', 42],
+  [12, { at: [900, 640], w: 1680 }, 'push', 42],
   [54, { at: [940, 740], w: 820 }, 'cut'],          // the swot's feather
   [90, { at: [HX - 100, 770], w: 780 }, 'cut'],         // the hero's
   [122, { at: [HIT[0] + 20, HIT[1] + 40], w: 560 }, 'snap'],       // in on the face as it goes off
-  [146, { at: [SOOTY[0] - 40, SOOTY[1] + 90], w: 600 }, 'cut'],        // the blackened face
+  [146, { at: [SOOTY[0] - 20, SOOTY[1] + 60], w: 440 }, 'cut'],        // the blackened face: head and shoulders, so the 2 s hold is on the face
   [176, { at: [BROW[0] + 50, BROW[1] - 6], w: 400 }, 'cut'],         // the teacher's brow, close
   [202, { at: [BROW[0] + 110, BROW[1] + 30], w: 600 }, 'ease', 8],   // out a little for the flick
   [222, { at: [HX - 40, 700], w: 860 }, 'cut'],       // the second try
-  [266, { at: [HX - 30, 720], w: 740 }, 'push', 46],
+  [266, { at: [HX - 60, 690], w: 640 }, 'push', 46],   // in far enough for the white grin to read
 ];
 
 function pupil(ctx, s, p, look, x, more) {
@@ -94,7 +94,7 @@ MG.scene({
     IB.bg(ctx);
     const s = state(t), f = s.f, k = f >> 1;
     IB.film(ctx, IB.shot(SHOTS, Math.floor(t * 24), { jolt: [[POOF, 20]] }), (ctx) => {
-      IB.chalkboard(ctx, [-20, 420], { strokes: [...IB.chalkShape('arrow', [120, 330], 60), ...IB.chalkShape('circle', [330, 320], 46), ...IB.chalkScript([80, 470], 380, { size: 30, seed: 5 })] }, { w: 520, h: 340, lw: 4 });
+      IB.chalkboard(ctx, [310, 296], { strokes: [...IB.chalkShape('arrow', [160, 248], 52), ...IB.chalkShape('circle', [370, 248], 38), ...IB.chalkScript([130, 340], 340, { size: 26, seed: 5 })] }, { w: 460, h: 196, lw: 4 });   // high on the wall over the teacher, so the wide shows all of it and her raised brow still has plain wall behind it
       [[640, 300, 0], [1020, 270, 1], [1330, 315, 0], [1700, 285, 1]].forEach(([x, y, i], n) => IB.floatCandle(ctx, [x, y], { flicker: (Math.floor(f / 3) + n) % 2, h: 70, w: 22, lw: 2.8, seed: 1900 + n * 13 }));
       // the teacher behind her lectern, her feather above it
       IB.smear(ctx, TX, FLOOR - 10, 0.42 * HT, { h: 14, seed: 4 });

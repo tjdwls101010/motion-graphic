@@ -27,6 +27,11 @@ const CELLS = [
   ['IB.flyingBook (open, flap)', (ctx, k) => { IB.flyingBook(ctx, [880, 660], { flap: k % 2, open: 1.8 }); IB.flyingBook(ctx, [1060, 600], { flap: (k + 1) % 2, open: 1.2, fill: C.mint, rot: 0.3, s: 0.8 }); }],
   ['IB.floatCandle (flicker)', (ctx, k) => [860, 960, 1060].forEach((x, i) => IB.floatCandle(ctx, [x, 580 + i * 26], { flicker: (Math.floor(k * 2 / 3) + i) % 2, seed: 1900 + i * 10 }))],
   ['IB.banner (sway)', (ctx, k) => { IB.banner(ctx, [870, 450], { sway: Math.sin(k * 0.8) * 14 }); IB.banner(ctx, [1050, 450], { fill: C.sky, seed: 2050, sway: Math.sin(k * 0.8 + 1) * 14 }); }],
+  ['IB.bookcase (gone) + IB.bookcaseSlots', (ctx, k) => { const sl = IB.bookcaseSlots([960, 900], { w: 300, h: 640, specialAt: 9, special: C.yellow }); IB.bookcase(ctx, [960, 900], { w: 300, h: 640, specialAt: 9, special: C.yellow, gone: (i) => (i + k) % 6 === 0 }); const b = sl[(12 - (k % 6)) % sl.length]; IB.flyingBook(ctx, [1160, 560], { fill: b.fill, flap: k % 2, s: 0.8 }); }],
+  ['IB.archWindow', (ctx) => IB.archWindow(ctx, [960, 300], { w: 220, h: 500 })],
+  ['IB.closedBook (rot)', (ctx, k) => { IB.closedBook(ctx, [880, 700], { rot: 0 }); IB.closedBook(ctx, [900, 600], { fill: C.lavender, rot: -0.3 + (k % 4) * 0.2, len: 110 }); }],
+  ['IB.lowWall + IB.apple + IB.zipLines (k)', (ctx, k) => { const top = IB.lowWall(ctx, 760, 1160, 900, { h: 120 }); IB.apple(ctx, [860, top - 15]); IB.apple(ctx, [1060, 640], { rot: k * 0.8 }); IB.zipLines(ctx, [1060, 640], Math.PI, { k, len: 60, width: 26 }); }],
+  ['IB.well + IB.bucket (rot, slosh)', (ctx, k) => { const w = IB.well(ctx, [900, 900], { w: 200 }); IB.bucket(ctx, [w.rim[0] + 40, w.rim[1] - 36], { s: 0.9 }); IB.bucket(ctx, [1130, 600], { rot: Math.sin(k * 0.6) * 0.5, slosh: Math.sin(k * 0.9) }); }],
   ['IB.oldTree (shake) + IB.leaf', (ctx, k) => { IB.oldTree(ctx, [960, 880], { h: 420, shake: k % 3 }); IB.leaf(ctx, [1100, 640 + (k % 6) * 22], { rot: k * 0.9 }); }],
 ];
 MG.scene({
@@ -36,7 +41,7 @@ MG.scene({
   render(t, ctx) {
     IB.bg(ctx);
     SAMPLE.title(ctx, 'magic school props: wand light, cauldron, broom (props/magic.js)');
-    const c = SAMPLE.grid(CELLS.length, 5), k = Math.round(IB.twos(t) * 12);
+    const c = SAMPLE.grid(CELLS.length, 7), k = Math.round(IB.twos(t) * 12);
     CELLS.forEach(([name, draw], i) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, 880], 640, (640 * c[i][3]) / c[i][2], 40), () => draw(ctx, k), name));
   },
 });

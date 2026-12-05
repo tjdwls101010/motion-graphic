@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / heroics-city</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 히어로 팀 장면의 도시 사람들이 드는 것과 새 세트(props/heroics.js 뒤쪽). 도시 사람의 지팡이 IB.walkingCane(짚은 것, 비스듬히 든 것)과 어깨 가방 IB.toteBag(가만히, 흔들림). */
+const C = IB.C, PI = Math.PI;
+MG.scene({
+  title: 'props / heroics-city',
+  duration: 3, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'props/heroics.js — walkingCane, toteBag');
+    const c = SAMPLE.grid(10, 5, { gap: 20 }), tt = IB.twos(t), k = Math.floor(IB.frame(tt) / 2), at = (i) => [c[i][0], c[i][1], c[i][2], c[i][3]];
+    const win = (i, cx, cy, s = 1) => [cx - c[i][2] * s / 2, cy - c[i][3] * s / 2, c[i][2] * s, c[i][3] * s];
+    SAMPLE.cell(ctx, at(0), win(0, 960, 760), () => { IB.walkingCane(ctx, [920, 700], [935, 900]); IB.walkingCane(ctx, [1010, 700], [1080, 860], { d: -1 }); }, 'walkingCane: planted · held');
+    SAMPLE.cell(ctx, at(1), win(1, 960, 640), () => { IB.toteBag(ctx, [900, 520], [960, 660]); IB.toteBag(ctx, [1030, 520], [1080, 660], { tip: (k % 4 < 2 ? 0.3 : -0.2), fill: '#bdbdbd' }); }, 'toteBag: still · swinging');
+  },
+});
+</script>

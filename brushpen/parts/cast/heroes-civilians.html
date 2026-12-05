@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / heroes-civilians</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../../kit/cast/heroes.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 히어로 팀이 구하고 지켜보는 도시 사람들 IB.CIVILIANS(elder, kid, commuter, tall, teen)를 IB.civilian으로 그렸다. 다섯 명은 피부 다섯 톤, 머리 모양과 색, 아이부터 큰 남자까지의 키, 지팡이(IB.walkingCane)와 어깨 가방(IB.toteBag)으로 갈리고, 옷은 흰색·회색·차콜·먹으로만 입어 영웅의 슈트 색을 빼앗지 않는다. 윗줄은 다섯의 선 자세(IB.civilianPose, 노인은 굽은 등과 짚은 지팡이), 아랫줄은 걷는 직장인(가방이 엉덩이와 반대로 흔들림), 지팡이를 머리 위로 흔드는 노인, 팔짝 뛰는 아이, 머리를 감싸는 큰 남자, 손뼉 치는 십대다. 키 296-368 px 와이드 크기. */
+const C = IB.C, FLOOR = 900, CV = IB.CIVILIANS, PI = Math.PI;
+const NAMES = ['elder', 'kid', 'commuter', 'tall', 'teen'];
+MG.scene({
+  title: 'cast / heroes-civilians',
+  duration: 3, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, `IB.CIVILIANS (${Object.keys(CV).join(', ')}), IB.civilian, IB.civilianPose (cast/heroes.js), IB.walkingCane, IB.toteBag (props/heroics.js)`);
+    const c = SAMPLE.grid(10, 5), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
+    const cell = (i, label, draw) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, FLOOR - 20], c[i][2], c[i][3], 30), () => { IB.smear(ctx, 960, FLOOR - 9, 200, { h: 14, seed: 9 + i }); draw(); }, label);
+    const STAND = { feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.04, 0.47], [-0.01, 0.47]], hand: ['relax', 'relax'] };
+    NAMES.forEach((n, i) => cell(i, `${n} · h ${CV[n].h}`, () => { const L = { ...CV[n], dir: 1 }; IB.civilian(ctx, IB.civilianPose(L, [960, FLOOR], n === 'elder' ? { ...STAND, hands: [[0.04, 0.47], [0.13, 0.46]], hand: ['relax', 'grip'] } : STAND), L); }));
+    cell(5, 'commuter · walk, the bag swings', () => { const L = { ...CV.commuter, dir: 1 }, ph = (k % 12) / 12, p = IB.walk(960, FLOOR, L, ph), q = IB.walk(960, FLOOR, L, ((k + 11) % 12) / 12); IB.civilian(ctx, { ...p, prev: { ...q, hip: [q.hip[0] - 0.035 * L.h, q.hip[1]] } }, L); });
+    cell(6, 'elder · cane waved (pose.cane)', () => { const L = { ...CV.elder, dir: 1 }, up = k % 2; IB.civilian(ctx, IB.civilianPose(L, [940, FLOOR], { feet: [[0.08, 0, 0], [-0.06, 0, 0]], hands: [[0.06, 0.5], { a: -PI / 2 + (up ? 0.25 : 0.55), l: 0.28 }], hand: ['relax', 'grip'], cane: up ? -PI / 2 - 0.5 : -PI / 2 - 0.1, face: { eye: 'closed', mouth: 'open' } }), L); });
+    cell(7, 'kid · jump on twos', () => { const L = { ...CV.kid, dir: 1 }, up = k % 2; IB.civilian(ctx, IB.civilianPose(L, [960, FLOOR - (up ? 40 : 0)], { hip: [0, up ? -0.02 : 0.06], feet: up ? [[0.05, 0.02, 0.6], [-0.05, 0.04, 0.7]] : [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: -PI / 2 - (up ? 0.3 : 0.6), l: 0.28 }, { a: -PI / 2 + (up ? 0.3 : 0.6), l: 0.28 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'open' } }), L); });
+    cell(8, 'tall · hands over the head', () => { const L = { ...CV.tall, dir: 1 }; IB.civilian(ctx, IB.civilianPose(L, [960, FLOOR], { hip: [-0.02, 0.04], lean: 0.25, nod: 0.3, feet: [[0.08, 0, 0], [-0.1, 0, 0]], hands: [{ a: -PI / 2 - 0.6, l: 0.18 }, { a: -PI / 2 - 0.3, l: 0.17 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open' } }), L); });
+    cell(9, 'teen · claps', () => { const L = { ...CV.teen, dir: 1 }, tog = k % 2; IB.civilian(ctx, IB.civilianPose(L, [960, FLOOR], { feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: tog ? [[0.17, 0.68], [0.19, 0.68]] : [[0.12, 0.72], [0.23, 0.64]], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'smile' } }), L); });
+  },
+});
+</script>

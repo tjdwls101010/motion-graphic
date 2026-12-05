@@ -1,4 +1,4 @@
-/* props/heroics.js — the effects and the set of a superhero team-up in the brush-pen look, for the team in cast/heroes.js: boot thruster flames and the jet trail they leave (IB.thrust, IB.jetTrail), a kite shield that is carried, thrown flat and spinning, and the sparks of its ricochet (IB.kiteShield, IB.ricochet), what a hard landing does to the ground (IB.groundCrack, IB.debris, IB.dustBurst, IB.shockRing, IB.skidMark), the speed lines of a dash or a fall (IB.speedLines), a city rooftop with its parapet edge, water tank and mast (IB.rooftop, IB.waterTower, IB.antenna), a street lamp that bends, a brick wall that chips and a camera drone (IB.streetLamp, IB.brickWall, IB.drone), the flyer's launch pad and suit-up gantry (IB.launchPad, IB.suitGantry), a broken overpass and a bus tipped off it (IB.overpass, IB.tippedBus, IB.busPoint). Effects stay inside the palette: flame and sparks are yellow round a paper core with an ink edge, smoke and dust are white puffs, never red. Effects are drawings: the scene re-rolls them every drawing (k) on twos. New, not measured: sizes are set against a hero of h 340. Needs ink.js, time.js, marks.js and props/traffic.js; adds to the global IB. */
+/* props/heroics.js — the effects and the set of a superhero team-up in the brush-pen look, for the team in cast/heroes.js: boot thruster flames and the jet trail they leave (IB.thrust, IB.jetTrail), a kite shield that is carried, thrown flat and spinning, and the sparks of its ricochet (IB.kiteShield, IB.ricochet), what a hard landing does to the ground (IB.groundCrack, IB.debris, IB.dustBurst, IB.shockRing, IB.skidMark), the speed lines of a dash or a fall (IB.speedLines), a city rooftop with its parapet edge, water tank and mast (IB.rooftop, IB.waterTower, IB.antenna), a street lamp that bends, a brick wall that chips and a camera drone (IB.streetLamp, IB.brickWall, IB.drone), the flyer's launch pad and suit-up gantry (IB.launchPad, IB.suitGantry), a cane and a shoulder bag for the city's people (IB.walkingCane, IB.toteBag), a broken overpass and a bus tipped off it (IB.overpass, IB.tippedBus, IB.busPoint). Effects stay inside the palette: flame and sparks are yellow round a paper core with an ink edge, smoke and dust are white puffs, never red. Effects are drawings: the scene re-rolls them every drawing (k) on twos. New, not measured: sizes are set against a hero of h 340. Needs ink.js, time.js, marks.js and props/traffic.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const GREY = '#d9d9d9', STONE = '#e6e2d6';
@@ -296,6 +296,24 @@
     IB.oval(ctx, ...P(18, 22), 13 * s, 12 * s, { fill: C.bg, w: lw * 0.9, seed: seed + 22, n: 10 });
     IB.oval(ctx, ...P(23, 23), 5.5 * s, 5.5 * s, { fill: hit ? C.ink : C.yellow, w: lw * 0.6, seed: seed + 23, n: 8 });
     if (hit) { IB.ink(ctx, [P(-6, -17), P(2, -6), P(-4, 2), P(6, 12)], { w: lw * 0.8, smooth: false, seed: seed + 24 }); IB.burst(ctx, P(70, -20), { n: 3, a0: -1.8, da: 0.6, r0: 8 * s, r1: 24 * s, w: lw * 0.8, seed: seed + 25 }); }
+  };
+
+  /* ---------- what the city's people carry (cast/heroes.js IB.civilian) ---------- */
+
+  /* walkingCane(ctx, grip, tip, opts) — a plain wooden cane held at `grip` (the wrist) with its foot at `tip`: a crook over the knuckles turned toward opts.d (the way its owner faces), a straight grey shaft and a dark rubber foot. lw is the owner's line. */
+  IB.walkingCane = (ctx, grip, tip, o = {}) => {
+    const { d = 1, lw = 3, seed = 3500 } = o, dx = tip[0] - grip[0], dy = tip[1] - grip[1], n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n, r = 3.6 * lw;
+    const top = [grip[0] - ux * r * 0.6, grip[1] - uy * r * 0.6], nx = -uy * d, ny = ux * d;   // the crook bends forward of the shaft
+    IB.tube(ctx, [[top[0] + nx * r * 2.2 + ux * r * 0.9, top[1] + ny * r * 2.2 + uy * r * 0.9], [top[0] + nx * r * 2 - ux * r * 0.6, top[1] + ny * r * 2 - uy * r * 0.6], [top[0] + nx * r * 0.6 - ux * r * 0.9, top[1] + ny * r * 0.6 - uy * r * 0.9], top, tip], { w: lw * 3, edge: lw * 0.8, fill: GREY, smooth: true, seed });
+    IB.ink(ctx, [[tip[0] - ux * lw * 4, tip[1] - uy * lw * 4], tip], { w: lw * 2.6, color: C.charcoal, seed: seed + 1, taper: false });
+  };
+
+  /* toteBag(ctx, shoulder, at, opts) — a soft shoulder bag: a strap from `shoulder` to a rounded bag whose top middle hangs at `at` (beside the hip), 0.17 h wide and 0.14 h deep for a figure of height h, swinging opts.tip (rad) about its strap. fill is the bag's colour (paper by default), lw the owner's line. Draw it after the torso and before the near arm, which goes over it. */
+  IB.toteBag = (ctx, sh, at, o = {}) => {
+    const { h = 330, tip = 0, fill = C.paper, lw = 3, seed = 3520 } = o, w = 0.17 * h, dp = 0.14 * h, P = (x, y) => add(at, rot([x, y], tip));
+    IB.ink(ctx, [sh, P(-w * 0.3, 0)], { w: lw * 1.3, seed: seed, taper: false });
+    IB.ink(ctx, [P(-w * 0.5, 0), P(w * 0.5, 0), P(w * 0.56, dp * 0.7), P(w * 0.4, dp), P(-w * 0.4, dp), P(-w * 0.56, dp * 0.7)], { closed: true, fill, w: lw, seed: seed + 1 });
+    IB.ink(ctx, [P(-w * 0.3, 0), P(-w * 0.26, dp * 0.55)], { w: lw * 0.6, seed: seed + 2 });   // a fold
   };
 
   /* overpass(ctx, [x0, x1], deck, opts) — a concrete road bridge seen side on: a deck slab from x0 to x1 whose road surface is at y `deck` (opts.thick deep), a guard rail of posts and two rails along its top, square piers at opts.piers (x list) down to opts.ground, graphite under the slab. opts.broken: the end at x1 is snapped (a jagged face with bent rebar, the rail torn and hanging down over the edge). */

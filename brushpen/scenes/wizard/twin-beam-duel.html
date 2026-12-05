@@ -1,0 +1,125 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wizard / twin-beam-duel</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 결투 연습: 강당 양 끝에서 두 아이가 인사하고, 선생님이 손을 들어 셋을 세자 동시에 지팡이를 내지른다. 노란 빛줄기와 하늘색 빛줄기가 한가운데서 맞부딪쳐 지글거리는 빛의 매듭이 되고, 매듭은 이쪽으로 밀렸다 저쪽으로 밀렸다 하다가 끝내 상대 쪽으로 밀려가 터진다. 상대의 지팡이가 손에서 튕겨 나가 돌며 날아가고, 선생님이 그것을 한 손으로 받아 든다. 원본에 없는 창작 장면이다. 전달하는 생각: 버틴 쪽이 이기고, 진 쪽의 지팡이는 어른이 받아 준다.
+   Motion notes: 12.5 s, 300 frames, twelve shots (IB.shot, on ones). The hall: three lavender banners (a new emblem: a crescent and three stars) and three floating candles over a bare floor; the hero (yellow trim, h 330) at x 520 facing right, the rival (sky trim) at x 1400 facing left, the teacher (lavender, h 440, no wand of her own) at x 1800 behind the rival's shoulder. 0-2 s the wide (1640): both bow (lean 0.6, nod 0.25) at 12-30 and straighten into ready. 2 s the count in quick cuts: the teacher (w 640) raising an open hand, the hero's face (w 480, brows down), the rival's (w 480), the teacher's hand chopping down with one bubble '셋!' (3.42-4 s). 4 s the wide (1440, the teacher just out of it): IB.wizard.MOVE.cast from 96 for both (the free arm flung back on the lunge, then down past the hip and onto the wand wrist); the beams (IB.beam, 20 px) leave the tips at 102 and grow 50 % then 100 % of the way, meeting at 106 in a knot (IB.knot r 50) that is a new drawing every two frames. 5 s the hero straining (w 760) and 5.83 s the rival (w 760): both braced, the free fist clamped on the wand wrist, trembling between two drawings a frame pair apart (no pose.prev, which would average the tremble away), the knot held in its table's places: 960, 990, 940, 900, 880, 910, 960, 1000, 1040, 1010, 1060, 1100, 1080, 1140, 1180, 1230 px on twos and fours, the loser leaning back as it nears. 6.67 s the wide pushing in (1440 to 1300 over 34 frames). 8.17 s the knot bursts and the camera eases out to 1560 in 8 frames at the rival's tip (IB.poof, yellow, a 24 px jolt): the rival plays MOVE.recoil with an empty open hand while the wand leaves her fist where IB.wandGrip had it, flying a parabola to the teacher's raised hand in 15 drawings and turning 1.6 rad a drawing; 9.42 s a snap in on the catch (w 700, 10 px jolt). 10.17 s the hall again (1640): the hero bows, the rival shakes her stung hand (IB.shake), the teacher holds the wand up; held. Colours: yellow (the hero's trim and beam), sky (the rival's), lavender (the teacher, the banners). */
+const F = IB.FIG, FLOOR = 980, HT = 440, HK = 330, PI = Math.PI, C = IB.C;
+const HX = 520, RX = 1400, TX = 1800;
+const H = { ...IB.WIZARDS.hero, h: HK, dir: 1, seed: 17 }, R = { ...IB.WIZARDS.rival, trim: C.sky, h: HK, dir: -1, seed: 37 }, T = { ...IB.WIZARDS.teacher, h: HT, dir: -1, seed: 57 };
+const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
+const CAST = 96, MEET = 106, BURST = 196, CATCH = 226, END = 244;
+
+/* ---------- poses ---------- */
+const bow = { hip: [-0.02, 0.012], lean: 0.6, nod: 0.25, feet: [[0.05, 0, 0], [-0.04, 0, 0]], hands: [{ a: 1.25, l: 0.25 }, { a: 1.0, l: 0.2 }], hand: ['relax', 'grip'], wand: { i: 1, a: 1.35 } };
+const focus = (s) => ({ ...s, face: { mouth: 'flat', brow: 0.9 } });
+const strain = (lean, drawn, face) => { const s = drawn ? { ...P.braced, hip: [P.braced.hip[0] - 0.008, P.braced.hip[1] + 0.006], hands: [P.braced.hands[0], { a: P.braced.hands[1].a - 0.04, l: 0.285 }], wand: { i: 1, a: P.braced.wand.a - 0.05 } } : P.braced; return { ...s, lean: s.lean + lean, face }; };   // braced: the free fist clamped on the wand wrist (POSE.braced's clutch)
+const duelist = (f, side) => {   // side 0: the hero, 1: the rival
+  const g = f - (f % 2), kx = knotAt(g), push = (kx - 960) / 270 * (side ? -1 : 1);   // + when the knot is on the other side: winning
+  if (g < 12) return P.stand;
+  if (g < 16) return { ...bow, lean: 0.3, nod: 0.1 };   // into the bow through one in-between
+  if (g < 30) return bow;
+  if (g < 34) return { ...bow, lean: 0.25, nod: 0.08 };
+  if (g < CAST) return focus(P.ready);
+  if (g < MEET + 2) return IB.held(MV.cast, g - CAST);
+  if (g < BURST) return strain(push > 0 ? 0.04 * push : 0.1 * push, (g >> 1) % 2, push < -0.4 ? { eye: 'wide', mouth: 'open', brow: -0.6 } : { mouth: push > 0.3 ? 'smile' : 'flat', brow: 1 });
+  if (side === 1) {   // disarmed: thrown back, the hand empty
+    const r = IB.held(MV.recoil, g - BURST);
+    if (g < END) return { ...r, wand: undefined, hand: ['open', 'open'] };
+    return { ...P.steady, wand: undefined, hand: ['relax', 'open'], hands: [P.steady.hands[0], { a: 0.35, l: 0.2 }], face: { mouth: 'frown', brow: 0.6 } };
+  }
+  if (g < END + 6) return { ...P.ready, face: { mouth: 'smile', brow: -0.3 } };
+  if (g < END + 8) return { ...bow, lean: 0.3, nod: 0.1, face: { mouth: 'smile' } };
+  return { ...bow, face: { mouth: 'smile', eye: 'closed' } };
+};
+const pose = (f, side) => { const look = side ? R : H, x = side ? RX : HX, p = IB.wizardPose(duelist(f, side), [x, FLOOR], look), g = f - (f % 2), strained = g >= MEET + 2 && g < BURST; p.prev = !strained && f >= 2 ? IB.wizardPose(duelist(f - 2, side), [x, FLOOR], look) : null; return p; };
+
+/* the teacher: no wand of her own; her open hand counts and chops, then she catches the rival's */
+const tSpec = (g) => {
+  const st = { ...P.stand, wand: undefined, hand: ['relax', 'relax'] };
+  if (g < 50) return st;
+  if (g < 84) return { ...st, lean: -0.03, hands: [st.hands[0], { a: -1.25, l: 0.27 }], hand: ['relax', 'open'], face: { mouth: 'flat', brow: 0.4 } };
+  if (g < 86) return { ...st, lean: 0.04, hands: [st.hands[0], { a: -0.2, l: 0.27 }], hand: ['relax', 'open'], face: { mouth: 'open', brow: 0.4 } };
+  if (g < 90) return { ...st, lean: 0.06, hands: [st.hands[0], { a: 0.25, l: 0.26 }], hand: ['relax', 'open'], face: { mouth: 'open', brow: 0.4 } };
+  if (g < 216) return { ...st, lean: -0.02, face: { mouth: 'flat', brow: 0.2 } };
+  if (g < CATCH) return { ...st, lean: -0.08, nod: -0.08, hands: [st.hands[0], { a: -1.05, l: 0.28 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'flat' } };
+  if (g < CATCH + 2) return { ...st, lean: -0.1, nod: -0.06, hands: [st.hands[0], { a: -1.0, l: 0.28 }], hand: ['relax', 'grip'], wand: { i: 1, a: -2.2 }, face: { mouth: 'flat' } };
+  if (g < END + 6) return { ...st, lean: -0.04, hands: [st.hands[0], { a: -0.95, l: 0.27 }], hand: ['relax', 'grip'], wand: { i: 1, a: -1.6 }, face: { mouth: 'flat', brow: 0.3 } };
+  return { ...st, lean: 0, nod: 0.06, hands: [st.hands[0], { a: -1.2, l: 0.27 }], hand: ['relax', 'grip'], wand: { i: 1, a: -1.55 }, face: { mouth: 'smile', brow: -0.3 } };
+};
+const tPose = (f) => { const g = f - (f % 2), p = IB.wizardPose(tSpec(g), [TX, FLOOR], T); p.prev = g >= 2 ? IB.wizardPose(tSpec(g - 2), [TX, FLOOR], T) : null; return p; };
+
+/* ---------- the knot and the flying wand ---------- */
+const KNOT = [[0, 960], [MEET, 960], [110, 990], [114, 940], [118, 900], [122, 880], [128, 910], [132, 960], [136, 1000], [142, 1040], [146, 1010], [152, 1060], [158, 1100], [164, 1080], [170, 1140], [178, 1180], [186, 1230], [190, 1250]];
+function knotAt(g) { return IB.held(KNOT, g); }
+const R_GRIP = IB.wandGrip(IB.wizardPose(strain(-0.1, 0), [RX, FLOOR], R), R), T_GRIP = IB.wandGrip(IB.wizardPose(tSpec(CATCH), [TX, FLOOR], T), T);
+const wandFlight = (g) => { const n = (g - BURST) / 2, N = (CATCH - BURST) / 2, u = n / N; return { at: [MG.lerp(R_GRIP.grip[0], T_GRIP.grip[0], u), MG.lerp(R_GRIP.grip[1], T_GRIP.grip[1], u) - Math.sin(u * PI) * 330], ang: R_GRIP.ang + n * 1.6 }; };
+
+function state(t) {
+  const f = IB.frame(t), g = f - (f % 2);
+  return { f, g, hero: pose(f, 0), rival: pose(f, 1), teacher: tPose(f), knot: g >= MEET && g < BURST ? knotAt(g) : null, wand: g >= BURST + 2 && g < CATCH ? wandFlight(g) : null };
+}
+IB.actors = (t) => { const s = state(t); return { hero: s.hero, rival: s.rival, teacher: s.teacher, knot: s.knot, wand: s.wand }; };
+
+/* ---------- camera ---------- */
+const HH = IB.headAt(IB.wizardPose(focus(P.ready), [HX, FLOOR], H), H), RH = IB.headAt(IB.wizardPose(focus(P.ready), [RX, FLOOR], R), R), TH = IB.headAt(IB.wizardPose(tSpec(60), [TX, FLOOR], T), T);
+const SHOTS = [
+  [0, { at: [1130, 650], w: 1640 }],
+  [48, { at: [TH[0] - 10, TH[1] + 30], w: 680 }, 'cut'],    // the teacher raises her hand
+  [62, { at: [HH[0] + 60, HH[1] + 50], w: 480 }, 'cut'],    // the hero
+  [72, { at: [RH[0] - 60, RH[1] + 50], w: 480 }, 'cut'],    // the rival
+  [82, { at: [TH[0] - 10, TH[1] + 30], w: 680 }, 'cut'],    // three!
+  [96, { at: [960, 700], w: 1440 }, 'cut'],                  // the cast and the meeting
+  [120, { at: [HX + 200, 750], w: 760 }, 'cut'],             // the hero straining
+  [140, { at: [RX - 200, 750], w: 760 }, 'cut'],             // the rival
+  [160, { at: [960, 700], w: 1440 }, 'cut'],
+  [162, { at: [1040, 700], w: 1300 }, 'push', 34],           // the knot shoved home
+  [BURST, { at: [1240, 660], w: 1560 }, 'ease', 8],          // out to take in the wand's flight
+  [CATCH, { at: [TX + 10, 620], w: 660 }, 'snap'],           // the catch
+  [END, { at: [1130, 650], w: 1640 }, 'cut'],
+];
+
+MG.scene({
+  title: 'wizard / twin-beam-duel',
+  duration: 12.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const s = state(t), f = s.f, g = s.g, k = f >> 1;
+    IB.film(ctx, IB.shot(SHOTS, Math.floor(t * 24), { jolt: [[BURST, 24], [CATCH, 10]] }), (ctx) => {
+      [[560, 0], [940, 1], [1320, 2]].forEach(([x, i]) => IB.banner(ctx, [x, 250], { w: 110, h: 270, fill: C.lavender, seed: 2000 + i * 40 }));
+      [[370, 400], [750, 380], [1130, 405]].forEach(([x, y], n) => IB.floatCandle(ctx, [x, y], { flicker: (Math.floor(f / 3) + n) % 2, h: 64, w: 20, lw: 2.6, seed: 1900 + n * 13 }));
+      // the teacher behind the rival's shoulder
+      IB.smear(ctx, TX, FLOOR - 10, 0.42 * HT, { h: 14, seed: 4 });
+      const jt = IB.wizard(ctx, s.teacher, T);
+      IB.bubble(ctx, ['셋!'], t, 84 / 24, { until: 96 / 24, tip: [jt.headAt[0] - 0.08 * HT, jt.headAt[1] - 0.02 * HT], x: jt.headAt[0] - 0.42 * HT, y: jt.headAt[1] - 0.06 * HT, seed: 500 });
+      // the duelists
+      IB.smear(ctx, HX, FLOOR - 9, 0.55 * HK, { h: 13, seed: 6 });
+      IB.smear(ctx, RX, FLOOR - 9, 0.55 * HK, { h: 13, seed: 7 });
+      const jh = IB.wizard(ctx, s.hero, H), jr = IB.wizard(ctx, s.rival, R);
+      if (g >= BURST + 6 && g < BURST + 20) IB.shake(ctx, jr.hands[1][0] - 18, jr.hands[1][1] - 6, 20, { a: PI, n: 2, seed: 80 + k * 3, w: 2.6 });
+      if (g >= END + 8) IB.shake(ctx, jr.hands[1][0] - 14, jr.hands[1][1] - 4, 18, { a: PI, n: 2, seed: 80, w: 2.6 });
+      // the beams and the knot between them
+      if (g >= 102 && g < BURST && jh.tip && jr.tip) {
+        const kx = s.knot == null ? 960 : s.knot, ky = (jh.tip[1] + jr.tip[1]) / 2, grow = g < MEET ? (g - 100) / 6 : 1;
+        IB.beam(ctx, jh.tip, [MG.lerp(jh.tip[0], kx, grow), MG.lerp(jh.tip[1], ky, grow)], { w: 20, color: C.yellow, k, seed: 960 });
+        IB.beam(ctx, jr.tip, [MG.lerp(jr.tip[0], kx, grow), MG.lerp(jr.tip[1], ky, grow)], { w: 20, color: C.sky, k, seed: 980 });
+        if (g >= MEET) IB.knot(ctx, [kx, ky], { r: 50, colors: kx > 1000 ? [C.yellow, C.sky] : [C.sky, C.yellow], k, lean: (kx - 960) / 300 });
+        else { IB.spark(ctx, jh.tip, { k, r: 12 }); IB.spark(ctx, jr.tip, { k, r: 12, color: C.sky }); }
+      }
+      if (g >= BURST && g < BURST + 20) IB.poof(ctx, [R_GRIP.grip[0] - 30, R_GRIP.grip[1] - 10], { k: (g - BURST) >> 1, r: 64, color: C.yellow, lw: 3 });
+      if (s.wand) { IB.wand(ctx, s.wand.at, s.wand.ang, { len: 0.26 * HK, w: 0.02 * HK, lw: 2.6, seed: R.seed + 340 }); IB.sparkTrail(ctx, [1, 2, 3].filter((i) => g - i * 2 >= BURST + 2).map((i) => wandFlight(g - i * 2).at), { k, r: 8, color: C.sky }); }
+    });
+  },
+});
+</script>

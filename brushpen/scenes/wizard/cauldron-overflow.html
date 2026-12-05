@@ -1,0 +1,137 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wizard / cauldron-overflow</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/office.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 물약 수업: 주인공이 가마솥을 젓다가 약병을 기울여 한 방울을 넣고, 한 번 더 기울여 세 방울을 쏟는다. 선생님이 손을 들지만 늦었고, 물약은 2프레임마다 색을 바꾸며 끓어오르다 거품이 되어 솟구쳐 작업대까지 덮는다. 거품 속에 가슴까지 묻힌 주인공 뒤로 선생님이 길게 한숨을 쉬고, 주인공의 머리카락은 거품과 같은 라벤더색이 되어 있다. 원본에 없는 창작 장면이다. 전달하는 생각: 한 방울 더는 언제나 한 방울이 아니다.
+   Motion notes: 12.5 s, 300 frames, six shots (IB.shot, on ones). 0-2.25 s the potions room (1440 pushing to 1300): pupil h 330 at x 860 facing a cauldron (r 95, its rim 175 px up) at x 1010, a bench with three vials behind her and a recipe book hovering over it, the teacher (h 440, lavender robe and hat) at x 1580 facing her. She stirs on twos, a four-drawing circle (8 frames) of the paddle's top 14 x 5 px and its blade 0.45 rim radii round the brew, both fists on the paddle (drawn between her far pass and near arm through IB.wizard's between hook); mint smoke rises off the brew (IB.brewSmoke, a puff every 3 drawings). 2.25 s an insert (w 560) on the vial over the rim: tipped 1.1 rad, one drop falls in three drawings (58-64), a small puff; tipped 1.9 rad, three drops in a row (76-86). 4 s the teacher (w 600): her eyes go wide and her hand comes up open at 98, held. 4.92 s the cauldron (w 820): the brew changes colour every drawing (yellow, sky, lavender, mint) from 86 to 146, the pot rattles ±3 px on twos with IB.shake marks, the bubbles and the smoke swell, she leans back; a dome of foam rises out of the rim in nine drawings (148-164). 6.92 s a snap out to the room (w 1640, 22 px jolt): 48 puffs of foam (one IB.billow mass, lavender, packed in overlapping rows so the mass has no pinholes) burst from the rim to the floor, the bench and her chest in six drawings, sink 9 px over three and hold dead still while a few bubbles on top pop; her arms go up, her hair turns lavender as it hits; the teacher sighs at 214-220 (a lean of 0.12, the head down 0.2, eyes shut, three breath lines). 10.17 s her face (w 520): lavender hair, a blink at 262, a sheepish smile at 270, one bubble popping on her head at 280, held. Colours: lavender (the teacher, the foam, the hair), mint (the first brew, the book), yellow (her trim, the fire). */
+const F = IB.FIG, FLOOR = 980, HT = 440, HK = 330, PI = Math.PI, C = IB.C;
+const HX = 860, CX = 1010, CR = 95, TX = 1580, RIMY = FLOOR - 1.84 * CR, RX = 0.86 * CR, RY = 0.2 * CR;
+const H0 = { ...IB.WIZARDS.hero, h: HK, dir: 1, seed: 21 }, T = { ...IB.WIZARDS.teacher, h: HT, dir: -1, seed: 41 };
+const DROP1 = 58, GLUG = 76, HIT = 86, DOME = 148, BURST = 166, SIGH = 214, CU = 244;
+
+/* ---------- the brew ---------- */
+const STROBE = [C.yellow, C.sky, C.lavender, C.mint];
+const brewAt = (f) => (f < HIT ? C.mint : f < 146 ? STROBE[(f >> 1) % 4] : C.lavender);
+
+/* ---------- the hero: stirring, pouring, swamped ---------- */
+const stirAt = (f) => { const ph = ((f >> 1) % 4) * (PI / 2); return { top: [HX + 0.2 * HK + Math.cos(ph) * 14, FLOOR - 0.7 * HK + Math.sin(ph) * 5], blade: [CX - 0.15 * RX + Math.cos(ph) * 0.45 * RX, RIMY + Math.sin(ph) * 0.4 * RY] }; };
+const along = (a, b, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + ((b[0] - a[0]) / L) * d, a[1] + ((b[1] - a[1]) / L) * d]; };
+const feet = [[0.09, 0, 0], [-0.07, 0, 0]];
+function heroSpec(f) {
+  const g = f - (f % 2);
+  if (g < 52) { const s = stirAt(g); return { hip: [0.01, 0.01], lean: 0.12, nod: 0.06, feet, hands: [s.top, along(s.top, s.blade, 0.09 * HK)], hand: ['grip', 'grip'], face: { mouth: 'flat', brow: 0.3 }, stir: s }; }
+  const pour = (rot, face) => ({ hip: [0.015, 0.012], lean: 0.18, nod: 0.12, feet, hands: [{ a: 1.4, l: 0.26 }, [CX - 62, RIMY - 84]], hand: ['relax', 'grip'], face, vial: rot });
+  if (g < 56) return pour(0, { mouth: 'flat', brow: 0.4 });
+  if (g < 70) return pour(1.1, { mouth: 'flat', brow: 0.4 });
+  if (g < 74) return pour(0.2, { mouth: 'smile', brow: -0.2 });
+  if (g < 88) return pour(1.9, { mouth: 'smile', brow: -0.2 });
+  if (g < 118) return pour(0.4, { eye: 'wide', mouth: 'flat', brow: -0.6 });
+  const back = (lean, hands, face, hip = [-0.02, 0]) => ({ hip, lean, nod: -0.06, feet, hands, hand: ['open', 'open'], face });
+  if (g < 136) return back(-0.1, [{ a: 0.6, l: 0.22 }, { a: 0.2, l: 0.22 }], { eye: 'wide', mouth: 'flat', brow: -1 });
+  if (g < BURST) return back(g < 138 ? -0.16 : -0.2, [{ a: -0.2, l: 0.24 }, { a: -0.5, l: 0.25 }], { eye: 'wide', mouth: 'open', brow: -1 }, [-0.04, 0.01]);
+  if (g < BURST + 2) return back(-0.26, [{ a: -1.6, l: 0.27 }, { a: -1.3, l: 0.28 }], { eye: 'wide', mouth: 'open', brow: -1 }, [-0.05, 0]);
+  const up = [{ a: -1.95, l: 0.27 }, { a: -0.75, l: 0.28 }], rest = [{ a: 0.55, l: 0.26 }, { a: 0.3, l: 0.27 }];   // flung up, then resting on the foam (the near arm never crosses her face)
+  if (g < 198) return back(-0.12, up, { eye: 'wide', mouth: 'open', brow: -1 }, [-0.04, 0]);
+  if (g < 200) return back(-0.06, [{ a: -0.6, l: 0.26 }, { a: -0.2, l: 0.27 }], { eye: 'wide', mouth: 'flat', brow: -1 }, [-0.04, 0]);
+  if (g < 262 || (g >= 266 && g < 270)) return back(0, rest, { eye: 'dot', mouth: 'flat', brow: 1 }, [-0.04, 0]);
+  if (g < 266) return back(0, rest, { eye: 'closed', mouth: 'flat', brow: 1 }, [-0.04, 0]);
+  return back(0.02, rest, { eye: 'dot', mouth: 'smile', brow: -0.7 }, [-0.04, 0]);
+}
+const lookOf = (f) => (f >= BURST + 2 ? { ...H0, hairColor: C.lavender } : H0);
+const heroPose = (f) => { const p = IB.wizardPose(heroSpec(f), [HX, FLOOR], lookOf(f)), q = f >= 2 ? heroSpec(f - 2) : null; p.prev = q && heroSpec(f).face !== q.face ? IB.wizardPose(q, [HX, FLOOR], lookOf(f)) : null; return p; };
+
+/* ---------- the teacher ---------- */
+const P = IB.wizard.POSE;
+const T_ACT = [[0, P.stand], [98, { ...P.stand, lean: -0.06, nod: -0.06, hands: [P.stand.hands[0], { a: -0.25, l: 0.25 }], hand: ['relax', 'open'], wand: undefined, face: { eye: 'wide', mouth: 'open', brow: -1 } }], [100, { ...P.stand, lean: -0.08, nod: -0.08, hands: [P.stand.hands[0], { a: -0.35, l: 0.26 }], hand: ['relax', 'open'], wand: undefined, face: { eye: 'wide', mouth: 'open', brow: -1 } }], [130, P.stand], [SIGH, { ...P.stand, lean: -0.06, nod: -0.12, face: { mouth: 'flat' } }], [SIGH + 2, { ...P.stand, lean: -0.03, nod: -0.04, face: { eye: 'closed', mouth: 'flat' } }], [SIGH + 4, { ...P.stand, lean: 0.08, nod: 0.14, face: { eye: 'closed', mouth: 'flat' } }], [SIGH + 6, { ...P.stand, hip: [0, 0.008], lean: 0.12, nod: 0.2, face: { eye: 'closed', mouth: 'flat' } }]];
+function drawing(act, f) { let i = 0; while (i + 1 < act.length && act[i + 1][0] <= f) i++; return { spec: act[i][1], prev: i > 0 && f - act[i][0] < 2 ? act[i - 1][1] : null }; }
+const teacherPose = (f) => { const d = drawing(T_ACT, f), p = IB.wizardPose(d.spec, [TX, FLOOR], T); p.prev = d.prev ? IB.wizardPose(d.prev, [TX, FLOOR], T) : null; return p; };
+
+/* ---------- the foam: one billow mass of 26 puffs, out of the rim in six drawings ---------- */
+const FOAM = [];
+for (let i = 0; i < 14; i++) FOAM.push([480 + i * 72, FLOOR - 42 - (i % 2) * 8, 52 + (i % 3) * 10]);
+for (let i = 0; i < 10; i++) FOAM.push([560 + i * 95, FLOOR - 125, 62 + (i % 2) * 8]);
+for (let i = 0; i < 13; i++) FOAM.push([516 + i * 72, FLOOR - 86, 48]);   // a filler row between the floor row and the one above: where three puffs barely met, the mass had pinholes whose doubled outline showed as dark ticks
+FOAM.push([700, FLOOR - 165, 52], [CX + 115, RIMY - 5, 62], [CX - 70, RIMY + 25, 60], [CX + 40, RIMY + 30, 64], [HX - 50, FLOOR - 150, 62], [HX + 55, FLOOR - 158, 60], [CX - 5, RIMY - 50, 66], [CX + 75, RIMY - 70, 70], [CX + 30, RIMY - 125, 58]);
+for (let i = 0; i < 4; i++) FOAM.push([420 + i * 80, FLOOR - 190 - (i % 2) * 12, 44]);
+function foam(f) {
+  const g = f - (f % 2);
+  if (g < DOME) return null;
+  if (g < BURST) { const n = (g - DOME) / 2; return [[CX - 40, RIMY - 6 - n * 5, 22 + n * 4], [CX + 34, RIMY - 10 - n * 6, 20 + n * 4.5], [CX, RIMY - 16 - n * 9, 26 + n * 5]].map(([x, y, r]) => ({ x, y, r, age: 0.08 })); }
+  const n = (g - BURST) / 2, u = Math.min(1, (n + 1) / 6), e = 1 - Math.pow(1 - u, 2), sink = Math.min(3, Math.max(0, n - 5)) * 3;
+  return FOAM.map(([x, y, r]) => ({ x: MG.lerp(CX, x, e), y: MG.lerp(RIMY - 40, y, e) + sink, r: r * (0.35 + 0.65 * u), age: y > FLOOR - 70 ? 0.08 : 0.46 }));   // graphite only under the puffs on the floor
+}
+const TOPS = FOAM.filter(([, y]) => y < FLOOR - 140).map(([x, y, r], i) => [x + (i % 2 ? 12 : -10), y - r * 0.82, 7 + (i % 3) * 3]);
+
+function state(t) {
+  const f = IB.frame(t);
+  return { f, hero: heroPose(f), teacher: teacherPose(f), brew: brewAt(f), foam: foam(f), rattle: f >= 120 && f < BURST ? ((f >> 1) % 2 ? 3 : -3) : 0 };
+}
+IB.actors = (t) => { const s = state(t); return { hero: s.hero, teacher: s.teacher, brew: s.brew, foam: s.foam, pot: s.rattle }; };
+
+/* ---------- camera ---------- */
+const TH = IB.headAt(IB.wizardPose(P.stand, [TX, FLOOR], T), T), HH = IB.headAt(heroPose(250), lookOf(250));
+const SHOTS = [
+  [0, { at: [980, 650], w: 1440 }],
+  [10, { at: [1000, 690], w: 1300 }, 'push', 44],
+  [54, { at: [CX - 20, RIMY - 60], w: 560 }, 'cut'],            // the vial over the rim
+  [96, { at: [TH[0] - 10, TH[1] + 40], w: 600 }, 'cut'],       // the teacher sees it
+  [118, { at: [CX - 10, FLOOR - 250], w: 820 }, 'cut'],        // the brew turning
+  [BURST, { at: [960, 700], w: 1440 }, 'snap'],                // out as it goes up
+  [CU, { at: [HH[0] + 30, HH[1] + 70], w: 520 }, 'cut'],        // lavender hair
+];
+
+MG.scene({
+  title: 'wizard / cauldron-overflow',
+  duration: 12.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const s = state(t), f = s.f, k = f >> 1, hs = heroSpec(f);
+    IB.film(ctx, IB.shot(SHOTS, Math.floor(t * 24), { jolt: [[BURST, 22]] }), (ctx) => {
+      [[420, 330], [1180, 300], [1720, 340]].forEach(([x, y], n) => IB.floatCandle(ctx, [x, y], { flicker: (Math.floor(f / 3) + n) % 2, h: 70, w: 22, lw: 2.8, seed: 1900 + n * 13 }));
+      // the bench, its vials, the recipe book over it
+      IB.desk(ctx, 380, 700, FLOOR - 150, FLOOR, { lw: 3.2, thick: 16, seed: 720 });
+      [[450, C.mint, 0.6], [540, C.lavender, 0.4], [630, C.yellow, 0.7]].forEach(([x, fill, level], i) => { if (i !== 1 || f < 52) IB.vial(ctx, [x, FLOOR - 150 - 21], { r: 20, fill, level, seed: 1600 + i * 9 }); });
+      IB.flyingBook(ctx, [480, FLOOR - 330 + ((f >> 3) % 2) * 4], { open: 2.2, flap: Math.floor(f / 6) % 2, fill: C.mint, s: 1.15, rot: 0.08, seed: 1800 });
+      // the teacher
+      IB.smear(ctx, TX, FLOOR - 10, 0.42 * HT, { h: 14, seed: 4 });
+      const jt = IB.wizard(ctx, s.teacher, T);
+      if (f >= SIGH + 6 && f < SIGH + 12) { ctx.save(); ctx.translate(jt.headAt[0], 0); ctx.scale(-1, 1); ctx.translate(-jt.headAt[0], 0); IB.breath(ctx, [jt.headAt[0] + 8, jt.headAt[1] + 14], { k: (f - SIGH - 6) >> 1, big: 0.9, seed: 300 }); ctx.restore(); }
+      // the cauldron, rattling
+      ctx.save(); ctx.translate(s.rattle, 0);
+      const pot = IB.cauldron(ctx, [CX, FLOOR], { brew: s.brew, k, flame: Math.floor(f / 3) % 2, spill: f >= DOME ? Math.min(1, (f - DOME) / 16) : 0 }, { r: CR, lw: 3.2 });
+      if (f < BURST) IB.brewSmoke(ctx, [pot.rim[0], pot.rim[1] - 6], { color: f < HIT ? C.mint : s.brew, k, r: f < HIT ? 20 : 26, rise: f < HIT ? 12 : 16, spread: 70, n: 5 });
+      if (f >= 120 && f < DOME) IB.bubbles(ctx, [[CX - 50, RIMY - 14 - (k % 3) * 8, 11], [CX + 30, RIMY - 20 - ((k + 1) % 3) * 9, 14], [CX - 5, RIMY - 30 - ((k + 2) % 3) * 10, 9]], { fill: s.brew, pop: [k % 3], seed: 1500 + k * 3 });
+      ctx.restore();
+      if (s.rattle) for (const side of [-1, 1]) IB.shake(ctx, CX + side * (CR + 26), FLOOR - CR, 26, { a: side > 0 ? 0 : PI, n: 2, seed: 70 + k * 3 + side, w: 2.8 });
+      // drops from the vial
+      const mouth = (rot) => IB.polar([CX - 62 + 0.02 * HK, RIMY - 84 - 0.012 * HK], rot - PI / 2, 2.3 * 26);
+      [[DROP1, 1.1], [GLUG, 1.9], [GLUG + 4, 1.9], [GLUG + 8, 1.9]].forEach(([f0, rot]) => { const n = (f - f0) >> 1; if (n < 0 || n > 2) return; const m = mouth(rot), y = MG.lerp(m[1] + 30, RIMY - 6, (n + 1) / 3); ctx.save(); ctx.translate(m[0] + 4, y); ctx.scale(0.42, 0.42); IB.drop(ctx, [0, 0], { fill: C.lavender, seed: 700 + f0 + n }); ctx.restore(); });   // a drop the vial's size: IB.drop is drawn 51 px tall
+      // the hero, with what her near fist holds
+      IB.smear(ctx, HX, FLOOR - 9, 0.5 * HK, { h: 13, seed: 9 });
+      const jh = IB.wizard(ctx, s.hero, lookOf(f), (j) => {
+        if (hs.stir) IB.ladle(ctx, along(hs.stir.top, hs.stir.blade, -0.05 * HK), hs.stir.blade, { w: 7, lw: 2.8 });
+        if (hs.vial != null) IB.vial(ctx, [j.hands[1][0] + 0.02 * HK, j.hands[1][1] - 0.012 * HK], { r: 26, rot: hs.vial, fill: C.lavender, level: hs.vial > 1.5 && f >= GLUG + 10 ? 0.2 : 0.5, seed: 1610 });
+      });
+      if (f >= 52 && f < BURST && !hs.stir) IB.ladle(ctx, [CX + 160, RIMY - 160], [CX + 58, RIMY + 2], { w: 7, lw: 2.8 });   // the paddle left leaning against the far side of the rim
+      // the foam over everything
+      const fm = s.foam;
+      if (fm) IB.billow(ctx, fm, { lw: 3, seed: 4100, fill: C.lavender });
+      if (f >= BURST + 12) IB.bubbles(ctx, TOPS, { fill: C.lavender, pop: f < BURST + 30 ? [(k % TOPS.length)] : [], seed: 1530 + (f < BURST + 30 ? k : 0) });
+      if (f >= 280 && f < 284) IB.bubbles(ctx, [[jh.headAt[0] - 6, jh.headAt[1] - 0.1 * HK, 9]], { pop: [0], seed: 1590 });
+      else if (f >= BURST + 12 && f < 280) IB.bubbles(ctx, [[jh.headAt[0] - 6, jh.headAt[1] - 0.1 * HK, 9]], { fill: C.lavender, seed: 1590 });
+    });
+  },
+});
+</script>

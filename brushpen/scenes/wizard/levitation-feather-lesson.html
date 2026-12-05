@@ -1,0 +1,132 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wizard / levitation-feather-lesson</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/office.js"></script>
+<script src="../../kit/props/classroom.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 마법 학교의 띄우기 수업: 선생님이 지팡이를 돌려 튕기자 깃털이 사뿐히 떠오르고, 반 아이들이 따라 하자 앞자리 아이의 깃털은 곱게 뜨는데 주인공의 깃털은 꼼짝 않다가 파르르 떨고, 조금 뜨더니 얼굴 앞으로 쏘아 올라 펑 터져 얼굴이 새까매진다. 선생님이 한쪽 눈썹을 치켜올리고 새 깃털을 띄워 보내자, 그을린 얼굴 그대로 다시 해 본 두 번째는 깃털이 곱게 떠오른다. 원본에 없는 창작 장면이다. 전달하는 생각: 실패한 얼굴로 다시 하는 두 번째가 진짜 배움이다.
+   Motion notes: 13 s, 312 frames, seven shots (IB.shot, on ones). 0-2.25 s the classroom wide (1920, pushing to 1700 from 0.5 s): teacher h 400 at x 330 facing right behind a lectern, three pupils h 296 (0.74, headK 1.25) facing her behind desks whose tops are 0.42 h up; she plays IB.wizard.MOVE.flick at frame 10 (seven drawings, 14 frames) and her feather rises off the lectern from 26 (12 drawings, 150 px, swaying ±0.35 rad and 14 px, then still). The pupils flick at 36 (swot), 40 (hero), 44 (friend). 2.25 s a cut to the swot's desk (w 900): her feather rises 52-88 with a sparkle trail six drawings long. 3.75 s a cut to the hero (w 760): nothing, a frown, she bends over the desk (lean 0.42, nod 0.25), the feather twitches 5, 0, 8, 0, 12 px on twos, hovers up 24-44 px with her face closer, shoots up as one stretched drawing (124) and goes off in her face at 126 (IB.poof, ten drawings), the camera snapping in to w 520 and shaking 20 px; she plays MOVE.recoil from 126. 5.83 s a cut to her blackened face (IB.soot, w 760) held 2 s, blinking at 156. 7.33 s the teacher's face (w 400): the brow flat at the cut, up in two drawings (184 half, 186 full: one brow arched high with its front end past the forehead, the head tipped down 0.1) and held dead still for 0.75 s; at 202 the camera eases out to 600 in 8 frames and she flicks (204) and a spark leaves the frame. 9.25 s the hero and the swot (w 860, pushing to 740 from 266): a new feather drifts down onto the desk in 14 drawings (222-250), the hero readies (254), flicks (262) and the feather rises like the swot's (278-310), her sooty face breaking into a white grin at 290, held to the end. Everyone moves on twos and passes the drawing before as pose.prev for its first two frames; holds are dead still. Colours: the teacher's lavender, the yellow of the hero's trim and every spark, the swot's sky. */
+const F = IB.FIG, FLOOR = 980, HT = 440, HK = 326, PI = Math.PI;
+const TX = 300, SX = 960, HX = 1560, DESK = FLOOR - 0.42 * HK;
+const T = { ...IB.WIZARDS.teacher, h: HT, dir: 1, seed: 11 };
+const S = { ...IB.WIZARDS.swot, h: HK, dir: -1, seed: 31 };
+const H = { ...IB.WIZARDS.hero, h: HK, dir: -1, seed: 51 };
+const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
+const deskOf = (x) => [x - 0.62 * HK, x - 0.2 * HK];   // a desk in front of a pupil facing left
+const featherAt = (x) => [(deskOf(x)[0] + deskOf(x)[1]) / 2, DESK - 7];
+
+/* ---------- acting tables: [frame, spec] on twos ---------- */
+const face = (spec, f) => ({ ...spec, face: { ...(spec.face || {}), ...f } });
+const aimDown = { ...P.ready, hands: [P.ready.hands[0], { a: 0.75, l: 0.22 }], wand: { i: 1, a: 0.8 } };
+const peer = { hip: [0.02, 0.025], lean: 0.42, nod: 0.25, feet: P.ready.feet, hands: [P.ready.hands[0], { a: 0.55, l: 0.24 }], hand: ['relax', 'grip'], wand: { i: 1, a: 0.95 }, face: { mouth: 'flat', brow: 0.6 } };
+const peerClose = { ...peer, hip: [0.035, 0.04], lean: 0.56, nod: 0.3, hands: [P.ready.hands[0], { a: 0.45, l: 0.22 }], wand: { i: 1, a: 1.15 }, face: { eye: 'wide', mouth: 'open', brow: -1 } };
+const T_ACT = [[0, P.stand], [6, P.ready], ...IB.play(MV.flick, 10), [46, IB.wizard.MOVE.flick[0][1]], [56, P.stand], [170, face(P.stand, { mouth: 'flat', brow: 0 })], [184, face({ ...P.stand, nod: -0.05, lean: -0.01 }, { mouth: 'flat', arch: 0.55 })], [186, face({ ...P.stand, nod: -0.1, lean: -0.03 }, { eye: 'wide', mouth: 'flat', arch: 1 })], ...IB.play(MV.flick, 204).map(([k, s]) => [k, face(s, { eye: 'wide', mouth: 'flat', arch: 1 })])];   // the eye under the raised brow opens wide   // a flat brow at the cut, up in two drawings, held 0.75 s, then the flick
+const S_ACT = [[0, P.stand], [30, P.ready], ...IB.play(MV.flick, 36), [90, face(P.point, { mouth: 'smile', brow: -0.4 })]];
+const H_ACT = [[0, P.stand], [32, P.ready], ...IB.play(MV.flick, 40), [66, face(P.point, { mouth: 'flat', brow: 0.6 })], [84, face(aimDown, { mouth: 'flat', brow: 0.6 })], [90, peer], [108, face(peer, { mouth: 'flat', eye: 'wide', brow: 0.2 })], [116, peerClose], [124, { ...peerClose, nod: 0.18, lean: 0.5 }], ...IB.play(MV.recoil, 128), [158, P.steady], [254, face(P.ready, { mouth: 'flat', brow: 0.6 })], ...IB.play(MV.flick, 262).map(([k, s]) => [k, face(s, { mouth: 'flat', brow: 0.6 })]), [290, face(P.point, { mouth: 'smile', brow: -0.6 })]];
+
+function drawing(act, f) {
+  let i = 0;
+  while (i + 1 < act.length && act[i + 1][0] <= f) i++;
+  const [k, p] = act[i];
+  return { spec: p, prev: i > 0 && f - k < 2 ? act[i - 1][1] : null };
+}
+const pose = (act, f, at, look) => { const d = drawing(act, f), p = IB.wizardPose(d.spec, at, look); p.prev = d.prev ? IB.wizardPose(d.prev, at, look) : null; return p; };
+
+/* ---------- the feathers ---------- */
+// a feather that floats up: drawings on twos from f0 over n drawings, rising `rise` px, drifting `dx`, swaying; then still where it ended
+const floatUp = (f, f0, n, rise, dx) => {
+  const k = Math.min(n, Math.max(0, Math.floor((f - f0) / 2))), u = k / n, e = 1 - Math.pow(1 - u, 2.2);
+  return { dy: -rise * e, dx: dx * u + Math.sin(u * PI * 2.5) * 14 * (1 - u * 0.6), rot: Math.sin(u * PI * 3) * 0.35 * (1 - u * 0.5), k, moving: f >= f0 && k < n };
+};
+const HF = [[0, { dy: 0, rot: 0 }], [98, { dy: -5, rot: 0.16 }], [100, { dy: 0, rot: 0 }], [104, { dy: -8, rot: -0.22 }], [106, { dy: 0, rot: 0.02 }], [110, { dy: -12, rot: 0.12, curl: 0.4 }], [112, { dy: -24, rot: -0.18, curl: -0.5 }], [114, { dy: -32, rot: 0.14, curl: 0.5 }], [116, { dy: -38, rot: -0.1 }], [118, { dy: -42, rot: 0.08, curl: 0.3 }], [120, { dy: -44, rot: -0.06 }], [124, { dy: -78, rot: -1.45, stretch: 1.7 }], [126, null]];
+// the new feather the teacher sends: down onto the desk in 14 drawings, rocking like a falling leaf
+const dropDown = (f) => { const k = Math.min(14, Math.max(0, Math.floor((f - 222) / 2))), u = k / 14; return { dy: -260 * (1 - u), dx: Math.sin(u * PI * 3) * 40 * (1 - u), rot: Math.sin(u * PI * 3 + 0.6) * 0.5 * (1 - u) }; };
+
+function state(t) {
+  const f = IB.frame(t);
+  return {
+    f, T: pose(T_ACT, f, [TX, FLOOR], T), S: pose(S_ACT, f, [SX, FLOOR], S), H: pose(H_ACT, f, [HX, FLOOR], H),
+    tf: floatUp(f, 26, 12, 150, 24), sf: floatUp(f, 52, 18, 150, -30), hf: f < 222 ? IB.held(HF, f) : null, nf: f >= 222 ? (f < 278 ? dropDown(f) : floatUp(f, 278, 16, 150, -20)) : null,
+  };
+}
+IB.actors = (t) => { const s = state(t); return { teacher: s.T, swot: s.S, hero: s.H, teacherFeather: s.tf, swotFeather: s.sf, heroFeather: s.hf, newFeather: s.nf }; };
+
+/* ---------- camera ---------- */
+const POOF = 126, HIT = IB.headAt(pose(H_ACT, 124, [HX, FLOOR], H), H), SOOTY = IB.headAt(IB.wizardPose(P.steady, [HX, FLOOR], H), H), BROW = IB.headAt(IB.wizardPose(P.stand, [TX, FLOOR], T), T);   // the face the feather goes off in, and where it stands afterwards
+const SHOTS = [
+  [0, { at: [950, 620], w: 1860 }],
+  [12, { at: [900, 650], w: 1680 }, 'push', 42],
+  [54, { at: [940, 740], w: 820 }, 'cut'],          // the swot's feather
+  [90, { at: [HX - 100, 770], w: 780 }, 'cut'],         // the hero's
+  [122, { at: [HIT[0] + 20, HIT[1] + 40], w: 560 }, 'snap'],       // in on the face as it goes off
+  [146, { at: [SOOTY[0] - 40, SOOTY[1] + 90], w: 600 }, 'cut'],        // the blackened face
+  [176, { at: [BROW[0] + 50, BROW[1] - 6], w: 400 }, 'cut'],         // the teacher's brow, close
+  [202, { at: [BROW[0] + 110, BROW[1] + 30], w: 600 }, 'ease', 8],   // out a little for the flick
+  [222, { at: [HX - 40, 700], w: 860 }, 'cut'],       // the second try
+  [266, { at: [HX - 30, 720], w: 740 }, 'push', 46],
+];
+
+function pupil(ctx, s, p, look, x, more) {
+  const [x0, x1] = deskOf(x);
+  IB.smear(ctx, x + 0.01 * HK, FLOOR - 9, 0.5 * HK, { h: 13, seed: look.seed + 2 });
+  const j = IB.wizard(ctx, p, look);
+  IB.desk(ctx, x0, x1, DESK, FLOOR, { lw: 3, thick: 13, seed: look.seed + 8 });
+  if (more) more(j);
+  return j;
+}
+function lying(ctx, at, fs, s = 0.78, seed = 1200) { if (fs) IB.feather(ctx, [at[0] + (fs.dx || 0), at[1] + (fs.dy || 0)], { rot: (fs.rot || 0) + PI, s, curl: fs.curl || 0, seed }); }
+
+MG.scene({
+  title: 'wizard / levitation-feather-lesson',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const s = state(t), f = s.f, k = f >> 1;
+    IB.film(ctx, IB.shot(SHOTS, Math.floor(t * 24), { jolt: [[POOF, 20]] }), (ctx) => {
+      IB.chalkboard(ctx, [-20, 420], { strokes: [...IB.chalkShape('arrow', [120, 330], 60), ...IB.chalkShape('circle', [330, 320], 46), ...IB.chalkScript([80, 470], 380, { size: 30, seed: 5 })] }, { w: 520, h: 340, lw: 4 });
+      [[640, 300, 0], [1020, 270, 1], [1330, 315, 0], [1700, 285, 1]].forEach(([x, y, i], n) => IB.floatCandle(ctx, [x, y], { flicker: (Math.floor(f / 3) + n) % 2, h: 70, w: 22, lw: 2.8, seed: 1900 + n * 13 }));
+      // the teacher behind her lectern, her feather above it
+      IB.smear(ctx, TX, FLOOR - 10, 0.42 * HT, { h: 14, seed: 4 });
+      const jt = IB.wizard(ctx, s.T, T);
+      IB.lectern(ctx, [TX + 0.32 * HT, FLOOR], { h: HT, dir: 1, lw: 3.4, seed: 860 });
+      const tfAt = [TX + 0.32 * HT, FLOOR - 0.58 * HT - 10];
+      IB.feather(ctx, [tfAt[0] + s.tf.dx, tfAt[1] + s.tf.dy], { rot: s.tf.rot, s: 0.95, seed: 1210 });
+      if (s.tf.moving && s.tf.k > 1) IB.sparkTrail(ctx, [1, 2, 3, 4].map((i) => { const q = floatUp((s.tf.k - i) * 2 + 26, 26, 12, 150, 24); return [tfAt[0] + q.dx - 30, tfAt[1] + q.dy + 12]; }), { k, r: 10 });
+      const tipLit = (j, f0, f1) => j.tip && f >= f0 && f < f1;
+      if (tipLit(jt, 22, 40) || tipLit(jt, 214, 234)) IB.spark(ctx, jt.tip, { k, r: 13 });
+      if (f >= 216 && f < 222) { const u = (f - 216) / 6; IB.spark(ctx, [jt.tip[0] + 400 * u, jt.tip[1] - 60 * u], { k: k + 3, r: 16 }); }   // the spark she sends off toward the desks
+      // the pupils, far to near
+      const lit = (j, f0, f1, more) => { if (j.tip && f >= f0 && f < f1) IB.spark(ctx, j.tip, { k, r: 9 }); };
+      pupil(ctx, s, s.S, S, SX, (j) => {
+        lit(j, 46, 60);
+        const at = featherAt(SX), q = s.sf;
+        if (q.moving && q.k > 1) IB.sparkTrail(ctx, [1, 2, 3, 4, 5, 6].filter((i) => q.k - i >= 0).map((i) => { const r = floatUp((q.k - i) * 2 + 52, 52, 18, 150, -30); return [at[0] + r.dx + 26, at[1] + r.dy + 10]; }), { k, r: 8 });
+        lying(ctx, at, q, 0.78, 1240);
+      });
+      const jh = pupil(ctx, s, s.H, H, HX, (j) => {
+        lit(j, 50, 62); lit(j, 272, 292);
+        const at = featherAt(HX);
+        if (s.hf) { if (s.hf.stretch) { ctx.save(); ctx.translate(MG.lerp(at[0], HIT[0], 0.55), MG.lerp(at[1], HIT[1], 0.6)); ctx.scale(1, s.hf.stretch); IB.feather(ctx, [0, 0], { rot: s.hf.rot, s: 0.78, seed: 1250 }); ctx.restore(); } else lying(ctx, at, s.hf, 0.78, 1250); }
+        if (s.nf) {
+          const q = s.nf;
+          if (f >= 278 && q.moving && q.k > 1) IB.sparkTrail(ctx, [1, 2, 3, 4, 5, 6].filter((i) => q.k - i >= 0).map((i) => { const r = floatUp((q.k - i) * 2 + 278, 278, 16, 150, -20); return [at[0] + r.dx + 26, at[1] + r.dy + 10]; }), { k, r: 8 });
+          lying(ctx, at, q, 0.78, 1260);
+        }
+      });
+      if (f >= POOF + 2) IB.soot(ctx, jh, s.H, H, { k: (f - POOF - 2) >> 1, eye: (f >= 170 && f < 174) || f >= 290 ? 'closed' : null, mouth: f >= 290 ? 'grin' : null });
+      if (f >= POOF && f < POOF + 20) IB.poof(ctx, [HIT[0] - 0.05 * HK, HIT[1] - 4], { k: (f - POOF) >> 1, r: 58, lw: 3 });
+    });
+  },
+});
+</script>

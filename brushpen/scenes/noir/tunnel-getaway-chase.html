@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>noir / tunnel-getaway-chase</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/props/noir.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 터널 추격: 복면 일당의 민트색 세단과 형사의 회색 차가 밤의 도로 터널을 달리고, 천장 등이 노란 줄로 스쳐 지나간다. 앞차가 갑자기 옆 차선으로 비키자 마주 오는 화물차가 형사의 눈앞에 나타나고, 형사는 아슬아슬하게 피해 두 차가 빗속으로 튀어 나간다. 원본에 없는 창작 장면이다. 전달하는 생각: 앞차의 꼬리만 쫓으면 그 뒤에 숨은 것을 못 본다.
+   Motion notes: 12 s at 24 fps; cars, lamps and the camera on ones (machines), rain, glare and spray on twos. Speed 28 m/s: 1.17 m (163 px at 140 px/m) a frame. Colours: the light's yellow and mustard, the getaway sedan's mint; the detective's car grey. Shots: (1) 0-46 side on in the tunnel (w 1560; IB.tunnelSide slid 163 px a frame, a wall lamp every 300 px drawn as a 220 px streak), the cars held in frame, the detective's car gaining 220 px, 2 px bumps on ones, blue ripples under the wheels on twos; (2) 46-80 from the detective's seat (IB.roadTunnel, f 760, eye 1.3 m: crown lamps every 4 m, each drawn as its last frame's streak): the sedan's back 9 m ahead weaving ±0.5 m and closing 0.03 m a frame; (3) 80-124 it jinks into the other lane (3 m in 8 frames) and uncovers a lorry head on 90 m off, closing 2.6 m a frame, its lamps' glare growing; a punch-in at 108, the lens swerving 2.3 m right with a 0.07 tilt, the lorry's face filling the left of the frame as it passes (116) and then only a smear of its side along the left edge (IB.whoosh) for the two frames it is beside the lens, a 24 px jolt at 118; (4) 124-164 outside in the rain, the pan easing in over 12 frames (u² × 114 / 24 px) and then running at 0.7 of their speed so they cross at 49 px a frame: the sedan bursts out of the tunnel mouth, the grey car 0.4 s behind, their beams turning the rain in them yellow, spray off the wheels, street lamps on the far kerb every 1100 px sliding past; (5) 164-288 standing on the wet road as both drive away: their backs shrink from 4.5 m (the grey car, 0.7 m left) and 11.5 m (the sedan, 1.2 m right, never hidden behind it) by 0.25 m a frame, the tail lamps' reflections streaking on the wet road, street lamps and their pools, rain to the end. */
+const C = IB.C, PI = Math.PI, lerp = MG.lerp, clamp = MG.clamp, ss = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+const ROAD = 900, V = 1.17, PX = 140, GREY = '#cfcfcf';
+const MINT = { crew: 2, body: C.mint, seed: 8700 }, DET = { crew: 1, body: GREY, roof: 'box', hats: true, seed: 8740 };
+
+/* ---------- (1) side on in the tunnel ---------- */
+const S1 = { mint: (f) => 1240 + 10 * Math.sin(f / 7), det: (f) => 380 + 200 * ss(f / 46) };
+/* ---------- (2)-(3) from the detective's seat ---------- */
+const POV = { vp: [960, 500], f: 760, eye: 1.3 };
+const mintZ = (f) => 9 - (f - 46) * 0.03, mintX = (f) => (f < 84 ? 0.5 * Math.sin((f - 46) / 7) : lerp(0.5 * Math.sin(38 / 7), 3, ss((f - 84) / 8)));
+const lorryZ = (f) => 90 - (f - 84) * 2.6, side = (f) => 2.3 * ss((f - 106) / 9);
+/* ---------- (4) outside: the pan ---------- */
+const OUT = 124, mintOut = (f) => -300 + (f - OUT) * V * PX, detOut = (f) => mintOut(f) - 900, PAN = V * PX * 0.7, panX = (f) => { const u = f - OUT; return 420 + (u < 12 ? (PAN * u * u) / 24 : PAN * (u - 6)); };   // the pan eases in over 12 frames so the mouth stays in frame while both burst out
+/* ---------- (5) driving away ---------- */
+const AWAY = 164, awayZ = (f, lag) => 4.5 + lag + (f - AWAY) * 0.25;
+
+const CAM = [
+  [0, { at: [820, 700], w: 1560 }],
+  [46, { at: [960, 540], w: 1920 }, 'cut'],
+  [108, { at: [900, 560], w: 1500, tilt: -0.07 }, 'snap'],
+  [112, { at: [960, 540], w: 1700, tilt: 0.02 }, 'ease', 10],
+  [124, (f) => ({ at: [panX(f), 700], w: 1800 }), 'cut'],
+  [AWAY, { at: [960, 540], w: 1920 }, 'cut'],
+];
+const JOLT = [[118, 24], [OUT + 2, 8]];
+
+MG.scene({
+  title: 'noir / tunnel-getaway-chase',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = Math.floor(t * 24), k = IB.frame(tt) >> 1, cam = IB.shot(CAM, f, { jolt: JOLT });
+    IB.nightVeil(ctx, { h: 260, alpha: 0.1 });
+    IB.film(ctx, cam, (ctx) => {
+      if (f < 46) {
+        IB.tunnelSide(ctx, [-600, 2400], [430, ROAD], { run: f * V * PX, speed: V * PX * 1.5, lampY: 510, gap: 300 });
+        const bump = (i) => (MG.hash(i, f) < 0.25 ? 2 : 0), spin = (f * V * PX) / 40;
+        for (const [x, o, i] of [[S1.det(f), DET, 1], [S1.mint(f), MINT, 2]]) {
+          for (const dx of [-190, 196]) IB.ripples(ctx, [x + dx, ROAD], { alt: k % 2, seed: 70 + i * 10 + dx });
+          IB.getawayCar(ctx, [x, ROAD], { ...o, spin, bounce: bump(i), k, beam: 520 });
+        }
+        return;
+      }
+      if (f < OUT) {
+        const P = IB.roadTunnel(ctx, { ...POV, side: f >= 106 ? side(f) : 0 }, { run: f * V, speed: V, half: 6.5 });
+        const proj = (X, Z) => { const p = P(X, 0, Z); return { at: p, s: POV.f / (Z * PX) }; };
+        if (f >= 84) {
+          const Z = lorryZ(f);
+          if (Z > 2.2) { const L = proj(-0.4, Z); IB.lorry(ctx, L.at, { view: 'front', s: L.s, k }); }
+          else if (Z > -4) IB.whoosh(ctx, [0, 120, 620, 1000], { k, seed: 8890 });   // it has gone past the lens: its side a smear along the left edge
+        }
+        const M = proj(mintX(f), mintZ(f));
+        IB.getawayCar(ctx, M.at, { ...MINT, view: 'rear', s: M.s, k, bounce: MG.hash(3, f) < 0.2 ? 3 : 0 });
+        return;
+      }
+      if (f < AWAY) {
+        const x0 = panX(f) - 1300, x1 = panX(f) + 1300;
+        IB.smear(ctx, panX(f), ROAD - 9, 2800, { h: 12, seed: 5 });
+        const fans = [];
+        for (let lx = 1400; lx < 9000; lx += 1100) if (lx > x0 - 400 && lx < x1 + 400) fans.push(IB.noirLamp(ctx, [lx, ROAD - 40], { h: 560, k, seed: 8200 + lx % 97, pool: 120 }).fan);   // street lamps on the far kerb, behind the cars
+        for (const [x, o, i] of [[detOut(f), DET, 1], [mintOut(f), MINT, 2]]) {
+          if (x < -700) continue;
+          for (const dx of [-190, 196]) { IB.ripples(ctx, [x + dx, ROAD], { alt: k % 2, seed: 90 + i * 10 + dx }); IB.noirRain(ctx, [x + dx - 140, ROAD - 50, x + dx - 20, ROAD], { d: k + i * 7 }, { n: 10, len: 30, slant: -1.6, w: 1.6, seed: 7230 + i }); }   // spray thrown back off the tyres
+          const r = IB.getawayCar(ctx, [x, ROAD], { ...o, spin: (f * V * PX) / 40, k, beam: 900 });
+          fans.push(...r.beams.map((b) => ({ ...b, from: [x + 292, ROAD - 86] })));
+        }
+        IB.tunnelMouth(ctx, [0, ROAD], { h: 560 });
+        IB.noirRain(ctx, [Math.max(60, x0), 300, x1, ROAD], { d: k }, { n: 170, floor: ROAD, lit: fans, seed: 7200 });
+        return;
+      }
+      IB.nightSkyline(ctx, [-200, 2200], 470, { tall: 170, lw: 1.2, lit: 0.14, seed: 8020 });
+      const P = IB.wetRoad(ctx, { vp: [960, 470], f: 900, eye: 1.5 }, { run: 0, k });
+      for (const [lag, o] of [[7, MINT], [0, DET]]) {   // the sedan still ahead, the grey car on its tail: draw the far one first
+        const Z = awayZ(f, lag), p = P(lag ? 1.2 : -0.7, 0, Z), s = 900 / (Z * PX);
+        const r = IB.getawayCar(ctx, p, { ...o, view: 'rear', s, k });
+        r.lamps.forEach((q, i) => IB.wetStreak(ctx, [q[0], p[1] + 4], { len: Math.min(260, 4000 / Z), w: Math.max(6, 300 / Z), color: C.mustard, k: k + i, seed: 7420 + i + lag, lw: Math.max(1.2, 30 / Z) }));
+      }
+      IB.noirRain(ctx, [-100, 0, 2020, 1180], { d: k }, { n: 200, len: 90, seed: 7210 });
+    });
+  },
+});
+</script>

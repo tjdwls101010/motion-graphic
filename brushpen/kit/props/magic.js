@@ -1,4 +1,4 @@
-/* props/magic.js — the things of a school for young witches and wizards in the IBM look, all newly designed (no franchise's wand, crest or object): a plain wooden wand and the light it makes (a spark at its tip, a trail of sparkles, a beam, the crackling knot where two beams meet, the puff of a spell gone wrong), a feather to lift, a cauldron over a small fire with its brew, bubbles and coloured smoke, a vial, a broomstick, a book that flies by flapping its covers and the same book shut, a library bookcase whose books can leave their slots and come back, an arched window at night, a floating candle, a banner and an old tree for the lawn. Magic light is never a glow: it is a flat palette colour (yellow, mustard, sky, mint, lavender) inside the same ink outline as everything else, redrawn with a new seed on every drawing (pass k, the drawing number), so it crackles on twos instead of shimmering. Needs ink.js and marks.js; adds to the global IB. */
+/* props/magic.js — the things of a school for young witches and wizards in the IBM look, all newly designed (no franchise's wand, crest or object): a plain wooden wand and the light it makes (a spark at its tip, a trail of sparkles, a beam, the crackling knot where two beams meet, the puff of a spell gone wrong), a feather to lift, a cauldron over a small fire with its brew, bubbles and coloured smoke, a vial, a broomstick, a book that flies by flapping its covers and the same book shut, a library bookcase whose books can leave their slots and come back, an arched window at night, a courtyard's low wall and well with its bucket, an apple to summon and the speed lines behind it, a floating candle, a banner and an old tree for the lawn. Magic light is never a glow: it is a flat palette colour (yellow, mustard, sky, mint, lavender) inside the same ink outline as everything else, redrawn with a new seed on every drawing (pass k, the drawing number), so it crackles on twos instead of shimmering. Needs ink.js and marks.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C;
   const TAU = Math.PI * 2;
@@ -329,5 +329,57 @@
     IB.ink(ctx, [at(0, -t), at(len, -t), at(len, t), at(0, t), at(-t * 0.5, 0)], { closed: true, fill, w: lw, seed });
     IB.ink(ctx, [at(t * 0.3, -t * 0.45), at(len - 4, -t * 0.45), at(len - 4, t * 0.45), at(t * 0.3, t * 0.45)], { closed: true, smooth: false, fill: C.paper, w: lw * 0.7, seed: seed + 1 });
     for (const v of [-0.15, 0.15]) IB.seg(ctx, ...at(t * 0.6, v * t), ...at(len - 8, v * t), { w: lw * 0.4, seed: seed + 2 + v * 10 });
+  };
+
+  /* apple(ctx, at, opts) — a small mint apple, the thing a summoning lesson calls across a courtyard, centred on `at`: a round body with a dimple at the top, a stem and one leaf; rot turns it as it flies. opts: r (15), rot, fill (mint), lw (2.4), seed. */
+  IB.apple = (ctx, [x, y], o = {}) => {
+    const { r = 15, rot = 0, fill = C.mint, lw = 2.4, seed = 2700 } = o, c = Math.cos(rot), s = Math.sin(rot), at = (u, v) => [x + (c * u - s * v) * r, y + (s * u + c * v) * r];
+    IB.ink(ctx, [[-0.15, -0.82], [-0.7, -0.92], [-1.05, -0.3], [-0.9, 0.5], [-0.35, 0.95], [0.35, 0.95], [0.9, 0.5], [1.05, -0.3], [0.7, -0.92], [0.15, -0.82]].map(([u, v]) => at(u, v)), { closed: true, fill, w: lw, seed });
+    IB.ink(ctx, [at(0, -0.8), at(0.1, -1.25)], { w: lw * 0.9, seed: seed + 1 });
+    IB.ink(ctx, [at(0.08, -1.12), at(0.55, -1.45), at(0.85, -1.2), at(0.4, -1.05)], { closed: true, fill, w: lw * 0.75, seed: seed + 2 });
+    IB.ink(ctx, [at(-0.55, -0.3), at(-0.5, 0.25)], { w: lw * 0.6, color: C.paper, seed: seed + 3, grain: 0 });   // a glint
+  };
+
+  /* bucket(ctx, at, opts) — a wooden well bucket, at = the centre of its body (h 70 x s px tall): staves of paper narrowing to the foot with two charcoal hoops, a rope handle arching over the mouth, and water (sky) inside showing as an ellipse when it is upright enough; rot turns it, slosh (-1..1) tips the water's surface. Returns { mouth: [x, y] (the middle of its rim), half (the rim's half width) } for water spilling out. opts: s (1), rot, water (true), slosh, lw (2.6), seed. */
+  IB.bucket = (ctx, [x, y], o = {}) => {
+    const { s = 1, rot = 0, water = true, slosh = 0, lw = 2.6, seed = 2750 } = o, c = Math.cos(rot), sn = Math.sin(rot), at = (u, v) => [x + (c * u - sn * v) * s, y + (sn * u + c * v) * s];
+    IB.ink(ctx, [at(-30, -27), at(-40, -48), at(0, -70), at(40, -48), at(30, -27)], { w: lw * 1.1, seed: seed + 1 });   // the rope handle
+    if (water && Math.cos(rot) > 0.3) IB.ink(ctx, IB.ellipse(0, -33, 30, 7, 14).map(([u, v]) => at(u, v + (u / 30) * slosh * 5)), { closed: true, fill: C.sky, w: lw * 0.8, seed: seed + 2 });
+    IB.ink(ctx, [at(-32, -33), at(32, -33), at(25, 36), at(-25, 36)], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 3 });
+    for (const u of [-12, 3, 17]) IB.ink(ctx, [at(u, -31), at(u * 0.8, 34)], { w: lw * 0.5, seed: seed + 4 + u });   // staves
+    for (const v of [-20, 22]) { const hw = 32 - ((v + 33) / 69) * 7; IB.ink(ctx, [at(-hw - 1, v - 4), at(hw + 1, v - 4), at(hw + 1, v + 4), at(-hw - 1, v + 4)], { closed: true, smooth: false, fill: C.charcoal, w: lw * 0.8, seed: seed + 10 + v }); }
+    return { mouth: at(0, -33), half: 32 * s };
+  };
+
+  /* well(ctx, at, opts) — an old stone well in a courtyard, at = [its centre x, the floor]: a round wall of paper stone blocks w wide and 0.45 w high, two posts and a little charcoal roof over it, a crank between the posts with its rope down to the rim. Returns { rim: [x, y] } (the middle of the top of the wall, where a bucket stands). opts: w (230), lw (3), seed. */
+  IB.well = (ctx, [x, floor], o = {}) => {
+    const { w = 230, lw = 3, seed = 2800 } = o, hw = w / 2, wallH = 0.45 * w, top = floor - wallH, postH = 1.35 * w;
+    for (const d of [-1, 1]) IB.ink(ctx, IB.rect(x + d * (hw - 8) - 8, floor - postH, 16, postH - wallH + 10), { closed: true, smooth: false, fill: C.paper, w: lw * 0.9, seed: seed + (d > 0 ? 1 : 2) });
+    IB.ink(ctx, [[x - hw - 34, floor - postH + 10], [x, floor - postH - 0.32 * w], [x + hw + 34, floor - postH + 10]], { closed: true, smooth: false, fill: C.charcoal, w: lw, seed: seed + 3 });   // the roof
+    IB.ink(ctx, [[x - hw + 8, floor - postH * 0.78], [x + hw - 8, floor - postH * 0.78]], { w: lw * 2, seed: seed + 4 });   // the crank's axle
+    IB.ink(ctx, [[x + 10, floor - postH * 0.78], [x + 12, top - 30]], { w: lw * 0.7, seed: seed + 5 });   // the rope
+    IB.ink(ctx, IB.rect(x - hw, top, w, wallH), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 6 });
+    IB.ink(ctx, IB.rect(x - hw - 8, top - 14, w + 16, 16), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 7 });   // the coping
+    for (let r = 0; r < 3; r++) { const y = top + 2 + (r + 1) * (wallH / 3.2); IB.ink(ctx, [[x - hw, y], [x + hw, y]], { w: lw * 0.6, seed: seed + 10 + r }); for (let i = 0; i < 4; i++) { const bx = x - hw + ((i + (r % 2) * 0.5) / 4) * w + w / 8; if (bx > x - hw + 6 && bx < x + hw - 6) IB.ink(ctx, [[bx, y - wallH / 3.2], [bx, y]], { w: lw * 0.6, seed: seed + 20 + r * 5 + i }); } }
+    IB.shade(ctx, x - hw + 4, top + 2, w - 8, 26, { from: 'top', alpha: 0.35, seed: seed + 30 });
+    IB.smear(ctx, x, floor - 8, w + 40, { h: 13, seed: seed + 31 });
+    return { rim: [x, top - 14] };
+  };
+
+  /* lowWall(ctx, x0, x1, floor, opts) — a low courtyard wall of paper stone blocks from x0 to x1, h high, with a coping slab along its top to stand things on. Returns the coping's top y. opts: h (130), lw (3), seed. */
+  IB.lowWall = (ctx, x0, x1, floor, o = {}) => {
+    const { h = 130, lw = 3, seed = 2850 } = o, top = floor - h, rnd = MG.rng(seed);
+    IB.ink(ctx, IB.rect(x0, top, x1 - x0, h), { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    for (let r = 1; r < 3; r++) { const y = top + (r * h) / 3; IB.ink(ctx, [[x0, y], [x1, y]], { w: lw * 0.6, seed: seed + r }); }
+    for (let r = 0; r < 3; r++) { let x = x0 + 40 + rnd() * 50 + (r % 2) * 30; while (x < x1 - 20) { IB.ink(ctx, [[x, top + (r * h) / 3 + 2], [x, top + ((r + 1) * h) / 3 - 2]], { w: lw * 0.6, seed: seed + 10 + Math.round(x) }); x += 80 + rnd() * 50; } }
+    IB.ink(ctx, IB.rect(x0 - 10, top - 18, x1 - x0 + 20, 18), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 5 });
+    IB.shade(ctx, x0 + 4, top + 1, x1 - x0 - 8, 24, { from: 'top', alpha: 0.32, seed: seed + 6 });
+    return top - 18;
+  };
+
+  /* zipLines(ctx, at, ang, opts) — the speed lines behind something summoned across a yard: n short strokes trailing from `at` against its direction of flight ang (rad), spread across its width; a new drawing for every k. opts: len (70), width (40), n (3), k, lw (2.6), seed. */
+  IB.zipLines = (ctx, [x, y], ang, o = {}) => {
+    const { len = 70, width = 40, n = 3, k = 0, lw = 2.6, seed = 2900 } = o, rnd = MG.rng(seed + k * 7), c = Math.cos(ang), s = Math.sin(ang);
+    for (let i = 0; i < n; i++) { const v = (i / (n - 1 || 1) - 0.5) * width, a = 12 + rnd() * 14, b = a + len * (0.6 + rnd() * 0.5); IB.seg(ctx, x - c * a - s * v, y - s * a + c * v, x - c * b - s * v, y - s * b + c * v, { w: lw, seed: seed + i + k * 5 }); }
   };
 })(window);

@@ -1,0 +1,156 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wizard / summoning-wrong-object</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/office.js"></script>
+<script src="../../kit/props/nature.js"></script>
+<script src="../../kit/props/classroom.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 안뜰의 불러오기 수업: 아이들이 담장 위의 사과를 지팡이로 불러 손에 받는데, 주인공의 주문만 엉뚱한 것을 끌어온다. 처음엔 우물의 물 양동이가 느릿느릿 날아와 품에 안기며 물을 뒤집어쓰고, 다음엔 의자가 공중제비를 돌며 머리 위를 스쳐 등 뒤에 떨어지고, 마지막엔 숨을 고른 작은 손짓에 무언가가 휙 날아와 손에 착 잡힌다. 선생님의 챙 넓은 모자다. 대머리를 더듬던 선생님이 결국 씩 웃으며 고개를 끄덕인다. 원본에 없는 창작 장면이다. 전달하는 생각: 엉뚱한 것이라도 점점 빠르고 정확하게 잡히면 그건 늘고 있는 것이다.
+   Motion notes: 12.5 s, 300 frames, eight shots (IB.shot, on ones). The courtyard: a low stone wall with three apples on it (IB.lowWall, IB.apple), a school chair beside it, a well with its bucket at the right (IB.well, IB.bucket); three pupils facing right (beanie x 240 and bob x 450, h 330 x their own tall, and the hero x 680), the second teacher (IB.WIZARDS.warden, h 440, brimmed hat) at x 1150 facing them. Every summoned thing flies on twos, pulled along a sparkle line in its caller's colour, accelerating into the hand, and the three wrong things come faster each time: the bucket in 12 drawings (1 s, a heavy arc 300 px high, sloshing, dropping water), the chair in 8 (tumbling a full turn over their heads), the hat in 2 (with speed lines) — the timing gag that builds to the catch. 0-1.9 s the wide (1920 pushing to 1700): beanie flicks at 6 and her apple flies in 4 drawings, bob at 16, the teacher nods. 1.9 s the hero (w 820): IB.wizard.MOVE.flick from 46, the line leaves frame right. 2.6 s the wide: the bucket rocks on the rim (64), lifts and comes in its slow arc; she braces. 3.75 s the hero (w 760): she catches it at 92, knees giving 0.08 h, and the water jumps out over her (four drops, two drawings up, three down). 4.9 s the teacher (w 620): a flat look, two small nods: again. 5.6 s the wide: MOVE.cast from 138, the chair tears off at 150 and tumbles a full turn over the three ducking pupils to land behind the last of them at 166 (a 14 px jolt, IB.thud). 7.67 s her close-up (w 560): a small careful flick from 190, the line off right, a held beat, and at 212 the hat zips in (speed lines) and smacks into her raised hand at 214 (10 px jolt); a grin, then at 226 her eyes go wide. 9.67 s the teacher's head and shoulders (w 460), bald: his eyes go up at 240, his hand climbs to his scalp in three drawings (244-248) and pats twice, a beat, the beard lifts into a grin at 272 and he nods once; held to the end. Colours: yellow (the hero's trim and line), mint (the teacher, the apples, the beanie's line), sky (the water, bob's line). */
+const F = IB.FIG, FLOOR = 980, HK = 330, HT = 440, PI = Math.PI, C = IB.C;
+const BX = 240, OX = 450, HX = 680, WX = 1230, LANDX = 110, WALL = [1330, 1620], CHAIR = 1700, WELL = 1820;
+const PB = IB.wizardLook('beanie', HK, { dir: 1, seed: 21 }), PO = IB.wizardLook('bob', HK, { dir: 1, seed: 41 }), H = { ...IB.WIZARDS.hero, h: HK, dir: 1, seed: 61 };
+const T = IB.wizardLook('warden', HT, { dir: -1, seed: 81 }), TBALD = { ...T, hat: null };
+const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
+const face = (spec, f) => ({ ...spec, face: { ...(spec.face || {}), ...f } });
+const COPING = FLOOR - 130 - 18, APPLES = [[1390, COPING - 15], [1470, COPING - 15], [1550, COPING - 15]], RIM = [WELL, FLOOR - 0.45 * 180 - 14];
+const BUCKET0 = [RIM[0] + 30, RIM[1] - 44];
+
+/* ---------- acting tables: [frame, spec] on twos ---------- */
+// a catch with the free hand: raised in front, open, then closed on what it caught
+const catchOpen = face({ ...P.point, hands: [{ a: -0.55, l: 0.27 }, { a: 0.6, l: 0.24 }], hand: ['open', 'grip'], wand: { i: 1, a: 0.5 } }, { mouth: 'open', brow: -0.4 });
+const caught = face({ ...catchOpen, lean: 0.02, hands: [{ a: -0.4, l: 0.25 }, { a: 0.6, l: 0.24 }], hand: ['grip', 'grip'] }, { mouth: 'smile', brow: -0.6 });
+const pupilAct = (L) => [[0, P.stand], [L - 16, P.ready], ...IB.play(MV.flick, L - 10).slice(1, 6), [L + 2, catchOpen], [L + 8, caught]];   // the flick fires at L, the apple flies L to L + 8
+const duckIn = { ...P.duck, hip: [0, 0.05], lean: 0.3, nod: 0.15, face: { eye: 'wide', mouth: 'open', brow: -1 } }, upAgain = face({ ...caught, lean: -0.04 }, { eye: 'wide', mouth: 'flat', brow: -1 });
+const B_ACT = [...pupilAct(16), [156, duckIn], [158, P.duck], [170, upAgain]], O_ACT = [...pupilAct(26), [154, duckIn], [156, P.duck], [168, upAgain]];   // both duck as the chair goes over
+// the hero
+const HATHOLD = { ...P.point, hands: [{ a: -0.25, l: 0.27 }, P.point.hands[1]], hand: ['grip', 'grip'] };   // the hat held out by its brim at shoulder height
+const brace = face({ ...P.ready, hip: [-0.01, 0.02], lean: -0.06, hands: [{ a: -0.1, l: 0.24 }, { a: 0.2, l: 0.22 }], hand: ['open', 'grip'], wand: { i: 1, a: -0.4 } }, { eye: 'wide', mouth: 'open', brow: -1 });
+const hug = (dy, lean, faceSpec) => ({ hip: [0.01, dy], lean, nod: 0.06, feet: [[0.1, 0, 0], [-0.07, 0, 0]], hands: [{ a: 0.75, l: 0.25 }, { a: 0.95, l: 0.23 }], hand: ['grip', 'grip'], wand: { i: 1, a: 1.2 }, face: faceSpec });   // hugging it low, under her chin
+const SOAKED = { eye: 'closed', mouth: 'flat', brow: 1 };
+const H_ACT = [[0, P.stand], [30, face(P.ready, { mouth: 'smile' })], ...IB.play(MV.flick, 46).slice(1), [64, face(P.point, { mouth: 'smile', brow: -0.3 })], [80, face(P.point, { eye: 'wide', mouth: 'flat', brow: -0.6 })], [86, brace],
+  [92, hug(0.05, 0.12, { eye: 'wide', mouth: 'open', brow: -1 })], [94, hug(0.08, 0.2, SOAKED)], [96, hug(0.065, 0.16, SOAKED)], [104, hug(0.06, 0.14, { mouth: 'frown', brow: 1 })],
+  [134, face(P.ready, { mouth: 'flat', brow: 0.9 })], ...IB.play(MV.cast, 138).slice(1).map(([k, s]) => [k, face(s, { mouth: 'flat', brow: 0.9 })]), [154, face({ ...P.duck, hip: [0, 0.05], lean: 0.3, nod: 0.15 }, { eye: 'wide' })], [156, P.duck], [168, face(P.stand, { eye: 'wide', mouth: 'flat', brow: -1 })], [172, face(P.stand, { mouth: 'flat', brow: 0.8 })],
+  [186, face(P.ready, { eye: 'dot', mouth: 'flat', brow: 1 })], ...IB.play(MV.flick, 190).slice(1).map(([k, s]) => [k, face(s, { mouth: 'flat', brow: 1 })]), [212, face({ ...P.point, hands: [{ a: -0.2, l: 0.24 }, P.point.hands[1]], hand: ['open', 'grip'] }, { eye: 'wide', mouth: 'open', brow: -1 })],
+  [214, face({ ...P.point, lean: -0.04, hip: [-0.006, 0.01], hands: [{ a: -0.3, l: 0.27 }, P.point.hands[1]], hand: ['grip', 'grip'] }, { eye: 'closed', mouth: 'flat', brow: 1 })], [216, face(HATHOLD, { mouth: 'smile', brow: -0.7 })], [226, face(HATHOLD, { eye: 'wide', mouth: 'flat', brow: -0.4 })]];
+// the teacher: no wand; a nod for the apples, a flat look and two nods after the bucket, then bald
+const tStand = { ...P.stand, wand: undefined, hands: [{ a: 1.45, l: 0.27 }, { a: 1.35, l: 0.27 }], hand: ['relax', 'relax'], face: { mouth: 'flat', brow: 0 } };
+const pat = (dy, faceSpec) => face({ ...tStand, nod: 0.04, hands: ['PAT' + dy, tStand.hands[1]], hand: ['open', 'relax'], elbow: [-1, 1] }, faceSpec);   // the elbow folds back, so the arm comes over the crown from behind and not across his face
+const T_ACT = [[0, face(tStand, { mouth: 'smile' })], [36, face({ ...tStand, nod: 0.12 }, { mouth: 'smile', eye: 'closed' })], [38, face({ ...tStand, nod: 0.05 }, { mouth: 'smile' })], [44, face(tStand, { mouth: 'smile' })],
+  [118, tStand], [124, face({ ...tStand, nod: 0.1 }, { eye: 'closed', mouth: 'flat' })], [126, tStand], [128, face({ ...tStand, nod: 0.1 }, { eye: 'closed', mouth: 'flat' })], [130, tStand],
+  [158, face({ ...tStand, lean: -0.06, nod: -0.06 }, { eye: 'wide', mouth: 'open', brow: -1 })], [176, tStand],
+  [232, face(tStand, { mouth: 'flat', brow: 0.2 })], [240, face({ ...tStand, nod: -0.06 }, { eye: 'wide', mouth: 'flat', brow: -0.8 })],
+  [244, face({ ...tStand, nod: -0.06, hands: [{ a: -1.2, l: 0.16 }, tStand.hands[1]], hand: ['open', 'relax'], elbow: [-1, 1] }, { eye: 'wide', mouth: 'flat', brow: -0.8 })], [246, pat(-20, { eye: 'wide', mouth: 'flat', brow: -0.8 })], [248, pat(0, { eye: 'wide', mouth: 'flat', brow: -0.8 })],
+  [254, pat(-10, { eye: 'wide', mouth: 'flat', brow: -0.8 })], [256, pat(0, { eye: 'wide', mouth: 'flat', brow: -0.8 })], [260, pat(-10, { eye: 'dot', mouth: 'flat', brow: -0.2 })], [262, pat(0, { eye: 'dot', mouth: 'flat', brow: 0 })],
+  [272, pat(0, { eye: 'dot', mouth: 'smile', brow: -0.5 })], [276, { ...pat(0, { eye: 'closed', mouth: 'smile', brow: -0.5 }), nod: 0.16 }], [278, { ...pat(0, { eye: 'dot', mouth: 'smile', brow: -0.5 }), nod: 0.06 }]];
+
+function drawing(act, f) { let i = 0; while (i + 1 < act.length && act[i + 1][0] <= f) i++; return { spec: act[i][1], prev: i > 0 && f - act[i][0] < 2 ? act[i - 1][1] : null }; }
+const SCALP = (() => { const p = IB.wizardPose(tStand, [WX, FLOOR], T), hd = IB.headAt(p, T); return [hd[0] + 0.02 * HT, hd[1] - 0.09 * HT]; })();
+const build = (spec, x, look) => {   // a teacher's hand given as 'PAT<dy>' lands on his scalp, dy px above it
+  const s = spec.hands && typeof spec.hands[0] === 'string' ? { ...spec, hands: [[SCALP[0], SCALP[1] + Number(spec.hands[0].slice(3))], spec.hands[1]] } : spec;
+  return IB.wizardPose(s, [x, FLOOR], look);
+};
+const pose = (act, f, x, look) => { const d = drawing(act, f), p = build(d.spec, x, look); p.prev = d.prev ? build(d.prev, x, look) : null; return p; };
+
+/* ---------- what flies: on twos, accelerating into the hand ---------- */
+const handOf = (spec, x, look, i) => IB.wizardPose(spec, [x, FLOOR], look).hands[i];
+const fly = (g, f0, n, from, to, arc, pw = 1.6) => { const k = Math.min(n, Math.max(0, (g - f0) >> 1)), u = k / n, e = Math.pow(u, pw); return { at: [MG.lerp(from[0], to[0], e), MG.lerp(from[1], to[1], e) - arc * Math.sin(PI * e)], k, u, on: g >= f0, done: k >= n }; };
+const A1 = handOf(caught, BX, PB, 0), A2 = handOf(caught, OX, PO, 0);
+const HUG = (() => { const p = IB.wizardPose(hug(0.065, 0.16, SOAKED), [HX, FLOOR], H); return [(p.hands[0][0] + p.hands[1][0]) / 2 + 0.03 * HK, (p.hands[0][1] + p.hands[1][1]) / 2 + 0.07 * HK]; })();
+const HATHAND = handOf(HATHOLD, HX, H, 0);
+const HAT0 = (() => { const p = IB.wizardPose(tStand, [WX, FLOOR], T), hd = IB.headAt(p, T); return [hd[0], hd[1] - 0.06 * HT]; })();
+function things(g) {
+  const bucket = g < 64 ? { at: BUCKET0, rot: 0 } : g < 68 ? { at: [BUCKET0[0] - (g < 66 ? 4 : -6), BUCKET0[1] - (g < 66 ? 6 : 26)], rot: g < 66 ? -0.12 : 0.1 } : g < 92 ? (() => { const q = fly(g, 68, 12, [BUCKET0[0], BUCKET0[1] - 26], HUG, 430, 1.25); return { at: q.at, rot: Math.sin(q.k * 1.3) * 0.22, slosh: Math.sin(q.k * 1.9), drip: q.k % 3 === 1 }; })() : g < 134 ? { at: HUG, rot: 0.05, held: true } : { at: [HX + 0.26 * HK, FLOOR - 44], rot: 0 };
+  let chair = { at: [CHAIR, FLOOR], rot: 0 };
+  if (g >= 150 && g < 166) { const q = fly(g, 150, 8, [CHAIR, FLOOR], [LANDX, FLOOR], 620, 1.3); chair = { at: q.at, rot: -q.u * 2 * PI, air: true }; }
+  else if (g >= 166) chair = { at: [LANDX, FLOOR], rot: g < 168 ? 0.12 : 0, land: g < 170 };
+  let hat = { on: true };
+  if (g >= 208 && g < 214) hat = { at: g < 210 ? [HAT0[0], HAT0[1] - 30] : g < 212 ? [MG.lerp(HAT0[0], HATHAND[0] + 0.13 * HK, 0.45), MG.lerp(HAT0[1], HATHAND[1], 0.45) - 40] : [HATHAND[0] + 0.13 * HK + 150, HATHAND[1] - 12], rot: g < 210 ? 0.2 : -0.35, zip: g >= 210 };
+  else if (g >= 214) hat = { hand: true };
+  return { bucket, chair, hat, apples: [fly(g, 16, 4, APPLES[0], A1, 190), fly(g, 26, 4, APPLES[1], A2, 170)] };
+}
+
+function state(t) {
+  const f = IB.frame(t), g = f - (f % 2);
+  return { f, g, beanie: pose(B_ACT, f, BX, PB), bob: pose(O_ACT, f, OX, PO), hero: pose(H_ACT, f, HX, H), teacher: pose(T_ACT, f, WX, g >= 208 ? TBALD : T), th: things(g) };
+}
+IB.actors = (t) => { const s = state(t); return { beanie: s.beanie, bob: s.bob, hero: s.hero, teacher: s.teacher, bucket: s.th.bucket, chair: s.th.chair, hat: s.th.hat, apples: s.th.apples.map((a) => a.at) }; };
+
+/* ---------- camera ---------- */
+const HH = IB.headAt(IB.wizardPose(P.ready, [HX, FLOOR], H), H), TH = IB.headAt(IB.wizardPose(tStand, [WX, FLOOR], T), T);
+const SHOTS = [
+  [0, { at: [960, 540], w: 1920 }],
+  [6, { at: [900, 600], w: 1700 }, 'push', 40],
+  [46, { at: [HX + 200, 700], w: 820 }, 'cut'],                 // her flick: room on the right for the line
+  [62, { at: [1060, 560], w: 1920 }, 'cut'],                     // the bucket comes
+  [90, { at: [HX + 60, 720], w: 760 }, 'cut'],                   // and lands in her arms
+  [118, { at: [TH[0] - 40, TH[1] + 100], w: 620 }, 'cut'],       // again
+  [134, { at: [1000, 560], w: 1920 }, 'cut'],                    // the chair
+  [184, { at: [HH[0] + 120, HH[1] + 80], w: 560 }, 'cut'],       // the careful one, and the catch
+  [232, { at: [TH[0] - 30, TH[1] + 40], w: 460 }, 'cut'],        // bald: head and shoulders
+];
+
+MG.scene({
+  title: 'wizard / summoning-wrong-object',
+  duration: 12.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const s = state(t), f = s.f, g = s.g, k = f >> 1, th = s.th;
+    IB.film(ctx, IB.shot(SHOTS, f, { jolt: [[166, 14], [214, 10]] }), (ctx) => {
+      [[80, 0], [1020, 1], [1260, 2], [1680, 3]].forEach(([x, i]) => IB.tuft(ctx, [x, FLOOR - 4], { seed: 40 + i }));
+      // the far side of the yard: the wall and its apples, the well and its bucket
+      const top = IB.lowWall(ctx, WALL[0], WALL[1], FLOOR, { h: 130 });
+      th.apples.forEach((a, i) => { if (!a.on) IB.apple(ctx, APPLES[i]); });
+      IB.apple(ctx, APPLES[2]);
+      IB.well(ctx, [WELL, FLOOR], { w: 180 });
+      // the chair: standing, tumbling, landed
+      const ch = th.chair;
+      if (ch.air) { ctx.save(); ctx.translate(ch.at[0], ch.at[1] - 0.17 * HK); ctx.rotate(ch.rot); IB.schoolChair(ctx, [0, 0.17 * HK], { h: HK, dir: -1, seed: 840 }); ctx.restore(); IB.zipLines(ctx, [ch.at[0] + 60, ch.at[1] - 0.17 * HK], PI, { k, len: 80, width: 70, seed: 2910 }); }
+      else { ctx.save(); ctx.translate(ch.at[0], ch.at[1]); ctx.rotate(ch.rot); IB.schoolChair(ctx, [0, 0], { h: HK, dir: -1, seed: 840 }); ctx.restore(); }
+      if (ch.land) IB.thud(ctx, [LANDX, FLOOR], { half: 60, k: (g - 166) >> 1, seed: 420 });
+      // the teacher
+      IB.smear(ctx, WX, FLOOR - 10, 0.42 * HT, { h: 14, seed: 4 });
+      const jt = IB.wizard(ctx, s.teacher, g >= 208 ? TBALD : T);
+      // the pupils
+      const pupil = (p, look, x, sd, between) => { IB.smear(ctx, x, FLOOR - 9, 0.5 * look.h, { h: 13, seed: sd }); return IB.wizard(ctx, p, look, between); };
+      const jb = pupil(s.beanie, PB, BX, 5), jo = pupil(s.bob, PO, OX, 6);
+      // the bucket on the ground (after) is drawn behind her
+      const bk = th.bucket;
+      if (g >= 134) IB.bucket(ctx, bk.at, { s: 1.2 });
+      let held = null;
+      const jh = pupil(s.hero, H, HX, 7, (j) => { if (bk.held) held = IB.bucket(ctx, [(j.hands[0][0] + j.hands[1][0]) / 2 + 0.03 * HK, (j.hands[0][1] + j.hands[1][1]) / 2 + 0.07 * HK], { s: 1.2, rot: 0.05 }); });   // in her arms: drawn before her near arm, so it closes round it
+      // lines from the wand tips while a thing is pulled
+      const line = (j, to, color, on) => { if (!on || !j.tip) return; const n = 9, pts = []; for (let i = 1; i <= n; i++) { const u = i / (n + 1); pts.push([MG.lerp(to[0], j.tip[0], u), MG.lerp(to[1], j.tip[1], u) - Math.sin(PI * u) * 30]); } IB.sparkTrail(ctx, pts, { k, color, r: 9 }); IB.spark(ctx, j.tip, { k, r: 11, color }); };
+      th.apples.forEach((a, i) => { const j = i ? jo : jb; line(j, a.at, i ? C.sky : C.mint, a.on && !a.done && g >= (i ? 24 : 14)); });
+      line(jh, bk.at, C.yellow, g >= 58 && g < 90);
+      line(jh, ch.at.map((v, i) => (i ? v - 0.2 * HK : v)), C.yellow, g >= 146 && g < 164);
+      line(jh, th.hat.at || HAT0, C.yellow, g >= 202 && g < 212);
+      // the apples in flight and in hand
+      th.apples.forEach((a, i) => { if (!a.on) return; const j = i ? jo : jb; if (a.done) IB.apple(ctx, [j.hands[0][0] + 6, j.hands[0][1] - 12]); else { IB.apple(ctx, a.at, { rot: a.k * 0.9 }); IB.zipLines(ctx, a.at, PI, { k, len: 46, width: 18, seed: 2920 + i * 9 }); } });
+      // the bucket in the air or in her arms, water jumping out of it
+      if (g < 134) {
+        const b = held || IB.bucket(ctx, bk.at, { s: 1.2, rot: bk.rot || 0, slosh: bk.slosh || 0 });
+        const drop = (at, sc) => { ctx.save(); ctx.translate(at[0], at[1]); ctx.scale(sc, sc); IB.drop(ctx, [0, 0], { fill: C.sky, seed: 700 + g }); ctx.restore(); };
+        if (bk.drip) drop([b.mouth[0] + 20, b.mouth[1] + 40], 0.4);
+        if (g >= 92 && g < 102) { const n = ((g - 92) >> 1) + 1; [[-60, 1], [-22, 1.3], [26, 1.2], [64, 0.9]].forEach(([dx, up]) => drop([b.mouth[0] + dx * n * 0.5, b.mouth[1] - 70 * n * up + 24 * n * n], 0.45)); }   // four drops thrown up out of it, falling back over her in five drawings
+      }
+      // the hat: on his head (drawn with him), off it, zipping in, in her hand
+      const hat = th.hat;
+      if (hat.at) { IB.wizardHat(ctx, hat.at, T, { rot: hat.rot, flop: 6 }); if (hat.zip) IB.zipLines(ctx, hat.at, PI, { k, len: 140, width: 50, seed: 2940 }); }
+      if (hat.hand) IB.wizardHat(ctx, [jh.hands[0][0] + 0.13 * HK, jh.hands[0][1] - 0.02 * HK], T, { rot: -0.18 });   // held by the near edge of its brim
+      if (g >= 214 && g < 218) IB.burst(ctx, jh.hands[0], { n: 5, a0: -2.6, da: 0.5, r0: 50 + ((g - 214) >> 1) * 10, r1: 84 + ((g - 214) >> 1) * 14, w: 3, seed: 600 + k });
+    });
+  },
+});
+</script>

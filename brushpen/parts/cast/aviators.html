@@ -11,7 +11,7 @@
 <script src="../../kit/cast/aviators.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 인물 견본: 항공모함 갑판 승무원과 조종사. 위 줄은 옆모습 리그(IB.crew)의 신호: 유도원의 손짓(이리 오라, 멈춤, 넘김), 사출 장교의 출력 신호와 웅크려 갑판을 짚고 뱃머리를 가리키는 발진 신호, 후류에 등을 돌리고 웅크린 승무원. 아래 줄은 조종석 안 조종사의 정면 클로즈업(IB.pilotFace): 바이저를 올린 얼굴, 내린 바이저, 중력을 버티는 얼굴, 뒤를 돌아보는 고개, 경례.
+/* 인물 견본: 항공모함 갑판 승무원과 조종사. 위 줄은 옆모습 리그(IB.crew)의 신호: 유도원의 손짓(이리 오라, 멈춤, 넘김), 사출 장교의 출력 신호와 웅크려 갑판을 짚고 뱃머리를 가리키는 발진 신호, 후류에 등을 돌리고 웅크린 승무원. 가운데 줄은 조종석 안 조종사의 정면 클로즈업(IB.pilotFace): 바이저를 올린 얼굴, 내린 바이저, 중력을 버티는 얼굴, 뒤를 돌아보는 고개, 경례. 아래 줄은 눈만 잡은 클로즈업, 옆모습(IB.pilotProfile: 중력에 눌린 고개, 끈에 걸려 앞으로 쏠리는 몸), 손(IB.cockpitHands: 조종간을 당기고 버튼을 누르는 손, 애프터버너로 미는 스로틀).
    Motion notes: 3 s loop on twos. The crew play IB.deckSignal.MOVE (beckon on twos and threes, the run-up circle on twos, the launch crouch-touch-point, the brace shaking on twos); the pilot's g rises over the loop, the turn swings to 0.9 and back, the salute rises in three drawings and snaps away. */
 const C = IB.C, A = IB.AVIATORS, ctxRef = { c: null }, FLOOR = 900, H = 520;
 const crewCell = (who, move, x = 960, dir = 1) => (f) => {
@@ -30,6 +30,11 @@ const CELLS = [
   ['pilot: g (0 .. 1)', face((f) => { const gg = Math.min(1, (f % 72) / 36); return { g: gg, eyes: gg > 0.5 ? 'squint' : 'tense', k: Math.floor(f / 2) }; })],
   ['pilot: check behind', face((f) => ({ turn: Math.sin((f / 72) * Math.PI * 2) * 0.9, eyes: 'tense', look: [Math.sin((f / 72) * Math.PI * 2), -0.3] }))],
   ['pilot: salute', face((f) => { const u = f % 72; return { eyes: 'calm', hand: u < 40 ? { kind: 'salute', u: Math.min(1, Math.floor(u / 2) / 3) } : u < 48 ? { kind: 'away', u: 1 } : null }; })],
+  ['eyes only, straining back (lw 7)', (f) => IB.pilotFace(ctxRef.c, [880, 560], { s: 2.6, lw: 7, g: 0.8, turn: 0.9, eyes: 'tense', look: [1, -0.8], k: Math.floor(f / 2) })],
+  ['side on: pressed down (bow, g)', (f) => { const u = Math.min(1, (f % 72) / 36); IB.pilotProfile(ctxRef.c, [880, 420], { g: u, bow: 0.4 * u, eyes: u > 0.5 ? 'squint' : 'tense', look: [0.4, -0.6], k: Math.floor(f / 2) }); }],
+  ['side on: thrown forward (lurch)', (f) => { const u = f % 36; IB.pilotProfile(ctxRef.c, [880, 420], { lurch: u < 4 ? 0 : u < 8 ? 90 : u < 12 ? 50 : 10, bow: u >= 4 && u < 8 ? 0.25 : 0.05, eyes: u >= 4 && u < 12 ? 'wide' : 'tense' }); }],
+  ['stick: pull, squeeze, press', (f) => { const u = f % 48; IB.cockpitHands(ctxRef.c, { kind: 'stick', pull: u < 16 ? 0.05 : 0.4, squeeze: u >= 16, press: u >= 30 && (u % 6) < 3, k: Math.floor(f / 2) }); }],
+  ['throttles into afterburner', (f) => IB.cockpitHands(ctxRef.c, { kind: 'throttle', throttle: Math.min(1, 0.3 + Math.floor((f % 48) / 4) * 0.08), k: Math.floor(f / 2), tremble: 0.5 })],
 ];
 MG.scene({
   title: 'cast / aviators',
@@ -40,7 +45,7 @@ MG.scene({
     SAMPLE.title(ctx, 'deck crew and pilot (cast/aviators.js)');
     const c = SAMPLE.grid(CELLS.length, 5), f = IB.frame(IB.twos(t));
     CELLS.forEach(([label, draw], i) => {
-      const view = i < 5 ? SAMPLE.window([960, FLOOR], (c[i][2] * 700) / c[i][3], 700, 40) : SAMPLE.window([960, 470], (c[i][2] * 1250) / c[i][3], 1250, 1250 / 2 - 0);
+      const view = i < 5 ? SAMPLE.window([960, FLOOR], (c[i][2] * 700) / c[i][3], 700, 40) : i < 13 ? SAMPLE.window([960, 470], (c[i][2] * 1250) / c[i][3], 1250, 1250 / 2 - 0) : SAMPLE.window([960, 540], (c[i][2] * 1080) / c[i][3], 1080, 540);
       SAMPLE.cell(ctx, c[i], view, () => draw(f), label);
     });
   },

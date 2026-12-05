@@ -86,9 +86,9 @@
 
   /* pilotFace(ctx, [x, y], opts) — the pilot head-on in the cockpit, filling a close-up: [x, y] is the middle of the eye line; s scales it (the helmet 520 px wide at 1). Back to front: the seat's headbox, the flight suit's shoulders and harness, the mask's hose, the helmet (paper, an accent stripe over the crown), the face in its opening, the visor (visor: true pulls it down over the eyes) and the oxygen mask with its straps, then a gloved hand.
      eyes: 'calm' | 'tense' | 'wide' | 'shut' | 'squint'; look: [x, y] the eyes' glance (-1..1); g (0..1): the strain of a hard pull, the head sunk into the shoulders, brows knotted down, the eyes squeezed, sweat and shake marks; turn (-1..1) turns the head (+ to screen right) to check behind; roll tips it; breath (drawing number or null) puffs from the mask's valve.
-     hand { kind: 'salute' | 'away', u: 0..1 }: the right glove rising to touch the visor's edge (salute, u from 0 out of frame to 1 at the brow) or snapped away forward (away). frame: true draws the windscreen's frame round the shot. glint: a sky reflection in the visor. accent: the helmet stripe. k: the drawing, for anything that is redrawn (sweat, shake). */
+     hand { kind: 'salute' | 'away', u: 0..1 }: the right glove rising to touch the visor's edge (salute, u from 0 out of frame to 1 at the brow) or snapped away forward (away). frame: true draws the windscreen's frame round the shot. lw sets the outline on screen (4.2 x s by default): an eyes-only crop at s 2.6 wants about 7. glint: a sky reflection in the visor. accent: the helmet stripe. k: the drawing, for anything that is redrawn (sweat, shake). */
   IB.pilotFace = (ctx, [x, y], o = {}) => {
-    const s = o.s || 1, seed = o.seed || 7100, accent = o.accent || C.navy, gg = o.g || 0, turn = o.turn || 0, k = o.k || 0, lw = 4.2;
+    const s = o.s || 1, seed = o.seed || 7100, accent = o.accent || C.navy, gg = o.g || 0, turn = o.turn || 0, k = o.k || 0, lw = o.lw ? o.lw / s : 4.2;   // lw: the outline on screen, for a tight crop that enlarges the face (by default it thickens with s)
     const dx = turn * 78, fs = 1 - 0.22 * Math.abs(turn), sink = 34 * gg;
     const F = ([px, py]) => [dx + px * fs, py];   // a feature on the face turns with the head
     ctx.save();
@@ -102,7 +102,7 @@
     ctx.save();
     ctx.translate(0, sink); ctx.rotate(o.roll || 0);
     // the hose: from the mask's valve down to the chest, ribbed
-    const mv = F([0, 168]), hose = [mv, [mv[0] - 40 - dx * 0.3, 300], [-150 - dx * 0.2, 430], [-200, 640]];
+    const mv = F([0, 196]), hose = [mv, [mv[0] - 40 - dx * 0.3, 300], [-150 - dx * 0.2, 430], [-200, 640]];
     IB.tube(ctx, hose, { w: 78, edge: lw, fill: MASK, smooth: true, seed: seed + 10 });
     for (let i = 1; i < 9; i++) { const u = i / 9, p = IB.along(hose, u), q = IB.along(hose, Math.min(1, u + 0.02)), a = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2; IB.seg(ctx, p[0] - Math.cos(a) * 34, p[1] - Math.sin(a) * 34, p[0] + Math.cos(a) * 34, p[1] + Math.sin(a) * 34, { w: 2.6, color: RIM, seed: seed + 12 + i }); }
     // the helmet
@@ -110,7 +110,7 @@
     IB.ink(ctx, [[-235, -230], [-120, -335], [0, -366], [120, -335], [235, -230]].map(([px, py]) => [px + dx * 0.35, py]), { w: 30, color: accent, seed: seed + 21, taper: false });
     IB.ink(ctx, [[-246, -196], [-120, -300], [0, -330], [120, -300], [246, -196]].map(([px, py]) => [px + dx * 0.35, py]), { w: 8, color: accent, seed: seed + 22, taper: false });
     // the face in its opening
-    const open = [[-176, -128], [176, -128], [182, 60], [150, 190], [-150, 190], [-182, 60]].map(F);
+    const open = [[-176, -128], [176, -128], [182, 70], [150, 214], [-150, 214], [-182, 70]].map(F);
     IB.ink(ctx, open, { closed: true, fill: o.skin || C.skin[2], w: lw, seed: seed + 23 });
     const mood = o.eyes || 'calm', lk = o.look || [0, 0];
     if (!o.visor) {
@@ -142,12 +142,12 @@
       if (o.glint !== false) { IB.ink(ctx, [F([-130, -60]), F([-40, -88]), F([60, -70])], { w: 9, color: '#8b9099', seed: seed + 47 }); IB.ink(ctx, [F([-150, 8]), F([150, -4])], { w: 3, color: C.sky, seed: seed + 48, taper: false }); }
     }
     // the mask and its straps
-    [-1, 1].forEach((sd) => { IB.ink(ctx, [F([sd * 116, 50]), F([sd * 206, 6])], { w: 20, color: MASK, seed: seed + 50 + sd, taper: false }); IB.ink(ctx, IB.rect(...F([sd * 206 - 16, -8]), 32, 30), { closed: true, smooth: false, fill: '#8a8a8a', w: lw * 0.7, seed: seed + 52 + sd }); });
-    const mask = [[-118, -10], [-40, -38], [40, -38], [118, -10], [134, 84], [62, 182], [-62, 182], [-134, 84]].map(F);
+    [-1, 1].forEach((sd) => { IB.ink(ctx, [F([sd * 118, 78]), F([sd * 206, 16])], { w: 20, color: MASK, seed: seed + 50 + sd, taper: false }); IB.ink(ctx, IB.rect(...F([sd * 206 - 16, -8]), 32, 30), { closed: true, smooth: false, fill: '#8a8a8a', w: lw * 0.7, seed: seed + 52 + sd }); });
+    const mask = [[-118, 22], [-40, -6], [40, -6], [118, 22], [134, 112], [62, 210], [-62, 210], [-134, 112]].map(F);
     IB.ink(ctx, mask, { closed: true, fill: MASK, w: lw, seed: seed + 54 });
-    IB.ink(ctx, [[-104, -2], [-38, -24], [38, -24], [104, -2]].map(F), { w: 5, color: RIM, seed: seed + 55 });
-    IB.oval(ctx, ...F([0, 116]), 32 * fs, 32, { fill: '#6b6f75', w: lw * 0.8, n: 12, seed: seed + 56 });
-    if (o.breath != null) { const b = o.breath % 3; [-1, 0, 1].forEach((i) => IB.ink(ctx, [F([i * 26, 176 + b * 22]), F([i * 40, 210 + b * 30])], { w: 3.4, color: '#9a9a9a', seed: seed + 60 + i + b * 3 })); }
+    IB.ink(ctx, [[-104, 30], [-38, 8], [38, 8], [104, 30]].map(F), { w: 5, color: RIM, seed: seed + 55 });
+    IB.oval(ctx, ...F([0, 144]), 32 * fs, 32, { fill: '#6b6f75', w: lw * 0.8, n: 12, seed: seed + 56 });
+    if (o.breath != null) { const b = o.breath % 3; [-1, 0, 1].forEach((i) => IB.ink(ctx, [F([i * 26, 204 + b * 22]), F([i * 40, 238 + b * 30])], { w: 3.4, color: '#9a9a9a', seed: seed + 60 + i + b * 3 })); }
     // strain: sweat at the temple and the shake of the effort
     if (gg > 0.3) {
       IB.drop(ctx, F([168, -78 + (k % 3) * 16]), { fill: C.sky, seed: seed + 70 + k });
@@ -174,6 +174,101 @@
       IB.ink(ctx, [[-980, 720], [-700, -620]], { w: 70, color: C.charcoal, seed: seed + 90, taper: false });
       IB.ink(ctx, [[980, 720], [700, -620]], { w: 70, color: C.charcoal, seed: seed + 91, taper: false });
       IB.ink(ctx, [[-760, -560], [-300, -640], [300, -640], [760, -560]], { w: 60, color: C.charcoal, seed: seed + 92, taper: false });
+    }
+    ctx.restore();
+  };
+
+  /* pilotProfile(ctx, [x, y], opts) — the pilot side on in the cockpit, facing right (dir -1 for left), filling a close-up: [x, y] is the middle of the ear under the helmet; s scales it (the helmet 400 px across at 1). Back to front: the seat's headbox, the shoulder and harness, the hose, the helmet with its stripe, the face between visor and mask (an eye and its brow), the visor housing (visor: true pulls the visor down over the eye), the oxygen mask's snout, then the cockpit's side across the chest.
+     bow (rad): the head pressed forward and down under g (0.4 is chin to chest); g (0..1) sinks it into the shoulders, knots the brow, squeezes the eye and brings sweat and shake marks; lurch (px at s 1): the upper body thrown forward against the straps, which pull taut (a wire catching); look [x, y] moves the eye; eyes 'calm' | 'tense' | 'wide' | 'squint' | 'shut'; accent the stripe; k the drawing, for sweat and shake. */
+  IB.pilotProfile = (ctx, [x, y], o = {}) => {
+    const s = o.s || 1, d = o.dir || 1, seed = o.seed || 7300, gg = o.g || 0, bow = o.bow || 0, lurch = o.lurch || 0, k = o.k || 0, lw = o.lw ? o.lw / s : 4.2, accent = o.accent || C.navy;
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s * d, s);
+    // the seat behind: it stays put while the body moves
+    IB.ink(ctx, [[-520, -330], [-300, -330], [-290, 760], [-540, 760]], { closed: true, smooth: false, fill: C.charcoal, w: lw, seed });
+    IB.ink(ctx, [[-300, -310], [-294, 700]], { w: 10, color: C.mustard, seed: seed + 1, taper: false });
+    const sink = 30 * gg, taut = lurch > 8;
+    ctx.save(); ctx.translate(lurch, sink * 0.4);
+    // shoulder, flight suit and the harness
+    IB.ink(ctx, [[-330, 780], [-300, 300], [-180, 210], [60, 230], [190, 330], [260, 780]], { closed: true, fill: C.mint, w: lw, seed: seed + 3 });
+    IB.ink(ctx, taut ? [[-300 - lurch, 220], [-60, 262], [150, 760]] : [[-300, 230], [-80, 290], [130, 760]], { w: 56, color: C.charcoal, seed: seed + 4, taper: false, smooth: !taut });   // the shoulder strap: taut and straight when the body is thrown against it
+    IB.ink(ctx, IB.rect(-10, 400, 70, 58), { closed: true, smooth: false, fill: '#8a8a8a', w: lw * 0.8, seed: seed + 5 });
+    // the head: turns about the neck, pressed down by bow, sunk by g
+    ctx.save(); ctx.translate(-40, 150 + sink); ctx.rotate(bow); ctx.translate(40, -150);
+    IB.tube(ctx, [[200, 130], [170, 260], [90, 370], [-20, 470]], { w: 74, edge: lw, fill: MASK, smooth: true, seed: seed + 8 });   // the hose
+    IB.ink(ctx, IB.ellipse(-20, -40, 200, 210, 26), { closed: true, fill: C.paper, w: lw, seed: seed + 10 });   // the helmet
+    IB.ink(ctx, [[-215, -30], [-150, -190], [0, -250], [120, -215]], { w: 26, color: accent, seed: seed + 11, taper: false });
+    IB.ink(ctx, [[60, -150], [196, -138], [236, -60], [238, 10], [206, 70], [120, 80], [60, 40]], { closed: true, fill: o.skin || C.skin[2], w: lw, seed: seed + 12 });   // the face in the opening: brow, eye, cheek
+    IB.ink(ctx, [[196, -100], [226, -78], [212, -56]], { w: lw, seed: seed + 13 });   // the brow ridge's line
+    const lk = o.look || [0, 0], mood = o.eyes || 'calm', open = { calm: 18, tense: 13, wide: 26, squint: 6, shut: 0 }[mood] * (1 - 0.5 * gg);
+    if (!o.visor) {
+      const ex = 168, ey = -44;
+      if (open < 3) IB.ink(ctx, [[ex - 30, ey], [ex + 22, ey + 6]], { w: lw * 1.3, seed: seed + 14 });
+      else {
+        IB.ink(ctx, [[ex - 32, ey], [ex - 6, ey - open], [ex + 24, ey - 3], [ex - 4, ey + open * 0.75]], { closed: true, fill: C.paper, w: lw * 0.8, seed: seed + 15 });
+        IB.oval(ctx, ex + 4 + lk[0] * 12, ey - 1 + lk[1] * 7, Math.min(11, open * 0.7), Math.min(11, open * 0.7), { fill: C.ink, w: 0, n: 10, seed: seed + 16 });
+        IB.ink(ctx, [[ex - 32, ey], [ex - 6, ey - open], [ex + 24, ey - 3]], { w: lw * 1.3, seed: seed + 17, taper: false });   // the upper lid
+      }
+      const knot = 8 + 20 * gg + (mood === 'tense' || mood === 'squint' ? 8 : 0);
+      IB.ink(ctx, [[ex - 44, ey - 40], [ex, ey - 52], [ex + 30, ey - 40 + knot * 0.7]], { w: 12, seed: seed + 18 });
+    }
+    IB.ink(ctx, [[50, -150], [130, -176], [204, -158], [210, -132], [130, -148], [56, -124]], { closed: true, fill: '#d6d8db', w: lw, seed: seed + 20 });   // the visor housing along the helmet's front edge
+    if (o.visor) IB.ink(ctx, [[64, -128], [206, -134], [240, -60], [236, -10], [96, -12]], { closed: true, fill: VISOR, w: lw, seed: seed + 21 });
+    IB.ink(ctx, [[100, -6], [200, -18], [290, 40], [296, 96], [220, 160], [104, 150]], { closed: true, fill: MASK, w: lw, seed: seed + 22 });   // the mask's snout
+    IB.ink(ctx, [[110, 4], [106, 140]], { w: 5, color: RIM, seed: seed + 23 });
+    IB.ink(ctx, [[104, 50], [-20, 30]], { w: 18, color: MASK, seed: seed + 24, taper: false });   // its strap back to the helmet
+    IB.ink(ctx, IB.rect(-36, 16, 30, 30), { closed: true, smooth: false, fill: '#8a8a8a', w: lw * 0.7, seed: seed + 25 });
+    if (gg > 0.3) {
+      IB.drop(ctx, [70, -20 + (k % 3) * 14], { fill: C.sky, seed: seed + 30 + k });
+      IB.shake(ctx, -10, -40, 250, { a: -Math.PI / 2 - 0.3, n: 3, w: 4, gap: 14, seed: seed + 32 + k });
+    }
+    ctx.restore(); ctx.restore();
+    IB.ink(ctx, [[-700, 600], [900, 540], [900, 900], [-700, 900]], { closed: true, smooth: false, fill: C.charcoal, w: lw, seed: seed + 40 });   // the cockpit's side, nearest of all: the pilot sits in it to the chest
+    IB.ink(ctx, [[-700, 640], [900, 580]], { w: 6, color: '#6a6a6a', seed: seed + 41, taper: false });
+    ctx.restore();
+  };
+
+  /* cockpitHands(ctx, opts) — an insert at the pilot's hands, in screen px: s scales it and focus (a point of the 1920 x 1080 drawing, [960, 540] by default) lands in the middle of the frame.
+     kind 'stick': seen from the right, the gloved right hand round the stick between the knees, the thigh under it; pull (rad) tips the stick back toward the pilot (the top going left), squeeze stands the knuckles and tendons up, press puts the thumb down on the yellow button on top (the one that throws flares).
+     kind 'throttle': seen from the left, the left hand on the twin throttles in the side console; throttle 0 idle .. 0.8 military .. 1 through the detent into the yellow afterburner band.
+     k (the drawing) trembles the hand 2 px on twos under load (tremble scales it; 0 for none). */
+  IB.cockpitHands = (ctx, o = {}) => {
+    const s = o.s || 1, seed = o.seed || 7500, lw = 4.4, k = o.k || 0, tk = o.tremble == null ? 1 : o.tremble, tr = [(((k * 7) % 3) - 1) * 2 * tk, (((k * 5) % 3) - 1) * 2 * tk];
+    ctx.save();
+    const fc = o.focus || [960, 540]; ctx.translate(960, 540); ctx.scale(s, s); ctx.translate(-fc[0], -fc[1]);   // focus: the point of the drawing put at the middle of the frame
+    if ((o.kind || 'stick') === 'stick') {
+      IB.ink(ctx, [[-60, 1160], [-60, 700], [500, 640], [1500, 700], [1620, 820], [1600, 1160]], { closed: true, fill: C.mint, w: lw, seed });   // the thigh, the knee to the right
+      IB.ink(ctx, [[1140, 690], [1210, 1160]], { w: 3, color: '#8fb98e', seed: seed + 1, taper: false });   // a seam
+      IB.ink(ctx, [[-40, 520], [380, 520], [420, 700], [-40, 760]], { closed: true, smooth: false, fill: C.charcoal, w: lw, seed: seed + 2 });   // the side console behind
+      [100, 190, 280].forEach((bx, i) => IB.oval(ctx, bx, 590, 22, 22, { fill: '#6b6b6b', w: lw * 0.6, n: 10, seed: seed + 3 + i }));
+      const pull = o.pull || 0, base = [900, 860], top = [base[0] - Math.sin(pull) * 520, base[1] - Math.cos(pull) * 520];
+      IB.ink(ctx, [[base[0] - 90, 900], [base[0] + 90, 900], [base[0] + 60, 830], [base[0] - 60, 830]], { closed: true, smooth: false, fill: '#2a2a2a', w: lw, seed: seed + 6 });   // the boot round the stick's foot
+      IB.tube(ctx, [base, top], { w: 46, edge: lw, fill: '#2a2a2a', seed: seed + 7 });
+      ctx.save(); ctx.translate(top[0] + tr[0], top[1] + tr[1]); ctx.rotate(-pull);
+      IB.ink(ctx, [[-70, 40], [-80, -110], [-50, -170], [30, -180], [70, -130], [60, 40]], { closed: true, fill: '#2a2a2a', w: lw, seed: seed + 8 });   // the grip
+      IB.ink(ctx, [[40, -40], [96, -30], [92, 0], [44, -6]], { closed: true, fill: C.yellow, w: lw * 0.7, seed: seed + 9 });   // the trigger
+      IB.oval(ctx, -10, -170 + (o.press ? 6 : 0), 22, 10, { fill: C.yellow, w: lw * 0.7, n: 10, seed: seed + 10 });   // the button on top
+      IB.tube(ctx, [[-700, 260], [-330, 120], [-140, 40]], { w: 200, edge: lw, fill: C.mint, smooth: true, seed: seed + 11 });   // the sleeve
+      IB.ink(ctx, [[-150, -100], [10, -130], [90, -100], [104, -30], [96, 60], [40, 110], [-150, 110]], { closed: true, fill: GLOVE, w: lw, seed: seed + 13 });   // the fist
+      IB.ink(ctx, [[-156, -100], [-156, 112]], { w: lw * 1.3, seed: seed + 12 });   // the cuff
+      const kn = o.squeeze ? 1 : 0;
+      [-60, -10, 40].forEach((fy, i) => IB.ink(ctx, [[30, fy + i * 4], [96 + kn * 6, fy + 8 + i * 4]], { w: 3.2 + kn, seed: seed + 14 + i }));
+      if (kn) [[-40, -70], [-6, -80]].forEach(([qx, qy], i) => IB.ink(ctx, [[qx, qy], [qx + 30, qy + 70]], { w: 3, color: '#8a6d50', seed: seed + 18 + i }));   // the tendons standing up
+      IB.ink(ctx, o.press ? [[-120, -110], [-60, -176], [-8, -174]] : [[-120, -110], [-70, -170], [-20, -200]], { w: 40, color: GLOVE, seed: seed + 20, taper: false });   // the thumb
+      IB.ink(ctx, o.press ? [[-130, -132], [-66, -198], [-6, -196]] : [[-130, -132], [-76, -192], [-26, -222]], { w: lw, seed: seed + 21 });
+      ctx.restore();
+    } else {
+      IB.ink(ctx, [[-60, 300], [1980, 260], [1980, 1160], [-60, 1160]], { closed: true, smooth: false, fill: C.charcoal, w: lw, seed });   // the side console
+      IB.ink(ctx, [[220, 640], [1640, 600]], { w: 30, color: '#2a2a2a', seed: seed + 1, taper: false });   // the slot the levers run in
+      IB.ink(ctx, [[1180, 560], [1280, 556], [1290, 680], [1190, 684]], { closed: true, smooth: false, fill: C.yellow, w: lw * 0.6, seed: seed + 2 });   // the afterburner band past the detent
+      [[400, 820], [700, 820], [1000, 810]].forEach(([bx, by], i) => IB.ink(ctx, IB.rect(bx, by, 140, 70), { closed: true, smooth: false, fill: '#5a5a5a', w: lw * 0.6, seed: seed + 3 + i }));
+      const px = 360 + 900 * MG.clamp(o.throttle == null ? 0.8 : o.throttle, 0, 1.1) + tr[0];
+      [0, 1].forEach((i) => IB.tube(ctx, [[px - 40 + i * 70, 640], [px - 10 + i * 70, 440]], { w: 46, edge: lw, fill: '#2a2a2a', seed: seed + 8 + i }));
+      IB.ink(ctx, [[px - 120, 470], [px - 60, 330], [px + 130, 320], [px + 170, 430], [px + 110, 480]], { closed: true, fill: '#2a2a2a', w: lw, seed: seed + 10 });   // the twin grip
+      IB.tube(ctx, [[-200, 160], [px - 300, 250], [px - 120, 340]], { w: 210, edge: lw, fill: C.mint, smooth: true, seed: seed + 11 });   // the sleeve
+      IB.ink(ctx, [[px - 150, 270], [px - 10, 200], [px + 140, 230], [px + 190, 330], [px + 150, 420], [px - 120, 420]], { closed: true, fill: GLOVE, w: lw, seed: seed + 12 });
+      [260, 300, 340].forEach((fy, i) => IB.ink(ctx, [[px + 60, fy + i * 10], [px + 170, fy + 30 + i * 10]], { w: 3.2, seed: seed + 13 + i }));
+      IB.ink(ctx, [[px - 156, 262], [px - 156, 428]], { w: lw * 1.3, seed: seed + 17 });   // the cuff
     }
     ctx.restore();
   };

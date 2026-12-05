@@ -1,4 +1,4 @@
-/* props/liner2.js — more places aboard the ocean liner of props/liner.js, made up for this repository: the stokehold (a boiler face with its furnace doors, the fire inside them, coal on the plates and on a stoker's shovel, the engine-room telegraph's wall dial, a steam gauge), the engine itself (three cranks and their pistons), lagged steam pipes, sweat flung off a brow; the promenade deck on a sunny day (its posts, rail and lifebuoys under the deck above, a steamer chair that skids, a slatted bench). Nothing here is from any film or any real ship. Needs ink.js, marks.js, figure.js and props/liner.js; adds to the global IB. */
+/* props/liner2.js — more places aboard the ocean liner of props/liner.js, made up for this repository: the stokehold (a boiler face with its furnace doors, the fire inside them, coal on the plates and on a stoker's shovel, the engine-room telegraph's wall dial, a steam gauge), the engine itself (three cranks and their pistons), lagged steam pipes, sweat flung off a brow; the promenade deck on a sunny day (its posts, rail and lifebuoys under the deck above, a steamer chair that skids, a slatted bench); the wireless room at night (the operator's desk with its receiver, transmitter, spark gap and key, a headset, a cabin lamp, a wall clock without numerals, a steel cabin door, the signal as marks: dots and dashes, the crackle of a faint reply, the message pad, waves off the aerial). Nothing here is from any film or any real ship. Needs ink.js, marks.js, figure.js and props/liner.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
@@ -304,5 +304,171 @@
     IB.ink(ctx, IB.rect(x - w / 2 + 6, top + 18, w - 12, 10), { closed: true, smooth: false, fill: C.mustard, w: lw * 0.8, seed: seed + 5 });
     IB.shade(ctx, x - w / 2, floor - 16, w, 16, { from: 'bottom', alpha: 0.3, seed: seed + 6 });
     return top;
+  };
+  /* ---------- the wireless room (night: line-work, the stage grey for fills, pale yellow only in the lamp and the spark) ---------- */
+  /* morseKey(ctx, at, opts) — a telegraph key on its base, at = the base's front edge on the desk: a long brass lever on a pivot post with a round black knob at the front; down (0..1) presses the knob onto its contact. s (1: 150 px long), lw, night, seed. Returns the top of the knob. */
+  IB.morseKey = (ctx, [x, y], o = {}) => {
+    const { down = 0, s = 1, night = false, seed = 10000 } = o, lw = o.lw || 3, F = night ? C.bg : C.paper;
+    IB.ink(ctx, [[x, y], [x, y - 12 * s], [x + 150 * s, y - 12 * s], [x + 150 * s, y]], { closed: true, smooth: false, fill: F, w: lw, seed });   // the base
+    IB.box(ctx, x + 86 * s, y - 40 * s, 14 * s, 28 * s, { fill: F, w: lw * 0.8, seed: seed + 1 });   // the pivot post
+    IB.box(ctx, x + 24 * s, y - 24 * s, 10 * s, 12 * s, { fill: F, w: lw * 0.7, seed: seed + 2 });   // the contact
+    const a = -0.1 * clamp(down), px = x + 93 * s, py = y - 36 * s, kx = x + 18 * s, ky = py + (kx - px) * Math.tan(-a) - 4 * s, bx = x + 140 * s, by = py + (bx - px) * Math.tan(-a);
+    IB.ink(ctx, [[bx, by], [kx, ky]], { w: lw * 2.2, seed: seed + 3 });   // the lever
+    IB.ink(ctx, [[bx, by], [kx, ky]], { w: lw * 0.9, color: F, seed: seed + 4, grain: 0 });
+    IB.ink(ctx, IB.ellipse(kx, ky - 8 * s, 18 * s, 10 * s, 14), { closed: true, fill: C.charcoal, w: lw * 0.8, seed: seed + 5 });   // the knob
+    return [kx, ky - 16 * s];
+  };
+
+  /* wirelessDesk(ctx, at, opts) — the operator's desk side on, at = the floor under its left end: a top w px long and top px high on a drawer pedestal at the right and a leg at the left, the key (IB.morseKey) nearest the sitter at the left (down presses it), the receiver beyond it (a box with a tuning dial and two knobs, a glass-domed detector on top), the transmitter cabinet at the right end (a dial, a throw switch, an induction coil on top and the spark gap: two balls on posts), a message pad lying at the left edge and, when phones is true, a headset put down on the receiver. spark: the drawing of a spark (0-1: a yellow bolt across the gap and rays; null for none). night, lw, seed. Returns { key (the knob's top), gap (the middle of the spark gap), lead (where the aerial lead leaves the top of the frame), pad, ear (where the headset's cord plugs in) }. */
+  IB.wirelessDesk = (ctx, [x, floor], o = {}) => {
+    const { w = 760, top = 200, spark = null, down = 0, phones = false, night = false, seed = 10050 } = o, lw = o.lw || 3, F = night ? C.bg : C.paper, ty = floor - top;
+    IB.ink(ctx, [[x, ty], [x + w, ty], [x + w, ty + 22], [x, ty + 22]], { closed: true, smooth: false, fill: F, w: lw, seed });   // the top
+    IB.box(ctx, x + 14, ty + 22, 26, top - 22, { fill: F, w: lw * 0.9, seed: seed + 1 });   // the left leg
+    IB.box(ctx, x + w - 230, ty + 22, 220, top - 22, { fill: F, w: lw, seed: seed + 2 });   // the drawers
+    [0.3, 0.62].forEach((u, i) => { const dy = ty + 22 + (top - 22) * u; IB.seg(ctx, x + w - 230, dy, x + w - 10, dy, { w: lw * 0.7, seed: seed + 3 + i }); IB.box(ctx, x + w - 140, dy - (top - 22) * 0.17, 40, 8, { fill: F, w: lw * 0.6, seed: seed + 5 + i }); });
+    IB.shade(ctx, x + 40, ty + 22, w - 270, 40, { from: 'top', alpha: 0.3, seed: seed + 7 });
+    // the receiver
+    const rx = x + w * 0.36, rw = w * 0.26, rh = 120;
+    IB.box(ctx, rx, ty - rh, rw, rh, { fill: F, w: lw, seed: seed + 10 });
+    IB.ink(ctx, IB.ellipse(rx + rw * 0.36, ty - rh * 0.45, 34, 34, 16, PI, 2 * PI), { closed: true, fill: C.paper, w: lw * 0.7, seed: seed + 11 });   // the tuning dial
+    for (let i = 0; i < 5; i++) { const a = PI + (i + 0.5) * (PI / 5); IB.seg(ctx, rx + rw * 0.36 + Math.cos(a) * 24, ty - rh * 0.45 + Math.sin(a) * 24, rx + rw * 0.36 + Math.cos(a) * 32, ty - rh * 0.45 + Math.sin(a) * 32, { w: lw * 0.4, seed: seed + 12 + i }); }
+    [0.72, 0.88].forEach((u, i) => IB.oval(ctx, rx + rw * u, ty - rh * 0.4, 12, 12, { fill: C.charcoal, w: lw * 0.6, n: 10, seed: seed + 18 + i }));
+    IB.box(ctx, rx + rw * 0.6, ty - rh - 14, 30, 14, { fill: F, w: lw * 0.6, seed: seed + 20 });
+    IB.ink(ctx, IB.ellipse(rx + rw * 0.6 + 15, ty - rh - 14, 15, 22, 12, PI, 2 * PI), { w: lw * 0.6, seed: seed + 21 });   // the detector's glass dome
+    const ear = [rx + rw * 0.1, ty - rh * 0.3];
+    IB.oval(ctx, ear[0], ear[1], 6, 6, { fill: C.charcoal, w: lw * 0.4, n: 6, seed: seed + 22 });
+    if (phones) IB.headset(ctx, [rx + rw * 0.4, ty - rh], { lw, night, seed: seed + 23 });
+    // the transmitter
+    const cx = x + w * 0.64, cw = w * 0.34, ch = 240, ctop = ty - ch;
+    IB.box(ctx, cx, ctop, cw, ch, { fill: F, w: lw, seed: seed + 30 });
+    IB.box(ctx, cx + 14, ctop + 14, cw - 28, ch - 28, { w: lw * 0.5, seed: seed + 31 });
+    IB.oval(ctx, cx + cw * 0.34, ctop + ch * 0.42, 40, 40, { fill: C.paper, w: lw * 0.8, n: 18, seed: seed + 32 });
+    IB.seg(ctx, cx + cw * 0.34, ctop + ch * 0.42, cx + cw * 0.34 + 26, ctop + ch * 0.42 - 20, { w: lw * 0.9, seed: seed + 33 });
+    IB.box(ctx, cx + cw * 0.66, ctop + ch * 0.3, 40, 70, { fill: F, w: lw * 0.6, seed: seed + 34 });   // the throw switch
+    IB.seg(ctx, cx + cw * 0.66 + 20, ctop + ch * 0.3 + 60, cx + cw * 0.66 + 34, ctop + ch * 0.3 + 6, { w: lw * 1.4, seed: seed + 35 });
+    IB.box(ctx, cx + cw * 0.5, ctop - 64, cw * 0.4, 64, { fill: F, w: lw * 0.9, seed: seed + 36 });   // the induction coil
+    for (let i = 1; i < 8; i++) IB.seg(ctx, cx + cw * 0.5 + (i * cw * 0.4) / 8, ctop - 62, cx + cw * 0.5 + (i * cw * 0.4) / 8 - 6, ctop - 2, { w: lw * 0.4, color: GREY, seed: seed + 37 + i });
+    const gy = ctop - 40, g0 = cx + cw * 0.12, g1 = cx + cw * 0.36, gap = [(g0 + g1) / 2 + 2, gy];
+    [g0, g1].forEach((gx, i) => { IB.box(ctx, gx - 4, gy, 8, 40, { fill: F, w: lw * 0.6, seed: seed + 46 + i }); IB.oval(ctx, gx + (i ? -10 : 10), gy, 12, 12, { fill: night ? C.bg : C.mustard, w: lw * 0.8, n: 10, seed: seed + 48 + i }); });
+    const lead = [cx + cw * 0.7, ctop - 64];
+    IB.ink(ctx, [lead, [lead[0] + 10, lead[1] - 260], [lead[0] - 40, -400]], { w: lw * 0.7, seed: seed + 50, taper: false });   // the aerial lead, up through the deck-head
+    if (spark != null && spark >= 0 && spark < 2) {
+      const a0 = g0 + 22, a1 = g1 - 22, r = MG.rng(seed + 60 + spark * 7), pts = [[a0, gy]];
+      for (let i = 1; i < 5; i++) pts.push([lerp(a0, a1, i / 5), gy + (r() - 0.5) * 22]);
+      pts.push([a1, gy]);
+      IB.ink(ctx, pts, { w: lw * 2.6, color: C.ink, seed: seed + 61, smooth: false });
+      IB.ink(ctx, pts, { w: lw * 1.3, color: C.yellow, seed: seed + 62, smooth: false, grain: 0 });
+      IB.burst(ctx, gap, { r0: 30 + spark * 10, r1: 52 + spark * 16, n: 6, a0: -2.8, da: 0.5, w: lw * 0.7, color: C.mustard, seed: seed + 63 + spark * 5 });
+    }
+    // the key in front of the cabinet, the pad at the left
+    const key = IB.morseKey(ctx, [x + w * 0.16, ty], { down, s: 0.9, lw, night, seed: seed + 70 });
+    IB.ink(ctx, [[x + w * 0.02, ty], [x + w * 0.02 + 6, ty - 8], [x + w * 0.09, ty - 8], [x + w * 0.09, ty]], { closed: true, smooth: false, fill: C.paper, w: lw * 0.7, seed: seed + 80 });
+    return { key, gap, lead: [lead[0] - 40, -400], pad: [x + w * 0.055, ty - 8], ear };
+  };
+
+  /* headset(ctx, at, opts) — a pair of headphones put down on a desk, at = where they rest: the band arched over two cups seen side on, its cord trailing off. rot, s (1: 80 px across), lw, night, seed. */
+  IB.headset = (ctx, [x, y], o = {}) => {
+    const { rot = 0, s = 1, night = false, seed = 10150 } = o, lw = o.lw || 3, F = night ? C.bg : C.paper;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    IB.ink(ctx, IB.ellipse(0, -14, 40, 34, 14, PI * 1.05, PI * 1.95), { w: (lw * 2.4) / s, seed });
+    IB.ink(ctx, IB.ellipse(0, -14, 40, 34, 14, PI * 1.05, PI * 1.95), { w: (lw * 0.9) / s, color: F, seed: seed + 1, grain: 0 });
+    [-1, 1].forEach((d, i) => IB.ink(ctx, IB.ellipse(d * 36, -10, 12, 14, 12), { closed: true, fill: F, w: lw / s, seed: seed + 2 + i }));
+    IB.ink(ctx, [[-36, 2], [-60, 10], [-90, 4]], { w: (lw * 0.6) / s, seed: seed + 4 });
+    ctx.restore();
+  };
+
+  /* cabinLamp(ctx, hook, opts) — a lamp hanging on its flex from the deck-head at `hook`: a conical shade and a bulb under it, lit pale yellow with short rays (IB.lampGlow) that hold still when k does. len (flex, 120), lit, k, lw, night, seed. */
+  IB.cabinLamp = (ctx, [x, y], o = {}) => {
+    const { len = 120, lit = true, k = 0, night = false, seed = 10200 } = o, lw = o.lw || 3, by = y + len;
+    IB.seg(ctx, x, y, x, by, { w: lw * 0.7, seed });
+    IB.ink(ctx, [[x - 10, by], [x + 10, by], [x + 46, by + 40], [x - 46, by + 40]], { closed: true, smooth: false, fill: night ? C.bg : C.paper, w: lw, seed: seed + 1 });
+    if (lit) IB.lampGlow(ctx, [x, by + 48], { r: 8, len: 22, rays: 7, lw: lw * 0.8, k, seed: seed + 2 });
+    else IB.oval(ctx, x, by + 48, 8, 8, { fill: C.paper, w: lw * 0.6, n: 8, seed: seed + 2 });
+  };
+
+  /* shipClock(ctx, at, opts) — a ship's clock on the bulkhead at `at`: a bezel of radius r round a face with twelve ticks and no numerals, hour and minute hands, and a thin second hand at `sec` (seconds; step it once a second on the beat, it is a machine). min, hr (decimal), night, lw, seed. */
+  IB.shipClock = (ctx, [x, y], o = {}) => {
+    const { r = 70, sec = 0, min = 10, hr = 11.2, night = false, seed = 10250 } = o, lw = o.lw || 3;
+    IB.oval(ctx, x, y, r, r, { fill: night ? C.bg : C.mustard, w: lw, n: 24, seed });
+    IB.oval(ctx, x, y, r * 0.84, r * 0.84, { fill: C.paper, w: lw * 0.7, n: 24, seed: seed + 1 });
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * PI, r0 = r * (i % 3 ? 0.68 : 0.58); IB.seg(ctx, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r * 0.78, y + Math.sin(a) * r * 0.78, { w: lw * (i % 3 ? 0.5 : 0.9), seed: seed + 2 + i }); }
+    const hand = (u, len, wd, sd, col = C.ink) => { const a = u * 2 * PI - PI / 2; IB.ink(ctx, [[x - Math.cos(a) * len * 0.15, y - Math.sin(a) * len * 0.15], [x + Math.cos(a) * len, y + Math.sin(a) * len]], { w: wd, color: col, seed: sd }); };
+    hand(hr / 12, r * 0.45, lw * 1.6, seed + 20); hand(min / 60, r * 0.66, lw * 1.1, seed + 21); hand(sec / 60, r * 0.72, lw * 0.5, seed + 22, GREY);
+    IB.oval(ctx, x, y, 4, 4, { fill: C.ink, w: 0, n: 6, seed: seed + 23 });
+  };
+
+  /* cabinDoor(ctx, at, opts) — a steel cabin door in the bulkhead, at = [its left edge, the floor]: a frame with round corners standing on a raised sill, the leaf with a round port in it and a lever handle; open (0..1) swings the leaf on its left hinges into the room until it stands edge-on, the doorway behind left empty but for the corridor's floor line. w (170), h (430), lw, night, seed. */
+  IB.cabinDoor = (ctx, [x, floor], o = {}) => {
+    const { w = 170, h = 430, open = 0, night = false, seed = 10300 } = o, lw = o.lw || 3, F = night ? C.bg : C.paper, sill = 30, top = floor - sill - h;
+    const frame = (g) => [[x - g, floor - sill], [x - g, top + 30 - g], [x + 30 - g, top - g], [x + w - 30 + g, top - g], [x + w + g, top + 30 - g], [x + w + g, floor - sill]];
+    IB.ink(ctx, frame(18), { closed: true, smooth: false, fill: F, w: lw, seed });
+    IB.ink(ctx, frame(0), { closed: true, smooth: false, fill: C.bg, w: lw * 0.8, seed: seed + 1 });
+    if (open > 0) IB.seg(ctx, x, floor - sill - 4, x + w, floor - sill - 40, { w: lw * 0.5, color: GREY, seed: seed + 2 });   // the corridor's floor beyond
+    IB.box(ctx, x - 24, floor - sill, w + 48, sill, { fill: F, w: lw, seed: seed + 3 });   // the sill
+    const lw2 = w * Math.cos(clamp(open) * PI * 0.5), edge = open > 0.98;
+    const leaf = edge ? [[x - 14, top + 6], [x + 8, top + 18], [x + 8, floor - sill - 6], [x - 14, floor - sill]] : [[x + 2, floor - sill], [x + 2, top + 30], [x + 30, top + 2], [x + lw2 - 2, top + 2], [x + lw2 - 2, floor - sill]];
+    IB.ink(ctx, leaf, { closed: true, smooth: false, fill: F, w: lw, seed: seed + 4 });
+    if (!edge && lw2 > 60) {
+      const pr = Math.min(32, lw2 * 0.22);
+      IB.ink(ctx, IB.ellipse(x + lw2 * 0.5, top + 110, pr, 32, 14), { closed: true, fill: C.bg, w: lw * 0.9, seed: seed + 5 });
+      IB.seg(ctx, x + lw2 - 30, top + h * 0.55, x + lw2 - 30 - Math.min(60, lw2 * 0.4), top + h * 0.55 + 6, { w: lw * 1.6, seed: seed + 6 });
+    }
+  };
+
+  /* morseMarks(ctx, marks, opts) — the signal as marks, not letters: marks [{ x, y, kind: 'dot' | 'dash', s, faint }]: a dot is a round ink spot, a dash a short thick bar; faint ones are pale and smaller (a reply heard far off). seed. */
+  IB.morseMarks = (ctx, marks, o = {}) => {
+    const seed = o.seed || 10400;
+    marks.forEach((m, i) => {
+      const s = (m.s || 1) * (m.faint ? 0.7 : 1), col = m.faint ? PALE : C.ink;
+      if (m.kind === 'dash') IB.ink(ctx, [[m.x - 18 * s, m.y], [m.x + 18 * s, m.y]], { w: 10 * s, color: col, seed: seed + i, taper: false });
+      else IB.oval(ctx, m.x, m.y, 6.5 * s, 6.5 * s, { fill: col, w: 0, n: 8, seed: seed + i });
+    });
+  };
+
+  /* crackle(ctx, at, opts) — static: n small zigzags flicking out round `at`, grey, re-rolled every drawing (k, on twos). r (40: how far out), s, lw, seed. */
+  IB.crackle = (ctx, [x, y], o = {}) => {
+    const { k = 0, r = 40, s = 1, n = 4, seed = 10450 } = o, lw = o.lw || 2.4, R = MG.rng(seed + k * 13);
+    for (let i = 0; i < n; i++) {
+      const a = R() * 2 * PI, d = r * (0.8 + R() * 0.5), cx = x + Math.cos(a) * d, cy = y + Math.sin(a) * d, L = (10 + R() * 10) * s, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux;
+      IB.ink(ctx, [[cx, cy], [cx + ux * L * 0.33 + nx * 5 * s, cy + uy * L * 0.33 + ny * 5 * s], [cx + ux * L * 0.66 - nx * 5 * s, cy + uy * L * 0.66 - ny * 5 * s], [cx + ux * L, cy + uy * L]], { w: lw, color: GREY, seed: seed + i + k, smooth: false });
+    }
+  };
+
+  /* messagePad(ctx, at, opts) — the operator's message pad seen from above, at = its top left: a paper block w x h under a charcoal binding strip, the message written on it as rows of morse marks and wavy pencil runs (no letters): written 0..1 is how much of it is down so far, in writing order (the end of the last mark is where the pencil is: returned as `tip`). tear (0-3, drawings since it was torn off): the top sheet lifts away from the binding, curling. loose: the torn sheet alone (rot turns it, for one held in a hand). s, lw, seed. */
+  const MSG = [   // [row, kind, x0, x1]: a mark (dot or dash at x0), a wavy run of pencil or a line from x0 to x1, in writing order
+    [0, 'dot', 0.08], [0, 'dot', 0.13], [0, 'dash', 0.21], [0, 'dot', 0.3], [0, 'dash', 0.38], [0, 'dash', 0.48], [0, 'dot', 0.57], [0, 'dot', 0.62], [0, 'dash', 0.7], [0, 'dot', 0.79],
+    [1, 'run', 0.08, 0.42], [1, 'run', 0.48, 0.86], [2, 'run', 0.08, 0.6], [2, 'dash', 0.68], [2, 'dot', 0.77], [3, 'run', 0.08, 0.34], [3, 'line', 0.4, 0.9],
+  ];
+  IB.messagePad = (ctx, [x, y], o = {}) => {
+    const { w = 420, h = 300, written = 1, tear = null, loose = false, rot = 0, s = 1, seed = 10500 } = o, lw = (o.lw || 3) / s;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    if (!loose) { IB.box(ctx, 6, 8, w, h, { fill: C.paper, w: lw * 0.7, seed }); IB.box(ctx, 0, 0, w, h, { fill: C.paper, w: lw, seed: seed + 1 }); IB.box(ctx, -4, -6, w + 8, 34, { fill: C.charcoal, w: lw, seed: seed + 2 }); }
+    const lift = tear == null || loose ? 0 : [0.25, 0.6, 1, 1][Math.min(3, tear)];
+    if (lift > 0) { ctx.save(); ctx.translate(w * 0.5, 28); ctx.rotate(-0.25 * lift); ctx.translate(-w * 0.5 + 40 * lift, -28 - 60 * lift); }
+    const top = loose ? 0 : 28, H = h - top;
+    if (lift > 0 || loose) IB.ink(ctx, [[0, top], [w * 0.2, top + 4], [w * 0.4, top - 3], [w * 0.6, top + 3], [w * 0.8, top - 2], [w, top + 2], [w, h], [0, h]], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 3 });   // the sheet with its torn top edge
+    const n = Math.round(MSG.length * clamp(written));
+    let tip = [w * 0.08, top + H * 0.2];
+    MSG.slice(0, n).forEach(([row, kind, u0, u1], i) => {
+      const ry = top + H * (0.2 + row * 0.2);
+      if (kind === 'run') { const pts = []; for (let j = 0; j <= 14; j++) pts.push([lerp(u0, u1, j / 14) * w, ry + Math.sin(j * 2.1 + i) * 9 + (j % 3 === 1 ? -6 : 0)]); IB.ink(ctx, pts, { w: lw * 0.7, color: GREY, seed: seed + 20 + i }); tip = pts[pts.length - 1]; }
+      else if (kind === 'line') { IB.ink(ctx, [[u0 * w, ry + 4], [u1 * w, ry + 2]], { w: lw * 0.8, color: GREY, seed: seed + 20 + i }); tip = [u1 * w, ry + 2]; }
+      else { IB.morseMarks(ctx, [{ x: u0 * w, y: ry, kind, s: 0.9 }], { seed: seed + 40 + i }); tip = [u0 * w + (kind === 'dash' ? 16 : 0), ry]; }
+    });
+    if (lift > 0) ctx.restore();
+    ctx.restore();
+    const c = Math.cos(rot), sn = Math.sin(rot);
+    return { tip: [x + (tip[0] * c - tip[1] * sn) * s, y + (tip[0] * sn + tip[1] * c) * s] };
+  };
+
+  /* aerialWaves(ctx, at, opts) — a signal going out from an aerial at `at`: a pair of arcs either side born every second drawing (k, on twos), each spreading `step` px a drawing and fading for four drawings; faint: pale (a reply coming in). r0 (16), step (22), lw, seed. */
+  IB.aerialWaves = (ctx, [x, y], o = {}) => {
+    const { k = 0, r0 = 16, step = 22, faint = false, seed = 10600 } = o, lw = o.lw || 2.4;
+    for (let age = k % 2; age < 8; age += 2) {
+      const born = k - age;
+      if (born < 0) continue;
+      const r = r0 + age * step;
+      [0, PI].forEach((a0, i) => IB.ink(ctx, IB.ellipse(x, y, r, r * 0.9, 8, a0 - 0.55, a0 + 0.55), { w: lw * (1 - age * 0.09), color: faint ? PALE : C.ink, seed: seed + i + (born % 7) * 3 }));
+    }
   };
 })(window);

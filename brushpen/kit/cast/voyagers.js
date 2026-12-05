@@ -1,9 +1,9 @@
-/* cast/voyagers.js — the people of an ocean voyage in the early twentieth century, made up for this repository and drawn on the side-view rig (IB.figure): passengers in the clothes of the period (long skirts and wide hats, suits with bowlers and boaters, a child in a sailor collar) and the crew in uniform (an officer in a double-breasted coat and a white-topped cap, a lookout in a pea coat and knitted cap, a deckhand in a navy jersey and flat cap, a waiter in a white jacket). They are told apart by hat, hair and clothes. Nobody here is from any film. Also here: a hat off the head (IB.voyagerHat), a suitcase, a sketchbook, a hand at insert size for the close-ups of hands that reach and catch (IB.handInsert), the poses as numbers (IB.voyagerPose, which also stands a person plumb on a tilted floor) and the named moves (IB.voyager.MOVE: waving a hat, carrying a tray on a rolling floor, ringing a bell, hauling a rope, reaching across a gap, sketching, catching a plate), the same people drawn for a night shot (IB.nightLook) and a cold night's breath (IB.seaBreath). Needs ink.js, marks.js and figure.js; adds to the global IB. */
+/* cast/voyagers.js — the people of an ocean voyage in the early twentieth century, made up for this repository and drawn on the side-view rig (IB.figure): passengers in the clothes of the period (long skirts and wide hats, suits with bowlers and boaters, a child in a sailor collar) and the crew in uniform (an officer in a double-breasted coat and a white-topped cap, a lookout in a pea coat and knitted cap, a deckhand in a navy jersey and flat cap, a waiter in a white jacket). They are told apart by hat, hair and clothes. Nobody here is from any film. Also here: a hat off the head (IB.voyagerHat), a suitcase, a sketchbook, a hand at insert size for the close-ups of hands that reach and catch (IB.handInsert) and one writing with a pencil (IB.pencilHand), the poses as numbers (IB.voyagerPose, which also stands a person plumb on a tilted floor) and the named moves (IB.voyager.MOVE: waving a hat, carrying a tray on a rolling floor, ringing a bell, hauling a rope, reaching across a gap, sketching, catching a plate), the same people drawn for a night shot (IB.nightLook) and a cold night's breath (IB.seaBreath). Needs ink.js, marks.js and figure.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const GREYC = '#bdbdbd', GREY = '#8a8a8a';
 
-  /* VOYAGERS — looks for IB.voyager: the rig's look plus hat ('flat', 'bowler', 'boater', 'lady', 'officer', 'knit'; hatColor, ribbon), skirt (a colour: an ankle-length skirt over the legs; skirtHem lifts its hem to that share of h off the floor, 0.3 for a child's frock to the knee), jacket ('single', 'double' with its buttons in look.buttons, 'pea', 'jersey'), neck ('bow', 'kerchief', 'scarf', 'sailor'; neckColor), tache / beard (colours), cuffs (a colour: an officer's sleeve rings), towel (a waiter's cloth over the far forearm), and tall (x the scene's adult height). Use as IB.voyagerLook(name, h, { dir, seed }).
+  /* VOYAGERS — looks for IB.voyager: the rig's look plus hat ('flat', 'bowler', 'boater', 'lady', 'officer', 'knit'; hatColor, ribbon), skirt (a colour: an ankle-length skirt over the legs; skirtHem lifts its hem to that share of h off the floor, 0.3 for a child's frock to the knee), jacket ('single', 'double' with its buttons in look.buttons, 'pea', 'jersey'), neck ('bow', 'kerchief', 'scarf', 'sailor'; neckColor), tache / beard (colours), cuffs (a colour: an officer's sleeve rings), waistcoat (a colour, over the shirt), garters (sleeve garters round the upper arms), towel (a waiter's cloth over the far forearm), and tall (x the scene's adult height). Use as IB.voyagerLook(name, h, { dir, seed }).
        deckhand   a young crewman: navy jersey with the sleeves pushed up, charcoal trousers, a charcoal flat cap, a yellow neckerchief
        sketcher   a young passenger who draws: white high-collared blouse, lavender skirt, a paper-white wide hat with a lavender ribbon, hair in a bun
        officer    navy double-breasted coat with mustard buttons and cuff rings, a white-topped cap, a grey moustache
@@ -18,6 +18,7 @@
        porter     grey jacket and flat cap, white shirt
        stoker     a fireman of the stokehold: a white singlet (bare arms), charcoal trousers, a charcoal flat cap, a grey sweat rag round his neck
        trimmer    the other stoker: a white singlet, charcoal trousers, bald with a black moustache, broader and shorter
+       operator   the wireless operator: white shirt with the sleeves held up by garters, charcoal waistcoat and trousers, neat black hair, headphones (look.phones; drop them for a run)
        girl       a girl of about eight: a white frock to the knee (skirtHem) with a navy sailor collar, white socks, a black ponytail, a yellow straw hat with a navy ribbon (0.6 of an adult) */
   IB.VOYAGERS = {
     deckhand: { skin: C.skin[1], top: C.navy, topKind: 'tee', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: C.charcoal, neck: 'kerchief', neckColor: C.yellow, jacket: 'jersey' },
@@ -34,10 +35,11 @@
     porter: { skin: C.skin[4], top: GREYC, topKind: 'long', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: GREYC, jacket: 'single', tall: 0.98 },
     stoker: { skin: C.skin[2], top: C.bg, topKind: 'tank', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: C.charcoal, neck: 'kerchief', neckColor: GREYC, tall: 1.02 },
     trimmer: { skin: C.skin[4], top: C.bg, topKind: 'tank', bottom: C.charcoal, shoe: C.ink, hair: 'bald', tache: C.ink, tall: 0.96 },
+    operator: { skin: C.skin[0], top: C.bg, topKind: 'long', bottom: C.charcoal, shoe: C.ink, hair: 'short', hairColor: C.ink, waistcoat: C.charcoal, garters: true, phones: true },
     girl: { skin: C.skin[1], top: C.bg, topKind: 'long', bottom: C.bg, bottomKind: 'shorts', shortsLen: 0.4, skirt: C.bg, skirtHem: 0.3, socks: C.paper, sockHi: 0.75, shoe: C.ink, hair: 'pony', hairColor: C.ink, hat: 'lady', hatColor: C.yellow, ribbon: C.navy, hatK: 0.8, neck: 'sailor', neckColor: C.navy, headK: 1.3, tall: 0.6 },
   };
   /* nightLook(look) — the same person drawn for a night shot, where nothing is filled dark (STYLE.md: the night is line-work, graphite and a few pale lights): every garment, hat, ribbon, scarf and shoe becomes the stage grey inside its ink outline, skin paper-white, buttons and cuff rings plain; the hair, beard and moustache keep their colour, so the person still reads by them. */
-  IB.nightLook = (look) => ({ ...look, night: true, top: C.bg, bottom: C.bg, skirt: look.skirt ? C.bg : undefined, hatColor: C.bg, ribbon: C.bg, neckColor: C.bg, socks: look.socks ? C.bg : undefined, shoe: C.bg, skin: C.paper, cuffs: look.cuffs ? C.bg : undefined, buttons: C.bg });
+  IB.nightLook = (look) => ({ ...look, night: true, top: C.bg, bottom: C.bg, skirt: look.skirt ? C.bg : undefined, waistcoat: look.waistcoat ? C.bg : undefined, hatColor: C.bg, ribbon: C.bg, neckColor: C.bg, socks: look.socks ? C.bg : undefined, shoe: C.bg, skin: C.paper, cuffs: look.cuffs ? C.bg : undefined, buttons: C.bg });
   /* seaBreath(ctx, mouth, opts) — a breath on a cold night, out of a mouth at `mouth`: two or three small puffs leaving forward (dir) and swelling as they go, for drawings k 0-3 (on twos), then gone. s scales it; lw, seed. */
   IB.seaBreath = (ctx, [x, y], o = {}) => {
     const { k = 0, dir = 1, s = 1, seed = 9960 } = o, lw = o.lw || 2.4;
@@ -172,6 +174,13 @@
     ctx.restore();
   };
 
+  /* pencilHand(ctx, tip, ang, opts) — a hand at insert size writing with a pencil, seen from above: the pencil's point at `tip`, its body running back along ang (rad) under a fist (IB.handInsert 'grip') whose sleeve runs off the frame. s (1: a palm 120 px long), skin, sleeve, cuff, lw, seed. */
+  IB.pencilHand = (ctx, [x, y], ang, o = {}) => {
+    const { s = 1, seed = 9940 } = o, lw = o.lw || 5, c = Math.cos(ang), sn = Math.sin(ang);
+    pencil(ctx, [x, y], ang, { len: 230 * s, lw: lw * 1.2, seed });
+    IB.handInsert(ctx, [x + c * 230 * s, y + sn * 230 * s], ang + PI + 0.35, { kind: 'grip', s, skin: o.skin, sleeve: o.sleeve, cuff: o.cuff, lw, seed: seed + 5 });
+  };
+
   /* the wear hook: hats, skirts, jacket fronts, neckwear, facial hair and what the hands carry, between the rig's own layers */
   const wear = (look) => (ctx, part, i, J) => {
     const P = J.pose, h = J.h, d = J.d, lw = J.lw, at = frame(P, look), T = IB.FIG.torso, sd = (look.seed || 1) + 500;
@@ -185,6 +194,7 @@
         n.forEach((f, c) => [0.03, 0.08, 0.13].forEach((u, k) => { const p = at(u, look.jacket === 'double' ? f - 0.01 : f - 0.006); IB.oval(ctx, p[0], p[1], 0.006 * h, 0.006 * h, { fill: look.buttons || C.ink, w: lw * 0.4, n: 6, seed: sd + 3 + c * 5 + k }); }));
       }
       if (look.jacket === 'pea') { IB.ink(ctx, [at(T + 0.005, 0.03), at(T - 0.02, 0.075), at(T - 0.06, 0.05)], { closed: true, fill: look.top, w: lw * 0.8, seed: sd + 10 }); [0.04, 0.1].forEach((u, k) => { const p = at(u, 0.062); IB.oval(ctx, p[0], p[1], 0.007 * h, 0.007 * h, { fill: C.ink, w: 0, n: 6, seed: sd + 11 + k }); }); }
+      if (look.waistcoat) { IB.ink(ctx, [at(T - 0.02, -0.062), at(T + 0.002, -0.01), at(T * 0.55, 0.077), at(0.02, 0.08), at(-0.045, 0.072), at(-0.045, -0.076), at(T * 0.65, -0.073)], { closed: true, fill: look.waistcoat, w: lw * 0.8, seed: sd + 13 }); [0.06, 0.11, 0.16].forEach((u, k) => { const p = at(u, 0.072); IB.oval(ctx, p[0], p[1], 0.005 * h, 0.005 * h, { fill: C.paper, w: 0, n: 6, seed: sd + 14 + k }); }); }   // a waistcoat over the shirt, open in a V at the collar
       if (look.jacket === 'jersey') IB.ink(ctx, [at(0.0, -0.078), at(0.0, 0.079)], { w: lw * 0.6, color: GREY, seed: sd + 12 });   // the ribbed waistband
       if (look.neck === 'bow') { const p = at(T - 0.01, 0.055); IB.ink(ctx, [[p[0] - 0.012 * h * d, p[1] - 0.012 * h], [p[0] + 0.012 * h * d, p[1] + 0.01 * h], [p[0] + 0.012 * h * d, p[1] - 0.012 * h], [p[0] - 0.012 * h * d, p[1] + 0.01 * h]], { closed: true, smooth: false, fill: C.ink, w: lw * 0.5, seed: sd + 20 }); }
       if (look.neck === 'kerchief') IB.ink(ctx, [at(T + 0.01, -0.03), at(T + 0.012, 0.05), at(T - 0.06, 0.07), at(T - 0.01, 0.0)], { closed: true, fill: look.neckColor || C.yellow, w: lw * 0.8, seed: sd + 21 });
@@ -194,6 +204,7 @@
     }
     if (part === 'arm') {
       const A = J.arms[i], ex = A.e[0] - A.el[0], ey = A.e[1] - A.el[1], m = Math.hypot(ex, ey) || 1, ux = ex / m, uy = ey / m, nx = -uy, ny = ux;
+      if (look.garters) { const g2 = [MG.lerp(J.sh[0], A.el[0], 0.62), MG.lerp(J.sh[1], A.el[1], 0.62)], gx = A.el[0] - J.sh[0], gy = A.el[1] - J.sh[1], gm = Math.hypot(gx, gy) || 1, hw = 0.034 * h; IB.ink(ctx, [[g2[0] - (gy / gm) * hw, g2[1] + (gx / gm) * hw], [g2[0] + (gy / gm) * hw, g2[1] - (gx / gm) * hw]], { w: lw * 1.6, color: C.charcoal, seed: sd + 35 + i, grain: 0 }); }   // a sleeve garter round the upper arm
       if (look.cuffs) [0.05, 0.075].forEach((k, j) => { const c = [A.e[0] - ux * k * h, A.e[1] - uy * k * h], hw = 0.026 * h; IB.ink(ctx, [[c[0] + nx * hw, c[1] + ny * hw], [c[0] - nx * hw, c[1] - ny * hw]], { w: lw * 0.9, color: look.cuffs, seed: sd + 30 + j + i * 3, grain: 0 }); });
       if (look.towel && i === 0) { const c = [(A.el[0] + A.e[0]) / 2, (A.el[1] + A.e[1]) / 2]; IB.ink(ctx, [[c[0] - 0.03 * h, c[1] - 0.01 * h], [c[0] + 0.03 * h, c[1] - 0.012 * h], [c[0] + 0.026 * h, c[1] + 0.07 * h], [c[0] + 0.005 * h, c[1] + 0.08 * h], [c[0] - 0.024 * h, c[1] + 0.06 * h]], { closed: true, fill: C.paper, w: lw * 0.7, seed: sd + 40 }); }
       if (P.hatIn === i) IB.voyagerHat(ctx, [A.e[0] + nx * d * -0.012 * h + ux * 0.02 * h, A.e[1] + ny * d * -0.012 * h + uy * 0.02 * h - 0.02 * h], look, { rot: (P.hatRot || 0) * d, dir: d });

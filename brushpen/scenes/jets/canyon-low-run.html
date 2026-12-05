@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>jets / canyon-low-run</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../../kit/props/jets.js"></script>
+<script src="../../kit/cast/aviators.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 협곡 저공 비행: 전투기가 바닥에서 40미터 높이로 굽이치는 협곡을 따라 벽을 스치며 날다가, 벽이 좁아지는 틈을 날개를 세운 칼날 자세로 빠져나가고, 곧바로 기수를 하늘로 당겨 협곡 밖으로 솟아 구름 속으로 사라진다. 원본에 없는 창작 장면이다. 전달하는 생각: 가장 좁은 곳에서는 날개를 접는 대신 세운다.
+   Motion notes: 11 s, seven shots on hard cuts, every lens an IB.lens3d in canyon metres (floor y = 0, the canyon runs +x, its centre line winds 30 sin(x / 280) m and straightens through the slot, walls 150 m high, 70 m either side). The jet flies the centre line 40 m up at 220 m/s, banked into each bend (atan(v^2 c'' / g)); machines and lenses on ones, the pilot, flames and vapour on twos. 0-2 s chasing 30 m behind and 6 m over the jet, the lens rolled 60% with its bank, the walls rushing past (drawn 620 m ahead: further, the bends crossed into a hatch at the vanishing point). 2 s the pilot head-on, the eyes darting wall to wall (holds of 4-8 frames). 3 s alongside from the right of the canyon, tracking at the jet's speed: it rolls 90° to knife-edge over 0.4 s at 4.2 s, canopy toward the lens, as the walls close. 4.75 s in the slot 72 m past it, looking back: the walls pinch to 9 m either side for 30 m and the jet comes through on its side, wingtip a few metres off the rock, growing to fill the frame as it flashes by (a 16 px jolt at 5.75 s). 5.83 s the pull begins at the glove: the stick yanked back 0.5 rad into the lap in two drawings, knuckles standing up, then held trembling 2 px on twos. 6.5 s from the canyon floor ahead of the pull: the jet arcs up between the walls on a 200 m quarter circle (1.43 s), a vapour cone at its start, the afterburner lit. 7.25 s riding up 46 m under the climbing jet (F 1400), the cloud base 700 m up growing over it; the lens stops 190 m under the cloud and the jet goes in at 9.85 s, leaving its trail running up into the white; held. Colours: the grey jet's navy, the afterburner's yellow and mustard; the canyon and the cloud are paper, grey line and graphite. */
+const C = IB.C, PI = Math.PI;
+const V = 220, ALT = 40, G = 1230, GAP = 9, XP = G + 160, RP = 200, CLOUD = [XP + RP + 10, -700, 0];
+const ss = (u) => { const v = MG.clamp(u, 0, 1); return v * v * (3 - 2 * v); };
+const A = 30, L = 280;
+const mid = (x) => (x > G - 260 && x < G + 140 ? A * Math.sin(x / L) * (1 - ss(1 - Math.abs(x - G + 60) / 200)) : A * Math.sin(x / L));   // straightening out through the slot
+const half = (x) => { const d = Math.max(0, Math.abs(x - G) - 15); return Math.min(70 + 12 * Math.sin(x / 170), GAP + d * d * 0.02); };
+const height = (x) => 150 + 20 * Math.sin(x / 400);
+const SHOT = [[0, 'chase'], [48, 'eyes'], [72, 'side'], [114, 'slot'], [140, 'pull'], [156, 'floor'], [174, 'cloud']];
+
+/* ---------- the jet's path (on ones) ---------- */
+const TP = XP / V, ARC = (PI / 2) * RP / V;   // the pull starts at 6.32 s and the quarter circle lasts 1.43 s
+const posAt = (t) => {
+  const s = V * t;
+  if (s < XP) return [s, -ALT, mid(s)];
+  const a = (s - XP) / RP;
+  if (a < PI / 2) return [XP + RP * Math.sin(a), -ALT - RP * (1 - Math.cos(a)), mid(XP)];
+  return [XP + RP, -ALT - RP - (s - XP - (PI / 2) * RP), mid(XP)];
+};
+const KNIFE = [(G - 300) / V, (G - 210) / V, (G + 40) / V, (G + 110) / V];   // roll in, hold, roll out (s)
+const attAt = (t) => {
+  const s = V * t, h = 2, c2 = (mid(s + h) - 2 * mid(s) + mid(s - h)) / (h * h), turn = Math.atan2(V * V * c2, 9.81);
+  const k = t < KNIFE[0] ? 0 : t < KNIFE[1] ? ss((t - KNIFE[0]) / (KNIFE[1] - KNIFE[0])) : t < KNIFE[2] ? 1 : 1 - ss((t - KNIFE[2]) / (KNIFE[3] - KNIFE[2]));
+  const a = posAt(t - 0.02), b = posAt(t + 0.02), v = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  return { yaw: Math.atan2(v[2], v[0]), pitch: Math.atan2(-v[1], Math.hypot(v[0], v[2])), bank: MG.lerp(turn, PI / 2, k) };
+};
+const jetAt = (t, k) => {
+  const pulling = t > TP && t < TP + ARC;
+  return { pos: posAt(t), att: attAt(t), burner: t > TP - 0.2 ? 1 : 0.35, k, color: '#cfd3d7', accent: C.navy, num: '21', stab: pulling ? 0.4 : 0.05, vapour: pulling ? 1 : t > KNIFE[1] && t < KNIFE[2] ? 0.4 : 0, cone: t > TP && t < TP + 0.6 ? 0.85 : 0, trails: pulling ? 0.8 : 0.3 };
+};
+
+/* ---------- lenses ---------- */
+const LENS = {
+  chase: (t) => { const body = IB.jetFrame(posAt(t), attAt(t)); return IB.lens3d({ from: body([-30, -6, 0]), to: body([120, 2, 0]), F: 1500, roll: attAt(t).bank * 0.6, at: [960, 560] }); },
+  side: (t) => { const p = posAt(t); return IB.lens3d({ from: [p[0] - 7, -36, mid(p[0]) + 34], to: [p[0] + 7, -50, p[2]], F: 1400, at: [960, 540] }); },
+  slot: (t) => IB.lens3d({ from: [G + 72, -ALT + 3, mid(G + 72) + 5], to: [G - 200, -ALT - 4, mid(G - 200)], F: 1500, at: [960, 540] }),
+  floor: (t) => { const p = posAt(t - 0.08); return IB.lens3d({ from: [XP + 150, -3, mid(XP) - 30], to: [p[0] + 10, p[1] - 6, p[2]], F: 1100, at: [960, 600] }); },   // on the floor beside the pull, following it up a beat late
+  cloud: (t) => { const p = posAt(t), cy = Math.max(p[1] + 46, CLOUD[1] + 190); return IB.lens3d({ from: [XP + RP - 22, cy, mid(XP) - 36], to: [XP + RP, Math.max(p[1] - 8, CLOUD[1] + 40), mid(XP)], F: 1400, at: [960, 680] }); },   // riding up 46 m under the climbing jet, then stopping under the cloud as it goes in
+};
+const EYES = [[48, { eyes: 'tense', look: [0, 0] }], [52, { eyes: 'tense', look: [-0.9, 0.1] }], [58, { eyes: 'tense', look: [-0.9, 0.1] }], [60, { eyes: 'wide', look: [0.9, 0] }], [66, { eyes: 'tense', look: [0.8, 0.1] }], [68, { eyes: 'tense', look: [0, 0.2] }]];
+const PULL = [[140, { pull: 0.05, squeeze: false }], [142, { pull: 0.28, squeeze: true }], [144, { pull: 0.46, squeeze: true }], [148, { pull: 0.5, squeeze: true }]];   // the stick yanked back into the pilot's lap in two drawings, then held trembling
+const JOLTS = [[138, 16]];
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)), sh = IB.held(SHOT, f); return { pilot: sh === 'eyes' ? IB.held(EYES, f) : sh === 'pull' ? IB.held(PULL, f) : null }; };
+
+MG.scene({
+  title: 'jets / canyon-low-run',
+  duration: 11, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = Math.floor(t * 24 + 1e-6), tc = f / 24, d = IB.frame(IB.twos(t)), k = Math.floor(d / 2), shot = IB.held(SHOT, f);
+    IB.film(ctx, IB.shot([[0, { at: [960, 540], w: 1920 }]], f, { jolt: JOLTS }), (ctx) => {
+      if (shot === 'eyes') { IB.pilotFace(ctx, [960, 600], { s: 1.18, frame: true, accent: C.navy, k, ...IB.held(EYES, d) }); return; }
+      if (shot === 'pull') { IB.cockpitHands(ctx, { kind: 'stick', s: 1.6, focus: [800, 440], k, ...IB.held(PULL, d) }); return; }
+      const map = LENS[shot](tc), p = posAt(tc), jet = jetAt(tc, k);
+      if (shot === 'cloud') IB.cloudBank(ctx, map, { at: CLOUD, size: 420, seed: 6040 });
+      const span = shot === 'chase' ? [p[0] - 10, p[0] + 620] : shot === 'side' ? [p[0] - 200, p[0] + 400] : shot === 'slot' ? [G - 600, G + 123] : [XP - 300, XP + 700];
+      IB.canyon(ctx, map, { from: span[0], to: span[1], half, height, mid, walls: shot === 'side' ? [-1] : [-1, 1], seed: 6300 });
+      if (shot === 'cloud') { const pts = []; for (let i = 30; i >= 0; i--) { const q = posAt(tc - i * 0.04); if (q[1] > CLOUD[1] + 10 && tc - i * 0.04 > ARC + TP) pts.push(q); } if (pts.length > 1) IB.contrail(ctx, map, pts, { w: 1.6, seed: 5820 }); }   // its trail, up into the cloud
+      IB.fighter(ctx, { map, ...jet });
+      if (shot === 'cloud' && p[1] < CLOUD[1] + 30) IB.cloudBank(ctx, map, { at: [CLOUD[0], CLOUD[1] + 20, CLOUD[2] - 60], size: 300, seed: 6080 });   // the near edge of the cloud closes over it
+    });
+  },
+});
+</script>

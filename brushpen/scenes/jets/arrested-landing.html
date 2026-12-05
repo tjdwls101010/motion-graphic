@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>jets / arrested-landing</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../../kit/props/jets.js"></script>
+<script src="../../kit/cast/aviators.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 착함: 항공모함 뒤에서 바퀴와 갈고리를 내린 전투기가 활공각을 따라 내려오고, 조종사는 갑판 옆 지시등의 노란 공만 본다. 바퀴가 갑판을 때리는 순간 갈고리가 세 번째 와이어를 걸고, 기체가 앞으로 쏠리며 조종사가 몸이 튀어 나가고, 와이어가 V자로 풀려 나가다 기체를 세운다. 원본에 없는 창작 장면이다. 전달하는 생각: 시속 250킬로미터를 2.7초와 95미터 안에 0으로 만드는 것은 한 가닥의 줄이다.
+   Motion notes: 12 s, eight shots on hard cuts, every lens an IB.lens3d in carrier metres (deck y = 0; the angled landing axis from the ramp, IB.carrierLand). Machines and lenses on ones; the pilot, the crew, tyre smoke on twos. The jet flies the 3.5° glide path at 70 m/s, gear, hook and flaps down, rocking ±0.04 rad as it corrects; main wheels touch at 64 m from the ramp at 5.25 s (the hook lands past wire 2), the hook takes wire 3 (66 m) 0.15 s later, and the wire stops it at 25.8 m/s² (2.6 g) in 95 m and 2.71 s, then pulls it back 1.6 m. 0-2.25 s chasing 35 m behind and 9 m above: the ship small ahead on its wake. 2.25 s the pilot head-on, visor up, the eyes down on the light, breathing into the mask. 3.5 s the glide light (an original design: a column of five lenses, mint datum bars): the ball settling from high to centre over three drawings. 4.5 s low at the port edge beside wire 3, looking back down the approach, to the touchdown (a 12 px jolt, a scuff of rubber smoke left where each main wheel hit). 5.25 s the money shot, down on the deck 7 m to port of the hook and running with it on ones: the hook point dragging with yellow and mustard sparks for four drawings, snatching wire 3 (a 22 px jolt), the wire's two arms stretching back to their sheaves into a V that widens as the deck streams back under the lens. 6.25 s the pilot side on, thrown forward against the straps: the body lurches 120 px toward the nose in one drawing and the shoulder strap snaps straight, the head bows 0.32 rad, eyes wide, then settles back over three. 7 s from 9 m up on the port side, panning with it on ones: the wire paying out in a V behind it, the stop at 8.1 s, the roll back. 9 s at deck level 17 m in front of the stopped jet: the yellow director (h 470 px) steps in 2 m and gives hold, the hook comes up at 10 s and the wire is drawn back straight in a second, then he points it clear; held. Colours: the grey jet's navy, the light's yellow and mint, the director's yellow. */
+const C = IB.C, A = IB.AVIATORS, F = IB.FIGHTER, PI = Math.PI;
+const V = 70, SLOPE = Math.tan(3.5 * PI / 180), S_TD = 64, T_TD = 5.25, WIRE = 2, S_W = 66, ACC = 25.8;
+const HOOK_A = 0.68, HOOK_X = F.hookPivot[0] - Math.cos(HOOK_A) * F.hookLen;   // the hook's tip, -8.5 m behind the cg
+const ss = (u) => { const v = MG.clamp(u, 0, 1); return v * v * (3 - 2 * v); };
+const SHOT = [[0, 'approach'], [54, 'eyes'], [84, 'ball'], [108, 'touch'], [126, 'hook'], [150, 'jerk'], [168, 'arrest'], [216, 'stop']];
+
+/* ---------- the jet along the landing axis (on ones) ---------- */
+const CATCH = T_TD + (S_W - HOOK_X - S_TD) / V;   // s: when the hook, 8.5 m behind the cg, reaches wire 3
+const STOPT = CATCH + V / ACC, S_C = S_W - HOOK_X, S_STOP = S_C + (V * V) / (2 * ACC);
+const sAt = (t) => { if (t < CATCH) return S_TD + V * (t - T_TD); const u = Math.min(t, STOPT) - CATCH; const s = S_C + V * u - 0.5 * ACC * u * u; return t < STOPT ? s : s - 1.6 * ss((t - STOPT) / 0.6); };
+const AXIS = (() => { const a = IB.carrierLand(0), b = IB.carrierLand(1); return Math.atan2(b[2] - a[2], b[0] - a[0]); })();
+const jetAt = (t, k) => {
+  const s = sAt(t), p = IB.carrierLand(s, 0), air = t < T_TD, h = F.wheel + (air ? (S_TD - s) * SLOPE : 0);
+  const rock = air ? 0.04 * Math.sin(t * 2.3) * Math.min(1, (T_TD - t) / 1.5) : 0;
+  const pitch = air ? 0.075 : t < T_TD + 0.25 ? 0.075 * (1 - (t - T_TD) / 0.25) : t < STOPT ? -0.04 * Math.sin(PI * MG.clamp((t - CATCH) / 0.7, 0, 1)) : 0;
+  const hookUp = MG.clamp((t - 10.0) / 0.5, 0, 1);
+  return { pos: [p[0], -h, p[2]], att: { yaw: AXIS, pitch, bank: rock }, gear: 1, flap: t < STOPT + 1.5 ? 1 : 0.4, hookA: MG.lerp(HOOK_A + (air ? 0 : 0.01), -0.04, hookUp), burner: t > T_TD - 0.05 && t < CATCH + 0.9 ? 0.35 : 0.08, k, color: '#cfd3d7', accent: C.navy, num: '21' };
+};
+// the hook's point on the deck while it holds the wire, and its slack after the hook comes up
+const hookAt = (t) => { const j = jetAt(t, 0), w = IB.jetFrame(j.pos, j.att)([F.hookPivot[0] - Math.cos(j.hookA) * F.hookLen, F.hookPivot[1] + Math.sin(j.hookA) * F.hookLen, 0]); return [w[0], w[2]]; };
+const wireAt = (t) => {
+  if (t < CATCH) return null;
+  const line = IB.carrierLand(S_W, 0), h = hookAt(Math.min(t, 10.0)), back = ss((t - 10.2) / 1.0);   // after the hook lifts, the wire is drawn back straight in a second
+  return { i: WIRE, hook: [MG.lerp(h[0], line[0], back), MG.lerp(h[1], line[2], back)] };
+};
+const smokeAt = (t) => { const d = Math.floor((t - T_TD) * 12 + 1e-6); if (d < 0 || d > 14) return []; const P = []; for (let b = 0; b <= Math.min(d, 1); b++) [-1, 1].forEach((sd) => P.push({ p: IB.carrierLand(S_TD - 0.9 + b * 2.5, sd * 1.6), age: (d - b) / 12, s: 0.9 - b * 0.3, seed: 900 + b * 3 + sd })); return P; };   // a scuff of rubber smoke where each main wheel hit, left behind on the deck
+
+/* ---------- people ---------- */
+const DIRECTOR = [[0, 'stand'], [228, 'beckon0'], [232, 'hold'], [262, 'pass']];
+const scaleAt = (map, p) => (map.U * map.f) / (map.f + p[2]);
+const person = (ctx, map, who, at, table, f, dir, seed) => {
+  const foot = map([at[0], 0, at[2]]), k = scaleAt(map, foot), look = { ...A[who], h: 1.8 * k, dir, seed };
+  IB.puddle(ctx, [foot[0], foot[1]], { w: 0.5 * look.h, ry: 0.012 * look.h, h: 0.02 * look.h, rise: 0.02 * look.h, seed: seed + 3 });
+  IB.crew(ctx, IB.deckSignal(look, foot[0], foot[1], IB.held(table, f), { goggles: true }), look);
+};
+const DIR_AT = (t) => IB.carrierLand(S_STOP + 13.5 - 2 * ss((t - 9.0) / 0.9), -4.5);   // stepping in toward the nose
+
+/* ---------- lenses ---------- */
+const LENS = {
+  hook: (t) => {   // down on the deck 7 m to port of the hook, running with it on ones: the hook dragging, the wire snatched up and stretched back into a V
+    const h = hookAt(t), c = [Math.cos(AXIS), Math.sin(AXIS)], n = [-c[1], c[0]], at = (a, b, y) => [h[0] + c[0] * a + n[0] * b, y, h[1] + c[1] * a + n[1] * b];
+    return IB.lens3d({ from: at(-3.8, -6.5, -0.45), to: at(0.8, 0, -0.55), F: 1150, at: [960, 640] });
+  },
+  approach: (t) => { const j = jetAt(t, 0), b = IB.jetFrame(j.pos, { yaw: AXIS, pitch: 0 }); return IB.lens3d({ from: b([-35, -9, 2]), to: b([140, 10, 0]), F: 1700, at: [960, 560] }); },
+  touch: (t) => {   // low at the port edge by the wires, looking back at the approach; from the touchdown it pans after the jet on ones, a beat late, to watch the hook take the wire
+    const c = IB.carrierLand(S_W + 6, -19), a0 = IB.carrierLand(S_TD - 22, 0), j = IB.carrierLand(sAt(Math.max(t - 0.1, 0)) - 4, 0), u = ss((t - T_TD + 0.05) / 0.5);
+    return IB.lens3d({ from: [c[0], -1.4, c[2]], to: [MG.lerp(a0[0], j[0], u), MG.lerp(-4.5, -1.5, u), MG.lerp(a0[2], j[2], u)], F: 1250, at: [900, 560] });
+  },
+  arrest: (t) => { const s = sAt(Math.max(t - 0.12, 0)), c = IB.carrierLand(Math.min(s, S_STOP) + 2, -38), aim = IB.carrierLand(Math.min(s, S_STOP) - 6, 0); return IB.lens3d({ from: [c[0], -15, c[2]], to: [aim[0], -1.5, aim[2]], F: 1350, at: [960, 640] }); },
+  stop: () => { const c = IB.carrierLand(S_STOP + 17, -8), aim = IB.carrierLand(S_STOP - 1, 1); return IB.lens3d({ from: [c[0], -1.5, c[2]], to: [aim[0], -2.4, aim[2]], F: 1300, at: [960, 520] }); },
+};
+const EYES = [[54, { eyes: 'calm', look: [-0.3, 0.55] }], [62, { eyes: 'calm', look: [-0.25, 0.6], breath: 0 }], [66, { eyes: 'calm', look: [-0.25, 0.6], breath: 1 }], [70, { eyes: 'tense', look: [-0.3, 0.6], breath: 2 }], [76, { eyes: 'tense', look: [-0.3, 0.6] }]];
+const BALL = [[84, -0.9], [90, -0.6], [94, -0.3], [98, 0]];
+const JERK = [[150, { eyes: 'tense', look: [0.3, 0.4], lurch: 0, bow: 0.05 }], [152, { eyes: 'wide', look: [0.6, 0.6], lurch: 120, bow: 0.32 }], [154, { eyes: 'wide', look: [0.5, 0.5], lurch: 80, bow: 0.2 }], [156, { eyes: 'tense', look: [0.3, 0.3], lurch: 34, bow: 0.1 }], [160, { eyes: 'tense', look: [0.2, 0.2], lurch: 10, bow: 0.06 }]];   // side on: thrown 120 px forward against the straps in one drawing, back over three
+const JOLTS = [[Math.round(T_TD * 24), 12], [Math.round(CATCH * 24) + 1, 22], [152, 18]];
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { pilot: IB.held(SHOT, f) === 'jerk' ? IB.held(JERK, f) : IB.held(SHOT, f) === 'eyes' ? IB.held(EYES, f) : null, ball: IB.held(BALL, f), director: IB.held(DIRECTOR, f) }; };
+
+MG.scene({
+  title: 'jets / arrested-landing',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = Math.floor(t * 24 + 1e-6), tc = f / 24, tt = IB.twos(t), d = IB.frame(tt), k = Math.floor(d / 2), shot = IB.held(SHOT, f);
+    IB.film(ctx, IB.shot([[0, { at: [960, 540], w: 1920 }]], f, { jolt: JOLTS }), (ctx) => {
+      if (shot === 'eyes') { IB.pilotFace(ctx, [960, 600], { s: 1.18, frame: true, accent: C.navy, k, ...IB.held(EYES, d) }); return; }
+      if (shot === 'jerk') { IB.pilotProfile(ctx, [720, 480], { s: 1.4, accent: C.navy, k, ...IB.held(JERK, d) }); return; }
+      if (shot === 'ball') { IB.glideLight(ctx, [960, 560], { s: 1.6, ball: IB.held(BALL, d) }); return; }
+      const map = LENS[shot](tc), jet = jetAt(tc, k);
+      IB.carrier(ctx, map, { caught: wireAt(tc), wireW: shot === 'hook' ? 9 : null, lw: shot === 'approach' ? 1.6 : 2.6, k, cat: { z: 8, x0: 60, x1: 160, shuttle: 158 } });
+      IB.steam(ctx, map, smokeAt(tt), { wind: [-4, 0], life: 1.2 });
+      IB.fighter(ctx, { map, ...jet });
+      if (shot === 'hook') { const sp = Math.floor((tt - T_TD) * 12 + 1e-6), hp = map([...hookAt(tt)].map((v, i) => v).reduce((a, v, i) => (i ? [a[0], -0.05, v] : [v]), [])); if (sp >= 0 && sp < 4 && tt < CATCH + 0.2) IB.burst(ctx, [hp[0], hp[1]], { n: 7, a0: -2.9, da: 0.28, r0: 18 + sp * 14, r1: 70 + sp * 30, w: 4, color: sp % 2 ? C.mustard : C.yellow, seed: 940 + sp }); }   // sparks off the hook's point dragging on the steel, two drawings each side of the catch
+      if (shot === 'stop') person(ctx, map, 'director', DIR_AT(tc), DIRECTOR, d, 1, 40);
+    });
+  },
+});
+</script>

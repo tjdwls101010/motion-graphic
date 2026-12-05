@@ -1,0 +1,148 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>jets / catapult-launch</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../../kit/props/jets.js"></script>
+<script src="../../kit/cast/aviators.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 캐터펄트 발진: 노란 조끼의 유도원이 전투기를 사출기 위로 불러들이고, 사출 장교가 출력을 올리라 손을 돌리면 후류 차단판이 서고 애프터버너가 켜진다. 조종사가 경례하고, 사출 장교가 웅크려 갑판을 짚고 뱃머리를 가리키면 기체가 증기를 남기며 갑판을 달려 뱃머리 밑으로 살짝 가라앉았다가 솟아오른다. 원본에 없는 창작 장면이다. 전달하는 생각: 손짓 몇 번이 2초 만의 시속 300킬로미터를 연다.
+   Motion notes: 14 s, ten shots on hard cuts, every lens an IB.lens3d in carrier metres (deck y = 0, bow +x). Machines on ones (the jet, the shuttle, the deflector, every camera), people, flames and steam on twos. 0-2.25 s taxi: deck level from port, the yellow director big in front (h 380 px) beckoning a swing every 4 frames as the jet creeps the last 4 m to a stop at 2.0 s (the nose dips 0.022 rad on the brakes and rocks back), one in-between, then hold (fists crossed). 2.25 s the nose gear at the shuttle: the launch bar drops in two drawings, the nose kneels 0.015 rad, the mint hook-up man in front of the wheel stands and hands the jet off; threads of steam leak from the slot (one every 4 frames, 1.2 s each). 3.5 s a 3/4 view from the port bow: the blast deflector rising behind the tail over 1 s on ones, the shooter clear of the nose giving the run-up circle on twos (four drawings a turn), the nozzles glowing at military power (4.58 s). 5.08 s the pilot's left glove on the twin throttles, pushed through the detent into the yellow band in two drawings as the afterburner lights (5.17 s), then trembling with the engines. 5.75 s the pilot head-on through the windscreen frame: a glance at the shooter, the salute in three drawings, held 0.5 s, snapped away in one, head back with the eyes tensed; the close-up buzzes 2 px on ones under the afterburner. 7.75 s the shooter's launch: crouch, touch the deck at 0.25 s, point down the deck at 0.58 s, held; the shuttle fires at 8.67 s and a puff jumps out of the slot. 8.75 s a fixed lens behind two braced crew (they crouch a quarter second before the fire and shake on twos): 36 m/s² (3.7 g) for 94 m to 82 m/s, steam pouring out of the slot behind the shuttle as a low wall (four puffs a drawing), the frame jolting 14 px on the fire. 10.5 s side on to the bow at deck level: the jet runs off the deck and sinks 3.3 m in 0.6 s nose up (vy -12 m/s recovering to +18 m/s with tau 1.2 s) while the lens holds level with the deck edge. 11.75 s behind the shooter's left shoulder at deck level (h 330 px): he holds his point while the jet climbs away off the bow toward a cloud bank, then rises and watches it go with a hand over his eyes. 12.75 s running 30 m behind and 6 m under the climbing jet (F 1700), shreds of vapour whipping past, its gear folding, until it climbs into low cloud and the cloud closes over it. Colours: the grey jet's navy, the jerseys (yellow, mint), the afterburner's yellow and mustard. */
+const C = IB.C, A = IB.AVIATORS, F = IB.FIGHTER, PI = Math.PI;
+const CAT = { z: 8, x0: 60, x1: 160 }, SH0 = 64, HOOKX = SH0 - 6.85, BOW = 168;   // the shuttle at the start of its stroke, the jet's cg when its bar sits in it
+const ARRIVE = 48, BAR = 60, JBD = [86, 110], MIL = 110, AB = 124, FIRE = 208, ACC = 36;
+const STROKE = 94, TC = Math.sqrt((2 * STROKE) / ACC), VC = ACC * TC;   // 2.285 s, 82.3 m/s
+const DIR = [HOOKX + 7, -7.5], SHOOT = [HOOKX + 12, -6], HOOK = [HOOKX + 8.4, 3.6], SAFE = [[HOOKX + 15, -11], [HOOKX + 19.5, -12.5]];
+const SHOT = [[0, 'taxi'], [54, 'bar'], [84, 'tail'], [122, 'throttle'], [138, 'pilot'], [186, 'shooter'], [210, 'shot'], [252, 'bow'], [282, 'watch'], [306, 'climb']];
+
+/* ---------- the jet and the shuttle (machines: on ones) ---------- */
+const run = (f) => { const t = Math.max(0, (f - FIRE) / 24); return t < TC ? 0.5 * ACC * t * t : STROKE + VC * (t - TC); };   // metres from the hook-up point
+const LEAVE = (BOW + 0.9 - HOOKX - STROKE) / VC + TC;   // s after the fire when the main wheels leave the bow
+const lift = (tau) => (tau <= 0 ? 0 : 18 * tau - 36 * (1 - Math.exp(-tau / 1.2)));   // m above the deck after the bow: vy from -12 m/s to +18 m/s (tau 1.2 s), so it sinks 3.3 m in 0.6 s, then climbs
+const jetAt = (f) => {
+  const tf = (f - FIRE) / 24, tau = tf - LEAVE;
+  let x = HOOKX, y = -F.wheel, pitch = f >= BAR + 4 && f < FIRE ? -0.015 : 0, gear = 1, bar = 0;
+  if (f < ARRIVE) x = HOOKX - 4 * (1 - f / ARRIVE) ** 2;
+  if (f >= ARRIVE - 4 && f < ARRIVE + 10) pitch = -0.022 * Math.sin((Math.PI * (f - ARRIVE + 4)) / 14) * Math.exp(-(f - ARRIVE + 4) / 10);   // the nose dips on the brakes and rocks back
+  if (f >= FIRE) x = HOOKX + run(f);
+  if (f >= BAR) bar = Math.min(1, Math.floor((f - BAR) / 2) / 2);
+  // off the bow: nose up from the first frame (it sinks at a high angle of attack), the gear folding from 0.8 s
+  if (tau > 0) { const vy = 18 - 30 * Math.exp(-tau / 1.2); y -= lift(tau); pitch = Math.atan2(vy, VC) + MG.lerp(0.22, 0.12, Math.min(1, tau / 1.5)); gear = MG.clamp(1 - (tau - 0.8) / 1.2, 0, 1); bar = 0; }
+  else if (f >= FIRE + 2 && x > HOOKX + STROKE) bar = 0;
+  const burner = f < MIL ? 0.08 : f < AB ? 0.35 : 1;
+  return { pos: [x, y, CAT.z], att: { pitch }, gear, bar, burner, stab: tau > 0 ? 0.12 : 0 };
+};
+const shuttleAt = (f) => SH0 + Math.min(STROKE, run(f));
+
+/* ---------- steam from the slot: wisps before, a wall of it behind the shuttle after the fire (on twos) ---------- */
+const steamAt = (f) => {
+  const d = Math.floor(f / 2), P = [];
+  for (let b = d - 26; b <= d; b++) {
+    const age = (d - b) / 12, r = MG.rng(900 + b);
+    if (b * 2 < FIRE) { if (b > 26 && b % 2 === 0) P.push({ p: [SH0 - 6 + r() * 26, 0, CAT.z], age, wisp: true, seed: 700 + b }); }   // threads leaking from the slot
+    else { const s0 = shuttleAt(b * 2 - 2), s1 = shuttleAt(b * 2); for (let j = 0; j < 4; j++) { const sx = MG.lerp(s0, s1, r()) - r() * 3; if (sx > CAT.x0 + 2 && sx < CAT.x1) P.push({ p: [sx, 0.4, CAT.z + (r() - 0.5) * 1.2], age: age * (0.7 + r() * 0.5), s: 0.45 + r() * 0.6, seed: 800 + b * 5 + j }); } }   // a low wall of it along the slot behind the shuttle
+  }
+  return P;
+};
+
+/* ---------- people (2-D rigs stood on the deck through the lens; on twos) ---------- */
+const DIRECTOR = [...IB.play(IB.deckSignal.MOVE.beckon, 0), ...IB.play(IB.deckSignal.MOVE.beckon, 24).slice(0, 4), [40, 'mid'], [42, 'hold']];
+const HOOKUP = [[0, 'touch'], [66, 'crouch'], [70, 'stand'], [74, 'pass']];
+const SHOOTER = [[0, 'stand'], [90, 'circle0'], ...IB.play(IB.deckSignal.MOVE.circle, 92).slice(1), ...IB.play(IB.deckSignal.MOVE.circle, 108), ...IB.play(IB.deckSignal.MOVE.circle, 124), [176, 'stand'], ...IB.play(IB.deckSignal.MOVE.launch, 186), [282, 'point'], [290, 'crouch'], [294, 'stand'], [304, 'watch']];   // holding the point while the jet goes, then rising to watch it climb, a hand over the eyes
+const CREW = [[0, 'stand'], [FIRE - 6, 'crouch'], ...IB.play(IB.deckSignal.MOVE.brace, FIRE - 4), [FIRE + 8, 'brace0'], [FIRE + 10, 'brace1'], [FIRE + 12, 'brace0'], [FIRE + 14, 'brace1'], [FIRE + 16, 'brace0'], [FIRE + 20, 'brace1'], [FIRE + 28, 'brace0']];
+const scaleAt = (map, p) => (map.U * map.f) / (map.f + p[2]);
+const person = (ctx, map, who, [x, z], table, f, dir, seed, o = {}) => {
+  const foot = map([x, 0, z]), k = scaleAt(map, foot), look = { ...A[who], h: 1.8 * k, dir, seed };
+  const name = IB.held(table, f), pose = (n) => IB.deckSignal(look, foot[0], foot[1], n, o);
+  const p = name === 'mid' ? IB.poseMix(pose('beckon0'), pose('hold'), 0.5) : pose(name);
+  IB.puddle(ctx, [foot[0], foot[1]], { w: 0.5 * look.h, ry: 0.012 * look.h, h: 0.02 * look.h, rise: 0.02 * look.h, seed: seed + 3 });
+  return IB.crew(ctx, p, look);
+};
+
+/* ---------- the pilot (head-on close-up) ---------- */
+const PILOT = [[138, { look: [0.1, 0.1], eyes: 'calm' }], [142, { look: [-0.8, 0.1], eyes: 'calm' }], [150, { look: [-0.9, 0], eyes: 'calm', hand: { kind: 'salute', u: 0.4 } }], [152, { look: [-0.9, 0], eyes: 'calm', hand: { kind: 'salute', u: 0.8 } }], [154, { look: [-0.9, 0], eyes: 'calm', hand: { kind: 'salute', u: 1 } }],
+  [166, { look: [-0.6, 0], eyes: 'calm', hand: { kind: 'away', u: 1 } }], [168, { look: [-0.2, 0], eyes: 'tense' }], [172, { look: [0, -0.1], eyes: 'tense', roll: 0, g: 0.12 }]];
+
+const LENS = {
+  taxi: () => IB.lens3d({ from: [HOOKX + 5, -1.5, CAT.z - 22], to: [HOOKX + 4, -1.6, CAT.z], F: 1700 }),
+  bar: () => IB.lens3d({ from: [HOOKX + 7.2, -0.7, CAT.z - 8.5], to: [HOOKX + 6.4, -0.9, CAT.z], F: 1400 }),
+  tail: () => IB.lens3d({ from: [HOOKX + 11.5, -1.6, -13.5], to: [HOOKX + 2, -2.6, CAT.z], F: 1450 }),
+  shooter: () => IB.lens3d({ from: [SHOOT[0] + 1.5, -0.9, SHOOT[1] - 5.5], to: [SHOOT[0] - 1, -1.1, CAT.z], F: 1500 }),
+  shot: () => IB.lens3d({ from: [HOOKX + 17, -1.3, -19], to: [HOOKX + 16, -1.8, CAT.z], F: 1300 }),
+  bow: (f) => { const j = jetAt(Math.max(FIRE, f - 2)).pos, up = MG.clamp((f - 280) / 12, 0, 1); return IB.lens3d({ from: [BOW + 4, -0.8, CAT.z - 62], to: [MG.lerp(MG.clamp(j[0] + 2, BOW - 10, BOW + 12), j[0] + 8, MG.clamp((f - 276) / 8, 0, 1) ** 2 * (3 - 2 * MG.clamp((f - 276) / 8, 0, 1))), MG.lerp(-1.2, j[1] - 0.5, up * up * (3 - 2 * up)), CAT.z], F: 2600 }); },   // level with the deck while the jet sinks off the bow, then tilting up after it
+  climb: (f) => { const j = jetAt(f).pos; return IB.lens3d({ from: [j[0] - 30, j[1] + 6, CAT.z - 8], to: [j[0] + 12, j[1] - 1.5, CAT.z], F: 1700, at: [960, 560] }); },   // running with it from behind and below as it climbs into the cloud
+  watch: () => IB.lens3d({ from: [SHOOT[0] - 8, -1.3, SHOOT[1] - 4], to: [SHOOT[0] + 120, -14, CAT.z + 4], F: 1400, at: [900, 600] }),   // behind the shooter's left shoulder, the bow and the sky beyond it to the right
+};
+const JOLT = [[FIRE + 2, 14]];
+const CLOUD = { at: [520, -60, 30], size: 200, seed: 6040 }, SCUD = [{ at: [392, 0, 14], size: 90, seed: 6050 }, { at: [372, -6, -16], size: 70, seed: 6060 }, { at: [420, 4, 4], size: 120, seed: 6070 }];   // the cloud bank off the bow, and the low cloud the jet climbs into   // the cloud bank off the bow the jet climbs toward
+
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { director: IB.held(DIRECTOR, f), hookup: IB.held(HOOKUP, f), shooter: IB.held(SHOOTER, f), crew: IB.held(CREW, f), pilot: IB.held(PILOT, f) }; };
+
+MG.scene({
+  title: 'jets / catapult-launch',
+  duration: 14, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = Math.floor(t * 24 + 1e-6), d = IB.frame(IB.twos(t)), k = Math.floor(d / 2), shot = IB.held(SHOT, f), cam = IB.shot([[0, { at: [960, 540], w: 1920 }]], f, { jolt: JOLT });
+    IB.film(ctx, cam, (ctx) => {
+      if (shot === 'throttle') { IB.cockpitHands(ctx, { kind: 'throttle', s: 1.15, focus: [1000, 520], k: d >= AB ? Math.floor(d / 2) : 0, tremble: d >= AB ? 0.6 : 0, throttle: d < 124 ? 0.8 : d < 126 ? 0.92 : 1.02 }); return; }   // the left glove pushes the throttles through the detent: the afterburner lights with it
+      if (shot === 'pilot') {
+        const buzz = f >= AB ? [(f % 2 ? 2 : -2), (f % 3) - 1] : [0, 0], p = IB.held(PILOT, d);
+        IB.pilotFace(ctx, [960 + buzz[0], 600 + buzz[1]], { s: 1.18, frame: true, accent: C.navy, k, ...p });
+        return;
+      }
+      const map = LENS[shot](f), jet = jetAt(f), deck = { island: shot === 'taxi', cat: { ...CAT, shuttle: shuttleAt(f) }, jbd: MG.clamp((f - JBD[0]) / (JBD[1] - JBD[0]), 0, 1), jbdX: HOOKX - 11.5, lw: 2.6, k };
+      IB.carrier(ctx, map, deck);
+      const steam = () => IB.steam(ctx, map, steamAt(d), { wind: [-9, 0.5] });
+      const jetDraw = () => IB.fighter(ctx, { map, ...jet, num: '21', k });
+      if (shot === 'taxi') {
+        jetDraw();
+        person(ctx, map, 'director', DIR, DIRECTOR, d, -1, 40);
+      }
+      if (shot === 'bar') {
+        steam();
+        jetDraw();
+        person(ctx, map, 'hookup', HOOK, HOOKUP, d, -1, 60);
+      }
+      if (shot === 'tail') {
+        jetDraw();
+        steam();
+        person(ctx, map, 'shooter', SHOOT, SHOOTER, d, 1, 80);
+      }
+      if (shot === 'shooter') {
+        jetDraw();
+        steam();
+        person(ctx, map, 'shooter', SHOOT, SHOOTER, d, 1, 80, { goggles: true });
+      }
+      if (shot === 'shot') {
+        steam();
+        jetDraw();
+        SAFE.forEach((p, i) => person(ctx, map, i ? 'safety' : 'hookup', p, CREW.map(([fr, n]) => [fr + i * 2, n]), d, -1, 100 + i * 20, { goggles: true }));
+      }
+      if (shot === 'bow') { jetDraw(); steam(); }
+      if (shot === 'climb') {
+        const j = jetAt(f).pos;
+        IB.airWisps(ctx, map, { at: j, dir: [1, 0, 0], cell: 40, reach: 2 });
+        SCUD.forEach((c) => { if (map(c.at)[2] > map(j)[2]) IB.cloudBank(ctx, map, c); });
+        jetDraw();
+        SCUD.forEach((c) => { if (map(c.at)[2] <= map(j)[2]) IB.cloudBank(ctx, map, c); });   // the near edge of the cloud closes over it
+      }
+      if (shot === 'watch') {
+        IB.cloudBank(ctx, map, CLOUD);
+        jetDraw();
+        person(ctx, map, 'shooter', SHOOT, SHOOTER, d, 1, 80, { goggles: true });
+      }
+    });
+  },
+});
+</script>

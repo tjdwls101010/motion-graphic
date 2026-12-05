@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / jets-world</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../../kit/props/jets.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 전투기 주변의 세계. 하늘에는 멀리 아래의 수평선과 구름 바닥(IB.skyFloor), 공기에 떠 있는 증기 조각(IB.airWisps)을 둔다. 항공모함(IB.carrier: 선체, 갑판, 사출기 홈과 셔틀, 후류 차단판, 착함 와이어, 아일랜드)을 뒤 위에서와 갑판 높이에서 보고, 사출기 증기(IB.steam), 플레어와 그 연기(IB.flares, IB.flarePath), 선회하며 남긴 비행운(IB.contrail), 적운(IB.cloudBank), 새로 디자인한 활공각 지시등(IB.glideLight), 협곡(IB.canyon)을 같은 붓펜으로 그린다. 모두 IB.world의 미터 좌표다.
+   Motion notes: 4 s loop on twos. The deflector rises and falls, the shuttle runs its stroke on ones with steam pouring behind it, the caught wire is dragged into a V, flares are thrown every second and fall behind a jet flying on, the glide light's ball rides from high to low, the canyon rushes past a lens 30 m up. */
+const C = IB.C, PI = Math.PI, ctxRef = { c: null };
+const lens = (from, to, F) => IB.lens3d({ from, to, F, at: [960, 560] });
+const CELLS = [
+  ['carrier, from astern', (f) => IB.carrier(ctxRef.c, lens([-640, -230, -150], [10, 0, 0], 2600), { lw: 1.6, k: Math.floor(f / 2) })],
+  ['deflector and steam', (f) => {
+    const L = lens([40, -10, -9], [56, -1, 8], 1100), u = (f % 96) / 96, run = (q) => Math.min(94, Math.max(0, q - 0.3) ** 2 * 300), k = Math.floor(f / 2);
+    IB.carrier(ctxRef.c, L, { cat: { z: 8, x0: 60, x1: 160, shuttle: 64 + run(u) }, jbd: Math.min(1, u * 3), jbdX: 46, island: false, sea: false, k });
+    const puffs = [];
+    for (let b = 0; b < 24; b++) { const ff = f - b * 2, uu = (ff % 96) / 96; if (ff >= 0 && uu >= 0.3) puffs.push({ p: [64 + run(uu) - 2, 0.4, 8], age: b / 12, s: 0.7, seed: 50 + Math.floor(ff / 2) }); }
+    if (u < 0.3) for (let j = 0; j < 4; j++) puffs.push({ p: [58 + j * 5, 0, 8], age: ((k + j * 3) % 14) / 12, wisp: true, seed: 9 + j });
+    IB.steam(ctxRef.c, L, puffs);
+  }],
+  ['wire 3 caught', (f) => {
+    const p = IB.carrierLand(66, 0), pull = Math.min(34, (f % 72) * 0.7), h = IB.carrierLand(66 + pull);
+    IB.carrier(ctxRef.c, lens([p[0] - 26, -16, p[2] - 34], [p[0] + 8, 0, p[2]], 1500), { caught: { i: 2, hook: [h[0], h[2]] }, island: false, sea: false });
+  }],
+  ['flares', (f) => {
+    const L = lens([-60, -8, -150], [-50, 6, 0], 2000), t = f / 24, list = [];
+    for (let n = 0; n < 4; n++) { const t0 = n * 0.9; if (t > t0) for (const sd of [-1, 1]) list.push({ p0: [-110 + t0 * 40, 0, 0], v0: [40, 22, sd * 25], t: IB.twos(t - t0 + 1e-6), seed: 70 + n * 7 + sd }); }
+    IB.flares(ctxRef.c, L, list);
+    IB.fighter(ctxRef.c, { map: L, pos: [-110 + t * 40, 0, 0], att: { pitch: 0.08 }, burner: 1, k: Math.floor(f / 2) });
+    list.filter((fl) => fl.t < 0.1).forEach((fl, i) => { const q = L(IB.flarePath(fl.p0, fl.v0, fl.t)); IB.burst(ctxRef.c, [q[0], q[1]], { n: 6, a0: 0, da: 1.05, r0: 14, r1: 34, w: 2.4, color: C.mustard, seed: 90 + i }); });   // the pop as each leaves its dispenser
+  }],
+  ['skyFloor, wisps, a trail', (f) => {
+    const L = lens([0, -380, -330], [0, 0, 0], 2600);
+    IB.skyFloor(ctxRef.c, L, { at: L.eye, sea: 3000, deck: 1500 });   // the horizon and the undercast far below
+    IB.airWisps(ctxRef.c, L, { at: [0, 0, 0], dir: [1, 0, 0], cell: 90, reach: 2 });
+    const a0 = (f / 96) * PI * 2, R = 110, pts = [];
+    for (let i = 0; i <= 30; i++) { const a = a0 - (i / 30) * 2.4; pts.unshift([Math.cos(a) * R, 0, Math.sin(a) * R]); }
+    IB.contrail(ctxRef.c, L, pts);
+    IB.fighter(ctxRef.c, { map: L, pos: [Math.cos(a0) * R, 0, Math.sin(a0) * R], att: { yaw: a0 + PI / 2, bank: 1.25 }, vapour: 0.8, k: Math.floor(f / 2) });
+  }],
+  ['cloud banks', () => { const L = lens([0, -60, -900], [0, -90, 0], 1500); [[-300, -40, 300, 220], [260, -20, 150, 160], [0, 0, -100, 260]].forEach(([x, y, z, sz], i) => IB.cloudBank(ctxRef.c, L, { at: [x, y, z], size: sz, seed: 6000 + i * 9 })); }],
+  ['glide light', (f) => IB.glideLight(ctxRef.c, [960, 560], { s: 1.2, ball: Math.round(Math.sin((f / 96) * PI * 2) * 4) / 2, waveOff: (f % 96) > 72, k: Math.floor(f / 2) })],
+  ['canyon, 30 m up', (f) => { const run = f * 5; IB.canyon(ctxRef.c, lens([run, -30, 0], [run + 200, -34, 0], 900), { from: run + 10, to: run + 900, half: (x) => 55 + 25 * Math.sin(x / 120), height: () => 150 }); }],
+];
+MG.scene({
+  title: 'props / jets-world',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'around the fighter: carrier, steam, flares, trails, clouds, glide light, canyon (props/jets.js)');
+    const c = SAMPLE.grid(CELLS.length, 4), f = IB.frame(IB.twos(t));
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, 560], (c[i][2] * 1100) / c[i][3], 1100, 550), () => draw(f), label));
+  },
+});
+</script>

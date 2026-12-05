@@ -15,7 +15,7 @@
 <script src="../../kit/camera.js"></script>
 <script>
 /* 갑옷 입기: 흰 속옷 차림의 비행사가 팔을 벌리면 남색 판이 화면 밖에서 두 장 걸러 날아와 팔뚝, 어깨, 정강이, 허벅지, 가슴에 차례로 물리고, 헬멧이 뒤에서 넘어와 앞판이 내려 닫히고 면갑에 불이 들어온다. 부츠의 불꽃이 켜지고, 웅크렸다가 떠오른다. 원본에 없는 창작 장면이다. 전달하는 생각: 준비는 한 조각씩 맞물려 완성된다.
-   Motion notes: 10 s. The flyer (h 340) stands on a pad under a grey gantry; plates are the kit's IB.armourPlate drawn at the bone they will sit on, offset by what is left of the way. A plate flies in on twos in four drawings, closing 1, 0.55, 0.22, 0.06 of the way, and clamps on the fifth: two drawings of burst lines round it, the limb jerks a drawing (the hand pushed 0.1 rad down, the open hand closing into a fist), a 6-8 px jolt on ones. Shots: (1) 0-1.5 s a wide (w 1500 pushing to 1380): he breathes in (chin down a drawing, up past level a drawing), steps out and raises his arms in two drawings plus one past them. (2) 1.5-3.5 s a medium (w 760) on the arms, panning down to the legs at 2.6 s (10 frames): the forearms (near from the right, far from the left four frames later), the shoulders from above, the shins from below, the thighs from the sides, two frames apart in each pair, each set landing as the one before clamps so the beat is never still and never doubled. (3) 3.5-5 s a closer medium (w 640) on the chest: the shell comes in from the right turning 0.8 rad and clamps with a 14 px jolt; he rocks back 0.07 rad and settles, the chevron on. (4) 5-6.5 s an extreme close-up of the head (w 200, the head a third of the frame's height, the figure's line drawn at 0.85 so it is 8 px on screen instead of the zoom's 23; at w 420 the shot was head, shoulders and arms and the helmet was a small thing on top): a smile, the back shell rides up from behind the neck over the crown in three drawings (turning only 0.55 rad, its charcoal lining showing along the open edge), the faceplate slides down in three, a 10 px jolt, a hold, and the visor lights (mustard, and five ink rays off its front for two drawings). (5) 6.5-10 s a low wide (w 1300): arms down, a crouch with the heel flames lit (0.25 then 0.45 of 0.42 h) held 0.6 s with dust rolling off the pad, the push (flames full, 20 px jolt), and he rises at 2400 px/s² while the camera follows his smooth height one frame late, framed 170 px above his feet so his helmet never touches the top and stops at y -330, so he levels out in the upper third and leaves across it and his white exhaust hangs over the pad (puffs where the nozzle was, aging over 14 drawings). Colours: navy plates with mustard trim, the yellow flames and lamp; the undersuit, pad and gantry white and grey. */
+   Motion notes: 10 s. The flyer (h 340) stands on a pad under a grey gantry; plates are the kit's IB.armourPlate drawn at the bone they will sit on, offset by what is left of the way. A plate flies in on twos in four drawings, closing 1, 0.55, 0.22, 0.06 of the way, and clamps on the fifth: two drawings of burst lines round it, the limb jerks a drawing (the hand pushed 0.1 rad down, the open hand closing into a fist), a 6-8 px jolt on ones. Shots: (1) 0-1.5 s a wide (w 1500 pushing to 1380): he breathes in (chin down a drawing, up past level a drawing), steps out and raises his arms in two drawings plus one past them. (2) 1.5-3.5 s a medium (w 760) on the arms, panning down to the legs at 2.5 s (8 frames, as the shoulders clamp, so the shins fly in to a settled frame): the forearms (near from the right, far from the left four frames later), the shoulders from above, the shins from below, the thighs from the sides, two frames apart in each pair, each set landing as the one before clamps so the beat is never still and never doubled. (3) 3.5-4.58 s a closer medium (w 640) on the chest: the shell comes in from the right turning 0.8 rad and clamps with a 14 px jolt; he rocks back 0.07 rad and settles, the chevron on. (4) 4.58-6.5 s an extreme close-up of the head (cut 0.4 s after the chest settles; the medium used to hold still for 0.9 s) (w 200, the head a third of the frame's height, the figure's line drawn at 0.85 so it is 8 px on screen instead of the zoom's 23; at w 420 the shot was head, shoulders and arms and the helmet was a small thing on top): a smile, the back shell rides up from behind the neck over the crown in three drawings (turning only 0.55 rad, its charcoal lining showing along the open edge), the faceplate slides down in three, a 10 px jolt, a hold, and the visor lights (mustard, and five ink rays off its front for two drawings). (5) 6.5-10 s a low wide (w 1300): arms down, a crouch with the heel flames lit (0.25 then 0.45 of 0.42 h) held 0.6 s with dust rolling off the pad, the push (flames full, 20 px jolt), and he rises at 2400 px/s² while the camera follows his smooth height one frame late, framed 170 px above his feet so his helmet never touches the top and stops at y -330, so he levels out in the upper third and leaves across it and his white exhaust hangs over the pad (puffs where the nozzle was, aging over 14 drawings). Colours: navy plates with mustard trim, the yellow flames and lamp; the undersuit, pad and gantry white and grey. */
 const C = IB.C, PI = Math.PI, FLOOR = 880, X = 960, HZ = IB.HEROES, H = HZ.flyer.h;
 const PADTOP = FLOOR - 22, MV = IB.hero.MOVE;
 
@@ -49,7 +49,7 @@ const ACT = [
   [70, S({ hand: G2, hip: [0, 0.02] })], [72, S({ hand: G2, hip: [0, 0.024] })], [74, S({ hand: G2 })],
   [78, S({ hand: G2, hip: [0, 0.02] })], [80, S({ hand: G2, hip: [0, 0.024] })], [82, S({ hand: G2 })],
   [96, S({ hand: G2, lean: -0.07, nod: -0.06, hip: [-0.01, 0.015] })], [98, S({ hand: G2, lean: 0.02 })], [100, S({ hand: G2 })],
-  [122, S({ hand: G2, face: { eye: 'dot', mouth: 'smile', brow: 0.4 } })],
+  [114, S({ hand: G2, face: { eye: 'dot', mouth: 'smile', brow: 0.4 } })],
   [148, { ...S({ hand: G2 }), hands: [{ a: 1.05, l: 0.27 }, { a: 0.95, l: 0.27 }] }],
   [150, { ...S({ hand: G2 }), hip: [0, 0.008], hands: [{ a: PI / 2 - 0.2, l: 0.27 }, { a: PI / 2 + 0.12, l: 0.27 }], feet: [[0.08, 0, 0], [-0.07, 0, 0]] }],
   [160, MV.liftoff[1][1]], [164, MV.liftoff[2][1]], [180, MV.liftoff[3][1]], [184, MV.liftoff[4][1]],
@@ -68,9 +68,9 @@ const SHOTS = [
   [0, { at: [960, 640], w: 1500 }],
   [2, { at: [960, 630], w: 1380 }, 'push', 34],
   [36, { at: [1010, 610], w: 760 }, 'cut'],
-  [62, { at: [975, 760], w: 760 }, 'pan', 10],
+  [60, { at: [975, 760], w: 760 }, 'pan', 8],
   [84, { at: [990, 640], w: 640 }, 'cut'],
-  [120, { at: [974, HEADY + 2], w: 200 }, 'cut'],
+  [110, { at: [974, HEADY + 2], w: 200 }, 'cut'],
   [156, { at: [960, 640], w: 1300 }, 'cut'],
   [186, (f) => ({ at: [960, MG.clamp(PADTOP - alt2(f - 1) - 170, -330, 640)], w: 1300 }), 'cut'],
 ];
@@ -101,7 +101,7 @@ MG.scene({
       }
       IB.dustBurst(ctx, [X, PADTOP], tt - 162 / 24, { w: 300, n: 4, life: 0.7, r0: 16 });
       IB.dustBurst(ctx, [X, PADTOP], tt - 180 / 24, { w: 520, n: 5, life: 1.2, r0: 26 });
-      const ecu = raw >= 120 && raw < 156, p = flyer(f), look = { ...lookAt(f), ...(ecu ? { lw: 0.85 } : {}) }, j = IB.hero(ctx, p, look);   // in the head's close-up the line is drawn thin so that on screen it is a close-up's 8 px, not the zoom's 23
+      const ecu = raw >= 110 && raw < 156, p = flyer(f), look = { ...lookAt(f), ...(ecu ? { lw: 0.85 } : {}) }, j = IB.hero(ctx, p, look);   // in the head's close-up the line is drawn thin so that on screen it is a close-up's 8 px, not the zoom's 23
       // the plates still on their way, and the clamps
       ARR.forEach((a) => {
         const [kind, i, f0, off, turn] = a, n = (f - f0) / 2, cf = clampAt(a);

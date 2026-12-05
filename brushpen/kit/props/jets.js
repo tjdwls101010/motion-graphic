@@ -160,7 +160,14 @@
     }
     const hA = o.hookA != null ? o.hookA : MG.lerp(-0.04, 0.68, o.hook || 0), HP = IB.FIGHTER.hookPivot, HL = IB.FIGHTER.hookLen;
     const hookB = [HP[0] - Math.cos(hA) * HL, HP[1] + Math.sin(hA) * HL, 0];
-    if ((o.hook || o.hookA != null) && hA > 0.02) part([HP[0], 0.6, 0], [0, 1, 0], () => { line([HP, hookB], seed + 62, lw * 1.2, DARK); line([hookB, [hookB[0] - 0.12, hookB[1] + 0.12, 0]], seed + 63, lw * 1.8, C.yellow); }, -0.2);
+    if ((o.hook || o.hookA != null) && hA > 0.02) part([HP[0], 0.6, 0], [0, 1, 0], () => {   // the hook: a shank as thick as it really is (0.15 m) wherever the lens is, banded yellow, and its point
+      const a = map(HP), b = map(hookB), wd = Math.max(lw * 1.2, (0.15 * lens.U * f) / (f + (a[2] + b[2]) / 2));
+      if (!ok([a, b])) return;
+      IB.tube(ctx, [a, b], { w: wd, edge: Math.max(1.2, lw * 0.7), fill: DARK, seed: seed + 62 });
+      [0.45, 0.62, 0.79].forEach((u, i) => { const p0 = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], p1 = [a[0] + (b[0] - a[0]) * (u + 0.07), a[1] + (b[1] - a[1]) * (u + 0.07)]; IB.ink(ctx, [p0, p1], { w: wd * 0.8, color: C.yellow, smooth: false, taper: false, seed: seed + 64 + i }); });
+      const tip = map([hookB[0] - 0.16, hookB[1] + 0.1, 0]), back = map([hookB[0] + 0.12, hookB[1] + 0.12, 0]);
+      IB.ink(ctx, [back, b, tip], { w: wd * 1.2, color: DARK, seed: seed + 63, taper: false });
+    }, -0.2);
 
     // --- canopy and pilot: on the spine, facing up
     const canopy = CANOPY.map(([x, a, h]) => { const t = topAt(x); return ring([x, Math.min(a, t.w * 0.9), h, t.y + 0.04, 2.2], 9, true); });
@@ -403,7 +410,7 @@
     });
   };
 
-  /* carrier(ctx, map, opts) — the ship in IB.world metres: the flight deck is y = 0, x runs to the bow (stern at -160, bow at +168), z to starboard. The hull falls 18 m to the waterline, where short blue strokes stand in for the sea (wake: the two arms of the wake behind the stern). On deck, in grey and ink only: the angled landing area's edges and centre line (axis LAND: from the ramp at x -152, z -4, 9° to port), the arresting wires across it (wires: their distances from the ramp, 4 by default; caught: { i, hook: [x, z] } pulls wire i into a V to the hook's point), the bow catapult (cat: { z, x0, x1, shuttle }: the slot, and the shuttle where the jet's bar sits), the jet blast deflector behind it (jbd 0..1 raised, at jbdX), and the island on the starboard side with its mast. lw scales the outline (3 near; give less for a far ship). Faces that turn away are dropped; whatever lies behind the lens is cut. Returns { land (deck point at distance s along the landing axis, and offset), wire (the ends of wire i) }. */
+  /* carrier(ctx, map, opts) — the ship in IB.world metres: the flight deck is y = 0, x runs to the bow (stern at -160, bow at +168), z to starboard. The hull falls 18 m to the waterline, where short blue strokes stand in for the sea (wake: the two arms of the wake behind the stern). On deck, in grey and ink only: the angled landing area's edges and centre line (axis LAND: from the ramp at x -152, z -4, 9° to port), the arresting wires across it (wires: their distances from the ramp, 4 by default; caught: { i, hook: [x, z] } pulls wire i into a V to the hook's point, wireW its width on screen for a close-up), the bow catapult (cat: { z, x0, x1, shuttle }: the slot, and the shuttle where the jet's bar sits), the jet blast deflector behind it (jbd 0..1 raised, at jbdX), and the island on the starboard side with its mast. lw scales the outline (3 near; give less for a far ship). Faces that turn away are dropped; whatever lies behind the lens is cut. Returns { land (deck point at distance s along the landing axis, and offset), wire (the ends of wire i) }. */
   const DECK = [[-160, -20], [-160, 30], [40, 38], [150, 30], [168, 12], [168, -10], [120, -26], [30, -32], [-60, -42], [-150, -28]];
   const LAND = { x: -152, z: -4, a: -9 * (Math.PI / 180) };
   const landAt = (s, off = 0) => [LAND.x + s * Math.cos(LAND.a) - off * Math.sin(LAND.a), 0, LAND.z + s * Math.sin(LAND.a) + off * Math.cos(LAND.a)];
@@ -445,7 +452,7 @@
     // the wires: steel across the landing area on small supports; a caught one runs from its two sheaves to the hook
     (o.wires || [42, 54, 66, 78]).forEach((s, i) => {
       const a = landAt(s, -15), b = landAt(s, 15);
-      if (o.caught && o.caught.i === i) { const h = [o.caught.hook[0], -0.05, o.caught.hook[1]]; seg(a, h, lw * 1.1, DARK, seed + 500 + i); seg(h, b, lw * 1.1, DARK, seed + 510 + i); }   // a wire under load, drawn heavier
+      if (o.caught && o.caught.i === i) { const h = [o.caught.hook[0], -0.05, o.caught.hook[1]], ww = o.wireW || lw * 1.1; seg(a, h, ww, DARK, seed + 500 + i); seg(h, b, ww, DARK, seed + 510 + i); }   // a wire under load, drawn heavier
       else { seg([a[0], -0.12, a[2]], [b[0], -0.12, b[2]], lw * 0.7, DARK, seed + 500 + i); [-10, 0, 10].forEach((dz, j) => { const p = landAt(s, dz); seg([p[0] - 0.4, 0, p[2]], [p[0], -0.14, p[2]], lw * 0.6, DARK, seed + 520 + i * 3 + j); }); }
       [a, b].forEach((p, j) => seg([p[0] - 1, 0, p[2]], [p[0] + 1, 0, p[2]], lw * 1.4, DARK, seed + 540 + i * 2 + j));   // the sheaves at each end
     });

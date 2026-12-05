@@ -1,0 +1,270 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sitcom / laundromat-lavender-shirts</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/friends6.js"></script>
+<script src="../../kit/sets/hangout.js"></script>
+<script src="../../kit/sets/hangout2.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 동네 빨래방에서 모자의 이야기에 웃느라 눈을 떼고 흰 셔츠를 세탁기에 넣던 키다리가 옆에 놓인 올림머리의 바구니에서 라벤더 수건까지 집어넣고, 한 시간 뒤 건조기에서 꺼낸 셔츠는 모두 라벤더색이 되어 있어 모든 고개가 천천히 수건의 주인에게 돌아간다. 원본에 없는 창작 장면이다. 전달하는 생각: 웃음에 정신이 팔린 손은 남의 빨래까지 집는다.
+   Motion notes: 13 s, 312 frames, eight camera keys over seven set-ups (IB.shot, on ones); actors on twos, machines and the clock on ones. A corner laundromat as a three-walled set (IB.stageBox, back line y 790): a dryer stacked on a dryer at the left (IB.laundromatMachine kind 'dryer', x 420), four washers along the back wall (x 640, 830, 1020, 1210), a clock (IB.tickClock), a folding table at the right (IB.diningTable, x 1700). cap (h 304) perches on washer 2 telling a story (POSE.perch, seat 200 px); lanky (h 385) loads washer 3 from his basket, laughing up at him (POSE.laughBack between handfuls), the knees bent deep (hip 0.3 h) so a hand reaches a basket on the floor; beard (h 360) listens with folded arms, curls (h 322) waits on a chair facing her dryer, bob (h 334) sips a coffee on a chair; bun (h 316) walks in with her basket (IB.walk, 22 px a drawing, 0-24), sets it down beside his under the open door (24-32), turns (34) and walks to the folding table (36-80).
+   0 the wide (w 1460): the story and the loading (a handful every 14 frames). 64 a medium (w 860): lanky laughing, reaching down without looking. 72 an insert on the two baskets (w 400): his hand comes down into hers (74), takes the lavender towel off the top (76) and lifts it out hanging (78, 80). 84 the medium: towel and shirts shoved in. 102 inside the washer looking out (IB.drumView, the hole 92 px round the camera's centre, w 340): his hand pushes the last shirts in (104, 108), the glass swings shut over the hole (112 0.5, 114 0.85, 116 shut), and from 120 the drum spins up: the camera's tilt 0.0035 (f - 120)² rad on ones while the drum is counter-turned to hold still, so the room turns past the glass, the load (three white shirts and the towel) tumbling round. 142 the clock (w 300): the hands run on ones, 88 minutes in 22 frames. 164 the dryer (w 780): he opens its door (166 0.35, 168 0.8, 170 1), squats and reaches in (172), pulls out a lavender lump (176), lifts it (180), shakes it out by the collar (182 a drawing past with the sleeves swung, 184 back), holds it up: lavender, the heap behind it lavender; his eyes go wide (194), he turns to the room (202 a blink drawing, 204); curls and the others' eyes go wide 188-190. 218 a slow pan across the heads (w 900, an ease over 46 frames from x 640 to 1420): one by one each turns away from him to the folding table on threes, as the frame passes them (curls 224, cap 234, beard 242, bob 250: pupil back, a blink drawing turned round, the look with the lid down), lanky's eyes narrow at 228; the pan ends on bun, folding with her back to them. 274 a close-up on her (w 400): her hands stop (278), the eyes go back over her shoulder (284), she turns round (288, a blink drawing) into POSE.hideHands, the fixed smile, the eyes sliding left (296) and right (300), dead still to the end, the stack of lavender towels beside her.
+   Colours: the lavender is the joke and the scene's only strong colour after the time cut (the towel, the dyed shirts, her cardigan and towels); the wide holds the six tops (the ensemble exception); the drum view is grey steel round the room. */
+const C = IB.C, PI = Math.PI, F6 = IB.FRIENDS, P = IB.friend.POSE;
+const BACK = 790, FRONT = 880;
+const DRYER = [420, BACK], WASH = [640, 830, 1020, 1210], CLOCK = [1420, 390], TABLE = [1700, 884];
+const L = {
+  lanky: { ...F6.lanky, dir: -1 }, cap: { ...F6.cap, dir: 1 }, bun: { ...F6.bun, dir: -1 },
+  curls: { ...F6.curls, dir: -1 }, beard: { ...F6.beard, dir: -1 }, bob: { ...F6.bob, dir: -1 },
+};
+const AT = { lanky: [1125, 862], lankyDry: [548, 864], cap: [WASH[1], BACK], capLater: [WASH[2], BACK], curls: [704, 912], beard: [1262, 852], beardLater: [1180, 852], bob: [1372, 904], bunFold: [1604, 872] };
+const LANKY_BASKET = [1092, 888], BUN_BASKET = [1018, 894];
+const SHIRTS = [C.paper, C.paper, C.paper, C.paper], WITH_TOWEL = [C.paper, C.paper, C.paper, C.lavender], DYED = [C.lavender, C.lavender, C.lavender, C.lavender];
+const GRAB = 76, SHUT = 112, SPIN0 = 120, OPEN = 166, TURN0 = 224, POV0 = 102, CLOCK0 = 142;
+const W3 = { at: [WASH[2], BACK] };   // lanky's washer
+
+/* pose(name, spec) — a friend's pose from a spec on their own spot (spec.at moves it, spec.dir turns them round); spec.mix = [a, b, u] is an in-between (u > 1 a drawing past b); spec.reach / reach0 put a hand on a stage point; spec.toFace0 the far hand on a point of the face. Returns { p, lk }. */
+function pose(name, spec) {
+  const lk = spec.dir ? { ...L[name], dir: spec.dir } : L[name];
+  if (spec.mix) { const [a, b, u] = spec.mix, A = pose(name, { ...a, dir: spec.dir }), B = pose(name, { ...b, dir: spec.dir }); return { p: IB.poseMix(A.p, B.p, u), lk }; }
+  if (spec.walk) { const p = IB.walk(spec.walk[0], spec.walk[1], lk, spec.walk[2]); p.face = spec.face; if (spec.hands) p.hands = spec.hands.map((w) => [spec.walk[0] + w[0] * lk.h * lk.dir, spec.walk[1] - w[1] * lk.h]); p.hand = spec.hand; return { p, lk }; }
+  const p = IB.friendPose(lk, spec.at || AT[name], spec);
+  if (spec.reach) p.hands[1] = spec.reach;
+  if (spec.reach0) p.hands[0] = spec.reach0;
+  if (spec.toFace0) p.hands[0] = IB.friendFace(p, lk, spec.toFace0);
+  return { p, lk };
+}
+const fc = (sp, face, more = {}) => ({ ...sp, ...more, face });
+const LAUGH = { eye: 'closed', mouth: 'open', brow: 0.8 };
+
+/* ---------- lanky: loading, the blind grab, then the dryer ---------- */
+const DOOR3 = [WASH[2] + 4, BACK - 112];   // into washer 3's open door
+const SQUAT = { hip: [0.03, 0.3], lean: 1.1, feet: [[0.16, 0], [-0.1, 0, 0.5]] };   // knees bent deep enough that a hand reaches a basket on the floor
+const DOWN = (x, more = {}) => fc({ ...SQUAT, nod: -0.9, hands: [[0.05, 0.5], [0, 0]], reach: [x, LANKY_BASKET[1] - 66], hand: ['relax', 'grip'], ...more }, LAUGH);
+const IN = (more = {}) => fc({ hip: [0.01, 0.02], lean: 0.62, nod: -0.6, feet: [[0.1, 0], [-0.08, 0, 0.3]], hands: [[0.05, 0.5], [0, 0]], reach: DOOR3, hand: ['relax', 'grip'], ...more }, LAUGH);
+const UPRIGHT = (more = {}) => fc({ ...P.laughBack, hands: [[0.03, 0.5], [0.08, 0.5]], ...more }, LAUGH);
+const LANKY = [
+  [0, UPRIGHT()],
+  [6, DOWN(LANKY_BASKET[0] - 4)], [10, IN()], [14, UPRIGHT({ nod: -0.4 })],
+  [20, DOWN(LANKY_BASKET[0] + 6)], [24, IN()], [28, UPRIGHT({ nod: -0.42 })],
+  [34, DOWN(LANKY_BASKET[0] - 2)], [38, IN()], [42, UPRIGHT({ nod: -0.36 })],
+  [48, DOWN(LANKY_BASKET[0] + 4)], [52, IN()], [56, UPRIGHT({ nod: -0.4 })],
+  [68, fc({ ...P.laughBack, nod: -0.2, lean: -0.04, side: -0.6, hands: [[0.03, 0.5], [0.1, 0.5]] }, { eye: 'dot', mouth: 'open', brow: 0.8 })],
+  [GRAB - 2, fc({ ...SQUAT, hip: [0.03, 0.26], nod: -1.1, hands: [[0.05, 0.5], [0, 0]], reach: [BUN_BASKET[0] + 24, BUN_BASKET[1] - 92], hand: ['relax', 'open'], side: -0.8 }, { eye: 'dot', mouth: 'open', brow: 0.8 })],
+  [GRAB, fc({ ...SQUAT, nod: -1.2, hands: [[0.05, 0.5], [0, 0]], reach: [BUN_BASKET[0] + 30, BUN_BASKET[1] - 76], hand: ['relax', 'grip'], side: -0.8, towel: 'grab' }, LAUGH)],
+  [GRAB + 2, fc({ ...SQUAT, hip: [0.03, 0.2], lean: 0.95, nod: -1.1, hands: [[0.05, 0.5], [0, 0]], reach: [BUN_BASKET[0] + 34, BUN_BASKET[1] - 150], hand: ['relax', 'grip'], towel: 'hand' }, LAUGH)],
+  [GRAB + 4, fc({ hip: [0.01, 0.03], lean: 0.66, nod: -0.9, feet: [[0.1, 0], [-0.08, 0, 0.3]], hands: [[0.05, 0.5], [0, 0]], reach: [DOOR3[0] + 30, DOOR3[1] + 6], hand: ['relax', 'grip'], towel: 'hand' }, LAUGH)],
+  [GRAB + 8, { ...IN({ towel: 'in' }) }],
+  [GRAB + 12, UPRIGHT({ nod: -0.42 })],
+  [GRAB + 18, DOWN(LANKY_BASKET[0])], [GRAB + 22, IN()], [GRAB + 26, UPRIGHT({ nod: -0.4 })],
+  [POV0 + 2, IN({ reach: [DOOR3[0] - 4, DOOR3[1] + 4] })], [POV0 + 6, IN({ reach: [DOOR3[0] + 30, DOOR3[1] - 6] })],
+  [SHUT - 2, UPRIGHT({ nod: -0.3, hands: [[0.03, 0.5], { a: -0.1, l: 0.26 }], hand: ['relax', 'open'] })],
+  [SHUT + 4, UPRIGHT()],
+  // the dryer, after the time cut: open it, reach in, a shirt out, shaken and held up
+  [OPEN - 2, fc({ ...P.stand, at: AT.lankyDry, lean: 0.3, nod: 0.3, reach: [DRYER[0] + 74, BACK - 112], hand: ['relax', 'grip'] }, { eye: 'dot', mouth: 'flat', brow: 0 })],
+  [OPEN + 2, fc({ ...P.stand, at: AT.lankyDry, lean: 0.24, nod: 0.3, reach: [DRYER[0] - 10, BACK - 100], hand: ['relax', 'grip'] }, { eye: 'dot', mouth: 'flat', brow: 0 })],
+  [OPEN + 6, fc({ at: AT.lankyDry, hip: [0.02, 0.1], lean: 0.95, nod: 0.3, feet: [[0.12, 0], [-0.1, 0, 0.3]], hands: [[0.05, 0.4], [0, 0]], reach: [DRYER[0] + 20, BACK - 104], hand: ['relax', 'open'] }, { eye: 'dot', mouth: 'flat', brow: 0 })],
+  [OPEN + 10, fc({ at: AT.lankyDry, hip: [0.02, 0.1], lean: 0.95, nod: 0.3, feet: [[0.12, 0], [-0.1, 0, 0.3]], hands: [[0.05, 0.4], [0, 0]], reach: [DRYER[0] + 10, BACK - 96], hand: ['relax', 'grip'], shirt: 'lump' }, { eye: 'dot', mouth: 'flat', brow: 0 })],
+  [OPEN + 14, fc({ ...P.stand, at: AT.lankyDry, lean: 0.1, nod: 0.1, hands: [[0.03, 0.5], { a: -0.2, l: 0.22 }], hand: ['relax', 'grip'], shirt: 'lift' }, { eye: 'dot', mouth: 'flat', brow: 0.2 })],
+  [OPEN + 16, fc({ ...P.stand, at: AT.lankyDry, hip: [0, -0.01], lean: -0.04, nod: -0.06, hands: [[0.03, 0.5], { a: -0.72, l: 0.27 }], hand: ['relax', 'grip'], shirt: 'held', swing: 1 }, { eye: 'dot', mouth: 'flat', brow: 0.4 })],
+  [OPEN + 18, fc({ ...P.stand, at: AT.lankyDry, lean: -0.02, nod: -0.02, hands: [[0.03, 0.5], { a: -0.6, l: 0.27 }], hand: ['relax', 'grip'], shirt: 'held', swing: -0.6 }, { eye: 'dot', mouth: 'flat', brow: 0.4 })],
+  [OPEN + 20, fc({ ...P.stand, at: AT.lankyDry, lean: -0.02, nod: -0.02, hands: [[0.03, 0.5], { a: -0.64, l: 0.27 }], hand: ['relax', 'grip'], shirt: 'held' }, { eye: 'dot', mouth: 'flat', brow: 0.4 })],
+  [OPEN + 28, fc({ ...P.stand, at: AT.lankyDry, lean: -0.06, nod: -0.1, hands: [[0.03, 0.5], { a: -0.64, l: 0.27 }], hand: ['relax', 'grip'], shirt: 'held' }, { eye: 'wide', mouth: 'flat', brow: 1 })],
+  [OPEN + 36, fc({ ...P.stand, at: AT.lankyDry, dir: 1, lean: -0.02, nod: 0, hands: [[0.03, 0.5], { a: -0.64, l: 0.27 }], hand: ['relax', 'grip'], shirt: 'held' }, { eye: 'closed', mouth: 'flat', brow: 1 })],
+  [OPEN + 38, fc({ ...P.stand, at: AT.lankyDry, dir: 1, lean: -0.04, nod: 0.04, hands: [[0.03, 0.5], { a: -0.5, l: 0.27 }], hand: ['relax', 'grip'], shirt: 'held' }, { eye: 'wide', mouth: 'flat', brow: 1 })],
+  [TURN0 + 4, fc({ ...P.stand, at: AT.lankyDry, dir: 1, lean: -0.04, nod: 0.08, side: 1, lid: 0.3, hands: [[0.03, 0.5], { a: -0.5, l: 0.27 }], hand: ['relax', 'grip'], shirt: 'held' }, { eye: 'dot', mouth: 'flat', brow: -0.6 })],
+];
+
+/* ---------- cap, perched on washer 2 telling the story ---------- */
+const PERCH = (sp) => ({ ...P.perch, seat: 200 / L.cap.h, ...sp });
+const CAP = [
+  [0, PERCH({ lean: 0.1, hands: [{ a: -0.6, l: 0.25 }, { a: -0.9, l: 0.24 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'open', brow: 1 } })],
+  [4, PERCH({ lean: 0.02, hands: [{ a: -1.2, l: 0.25 }, { a: -1.5, l: 0.25 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [8, PERCH({ lean: 0.14, hands: [{ a: -0.2, l: 0.26 }, { a: -0.4, l: 0.27 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'smile', brow: 0.8 } })],
+  [14, PERCH({ lean: 0.06, hands: [{ a: -0.8, l: 0.24 }, { a: -1.6, l: 0.26 }], hand: ['open', 'point'], face: { eye: 'dot', mouth: 'open', brow: 1 } })],
+  [22, PERCH({ lean: -0.06, nod: -0.2, hands: [{ a: 0.4, l: 0.2 }, { a: 0.6, l: 0.2 }], hand: ['relax', 'open'], face: { eye: 'closed', mouth: 'open', brow: 1 } })],
+  [26, PERCH({ lean: 0.12, hands: [{ a: -0.5, l: 0.25 }, { a: -0.3, l: 0.26 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'open', brow: 1 } })],
+  [34, PERCH({ lean: 0.04, hands: [{ a: -1.3, l: 0.25 }, { a: -1.1, l: 0.25 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [40, PERCH({ lean: 0.16, hands: [{ a: -0.3, l: 0.25 }, { a: -0.1, l: 0.27 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'smile', brow: 1 } })],
+  [48, PERCH({ lean: 0.06, hands: [{ a: -0.9, l: 0.24 }, { a: -1.3, l: 0.25 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'open', brow: 1 } })],
+  [56, PERCH({ lean: -0.04, nod: -0.24, hands: [{ a: 0.4, l: 0.2 }, { a: 0.5, l: 0.2 }], hand: ['relax', 'open'], face: { eye: 'closed', mouth: 'open', brow: 1 } })],
+  [66, PERCH({ lean: 0.1, hands: [{ a: -0.5, l: 0.25 }, { a: -0.7, l: 0.26 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'open', brow: 1 } })],
+  [76, PERCH({ lean: 0.02, hands: [{ a: -1.4, l: 0.25 }, { a: -1.7, l: 0.25 }], hand: ['open', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+  [86, PERCH({ lean: 0.08, hands: [[-0.02, 0.66], [0.06, 0.66]], face: { eye: 'dot', mouth: 'smile', brow: 0.6 } })],
+  // after the time cut: turned to the dryer
+  [160, PERCH({ at: AT.capLater, dir: -1, lean: 0.06, hands: [[-0.02, 0.66], [0.06, 0.66]], face: { eye: 'dot', mouth: 'smile', brow: 0.4 } })],
+  [OPEN + 20, PERCH({ at: AT.capLater, dir: -1, lean: 0.12, nod: 0.06, hands: [[-0.02, 0.66], [0.06, 0.66]], face: { eye: 'wide', mouth: 'open', brow: 1 } })],
+];
+
+/* ---------- bun: in with her basket, down beside his, off to the folding table ---------- */
+const STEP = IB.walkLen(L.bun) / 12, BX0 = 1384, BX1 = 1120, N_IN = 12, N_OUT = 22;
+function bunSpec(f) {
+  const face = { eye: 'dot', mouth: 'smile', brow: 0.4 }, carry = [[0.13, 0.5], [0.12, 0.49]];
+  if (f < N_IN * 2) { const n = f / 2; return { walk: [BX0 - n * STEP, FRONT + 20, (n / 12) % 1], face, hands: carry, hand: ['grip', 'grip'], basket: 'held' }; }
+  if (f < 28) return fc({ ...P.carry, at: [BX1, FRONT + 20], hip: [0.02, 0.08], lean: 0.6, nod: 0.2, hands: [[0.2, 0.3], [0.19, 0.29]] }, face, { basket: 'held' });
+  if (f < 32) return fc({ ...P.stand, at: [BX1, FRONT + 20], hip: [0.02, 0.12], lean: 0.75, nod: 0.3, feet: [[0.1, 0], [-0.08, 0, 0.3]], hands: [[0.22, 0.14], [0.21, 0.13]], hand: ['grip', 'grip'] }, face, { basket: 'down' });
+  if (f < 34) return fc({ ...P.stand, at: [BX1, FRONT + 20], lean: 0.1 }, { eye: 'dot', mouth: 'smile', brow: 0.6 }, { basket: 'down' });
+  if (f < 36) return fc({ ...P.stand, at: [BX1, FRONT + 20], dir: 1 }, { eye: 'closed', mouth: 'smile', brow: 0.4 }, { basket: 'down' });
+  if (f < 36 + N_OUT * 2) { const n = (f - 36) / 2; return { walk: [BX1 + n * IB.walkLen({ ...L.bun }) / 12, FRONT + 20 - n * 1, (n / 12) % 1], dir: 1, face, basket: 'down' }; }
+  return null;   // at the folding table from here: see bunAt
+}
+const FOLD = (sp) => fc({ ...P.stand, at: AT.bunFold, dir: 1, lean: 0.3, nod: 0.3, hands: [[0.2, 0.37], [0.24, 0.37]], hand: ['open', 'open'], ...sp }, { eye: 'dot', mouth: 'smile', brow: 0.2 });
+const BUN = [
+  [80, FOLD({})],
+  [86, FOLD({ hands: [[0.16, 0.4], [0.28, 0.38]] })], [92, FOLD({})], [98, FOLD({ hands: [[0.16, 0.4], [0.28, 0.38]] })], [104, FOLD({})],
+  [160, FOLD({})], [168, FOLD({ hands: [[0.16, 0.4], [0.28, 0.38]] })], [176, FOLD({})], [184, FOLD({ hands: [[0.16, 0.4], [0.28, 0.38]] })], [192, FOLD({})],
+  [200, FOLD({ hands: [[0.16, 0.4], [0.28, 0.38]] })], [208, FOLD({})], [216, FOLD({ hands: [[0.16, 0.4], [0.28, 0.38]] })], [224, FOLD({})],
+  // the CU: the hands stop, the head comes up, she turns round with a fixed smile, the towel hidden behind her back
+  [278, FOLD({ lean: 0.2, nod: 0.06, side: -0.8 })],
+  [284, fc({ ...P.stand, at: AT.bunFold, dir: 1, lean: 0.08, nod: -0.04, side: -1, hands: [[0.16, 0.42], [0.2, 0.42]], hand: ['grip', 'grip'] }, { eye: 'wide', mouth: 'flat', brow: 1 }, { towel: 'hands' })],
+  [288, fc({ ...P.hideHands, at: AT.bunFold, dir: -1 }, { eye: 'closed', mouth: 'smile', brow: 0.8 }, { towel: 'behind' })],
+  [290, fc({ ...P.hideHands, at: AT.bunFold, dir: -1, side: 0 }, { eye: 'dot', mouth: 'smile', brow: 1 }, { towel: 'behind' })],
+  [296, fc({ ...P.hideHands, at: AT.bunFold, dir: -1, side: -0.8 }, { eye: 'dot', mouth: 'smile', brow: 1 }, { towel: 'behind' })],
+  [300, fc({ ...P.hideHands, at: AT.bunFold, dir: -1, side: 0.8 }, { eye: 'dot', mouth: 'smile', brow: 1 }, { towel: 'behind' })],
+];
+function bunAt(f) { const s = bunSpec(f); return s || IB.held(BUN, f); }
+
+/* ---------- the others: curls waiting on a chair, beard listening, bob with a coffee ---------- */
+const CHAIR = 0.31;
+const turnTo = (base, f0, face0) => [   // a slow turn on threes to the right: the eyes go first, a blink drawing turned round, then the look held
+  [f0, { ...base, side: -0.9, face: face0 }],
+  [f0 + 3, { ...base, dir: 1, face: { eye: 'closed', mouth: 'flat', brow: 0.6 } }],
+  [f0 + 6, { ...base, dir: 1, side: 0.8, lid: 0.2, face: { eye: 'dot', mouth: 'flat', brow: -0.4 } }],
+];
+const CURLS_SIT = { ...P.chair, seat: CHAIR, lean: 0.24, nod: 0.12, hands: [[0.22, 0.47], [0.2, 0.5]], face: { eye: 'dot', mouth: 'flat', brow: -0.3 } };
+const CURLS = [
+  [0, { ...CURLS_SIT, toFace0: [12, 22] }],
+  [OPEN + 22, { ...CURLS_SIT, lean: 0.1, nod: -0.06, hands: [[0.22, 0.47], [0.2, 0.5]], face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  ...turnTo({ ...CURLS_SIT, lean: 0.1, nod: -0.02, hands: [[0.22, 0.47], [0.2, 0.5]] }, TURN0, { eye: 'wide', mouth: 'flat', brow: 0.6 }),
+];
+const BEARD_BASE = { ...P.armsFolded, lean: 0.02 };
+const BEARD = [
+  [0, { ...BEARD_BASE, nod: -0.06, face: { eye: 'dot', mouth: 'smile', brow: 0.6 } }],
+  [22, { ...BEARD_BASE, nod: -0.16, face: { eye: 'closed', mouth: 'open', brow: 0.6 } }],
+  [30, { ...BEARD_BASE, nod: -0.06, face: { eye: 'dot', mouth: 'smile', brow: 0.6 } }],
+  [160, { ...BEARD_BASE, at: AT.beardLater, nod: -0.04, face: { eye: 'dot', mouth: 'flat', brow: 0.2 } }],
+  [OPEN + 22, { ...BEARD_BASE, at: AT.beardLater, nod: 0, face: { eye: 'wide', mouth: 'open', brow: 1 } }],
+  ...turnTo({ ...BEARD_BASE, at: AT.beardLater, nod: 0.02 }, TURN0 + 18, { eye: 'wide', mouth: 'flat', brow: 0.6 }),
+];
+const BOB_SIT = { ...P.sofaMug, seat: CHAIR, lean: 0.04, nod: 0.04, hands: [[0.17, 0.5], [0.15, 0.49]], face: { eye: 'dot', mouth: 'smile', brow: 0.2 } };
+const BOB = [
+  [0, BOB_SIT],
+  [40, { ...BOB_SIT, lean: -0.08, nod: -0.16, hands: [[0.15, 0.58], [0.13, 0.56]], face: { eye: 'closed', mouth: 'flat' } }],
+  [52, BOB_SIT],
+  [OPEN + 24, { ...BOB_SIT, nod: -0.04, face: { eye: 'wide', mouth: 'flat', brow: 1 } }],
+  ...turnTo({ ...BOB_SIT, nod: 0 }, TURN0 + 26, { eye: 'wide', mouth: 'flat', brow: 0.6 }),
+];
+const CAP_TURN = turnTo(PERCH({ at: AT.capLater, dir: -1, lean: 0.1, nod: 0.02, hands: [[-0.02, 0.66], [0.06, 0.66]] }), TURN0 + 10, { eye: 'wide', mouth: 'flat', brow: 0.6 }).map(([k, sp]) => [k, sp]);
+CAP.push(...CAP_TURN);
+
+/* ---------- reading the tables ---------- */
+const TABLES = { lanky: LANKY, cap: CAP, curls: CURLS, beard: BEARD, bob: BOB };
+const specOf = (name, f) => (name === 'bun' ? bunAt(f) : IB.held(TABLES[name], f));
+const on = (name, f) => pose(name, specOf(name, f));
+const withPrev = (name, f) => { const a = on(name, f); if (f >= 2) { const b = on(name, f - 2), s0 = specOf(name, f), s1 = specOf(name, f - 2); if (b.lk.dir === a.lk.dir && !s0.walk && !s1.walk && (s0.at || null) === (s1.at || null)) a.p.prev = b.p; } return a; };
+const g2 = (t) => IB.frame(IB.twos(t));
+IB.actors = (t) => {
+  const f = g2(t), A = {};
+  ['lanky', 'cap', 'curls', 'beard', 'bob', 'bun'].forEach((n) => { A[n] = withPrev(n, f); A[n].spec = specOf(n, f); });
+  A.door3 = f < SHUT ? 1 : f < SHUT + 2 ? 0.6 : f < SHUT + 4 ? 0.2 : 0;
+  A.dryer = f < OPEN ? 0 : f < OPEN + 2 ? 0.35 : f < OPEN + 4 ? 0.8 : 1;
+  return A;
+};
+
+/* ---------- the camera ---------- */
+const WIDE = { at: [1030, 650], w: 1460 };
+const POV = { at: [DOOR3[0] + 20, DOOR3[1] - 20], w: 340 };
+const spinOf = (f) => (f < SPIN0 ? 0 : 0.0035 * (f - SPIN0) * (f - SPIN0));   // the drum spinning up, on ones
+const SHOTS = [
+  [0, WIDE],
+  [64, { at: [1000, 660], w: 860 }, 'cut'],
+  [GRAB - 4, { at: [1052, 812], w: 400 }, 'cut'],   // the hand in the wrong basket
+  [GRAB + 8, { at: [1000, 660], w: 860 }, 'cut'],
+  [POV0, (f) => ({ ...POV, tilt: spinOf(f) }), 'cut'],
+  [CLOCK0, { at: [CLOCK[0], CLOCK[1]], w: 300 }, 'cut'],
+  [164, { at: [560, 670], w: 780 }, 'cut'],
+  [218, { at: [640, 650], w: 900 }, 'cut'],
+  [222, { at: [1420, 650], w: 900 }, 'ease', 46],   // the slow pan across the heads as they turn, ending on her
+  [274, { at: [AT.bunFold[0] + 36, AT.bunFold[1] - 232], w: 400 }, 'cut'],
+];
+
+MG.scene({
+  title: 'sitcom / laundromat-lavender-shirts',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const fr = IB.frame(t), f = g2(t), A = IB.actors(t), cam0 = IB.shot(SHOTS, fr), pov = fr >= POV0 && fr < CLOCK0;
+    IB.film(ctx, cam0, (ctx, cam) => {
+      const lw = Math.min(3, 9 / cam.s), lk = (a) => ({ ...a.lk, lw: Math.min(IB.figLine(a.lk.h), 9 / cam.s) });
+      // the room: the dryers stacked left, four washers, the clock, the folding table
+      IB.stageBox(ctx, { x0: 160, x1: 1780, back: BACK, front: 1180, top: -300, lw: lw * 0.75 });
+      IB.tickClock(ctx, CLOCK, { r: 56, minutes: fr < CLOCK0 ? 615 : fr < 164 ? 615 + (fr - CLOCK0) * 4 : 703, lw });
+      IB.smear(ctx, 820, BACK - 4, 1050, { h: 12, seed: 71, alpha: 0.5 });
+      const lump = (f >= OPEN + 10) ? DYED.slice(1) : DYED;
+      IB.laundromatMachine(ctx, DRYER, { kind: 'dryer', door: A.dryer, load: [...lump, C.lavender], lw, seed: 4610 });
+      IB.laundromatMachine(ctx, [DRYER[0], BACK - 210], { kind: 'dryer', lw, seed: 4620 });
+      IB.laundromatMachine(ctx, [WASH[0], BACK], { load: [C.mint, C.paper], tumble: fr * 0.18, lw, seed: 4630 });
+      IB.laundromatMachine(ctx, [WASH[1], BACK], { lw, seed: 4640 });
+      if (!pov) IB.laundromatMachine(ctx, W3.at, { door: A.door3, load: f >= GRAB + 8 ? WITH_TOWEL : SHIRTS, tumble: f >= SHUT + 4 && fr < 164 ? fr * 0.3 : null, lw, seed: 4650 });
+      IB.laundromatMachine(ctx, [WASH[3], BACK], { lw, seed: 4660 });
+      // cap on washer 2's top
+      IB.friend(ctx, A.cap.p, lk(A.cap));
+      // beard, then the folding table and bun, bob's chair
+      IB.smear(ctx, A.beard.p.hip[0], AT.beard[1] - 4, 150, { h: 10, seed: 72 });
+      IB.friend(ctx, A.beard.p, lk(A.beard));
+      if (f >= 80) drawBun(ctx, A.bun, lk(A.bun), f, lw);
+      IB.smear(ctx, TABLE[0], TABLE[1] - 4, 320, { h: 12, seed: 73 });
+      const tb = IB.diningTable(ctx, TABLE, { w: 280, lw });
+      [0, 1, 2].forEach((i) => IB.towel(ctx, [TABLE[0] + 20 + i * 4, tb.top - i * 15], { kind: 'folded', color: i === 1 ? C.paper : C.lavender, lw: lw * 0.8, seed: 5010 + i }));
+      IB.smear(ctx, AT.bob[0] + 20, AT.bob[1] - 4, 180, { h: 10, seed: 74 });
+      IB.diningChairSide(ctx, AT.bob[0], AT.bob[1], L.bob.h, -1, { lw });
+      drawBob(ctx, A.bob, lk(A.bob));
+      // lanky, his basket and hers
+      IB.smear(ctx, (A.lanky.spec.at || AT.lanky)[0], (A.lanky.spec.at || AT.lanky)[1] - 4, 170, { h: 12, seed: 75 });
+      drawLanky(ctx, A.lanky, lk(A.lanky), f, lw);
+      IB.washBasket(ctx, LANKY_BASKET, { items: f < 40 ? [C.paper, C.paper, C.paper] : f < GRAB + 18 ? [C.paper, C.paper] : [C.paper], lw: lw * 0.85, seed: 4910 });
+      if (f < 80) drawBun(ctx, A.bun, lk(A.bun), f, lw);   // in front of him while she walks by
+      if (A.bun.spec.basket === 'down' || f >= 36) IB.washBasket(ctx, BUN_BASKET, { items: f < GRAB ? [C.paper, C.mint, C.lavender] : [C.paper, C.mint], lw: lw * 0.85, seed: 4930 });
+      // curls on her chair in front
+      IB.smear(ctx, AT.curls[0] + 20, AT.curls[1] - 4, 170, { h: 10, seed: 76 });
+      IB.diningChairSide(ctx, AT.curls[0], AT.curls[1], L.curls.h, A.curls.lk.dir, { lw });
+      IB.friend(ctx, A.curls.p, lk(A.curls));
+      if (pov) IB.drumView(ctx, POV.at, 92, { rot: -spinOf(fr), glass: f < SHUT ? 0 : f < SHUT + 2 ? 0.5 : f < SHUT + 4 ? 0.85 : 1, load: f < SPIN0 ? WITH_TOWEL : WITH_TOWEL, tumble: fr >= SPIN0 ? (fr - SPIN0) * 0.32 : null, lw: lw * 1.2 });
+    });
+  },
+});
+
+function drawLanky(ctx, a, look, f, lw) {
+  const sp = a.spec;
+  IB.friend(ctx, a.p, look, 'far');
+  const h = a.p.hands[1];
+  if (sp.towel === 'grab' || sp.towel === 'hand') IB.towel(ctx, [h[0], h[1] + 4], { rot: sp.towel === 'grab' ? 0.9 : 0.3, s: 0.9, lw: lw * 0.85 });
+  if (sp.shirt === 'lump') IB.towel(ctx, [h[0], h[1] + 2], { color: C.lavender, kind: 'hang', s: 0.8, rot: -0.6, lw: lw * 0.85 });
+  IB.friend(ctx, a.p, look, 'near');
+  if (sp.shirt === 'lift' || sp.shirt === 'held') IB.shirt(ctx, [h[0], h[1] + 6], { color: C.lavender, s: sp.shirt === 'lift' ? 0.7 : 0.82, rot: sp.shirt === 'lift' ? 0.3 : 0, swing: sp.swing || 0, lw: lw * 0.85 });
+}
+function drawBun(ctx, a, look, f, lw) {
+  if (!a) return;
+  const sp = a.spec;
+  if (!sp.walk) IB.smear(ctx, a.p.hip[0], (sp.at || AT.bunFold)[1] - 4, 150, { h: 10, seed: 77 });
+  else IB.smear(ctx, sp.walk[0], sp.walk[1] - 4, 150, { h: 10, seed: 77 });
+  if (sp.towel === 'behind') IB.towel(ctx, [a.p.hands[1][0], a.p.hands[1][1] - 6], { kind: 'hang', lw: lw * 0.85, s: 0.8 });
+  IB.friend(ctx, a.p, look, 'far');
+  if (sp.basket === 'held') { const h = a.p.hands[1]; IB.washBasket(ctx, [h[0] - 6 * look.dir, h[1] + 0.09 * look.h + 40], { items: [C.paper, C.mint, C.lavender], s: 0.85, lw: lw * 0.85, seed: 4930 }); }
+  if (sp.towel === 'hands') IB.towel(ctx, [a.p.hands[1][0], a.p.hands[1][1]], { kind: 'hang', lw: lw * 0.85, s: 0.8 });
+  IB.friend(ctx, a.p, look, 'near');
+}
+function drawBob(ctx, a, look) {
+  IB.friend(ctx, a.p, look, 'far');
+  IB.mug(ctx, [a.p.hands[0][0] - 6, a.p.hands[0][1] + 14], { dir: -1, coffee: true, lw: look.lw * 0.8, seed: 3795 });
+  IB.friend(ctx, a.p, look, 'near');
+}
+</script>

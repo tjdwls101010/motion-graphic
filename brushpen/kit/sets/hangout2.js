@@ -1,4 +1,4 @@
-/* sets/hangout2.js — more of the sitcom family's world (sets/hangout.js has the café and the flat), designed for this repository and like no show's set or props: the things of a game night in the flat (a sand timer, a deck of picture cards, a teapot), a corner laundromat and a flat roof for a picnic. Same rules as hangout.js: walls are never filled, only where they meet; big pieces come in layers so people stand between them; paper-white and grey in a brush-pen outline, graphite where things meet, colour in one or two small places. Sizes are set for friends 304-385 px tall (cast/friends6.js). New, not measured. Needs ink.js; adds to the global IB. */
+/* sets/hangout2.js — more of the sitcom family's world (sets/hangout.js has the café and the flat), designed for this repository and like no show's set or props: the things of a game night in the flat (a sand timer, a deck of picture cards, a teapot), a corner laundromat (coin-op washers and dryers whose doors open on their load, the view from inside a drum, a basket, a shirt, a towel, a clock) and a flat roof for a picnic. Same rules as hangout.js: walls are never filled, only where they meet; big pieces come in layers so people stand between them; paper-white and grey in a brush-pen outline, graphite where things meet, colour in one or two small places. Sizes are set for friends 304-385 px tall (cast/friends6.js). New, not measured. Needs ink.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
@@ -108,5 +108,139 @@
     IB.shade(ctx, -22, -8, 44, 8, { from: 'bottom', seed: seed + 7, alpha: 0.3 });
     ctx.restore();
     return lip;
+  };
+
+  /* ---------- the laundromat ---------- */
+  // a heap of laundry as lumps, one per colour, inside a circle of radius r centred on [x, y]: they lie at the bottom (tumble 0) or are carried round by a turning drum (tumble = the drum's angle; machine time, on ones). Lumps of shirt show a collar tick, a towel a stripe.
+  const lumps = (ctx, [x, y], r, colors, o = {}) => {
+    const { tumble = null, lw = 2.4, seed = 4700 } = o, n = colors.length;
+    colors.forEach((col, i) => {
+      const a = tumble == null ? PI / 2 + (i - (n - 1) / 2) * 0.42 : tumble + (i / n) * PI * 1.3 + 0.6 * Math.sin(tumble * 0.7 + i);
+      const d = tumble == null ? r * (0.62 - 0.12 * (i % 2)) : r * (0.42 + 0.18 * ((i * 7) % 3) / 2), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d + (tumble == null ? 0 : 0);
+      const rx = r * 0.36, ry = r * 0.24, rot = a + PI / 2;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(rot);
+      IB.ink(ctx, [[-rx, ry * 0.3], [-rx * 0.7, -ry], [-rx * 0.1, -ry * 0.7], [rx * 0.5, -ry * 1.05], [rx, -ry * 0.2], [rx * 0.85, ry * 0.8], [0, ry], [-rx * 0.6, ry * 0.9]], { closed: true, fill: col, w: lw, seed: seed + i * 3 });
+      if (i % 2) IB.seg(ctx, -rx * 0.5, -ry * 0.1, rx * 0.5, ry * 0.2, { w: lw * 0.6, seed: seed + i * 3 + 1 });
+      else IB.ink(ctx, [[-rx * 0.2, -ry * 0.6], [0, -ry * 0.1], [rx * 0.2, -ry * 0.6]], { w: lw * 0.7, seed: seed + i * 3 + 2 });
+      ctx.restore();
+    });
+  };
+  /* laundromatMachine(ctx, at, opts) — a coin-op front-loader seen straight on, `at` = [its centre, the floor]: a paper cabinet w x h (180 x 200; a washer's top at the hip of a 340 px friend, so one can sit on it) on a charcoal plinth, a control strip with a coin slot, a dial and two buttons (never words), and a round door r (52; a dryer's is 66) with a grey ring and glass. kind 'washer' or 'dryer' (the dryer is the taller, squarer unit with a lint flap under the door; stack one on another by standing the upper on the lower's top). door 0..1 swings the door open toward us about its left hinge (it narrows to an edge, then shows its back a little past 0.9: move it on twos, a person pulls it); open, the drum shows inside: grey steel with perforations and the load heaped at its bottom. load is a list of colours, one lump each (a white shirt is C.paper, a lavender towel C.lavender); behind closed glass they lie in a heap, or with tumble (the drum's angle, on ones) are carried round. Returns { door: [x, y, r] (the door's centre and radius), top (y of its top), hinge: x }. */
+  IB.laundromatMachine = (ctx, [cx, floor], o = {}) => {
+    const { kind = 'washer', w = kind === 'dryer' ? 220 : 180, h = kind === 'dryer' ? 210 : 200, r = kind === 'dryer' ? 66 : 52, door = 0, load = [], tumble = null, lw = 3, seed = 4600 } = o;
+    const x0 = cx - w / 2, top = floor - h, dy = top + 34 + r + (kind === 'dryer' ? 10 : 16), hinge = cx - r - 8;
+    ctx.save();
+    IB.box(ctx, x0 + 6, floor - 12, w - 12, 12, { fill: C.charcoal, w: lw * 0.8, seed });
+    IB.box(ctx, x0, top, w, h - 12, { fill: C.paper, w: lw, seed: seed + 1 });
+    IB.seg(ctx, x0 + 4, top + 30, x0 + w - 4, top + 30, { w: lw * 0.6, seed: seed + 2 });
+    IB.box(ctx, x0 + 16, top + 9, 26, 12, { fill: C.charcoal, w: lw * 0.6, seed: seed + 3 });   // the coin slot
+    IB.oval(ctx, x0 + w - 34, top + 15, 9, 9, { fill: GREY, w: lw * 0.6, n: 9, seed: seed + 4 });   // the dial
+    IB.seg(ctx, x0 + w - 34, top + 15, x0 + w - 30, top + 9, { w: lw * 0.6, seed: seed + 5 });
+    [0, 1].forEach((i) => IB.oval(ctx, x0 + 64 + i * 22, top + 15, 5, 5, { fill: C.bg, w: lw * 0.5, n: 7, seed: seed + 6 + i }));
+    if (kind === 'dryer') IB.box(ctx, cx - 30, floor - 40, 60, 14, { w: lw * 0.6, seed: seed + 8 });   // the lint flap
+    else { IB.box(ctx, x0 + 14, top + 38, 44, 16, { w: lw * 0.6, seed: seed + 8 }); IB.seg(ctx, x0 + 26, top + 46, x0 + 46, top + 46, { w: lw * 0.6, seed: seed + 9 }); }   // the soap drawer
+    // the door's opening: a grey ring set in the cabinet
+    IB.oval(ctx, cx, dy, r + 8, r + 8, { fill: GREY, w: lw, n: 18, seed: seed + 10 });
+    const u = clamp(door, 0, 1);
+    if (u > 0.02) {   // open: the drum inside, its perforations, the load in a heap at its bottom
+      IB.oval(ctx, cx, dy, r - 2, r - 2, { fill: DARKGREY, w: lw * 0.8, n: 18, seed: seed + 11 });
+      IB.oval(ctx, cx + 4, dy - 4, r * 0.62, r * 0.62, { fill: GREY, w: lw * 0.5, n: 16, seed: seed + 12 });
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * PI * 2; IB.oval(ctx, cx + 4 + Math.cos(a) * r * 0.44, dy - 4 + Math.sin(a) * r * 0.44, 2.2, 2.2, { fill: C.ink, w: 0, n: 5, seed: seed + 13 + i }); }
+      if (load.length) lumps(ctx, [cx, dy + r * 0.12], r * 0.95, load, { lw: lw * 0.8, seed: seed + 30 });
+      // the door, swung out toward us about its hinge: its face narrows by the cosine; past 0.9 its back shows
+      const th = u * PI * 0.55, hw = r * Math.abs(Math.cos(th)) + 4, dx = hinge + r * Math.cos(th) * (Math.cos(th) >= 0 ? 1 : 1);
+      IB.ink(ctx, IB.ellipse(dx - 6 * Math.sin(th), dy, hw + 4, r + 10, 16), { closed: true, fill: GREY, w: lw, seed: seed + 14 });
+      IB.ink(ctx, IB.ellipse(dx - 6 * Math.sin(th), dy, Math.max(2, hw - 6), r - 2, 16), { closed: true, fill: C.bg, w: lw * 0.7, seed: seed + 15 });
+      if (hw > 20) IB.seg(ctx, dx - hw * 0.5, dy - r * 0.5, dx - hw * 0.1, dy - r * 0.75, { w: lw, color: C.paper, seed: seed + 16, grain: 0 });
+    } else {   // shut: the load behind the glass, then the glass with a glint
+      IB.oval(ctx, cx, dy, r - 2, r - 2, { fill: C.bg, w: lw * 0.8, n: 18, seed: seed + 11 });
+      if (load.length) { ctx.save(); IB.clipRect(ctx, [cx - r, dy - r, 2 * r, 2 * r]); lumps(ctx, [cx, dy], r * 0.9, load, { tumble, lw: lw * 0.8, seed: seed + 30 }); ctx.restore(); }
+      IB.oval(ctx, cx, dy, r - 2, r - 2, { w: lw * 0.8, n: 18, seed: seed + 17 });
+      IB.seg(ctx, cx - r * 0.55, dy - r * 0.2, cx - r * 0.2, dy - r * 0.6, { w: lw * 1.2, color: C.paper, seed: seed + 18, grain: 0 });
+      IB.box(ctx, cx + r + 2, dy - 12, 8, 24, { fill: C.charcoal, w: lw * 0.5, seed: seed + 19 });   // the handle
+    }
+    IB.shade(ctx, x0 - 6, floor - 14, w + 12, 14, { from: 'bottom', seed: seed + 20, alpha: 0.4 });
+    ctx.restore();
+    return { door: [cx, dy, r], top, hinge };
+  };
+
+  /* drumView(ctx, at, r, opts) — the view from inside a front-loader looking out through its door, for a camera put in the drum: everything outside a circle of radius r round `at` (stage px; put the camera's centre there and draw it last) is the drum's grey steel with rows of perforations and a charcoal rubber gasket round the hole, out to `far` px (2200). rot turns the drum (pass minus the camera's tilt and the drum holds still on screen while the room turns). load (colours) lies heaped at the bottom of the hole, in the foreground; with tumble (an angle, on ones) it is carried round instead. glass 0..1 is the door shutting over the hole from its hinge on the left (0 open, 1 shut: the glass a ring with two glints, so the room still shows through). */
+  IB.drumView = (ctx, [x, y], r, o = {}) => {
+    const { rot = 0, load = [], tumble = null, glass = 0, far = 2200, lw = 3, seed = 4800 } = o;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = GREY; ctx.beginPath(); ctx.rect(-far, -far, 2 * far, 2 * far); ctx.moveTo(r, 0); ctx.arc(0, 0, r, 0, PI * 2, true); ctx.fill('evenodd');
+    for (let ring = 0; ring < 4; ring++) { const R = r * (1.45 + ring * 0.42), n = 14 + ring * 5; for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2 + ring * 0.2; IB.oval(ctx, Math.cos(a) * R, Math.sin(a) * R, r * 0.03, r * 0.03, { fill: DARKGREY, w: 0, n: 6, seed: seed + ring * 40 + i }); } }
+    IB.ink(ctx, IB.ellipse(0, 0, r * 1.12, r * 1.12, 24), { closed: true, w: r * 0.16, color: C.charcoal, seed: seed + 1 });   // the gasket
+    IB.ink(ctx, IB.ellipse(0, 0, r * 1.22, r * 1.22, 24), { closed: true, w: lw, seed: seed + 2 });
+    IB.ink(ctx, IB.ellipse(0, 0, r, r, 24), { closed: true, w: lw, seed: seed + 3 });
+    if (glass > 0.02) {   // the glass swinging shut from the left
+      const gx = -(1 - clamp(glass, 0, 1)) * r * 2.1;
+      IB.ink(ctx, IB.ellipse(gx, 0, r * 0.98, r * 0.98, 24), { closed: true, w: r * 0.06, color: DARKGREY, seed: seed + 4 });
+      IB.seg(ctx, gx - r * 0.55, -r * 0.1, gx - r * 0.15, -r * 0.6, { w: r * 0.05, color: C.paper, seed: seed + 5, grain: 0 });
+      IB.seg(ctx, gx - r * 0.35, r * 0.15, gx + r * 0.05, -r * 0.3, { w: r * 0.025, color: C.paper, seed: seed + 6, grain: 0 });
+    }
+    if (load.length) lumps(ctx, [0, tumble == null ? r * 0.55 : 0], r * (tumble == null ? 0.9 : 1.1), load, { tumble, lw: lw * 1.2, seed: seed + 20 });
+    ctx.restore();
+  };
+
+  /* washBasket(ctx, at, opts) — a plastic laundry basket standing on `at` (the middle of its base), 130 x 70 at s 1: a paper tub a little wider at the rim with a row of slots and a handle hole each end, and the laundry heaped in it, one folded piece per colour in `items` (bottom first; the last lies on top, its end hanging over the rim). rot tips it about its base. */
+  IB.washBasket = (ctx, [x, y], o = {}) => {
+    const { items = [], s = 1, rot = 0, lw = 2.6, seed = 4900 } = o, w = lw / s;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    items.forEach((col, i) => {   // folded pieces stacked, each a little offset
+      const yy = -64 - i * 9, dx = ((i * 13) % 17) - 8;
+      IB.ink(ctx, [[-50 + dx, yy + 12], [-46 + dx, yy - 2], [44 + dx, yy - 4], [50 + dx, yy + 10]], { closed: true, fill: col, w: w * 0.8, seed: seed + i });
+      if (i === items.length - 1) { IB.ink(ctx, [[42 + dx, yy + 6], [62 + dx, yy + 12], [66 + dx, yy + 40], [54 + dx, yy + 42], [48 + dx, yy + 16]], { closed: true, fill: col, w: w * 0.8, seed: seed + 20 }); IB.seg(ctx, 56 + dx, yy + 30, 64 + dx, yy + 30, { w: w * 0.6, seed: seed + 21 }); }   // the top piece's end over the rim, a stripe on it
+    });
+    IB.ink(ctx, [[-60, -70], [60, -70], [54, 0], [-54, 0]], { closed: true, smooth: false, fill: C.paper, w, seed: seed + 30 });
+    IB.box(ctx, -64, -76, 128, 10, { fill: C.paper, w, seed: seed + 31 });
+    for (let i = 0; i < 6; i++) IB.box(ctx, -40 + i * 15, -54, 7, 34, { fill: C.bg, w: w * 0.5, seed: seed + 32 + i });
+    [-1, 1].forEach((sg, i) => IB.oval(ctx, sg * 47, -60, 7, 4, { fill: C.bg, w: w * 0.6, n: 7, seed: seed + 40 + i }));
+    IB.shade(ctx, -56, -8, 112, 8, { from: 'bottom', seed: seed + 42, alpha: 0.35 });
+    ctx.restore();
+  };
+
+  /* shirt(ctx, at, opts) — a button-up shirt held up by its shoulders, `at` = the middle between the two shoulder seams (hands hold it there: the seams are at x ± 46 s px), 92 wide and 128 long at s 1 (for a 385 px friend): a body, a collar with two points, a placket of buttons down the middle, sleeves hanging from the shoulders, a pocket; dir 1 or -1 swings the hanging sleeves a little that way (the shake that follows a lift). color is the cloth (C.paper a white shirt, C.lavender one dyed). rot tips it about `at`. */
+  IB.shirt = (ctx, [x, y], o = {}) => {
+    const { color = C.paper, s = 1, rot = 0, swing = 0, lw = 2.6, seed = 4950 } = o, w = lw / s, sw = swing * 10;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    [-1, 1].forEach((sg, i) => IB.ink(ctx, [[sg * 44, -2], [sg * 58 + sw, 30], [sg * 60 + sw * 1.4, 92], [sg * 46 + sw * 1.4, 94], [sg * 40, 34]], { closed: true, fill: color, w, seed: seed + i }));   // the sleeves
+    IB.ink(ctx, [[-46, 0], [-16, -4], [0, 6], [16, -4], [46, 0], [44, 128], [-44, 128]], { closed: true, fill: color, w, seed: seed + 2 });
+    IB.ink(ctx, [[-16, -6], [-2, 16], [0, 6], [2, 16], [16, -6], [0, -2]], { closed: true, fill: color, w: w * 0.9, seed: seed + 3 });   // the collar
+    IB.seg(ctx, 0, 14, 0, 126, { w: w * 0.6, seed: seed + 4 });
+    for (let i = 0; i < 5; i++) IB.oval(ctx, 5, 24 + i * 22, 1.8, 1.8, { fill: C.ink, w: 0, n: 5, seed: seed + 5 + i });
+    IB.ink(ctx, [[-34, 30], [-14, 30], [-14, 50], [-34, 50]], { closed: true, smooth: false, w: w * 0.55, seed: seed + 11 });   // the pocket
+    IB.shade(ctx, -44, 0, 88, 14, { from: 'top', seed: seed + 12, alpha: 0.25 });
+    ctx.restore();
+  };
+
+  /* towel(ctx, at, opts) — a bath towel, s 1 for a friend about 320 px tall, with two stripes near one end. kind 'hang': held by one corner at `at` and hanging 96 px, 44 wide, a little fringe at its foot; 'folded': lying folded on `at` (its bottom middle), 70 x 16. color (C.lavender). rot tips it about `at`. */
+  IB.towel = (ctx, [x, y], o = {}) => {
+    const { kind = 'hang', color = C.lavender, s = 1, rot = 0, lw = 2.4, seed = 5000 } = o, w = lw / s;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    if (kind === 'folded') {
+      IB.ink(ctx, [[-35, 0], [35, 0], [36, -16], [-34, -16]], { closed: true, fill: color, w, seed });
+      IB.seg(ctx, -22, -2, -22, -15, { w: w * 0.6, seed: seed + 1 }); IB.seg(ctx, -16, -2, -16, -15, { w: w * 0.6, seed: seed + 2 });
+      IB.ink(ctx, [[36, -16], [40, -8], [35, 0]], { w: w * 0.8, seed: seed + 3 });
+    } else {
+      IB.ink(ctx, [[-6, -4], [8, -4], [30, 22], [38, 92], [-4, 96], [-10, 30]], { closed: true, fill: color, w, seed });
+      IB.ink(ctx, [[-8, 72], [36, 70]], { w: w * 0.6, seed: seed + 1 }); IB.ink(ctx, [[-7, 80], [37, 78]], { w: w * 0.6, seed: seed + 2 });
+      for (let i = 0; i < 5; i++) IB.seg(ctx, -2 + i * 9, 95 - i * 0.8, -2 + i * 9, 102 - i * 0.8, { w: w * 0.5, seed: seed + 4 + i });
+    }
+    ctx.restore();
+  };
+
+  /* tickClock(ctx, at, opts) — a round wall clock centred on `at`, radius r (60): a paper face in a charcoal rim, twelve ticks (the quarters longer), an hour and a minute hand set from `minutes` (0..720: minutes past twelve), a centre pin. For time passing in an insert, run minutes on ones. */
+  IB.tickClock = (ctx, [x, y], o = {}) => {
+    const { r = 60, minutes = 0, lw = 3, seed = 5050 } = o;
+    ctx.save();
+    IB.oval(ctx, x, y, r + 6, r + 6, { fill: C.charcoal, w: lw, n: 20, seed });
+    IB.oval(ctx, x, y, r, r, { fill: C.paper, w: lw * 0.6, n: 20, seed: seed + 1 });
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * PI * 2, l = i % 3 ? 0.1 : 0.18; IB.seg(ctx, x + Math.cos(a) * r * (0.9 - l), y + Math.sin(a) * r * (0.9 - l), x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9, { w: lw * (i % 3 ? 0.6 : 1), seed: seed + 2 + i }); }
+    const ma = (minutes / 60) * PI * 2 - PI / 2, ha = (minutes / 720) * PI * 2 - PI / 2;
+    IB.seg(ctx, x, y, x + Math.cos(ha) * r * 0.5, y + Math.sin(ha) * r * 0.5, { w: lw * 1.6, seed: seed + 20 });
+    IB.seg(ctx, x, y, x + Math.cos(ma) * r * 0.78, y + Math.sin(ma) * r * 0.78, { w: lw, seed: seed + 21 });
+    IB.oval(ctx, x, y, r * 0.06, r * 0.06, { fill: C.ink, w: 0, n: 6, seed: seed + 22 });
+    ctx.restore();
   };
 })(window);

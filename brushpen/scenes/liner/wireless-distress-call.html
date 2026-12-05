@@ -1,0 +1,163 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>liner / wireless-distress-call</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/props/liner2.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 무선실의 구조 신호: 밤바다의 여객선 안테나에서 신호가 퍼져 나가고, 무선실의 통신사가 전건을 두드려 점과 선을 보낸다(불꽃 간극이 튄다). 그리고 긴 기다림. 벽시계 초침만 움직이다가 헤드폰에서 희미한 응답이 지직거리자, 그는 몸을 곧추세워 받아 적고 종이를 찢어 선교로 달려가 항해사에게 내민다. 원본에 없는 창작 장면이다. 전달하는 생각: 보낸 말보다 기다린 침묵이 길 때, 돌아온 한 마디는 달려서 전한다.
+   Motion notes: 13.5 s, 324 frames, ten camera keys (IB.shot, on ones). Night as in lookout-iceberg-night: no dark fill anywhere, the people in IB.nightLook, pale yellow only in the lamps and the spark. 0 outside (push 1920 to 1500): the liner at night, the aerial throwing arcs on twos from 10 (IB.aerialWaves). 44 the wireless room (w 1100): the operator (h 440) seated at the desk (IB.wirelessDesk) taps a made-up pattern of twelve presses from 46 (a dot is one drawing held, a dash three; no letters, no call sign): on each press the key goes down 7 px and the spark gap fires (a yellow bolt, two drawings alternating), and a dot or dash mark rises from the gap up the aerial lead, 1/12 of the way a drawing. 100 an insert on the key and the gap (w 760). 124 the wait (w 680): he leans on the far fist, the near hand left on the key; nothing moves for 72 frames but the clock's second hand stepping once a second on ones and one look up at the clock (168, held 14 frames); the lamp's rays are held still too. 196 the reply (w 820): grey static round his ear on twos, faint pale marks drifting out of the receiver; 198 eyes open, 202 a punch-in (w 600) as he snaps upright with a hand to the earphone. 216 the pad from above (w 900): the message goes down as marks and wavy pencil runs over 24 frames, the pencil hand following its end; the sheet is torn off at 244 (three drawings). 252 the room (w 1100): half up with the hand at the phones, up with the sheet and the phones on the desk, a turn, a run out to the left (IB.run, 73.5 px a drawing). 282 the bridge (w 1500, easing to 1100 from 300): he runs in from the right, brakes, holds the sheet out; the officer turns, takes it at 306 and reads it (nod 0.25), and at 314 turns back to the dark windows with it still in his hands; the operator pants on fours to the end. */
+const C = IB.C, PI = Math.PI, PO = IB.voyager.POSE;
+const tw = (f) => f - (f % 2);
+
+/* ---------- the wireless room (night: line-work, pale yellow only in the lamp and the spark) ---------- */
+const FL = 960, H = 440, OX = 1000, DW = 760, DX = OX + 120 - (DW * 0.16 + 16), DTOP = 0.46 * H, SEAT = 0.335 * H;
+const OP = IB.nightLook(IB.voyagerLook('operator', H, { dir: 1, seed: 21 })), CLOCK = [1200, 500], LAMP = [1060, 40];
+const desk0 = { night: true, w: DW, top: DTOP };
+/* the presses of the key: [first frame, frames held] — a dot is one drawing, a dash three; the pattern is made up, no letters */
+const PRESS = [[46, 2], [50, 2], [54, 6], [64, 2], [68, 6], [78, 6], [88, 2], [92, 2], [96, 6], [106, 2], [110, 6], [120, 2]];
+const pressAt = (f) => { const g = tw(f); for (const [a, l] of PRESS) if (g >= a && g < a + l) return { a, l, n: (g - a) / 2 }; return null; };
+const SENT = (f) => PRESS.filter(([a]) => a <= tw(f));
+/* where a mark sent at frame a is n drawings later: up from the spark gap along the aerial lead and off the top */
+const markAt = (gap, lead, n) => { const u = Math.min(1, n / 12); return [gap[0] + (lead[0] - gap[0]) * u * 0.4 + 30, gap[1] + (lead[1] - gap[1]) * u]; };
+
+const STOP = 124, EAR = 134, GLANCE = 168, REPLY = 196, JOLT = 202, PEN = 210;
+const headOf = (p) => [p.hip[0] + Math.sin(p.lean) * 0.31 * H + 0.016 * H, p.hip[1] - Math.cos(p.lean) * 0.31 * H];
+function opPose(f, desk) {
+  const g = tw(f), pr = pressAt(f), key = desk.key;
+  const seat = (sp) => IB.voyagerPose({ ...PO.seat, feet: [[0.27, 0, 0], [0.21, 0, 0]], ...sp }, [OX, FL], OP);
+  const onKey = (down) => [key[0] - 22, key[1] - 6 + (down ? 7 : 0)];
+  if (g < 44) return seat({ lean: 0.16, nod: 0.12, hands: [{ p: [OX + 150, FL - DTOP - 8] }, { p: onKey(false) }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } });
+  if (g < STOP) return seat({ lean: 0.2, nod: 0.16, hands: [{ p: [OX + 150, FL - DTOP - 8] }, { p: onKey(!!pr) }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } });
+  if (g < EAR) return seat({ lean: 0.1, nod: 0.06, hands: [{ p: [OX + 150, FL - DTOP - 8] }, { p: onKey(false) }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } });
+  const listen = (lean, nod, face, far) => { const p0 = seat({ lean, nod, hands: [{ a: 0.5, l: 0.2 }, { a: 0, l: 0.2 }] }), hd = headOf(p0); return seat({ lean, nod, hands: [far || { p: [OX + 150, FL - DTOP - 8] }, { p: [hd[0] - 0.02 * H, hd[1] + 0.06 * H] }], hand: ['relax', 'open'], face }); };
+  const chin = (lean, nod, face) => { const p0 = seat({ lean, nod, hands: [{ a: 0.5, l: 0.2 }, { a: 0, l: 0.2 }] }), hd = headOf(p0); return seat({ lean, nod, hands: [{ p: [hd[0] + 0.035 * H, hd[1] + 0.075 * H] }, { p: onKey(false) }], hand: ['grip', 'relax'], face }); };   // leaning on the desk, the chin on the far fist, the near hand left on the key
+  if (g < EAR + 4) return chin(0.2, 0.06, { eye: 'dot', mouth: 'flat', brow: 0.3 });
+  if (g < GLANCE) return chin(0.3, 0.1, { eye: 'dot', mouth: 'flat', brow: 0.5 });
+  if (g < GLANCE + 14) return chin(0.3, -0.12, { eye: 'dot', mouth: 'flat', brow: 0.7 });   // eyes up to the clock, held
+  if (g < REPLY + 4) return chin(0.3, 0.12, { eye: 'closed', mouth: 'flat', brow: 0.6 });
+  if (g < JOLT) return chin(0.28, 0.06, { eye: 'wide', mouth: 'flat', brow: -0.4 });   // the crackle: eyes open first
+  if (g < PEN) return listen(0.24, 0.1, { eye: 'wide', mouth: 'open', brow: -1 });
+  return listen(0.3, 0.2, { eye: 'wide', mouth: 'flat', brow: -0.6 }, { p: [desk.pad[0] + 40, desk.pad[1] - 10] });
+}
+
+/* ---------- the pad, from above ---------- */
+const PX = 9000, PY = 300, WRITE = 218, WROTE = 242, TEAR = 244;
+const written = (f) => Math.max(0, Math.min(1, (tw(f) - WRITE) / (WROTE - WRITE)));
+
+/* ---------- up and out ---------- */
+const UP = 252, RUN = 258;
+const runX = (f) => OX - 36.75 * (tw(f) - RUN);
+function outPose(f) {
+  const g = tw(f), L = { ...OP, phones: false };
+  if (g < UP + 2) return { pose: IB.voyagerPose({ hip: [0.02, 0.14], lean: 0.3, nod: 0.05, feet: [[0.2, 0, 0], [0.08, 0, 0.3]], hands: [{ a: 1.0, l: 0.22 }, { a: -1.5, l: 0.2 }], hand: ['grip', 'open'], face: { eye: 'wide', mouth: 'open', brow: -1 } }, [OX, FL], OP), look: OP };   // half up, the hand going to the phones
+  if (g < RUN) return { pose: IB.voyagerPose({ hip: [0, 0.01], lean: -0.04, nod: -0.02, feet: [[0.06, 0, 0], [-0.04, 0, 0]], hands: [{ a: 0.9, l: 0.24 }, { a: 1.3, l: 0.25 }], hand: ['grip', 'relax'], face: { eye: 'wide', mouth: 'flat', brow: -0.8 } }, [OX + 10, FL], L), look: L };   // up, the phones off on the desk, the sheet in his fist
+  const R = { ...L, dir: -1 };
+  if (g < RUN + 2) return { pose: IB.voyagerPose({ hip: [0.03, 0.08], lean: 0.4, feet: [[0.1, 0, 0], [-0.1, 0, 0.5]], hands: [{ a: 0.4, l: 0.26 }, { a: 2.4, l: 0.24 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 1 } }, [OX, FL], R), look: R };
+  return { pose: { ...IB.run(runX(f), FL, R, (((g - RUN - 2) / 2) % 8) / 8), face: { eye: 'dot', mouth: 'open', brow: 1 } }, look: R };
+}
+
+/* ---------- the bridge ---------- */
+const BX = 6000, BF = 980, IN = 282, HAND = 300, TAKE = 306, LOOK = 314;
+const OFF = IB.nightLook(IB.voyagerLook('officer', 470, { dir: -1, seed: 31 }));
+const bridgeOp = (f) => {
+  const g = tw(f), L = { ...OP, phones: false, h: 450, dir: -1 }, x = Math.max(BX - 20, BX + 640 - 36.75 * (g - IN));
+  if (x > BX - 20) return { pose: { ...IB.run(x, BF, L, (((g - IN) / 2) % 8) / 8), face: { eye: 'dot', mouth: 'open', brow: 1 } }, look: L };
+  if (g < HAND) return { pose: IB.voyagerPose({ hip: [-0.03, 0.05], lean: -0.1, feet: [[0.14, 0, -0.2], [-0.06, 0, 0]], hands: [{ a: 0.8, l: 0.24 }, { a: 0.6, l: 0.25 }], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'open', brow: -0.6 } }, [x, BF], L), look: L };
+  if (g < TAKE + 4) return { pose: IB.voyagerPose({ hip: [0.02, 0.01], lean: 0.12, feet: [[0.08, 0, 0], [-0.06, 0, 0.2]], hands: [{ a: 1.3, l: 0.26 }, { a: 0.05, l: 0.28 }], hand: ['relax', 'grip'], face: { eye: 'wide', mouth: 'open', brow: -0.6 } }, [x, BF], L), look: L, out: g < TAKE };
+  const pant = ((g - TAKE - 4) >> 2) % 2;   // his arm down, out of breath
+  return { pose: IB.voyagerPose({ hip: [0, 0.03 + pant * 0.01], lean: 0.14 + pant * 0.04, nod: 0.05, feet: [[0.08, 0, 0], [-0.06, 0, 0]], hands: [{ a: 1.25, l: 0.25 }, { a: 1.2, l: 0.24 }], face: { eye: pant ? 'closed' : 'dot', mouth: 'open', brow: 0.2 } }, [x, BF], L), look: L };
+};
+const bridgeOff = (f) => {
+  const g = tw(f), x = BX - 330;
+  if (g < HAND - 2) return { pose: IB.voyagerPose({ hip: [0, 0.004], lean: 0.02, nod: -0.04, hands: [{ a: 1.9, l: 0.2 }, { a: 2.0, l: 0.2 }], face: { eye: 'dot', mouth: 'flat', brow: 0.3 } }, [x, BF], OFF), look: OFF };   // hands behind his back, looking out
+  const L = { ...OFF, dir: 1 };
+  if (g < TAKE) return { pose: IB.voyagerPose({ hip: [0, 0.006], lean: 0.04, hands: [{ a: 1.5, l: 0.26 }, { a: 1.2, l: 0.25 }], face: { eye: 'wide', mouth: 'flat', brow: -0.4 } }, [x, BF], L), look: L };
+  if (g < LOOK) return { pose: IB.voyagerPose({ hip: [0, 0.008], lean: 0.1, nod: 0.25, hands: [{ a: 0.6, l: 0.2 }, { a: 0.4, l: 0.22 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.9 } }, [x, BF], L), look: L, reads: true };
+  return { pose: IB.voyagerPose({ hip: [0, 0.004], lean: 0.02, nod: -0.08, hands: [{ a: 0.75, l: 0.22 }, { a: 0.55, l: 0.24 }], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'flat', brow: -0.8 } }, [x, BF], OFF), look: OFF, reads: true };   // he turns back to the dark glass, the paper still in his hands
+};
+
+/* ---------- outside: the ship and its aerial ---------- */
+const SX = -6000, WL = 760;
+
+IB.actors = (t) => { const f = IB.frame(t), d = { key: [DX + DW * 0.16 + 16, FL - DTOP - 16], pad: [DX + DW * 0.055, FL - DTOP - 8] }; return { operator: f < UP ? opPose(f, d) : f < IN ? outPose(f).pose : bridgeOp(f).pose, officer: bridgeOff(f).pose }; };
+
+const SHOTS = [
+  [0, { at: [SX + 100, 520], w: 1920 }],
+  [2, { at: [SX + 160, 470], w: 1500 }, 'push', 40],
+  [44, { at: [OX + 270, 700], w: 1100 }, 'cut'],
+  [100, { at: [1330, 600], w: 760 }, 'cut'],
+  [STOP, { at: [OX + 90, 620], w: 680 }, 'cut'],
+  [REPLY, { at: [OX + 200, 600], w: 820 }, 'cut'],
+  [JOLT, { at: [OX + 60, 640], w: 600 }, 'snap'],
+  [216, { at: [PX + 230, PY + 200], w: 900 }, 'cut'],
+  [UP, { at: [OX - 80, 620], w: 1500 }, 'cut'],
+  [IN, { at: [BX + 80, 640], w: 1500 }, 'cut'],
+  [HAND, { at: [BX - 170, 690], w: 1100 }, 'ease', 10],
+];
+
+MG.scene({
+  title: 'liner / wireless-distress-call',
+  duration: 13.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), k = f >> 1, still = f >= EAR + 4 && f < REPLY ? (EAR + 4) >> 1 : k;   // the lamp's rays hold still while he waits
+    IB.film(ctx, IB.shot(SHOTS, f), (ctx) => {
+      if (f < 44) {   // outside
+        IB.starField(ctx, { x0: SX - 1100, x1: SX + 1100, y0: -100, y1: 640, n: 120, moon: null, vignette: 0.45, seed: 8931 });
+        IB.seaStrokes(ctx, { x0: SX - 1100, x1: SX + 1100, y0: 650, y1: 1150, k, color: '#7a7a7a', drift: -3, horizon: true, lw: 2.4 });
+        const sh = IB.liner(ctx, { at: [SX, WL], s: 0.85, dir: 1, night: true, lit: 0.5, k, wind: -8 });
+        if (f >= 10) IB.aerialWaves(ctx, sh.map([IB.LINER.fore / 2 + IB.LINER.main / 2 - 9, -560]), { k: (f - 10) >> 1, step: 26, r0: 20, lw: 2.6 });
+        return;
+      }
+      if (f >= 216 && f < UP) {   // the pad from above
+        const pad = IB.messagePad(ctx, [PX, PY], { w: 460, h: 330, written: written(f), tear: tw(f) >= TEAR ? (tw(f) - TEAR) / 2 : null, lw: 3 });
+        const tip = tw(f) >= TEAR ? [PX + 300, PY + 420] : pad.tip;
+        IB.pencilHand(ctx, tip, -0.95 + 0.08 * Math.sin(k * 1.7), { s: 0.7, skin: C.paper, sleeve: C.bg, cuff: 'white', lw: 3.4 });
+        return;
+      }
+      if (f >= IN) {   // the bridge
+        IB.wheelhouse(ctx, { x0: BX - 800, x1: BX + 800, y0: 250, y1: 620, panes: 4, horizon: 470, night: true, k });
+        IB.starField(ctx, { x0: BX - 780, x1: BX + 780, y0: 260, y1: 460, n: 40, vignette: 0, seed: 8961 });
+        const o = bridgeOff(f), p = bridgeOp(f);
+        IB.smear(ctx, BX - 330, BF - 10, 0.36 * 470, { h: 12, seed: 4 });
+        const oj = IB.voyager(ctx, o.pose, o.look);
+        IB.smear(ctx, p.pose.hip[0], BF - 10, 0.4 * 450, { h: 12, seed: 3 });
+        const pj = IB.voyager(ctx, p.pose, p.look);
+        if (p.out) IB.messagePad(ctx, [pj.hands[1][0] - 76, pj.hands[1][1] - 40], { w: 70, h: 52, loose: true, rot: -0.15, lw: 2 });
+        if (o.reads) IB.messagePad(ctx, [oj.hands[1][0] + (o.look.dir > 0 ? 0 : -70), oj.hands[1][1] - 46], { w: 70, h: 52, loose: true, rot: 0.3 * o.look.dir, lw: 2 });
+        return;
+      }
+      // the wireless room
+      const pr = pressAt(f), out = f >= UP;
+      IB.cabinDoor(ctx, [380, FL], { w: 230, h: 500, night: true });
+      IB.shipClock(ctx, CLOCK, { r: 56, sec: 24 + Math.floor(f / 24), min: 12, hr: 0.2, night: true });
+      IB.cabinLamp(ctx, LAMP, { len: 170, night: true, k: still });
+      IB.salonChair(ctx, [OX, FL], { dir: 1, seat: SEAT, night: true });
+      const keyDown = !out && pr ? 1 : 0, dry = { key: [DX + DW * 0.16 + 16, FL - DTOP - 16], pad: [DX + DW * 0.055, FL - DTOP - 8] };
+      const p = out ? outPose(f) : { pose: opPose(f, dry), look: OP };
+      IB.smear(ctx, OX + 0.24 * H, FL - 10, 0.3 * H, { h: 12, seed: 3 });
+      let desk = null;
+      if (!out || tw(f) < RUN) IB.voyager(ctx, p.pose, p.look, () => { desk = IB.wirelessDesk(ctx, [DX, FL], { ...desk0, down: keyDown, spark: pr ? pr.n % 2 : null, phones: out }); });
+      else { desk = IB.wirelessDesk(ctx, [DX, FL], { ...desk0, phones: true }); IB.smear(ctx, p.pose.hip[0], FL - 10, 0.4 * H, { h: 12, seed: 5 }); IB.voyager(ctx, p.pose, p.look); }
+      if (out && tw(f) < RUN && tw(f) >= UP + 2) { const j = p.pose.hands[0]; IB.messagePad(ctx, [j[0] - 20, j[1] - 30], { w: 66, h: 50, loose: true, rot: 0.3, lw: 2 }); }
+      // the marks going up the lead, the reply coming down it
+      if (f < STOP + 20) IB.morseMarks(ctx, SENT(f).map(([a, l]) => { const n = (tw(f) - a) / 2, at = markAt(desk.gap, [desk.gap[0] + 60, -200], n); return { x: at[0], y: at[1], kind: l > 2 ? 'dash' : 'dot', s: 1.6, n }; }).filter((m) => m.n <= 12));
+      if (f >= REPLY && f < 232) {
+        const n = (tw(f) - REPLY) / 2;
+        IB.morseMarks(ctx, [['dot', 0], ['dash', 1], ['dot', 3], ['dot', 4], ['dash', 6]].filter(([, d]) => n - d >= 0 && n - d < 7).map(([kind, d]) => { const u = (n - d) / 6; return { x: desk.ear[0] - 40 - u * 260, y: desk.ear[1] - 60 - u * 40, kind, faint: true, s: 1.3 }; }));
+        if (!out) { const hd = headOf(p.pose); IB.crackle(ctx, [hd[0] - 0.03 * H, hd[1]], { k, r: 46, n: 5, lw: 2.2 }); }
+      }
+    });
+  },
+});
+</script>

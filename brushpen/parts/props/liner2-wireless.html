@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / liner2-wireless</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/props/liner2.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 밤의 무선실. 어두운 채움 없이 선으로 그린 통신사의 책상(IB.wirelessDesk: 수신기, 송신기 캐비닛, 불꽃 간극, 전건, 메모장 자리)과 전건(IB.morseKey: 눌림), 벗어 둔 헤드폰(IB.headset), 매달린 등(IB.cabinLamp), 숫자 없는 벽시계(IB.shipClock), 둥근 창이 난 강철 선실 문(IB.cabinDoor: 열림), 글자가 아닌 점과 선으로 그린 신호(IB.morseMarks, 희미한 응답), 응답의 잡음(IB.crackle), 위에서 본 메모장(IB.messagePad: 적혀 가는 표시와 찢어 내는 장, 떼어 낸 한 장), 안테나의 전파(IB.aerialWaves)를 보인다.
+   Motion notes: 4 s loop. The key goes down for 2, 2, 6 frames with a spark in the gap on each press; the marks rise 12 px a drawing; the clock's second hand steps once a second on ones; the door swings open over a second and shut again; the pad fills over 3 s and its top sheet tears off; the crackle and the aerial's waves are redrawn on twos. */
+const C = IB.C, PI = Math.PI, ctxRef = { c: null };
+const PRESS = [[0, 2], [6, 2], [12, 6], [24, 2], [30, 6], [42, 6]];
+const down = (f) => PRESS.some(([a, l]) => f % 48 >= a && f % 48 < a + l);
+const CELLS = [
+  ['wirelessDesk, morseKey (in it), headset, cabinLamp', (f) => { const c = ctxRef.c; IB.wirelessDesk(c, [560, 1000], { night: true, down: down(f) ? 1 : 0, spark: down(f) ? (f >> 1) % 2 : null, phones: true }); IB.cabinLamp(c, [900, -10], { night: true, k: f >> 1 }); IB.headset(c, [300, 990], { rot: 0.1, night: true }); }],
+  ['morseKey, morseMarks (and faint)', (f) => { const c = ctxRef.c; IB.morseKey(c, [700, 760], { s: 3, down: down(f) ? 1 : 0, night: true, lw: 5 }); IB.morseMarks(c, [['dot', 0], ['dot', 1], ['dash', 2], ['dot', 3], ['dash', 4]].map(([kind, i]) => ({ x: 600 + i * 120, y: 300 - ((f >> 1) % 6) * 12, kind, s: 2 }))); IB.morseMarks(c, [['dash', 0], ['dot', 1], ['dot', 2]].map(([kind, i]) => ({ x: 800 + i * 110, y: 460, kind, s: 2, faint: true }))); }],
+  ['shipClock, cabinDoor', (f) => { const c = ctxRef.c, u = f < 48 ? f / 24 : (96 - f) / 24; IB.shipClock(c, [1400, 400], { r: 180, sec: Math.floor(f / 24), night: true, lw: 4 }); IB.cabinDoor(c, [400, 1000], { open: MG.clamp(u), night: true }); }],
+  ['crackle, aerialWaves', (f) => { const c = ctxRef.c; IB.crackle(c, [600, 500], { k: f >> 1, r: 80, s: 2, n: 6, lw: 3 }); IB.aerialWaves(c, [1300, 500], { k: f >> 1, step: 36, r0: 30, lw: 3 }); }],
+  ['messagePad (written, tear, loose)', (f) => { const c = ctxRef.c, w = MG.clamp(f / 72); IB.messagePad(c, [300, 300], { w: 700, h: 500, written: w, tear: f >= 80 ? (f - 80) >> 1 : null, lw: 4 }); IB.messagePad(c, [1250, 700], { w: 420, h: 300, loose: true, rot: -0.2, lw: 4 }); }],
+];
+MG.scene({
+  title: 'props / liner2-wireless',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'the wireless room at night (props/liner2.js)');
+    const c = SAMPLE.grid(CELLS.length, 3), f = Math.floor(t * 24 + 1e-6);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], [0, 0, 1920, 1080], () => draw(f), label));
+  },
+});
+</script>

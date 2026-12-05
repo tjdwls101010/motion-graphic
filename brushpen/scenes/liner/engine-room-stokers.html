@@ -1,0 +1,114 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>liner / engine-room-stokers</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/props/liner2.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 화부실: 배 밑바닥의 화부 둘이 번갈아 석탄을 퍼서 으르렁대는 화구에 던지고, 벽의 전령기가 징을 울려 전속력을 명하자 기관실의 피스톤이 빨라지고 삽질도 빨라진다. 한 화부가 삽을 세우고 팔뚝으로 이마의 땀을 훔치는 사이, 압력계 바늘이 표시선까지 올라간다. 원본에 없는 창작 장면이다. 전달하는 생각: 위에서 내린 한 마디의 속도는 아래에서 누군가의 팔이 낸다.
+   Motion notes: 12 s, 288 frames, seven shots (IB.shot, on ones). Colour: yellow and mustard (the fire, brass) and charcoal (coal, trousers); the rest white and ink. The stokers (h 430) shovel on twos from IB.voyager.MOVE.stoke (24 frames a shovelful, the coal leaving on its 16th frame) and from 144 MOVE.stokeFast (16 frames, coal on its 10th), the second stoker half a stroke behind; the fire is redrawn on twos and flares for four drawings from each shovelful (IB.furnaceFire flare). 0 the wide (push 1920 to 1640 over 66). 72 an insert on the left mouth (w 760): the blade thrust in and the coal in the air for one drawing, the flare. 100 the telegraph dial (w 640): the order swings from half to full ahead on ones in 3 frames with a one-frame overshoot at 106, the dial and gong ring for three drawings, the answer follows at 118. 136 the engine (w 1700 pushing to 1400): the cranks turn on ones, 0.22 rad a frame rising to 0.46 by 170 (smoothstep). 180 back in the stokehold (w 1500): both on stokeFast, the fire roaring 0.95. 222 close on the left stoker (w 820): the last throw comes back, he stands the shovel on its blade, wipes his brow with his forearm (MOVE.wipe from 226: across held 4 frames, the flick at 238 throws sweat for four drawings) and holds dead still 14 frames. 256 the gauge (w 520): the needle climbs on twos from 0.56 to the mark at 0.8 by 274, trembles three drawings, then holds to the end. */
+const C = IB.C, PI = Math.PI, M = IB.voyager.MOVE, PO = IB.voyager.POSE;
+const tw = (f) => f - (f % 2);
+
+/* ---------- the stokehold ---------- */
+const FL = 960, H = 430, BX = 960, DOORS = [-250, 0, 250];
+const A = IB.voyagerLook('stoker', H, { dir: 1, seed: 11 }), B = IB.voyagerLook('trimmer', H, { dir: -1, seed: 21 });
+const AX = 418, BXs = 1502, FAST = 144;
+const GAUGE = [BX, 300], DIAL = [150, 330], DR = 96;
+/* which drawing of a stroke each stoker is on, and when his coal left the blade */
+const strokeA = (f) => { const g = tw(f); if (g < FAST) return { sp: IB.held(M.stoke, g % 24), n: g % 24, len: 24, rel: 16 }; return { sp: IB.held(M.stokeFast, (g - FAST) % 16), n: (g - FAST) % 16, len: 16, rel: 10 }; };
+const strokeB = (f) => { const g = tw(f); if (g < FAST) return { sp: IB.held(M.stoke, (g + 12) % 24), n: (g + 12) % 24, len: 24, rel: 16 }; return { sp: IB.held(M.stokeFast, (g - FAST + 8) % 16), n: (g - FAST + 8) % 16, len: 16, rel: 10 }; };
+const WIPE0 = 226, LAST = 220;   // A's last throw comes back at 220, then the wipe
+const aPose = (f, noPrev) => {
+  const g = tw(f);
+  let sp;
+  if (g < LAST) sp = strokeA(f).sp;
+  else if (g < WIPE0 - 2) sp = { ...PO.stokeBack, hands: PO.stokeBack.hands.map((h, i) => [(h[0] + PO.wipeRest.hands[0][0]) / 2 + (i ? 0.04 : 0), (h[1] + PO.wipeRest.hands[0][1]) / 2 - (i ? 0.08 : 0)]), hip: [0.04, 0.02], lean: 0.15, feet: [[0.14, 0, 0], [-0.1, 0, 0]] };
+  else if (g < WIPE0) sp = { ...PO.wipeRest, hands: [PO.wipeRest.hands[0], [0.3, 0.36]], hand: ['grip', 'grip'], feet: [[0.08, 0, 0], [-0.06, 0, 0]] };
+  else sp = IB.held(M.wipe, g - WIPE0);
+  const p = IB.voyagerPose(sp, [AX, FL], A);
+  p.load = sp.load; p.wiping = g >= LAST;
+  if (!noPrev) p.prev = aPose(g - 2, true);
+  return p;
+};
+const bPose = (f, noPrev) => { const sp = strokeB(f).sp, p = IB.voyagerPose(sp, [BXs, FL], B); p.load = sp.load; if (!noPrev) p.prev = bPose(tw(f) - 2, true); return p; };
+/* drawings since a stoker's coal last went in (null if more than four ago) */
+const flareOf = (f, stroke, until) => { const g = tw(f); if (g >= until) return null; const s = stroke(f), d = (s.n - s.rel) / 2; return d >= 0 && d < 4 ? d : null; };
+const roar = (f) => (f < FAST ? 0.55 : 0.95);
+
+/* ---------- the dial ---------- */
+const ORDER = (f) => (f < 106 ? 0.75 : [1.05, 1.36, 1.31][Math.min(2, f - 106)]), REPLY = (f) => (f < 118 ? 0.75 : [1.0, 1.25, 1.31][Math.min(2, f - 118)]);
+
+/* ---------- the engine ---------- */
+const EX = 6000;
+const crank = (f) => { let a = 0; for (let i = 0; i < f; i++) { const u = MG.clamp((i - 140) / 30); a += 0.22 + 0.24 * u * u * (3 - 2 * u); } return a; };
+
+/* ---------- the gauge ---------- */
+const needle = (f) => { const g = tw(f); return g < 256 ? 0.56 : Math.min(0.8, 0.56 + ((g - 256) / 18) * 0.24); };
+
+IB.actors = (t) => { const f = IB.frame(t); return { stoker: aPose(f, true), trimmer: bPose(f, true) }; };
+
+const SHOTS = [
+  [0, { at: [960, 560], w: 1920 }],
+  [2, { at: [900, 600], w: 1640 }, 'push', 64],
+  [72, { at: [AX + 250, 735], w: 900 }, 'cut'],
+  [100, { at: [DIAL[0] + 70, DIAL[1] + 20], w: 640 }, 'cut'],
+  [136, { at: [EX, 600], w: 1920 }, 'cut'],
+  [138, { at: [EX, 640], w: 1500 }, 'push', 42],
+  [180, { at: [960, 640], w: 1500 }, 'cut'],
+  [222, { at: [AX + 110, 630], w: 820 }, 'cut'],
+  [256, { at: [GAUGE[0], GAUGE[1] + 40], w: 520 }, 'cut'],
+];
+
+MG.scene({
+  title: 'liner / engine-room-stokers',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), k = f >> 1;
+    IB.film(ctx, IB.shot(SHOTS, f), (ctx) => {
+      if (f >= 136 && f < 180) {   // the engine
+        IB.engine(ctx, { at: [EX, 860], s: 1.1, ang: crank(f), spin: crank(f + 1) - crank(f), k });
+        return;
+      }
+      if (f >= 100 && f < 136) {   // the dial on the bulkhead
+        IB.telegraphDial(ctx, DIAL, { r: DR, order: ORDER(f), reply: REPLY(f), ring: f >= 106 && f < 112 ? (f - 106) >> 1 : f >= 118 && f < 122 ? (f - 118) >> 1 : null });
+        return;
+      }
+      // the stokehold
+      IB.telegraphDial(ctx, DIAL, { r: DR, order: ORDER(f), reply: REPLY(f) });
+      const bf = IB.boilerFace(ctx, [BX, FL], { doors: DOORS, layer: 'back' });
+      IB.steamPipe(ctx, [[-200, FL + 40], [-200 + 260, FL + 40], [60, 160], [1780, 160], [1780, FL + 40]], { w: 42 });
+      const fl = [flareOf(f, strokeA, LAST + 4), null, flareOf(f, strokeB, 999)];
+      bf.mouths.forEach((m, i) => IB.furnaceFire(ctx, m, { k, roar: roar(f) - (i === 1 ? 0.15 : 0), flare: fl[i], out: i === 2 ? 1 : -1, seed: 9300 + i * 40 }));
+      IB.boilerFace(ctx, [BX, FL], { doors: DOORS, layer: 'front' });
+      IB.pressureGauge(ctx, GAUGE, { r: 64, value: needle(f), mark: 0.8, shake: tw(f) >= 274 && tw(f) < 280 ? (tw(f) - 274) / 2 : null, lw: 2.6 });
+      IB.coalHeap(ctx, [AX + 240, FL], { w: 210, h: 66, bite: 0.5, seed: 9451 });
+      IB.coalHeap(ctx, [BXs - 240, FL], { w: 210, h: 62, bite: 0.5, flip: true, seed: 9461 });
+      [[aPose(f), A, AX, 0, strokeA], [bPose(f), B, BXs, 2, strokeB]].forEach(([p, look, x, door, stroke]) => {
+        IB.smear(ctx, x + 0.03 * H * look.dir, FL - 10, 0.55 * H, { h: 13, seed: 3 + door });
+        let sv = null;
+        const s = stroke(f), swing = !p.wiping && s.n === s.rel - 2 && p.prev ? ((h) => { const a = Math.atan2(h[1][1] - h[0][1], h[1][0] - h[0][0]), L = 0.36 * H + 0.16 * H * 0.6; return [h[0][0] + Math.cos(a) * L, h[0][1] + Math.sin(a) * L]; })(p.prev.hands) : null;   // the throw: speed lines back to where the blade was wound
+        IB.voyager(ctx, p, look, (j) => {
+          if (p.wiping) { const gr = j.hands[0]; IB.shovel(ctx, gr, [gr[0], gr[1] + 50], { shaft: 0.36 * H, blade: 0.16 * H, dir: look.dir }); return; }
+          sv = IB.shovel(ctx, j.hands[0], j.hands[1], { shaft: 0.36 * H, blade: 0.16 * H, load: p.load ? 1 : 0, dir: look.dir, from: swing });
+        });
+        if (sv && s.n === s.rel) {   // the coal in the air between the blade and the mouth, one drawing
+          const m = bf.mouths[door];
+          IB.coalLumps(ctx, [0, 1, 2, 3, 4].map((i) => ({ x: MG.lerp(sv.mid[0], m.x, 0.2 + i * 0.15), y: MG.lerp(sv.mid[1] - 10, m.y - 10, 0.2 + i * 0.15) - (i % 2) * 14, r: 8 + (i % 3) * 2, rot: i + k })));
+        }
+      });
+      if (tw(f) >= WIPE0 + 12 && tw(f) < WIPE0 + 20) { const w = aPose(WIPE0 + 8, true).hands[1]; IB.sweat(ctx, [w[0] + 0.05 * H, w[1]], { k: (tw(f) - WIPE0 - 12) / 2, dir: 1, s: 1 }); }
+    });
+  },
+});
+</script>

@@ -58,10 +58,11 @@ MG.scene({
       IB.fryPan(ctx, kit.hob, { burnt: (k % 12) / 11 });
     }, 'kitchenRun({ oven }), fryPan({ burnt })');
     SAMPLE.cell(ctx, c[5], view(c[5], 960, 560, 900), () => {
-      const w = IB.sashWindow(ctx, [800, FLOOR], { open: Math.min(1, (k % 12) / 6) });
+      const w = IB.sashWindow(ctx, [800, FLOOR], { open: Math.min(1, (k % 12) / 6) }), r = IB.sashRail([800, FLOOR], { open: Math.min(1, (k % 12) / 6) });
+      IB.ringMarks(ctx, [r[0] + 40, r[2]], { k: 0, r: 8, n: 1, sides: 1, a: Math.PI / 2, span: 1.2 });   // IB.sashRail: where hands lift it
       IB.smokeAlarm(ctx, [1180, 240], { beep: k % 4 < 2, k: k % 2 });
       IB.pennants(ctx, [1000, 380], [1400, 360], {});
-    }, 'sashWindow, smokeAlarm, pennants');
+    }, 'sashWindow, sashRail, smokeAlarm, pennants');
     // the small things
     SAMPLE.cell(ctx, c[6], view(c[6], 960, 800, 420), () => {
       IB.cookiePlate(ctx, [860, 880], { n: 3 }); IB.cookiePlate(ctx, [990, 880], { n: 0 });
@@ -72,11 +73,13 @@ MG.scene({
       IB.serveTray(ctx, [880, 860], { a: -Math.PI / 2 + (k % 2 ? 0.5 : -0.4) });
       IB.takeawayBag(ctx, [1020, 900], {}); IB.takeawayBox(ctx, [1110, 900], { open: k % 4 < 2 });
     }, 'serveTray, takeawayBag, takeawayBox');
-    SAMPLE.cell(ctx, c[8], view(c[8], 960, 780, 560), () => {
+    SAMPLE.cell(ctx, c[8], view(c[8], 960, 760, 700), () => {
+      IB.diningChairSide(ctx, 700, FLOOR, 330, 1, {}); IB.diningChairSide(ctx, 1220, FLOOR, 330, -1, {});
       const tb = IB.diningTable(ctx, [960, FLOOR], { w: 440 });
       IB.dinnerPlate(ctx, [880, tb.top], { food: 'noodles' }); IB.dinnerPlate(ctx, [1040, tb.top], { food: 'greens' });
       IB.birthdayCake(ctx, [960, tb.top - 4], { s: 0.6 });
-    }, 'diningTable, dinnerPlate, birthdayCake');
+      IB.waterGlass(ctx, [1110, tb.top], { level: 0.3 + (k % 6) * 0.1 });
+    }, 'diningTable, diningChairSide, dinnerPlate, birthdayCake, waterGlass');
     SAMPLE.cell(ctx, c[9], view(c[9], 960, 760, 560), () => {
       IB.groceryBag(ctx, [820, 900], {}); IB.groceryBag(ctx, [960, 900], { spill: true, rot: 0.2 });
       ['lemon', 'apple', 'loaf', 'can', 'eggs'].forEach((kind, i) => IB.grocery(ctx, kind, [1070 + (i % 2) * 90, 640 + i * 50], { rot: k * 0.5 + i }));

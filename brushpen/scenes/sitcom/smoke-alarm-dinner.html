@@ -1,0 +1,252 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sitcom / smoke-alarm-dinner</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/friends6.js"></script>
+<script src="../../kit/sets/hangout.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 친구들에게 저녁을 차려 주려던 두 친구의 팬에서 연기가 오르고 화재 경보기가 울리자 하나는 쟁반으로 부채질하고 하나는 창을 밀어 올리는데, 초인종이 울리자 팬을 오븐에 숨기고 포장해 온 음식을 직접 만든 척 내놓지만, 식탁 밑에서 손님 하나가 포장 봉투를 찾아 들어 올린다. 원본에 없는 창작 장면이다. 전달하는 생각: 감춘 것은 꼭 식탁 밑에서 나온다.
+   Motion notes: 13.5 s, 324 frames, eight shots (IB.shot, on ones); actors, smoke and rings on twos. The flat's kitchen as a three-walled set (IB.stageBox, back line y 800): the kitchen run (IB.kitchenRun, floor 850, worktop 660, hob at x 360 with the oven under it), a takeaway bag already on the worktop's right end (the backup), the sash window (IB.sashWindow, sill 250), the smoke alarm on a ceiling line at y 250 (IB.smokeAlarm), the door buzzer (IB.doorbell), and the dining table right (IB.diningTable, floor 960, top 821) with side-on chairs (IB.diningChairSide). Cooks: bob (h 334) right of the hob facing left, her far hand on the pan's handle, beard (h 360) left of it facing right. Smoke is one IB.billow cloud of puffs, one born at the pan every frame from 44 (spaced closer than half their radius, so the cloud never breaks into beads): each rises to the ceiling with a time constant of 30 frames, swelling from 10 to 46 px (times 0.7-1.3 by its index) and spreading right along the ceiling at 3.2 px a frame after its first 20, and lives 90 frames; once the window is up (140) every puff is drawn to it at 9 px a frame and dies past its frame.
+   0 the wide (w 1350): bob stirs (two drawings on fours), beard seasons (his hand shaking on twos), thin wisps from 24 (IB.smoke, three at a time), the cloud from 44, beard sniffs (40). 48 a close-up on the pan (w 480): the food goes from yellow to mustard to charcoal (burnt 0, 0.4, 1 at 48, 56, 64), the puffs thicken, bob's eyes go wide (60). 76 the alarm (w 420): the smoke reaches it and from 88 it beeps, lit, throwing IB.ringMarks on twos in bursts of six frames on, four off, until 160. 100 the wide: beard grabs the tray from the worktop (100, 102), turns to the alarm (104) and fans it on tiptoe, fanUp and fanDown on twos (106-158), the tray turning 0.9 rad between them; bob runs to the window (IB.run, 7 drawings at the run's own 61 px a drawing, 104-118, so the planted foot never slides), plants and looks up (118), reaches (124), heaves on the rail twice with nothing (132-136, the sash 0.06), it gives (138 0.55, 140 1.0) and she lurches a drawing past (142); the smoke streams out; 160 the alarm stops and both sag in two drawings. 166 a two-shot (w 1060): the buzzer rings (168-176, IB.ringMarks), both freeze, IB.friend.MOVE.doubleTake from 168 for beard and a wide-eyed snap for bob, and they look at each other (182). 190 the wide, a jump cut: bob lifts the pan off the hob (190), bends to the oven as its door drops (192, 194: oven 0.6, 1), the pan goes in (196) and she kicks it shut (198 0.4, 200 0: a burst); beard takes a noodle box out of the bag (190-194), tips it onto the plate (196, 198: the noodles appear at 198), winds up (202) and throws the bag out of shot right (204, on a parabola that ends behind the table, 30 frames); both straighten into IB.friend.POSE.hideHands with the smile (206, 208) and hold. 236 a medium on the table (w 900), time skipped: curls and lanky at its ends, bun and cap behind it, the two cooks standing proud at its left; lanky praises with an open hand (238-252 on fours), bun eats (her hand to her mouth on fours), cap slides off his seat and ducks under the table (246, 248: his head below its top, his hand on the bag on the floor 252), rises with the takeaway bag (258) and holds it up a drawing past (260, 262), mouth open; curls, sipping her water, does IB.friend.MOVE.spitTake from 256 seated (the spray on 268, 270, 272); everyone else's eyes go to the bag two frames apart (264-272), dead still from 280. 292 the reaction close-up on the cooks (w 520): their smiles held, bob's eye slides to beard (298), his to her (304), dead still from 306 to the end. Colours: mustard and navy (the cooks), the smoke's graphite, the alarm's and buzzer's yellow; the table shot holds the six tops (the ensemble exception) with the noodles' yellow. */
+const C = IB.C, PI = Math.PI, F6 = IB.FRIENDS, P = IB.friend.POSE, M = IB.friend.MOVE;
+const COOK_FLOOR = 880, KIT_FLOOR = 850, TABLE_FLOOR = 960, BEHIND_TABLE = 930;
+const CEIL = 250, ALARM = [430, CEIL], WIN = [1060, 800], BUZZER = [1240, 560];
+const KIT = { at: [520, KIT_FLOOR], w: 640, hobX: 160 }, WIN_O = { sill: 250, h: 360, w: 260 };
+const KTOP = KIT_FLOOR - 190, HOB = [404, KTOP - 4], HANDLE = [500, KTOP - 30], PLATE_AT = [752, KTOP], BAG_AT = [812, KTOP], TRAY_AT = [210, KTOP + 2];
+const L = {
+  bob: { ...F6.bob, dir: -1 }, beard: { ...F6.beard, dir: 1 },
+  curls: { ...F6.curls, dir: 1 }, lanky: { ...F6.lanky, dir: -1 }, bun: { ...F6.bun, dir: 1 }, cap: { ...F6.cap, dir: -1 },
+};
+const g2 = (t) => IB.frame(IB.twos(t));
+const ALARM_ON = 88, ALARM_OFF = 160, WOPEN = 140, RING = 168;
+const beeping = (f) => f >= ALARM_ON && f < ALARM_OFF && (f - ALARM_ON) % 10 < 6;
+const burnt = (f) => (f < 48 ? 0 : f < 56 ? 0.2 : f < 64 ? 0.4 : 1);
+
+/* ---------- the window and the oven ---------- */
+const sashOpen = (f) => (f < 132 ? 0 : f < 138 ? ((f >> 1) % 2 ? 0.06 : 0.03) : f < 140 ? 0.55 : 1);
+const ovenOpen = (f) => (f < 192 ? 0 : f < 194 ? 0.6 : f < 198 ? 1 : f < 200 ? 0.4 : 0);
+
+/* onStage(look, at, spec) — IB.friendPose, then spec.reach / reach0 put the near / far hand on a stage point (a pan's handle, a window's rail) */
+const onStage = (look, at, sp) => { const p = IB.friendPose(look, at, sp); if (sp.reach) p.hands[1] = sp.reach; if (sp.reach0) p.hands[0] = sp.reach0; return p; };
+
+/* ---------- bob: at the hob's right facing left, the run to the window, back at the oven ---------- */
+const BX = 530, RUN0 = 104, RUN_N = 7, BOB_RUN = IB.runLen(L.bob) / 8, BWX = 930;
+function bobOn(f) {
+  const lk = L.bob, at = (x, sp, d) => ({ ...onStage({ ...lk, dir: d }, [x, COOK_FLOOR], sp), dir: d });
+  if (f < 100) {   // stirring with the near hand, the far one on the pan's handle
+    const k = Math.floor(f / 4) % 2, notice = f >= 60;
+    return at(BX, { ...P.stir, lean: 0.24, nod: notice ? 0.06 : 0.3, reach0: HANDLE, reach: [HOB[0] + 24 - (f < 60 ? k * 26 : 0), HOB[1] - 22], hand: ['grip', 'grip'], face: notice ? { eye: 'wide', mouth: 'open', brow: 1 } : { eye: 'dot', mouth: 'smile', brow: 0.3 } }, -1);
+  }
+  if (f < RUN0) return at(BX, { ...P.stand, lean: -0.12, nod: -0.36, hands: [[0.05, 0.47], { a: -1.3, l: 0.2 }], hand: ['relax', 'open'], face: { eye: 'wide', mouth: 'open', brow: 1 } }, -1);
+  if (f < RUN0 + RUN_N * 2) { const n = (f - RUN0) / 2; return { ...IB.run(BX - 40 + n * BOB_RUN, COOK_FLOOR, { ...lk, dir: 1 }, (n / 8) % 1), face: { eye: 'wide', mouth: 'open', brow: 1 }, dir: 1 }; }
+  const up = (o, sp) => { const r = IB.sashRail(WIN, { ...WIN_O, open: o }); return at(BWX, { ...sp, reach: [r[0] + 70, r[2] + 6], reach0: [r[0] + 40, r[2] + 6] }, 1); };
+  if (f < 124) return at(BWX, { ...P.stand, lean: -0.04, nod: -0.2, feet: [[0.06, 0], [-0.08, 0]], hands: [[0.08, 0.5], [0.1, 0.52]], face: { eye: 'wide', mouth: 'open', brow: 1 } }, 1);
+  if (f < 130) return at(BWX, { ...P.stand, lean: 0.02, nod: -0.3, feet: [[0.06, 0], [-0.08, 0]], hands: [{ a: -0.9, l: 0.22 }, { a: -0.7, l: 0.24 }], hand: ['open', 'open'], face: { eye: 'dot', mouth: 'flat', brow: -0.6 } }, 1);
+  if (f < 132) return up(0, { ...P.heave, hip: [0, 0.01], face: { eye: 'dot', mouth: 'flat', brow: -0.6 } });
+  if (f < 138) return up(sashOpen(f), { ...P.heave, hip: [0, (f >> 1) % 2 ? 0.035 : 0.02] });
+  if (f < 140) return up(0.55, { ...P.heave, hip: [0.01, 0.0], lean: 0.08, face: { eye: 'wide', mouth: 'open', brow: 1 } });
+  if (f < 142) return up(1, { ...P.heave, hip: [0.04, -0.03], lean: 0.14, feet: [[0.1, 0.02, 0.4], [-0.08, 0, 0.3]], face: { eye: 'wide', mouth: 'open', brow: 1 } });
+  if (f < 160) { const k = Math.floor((f - 142) / 2) % 2; return at(BWX, { ...P.stand, lean: 0.1, hands: [{ a: -0.9 + k * 0.5, l: 0.26 }, { a: -0.5 - k * 0.5, l: 0.27 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'open', brow: -0.6 } }, 1); }
+  const sag = { ...P.stand, lean: 0.16, nod: 0.3, hip: [0, 0.02], hands: [[0.05, 0.44], [0.02, 0.45]] };
+  if (f < 162) return at(BWX, { ...sag, lean: 0.12, nod: 0.2, face: { eye: 'closed', mouth: 'open', brow: 0.4 } }, 1);
+  if (f < 168) return at(BWX, { ...sag, face: { eye: 'closed', mouth: 'smile', brow: 0.4 } }, 1);
+  if (f < 190) {   // the buzzer ahead of her: frozen, the snap to it, then a look back at beard
+    if (f < 172) return at(BWX, { ...sag, face: { eye: 'wide', mouth: 'smile', brow: 0.4 } }, 1);
+    if (f < 174) return at(BWX, { ...P.stand, lean: -0.1, nod: -0.2, hands: [[0.05, 0.5], { a: -0.8, l: 0.16 }], hand: ['relax', 'open'], side: 1, face: { eye: 'wide', mouth: 'open', brow: 1 } }, 1);
+    if (f < 182) return at(BWX, { ...P.stand, lean: -0.06, nod: -0.12, hands: [[0.05, 0.5], { a: -0.7, l: 0.16 }], hand: ['relax', 'open'], side: 1, face: { eye: 'wide', mouth: 'open', brow: 1 } }, 1);
+    return at(BWX, { ...P.stand, lean: -0.06, nod: -0.06, hands: [[0.05, 0.5], { a: -0.7, l: 0.16 }], hand: ['relax', 'open'], side: -1, face: { eye: 'wide', mouth: 'flat', brow: 1 } }, 1);
+  }
+  if (f < 236) {   // the jump cut: back at the hob, the pan into the oven under it
+    const face = { eye: 'wide', mouth: 'flat', brow: -1 }, pa = (sp) => at(BX, sp, -1);
+    if (f < 192) return { ...pa({ ...P.stand, lean: 0.26, reach0: HANDLE, reach: [HOB[0] + 40, HOB[1] - 30], hand: ['grip', 'grip'], face }), pan: 'lift' };
+    if (f < 196) return { ...pa({ hip: [0.02, 0.2], lean: 0.6, nod: 0.2, feet: [[0.12, 0], [-0.08, 0, 0.3]], hands: [[0.3, 0.34], [0.34, 0.35]], hand: ['grip', 'grip'], face }), pan: 'low' };
+    if (f < 198) return { ...pa({ hip: [0.04, 0.2], lean: 0.7, nod: 0.2, feet: [[0.12, 0], [-0.08, 0, 0.3]], hands: [[0.38, 0.32], [0.42, 0.33]], hand: ['open', 'open'], face }), pan: 'in' };
+    if (f < 200) return { ...pa({ hip: [-0.02, 0.06], lean: 0.1, feet: [{ a: 0.4, l: 0.5, pitch: -0.3 }, [-0.08, 0]], hands: [{ a: 1.1, l: 0.2 }, { a: -0.4, l: 0.2 }], hand: ['open', 'open'], face: { eye: 'closed', mouth: 'flat', brow: -1 } }), pan: 'in' };
+    if (f < 206) return { ...pa({ ...P.stand, lean: 0.04, feet: [[0.06, 0], [-0.06, 0]], face: { eye: 'wide', mouth: 'flat', brow: 0.6 } }), pan: 'in' };
+    return { ...pa(f < 208 ? { ...P.hideHands, hip: [0, -0.012], lean: -0.08 } : P.hideHands), pan: 'in' };
+  }
+  const ps = (sp) => ({ ...IB.friendPose({ ...lk, dir: 1 }, [TB.bob, 905], sp), dir: 1, pan: 'in' });
+  if (f < 266) return ps(P.hideHands);
+  if (f < 292) return ps({ ...P.hideHands, side: 1, face: { eye: 'wide', mouth: 'smile', brow: 1 } });
+  return ps({ ...P.hideHands, side: f >= 298 ? -1 : 1, face: { eye: 'wide', mouth: 'smile', brow: 1 } });
+}
+
+/* ---------- beard: left of the hob facing right, fanning the alarm, the bag ---------- */
+const BDX = 286, BDX2 = 690;
+function beardOn(f) {
+  const lk = L.beard, at = (x, sp, d = 1) => ({ ...onStage({ ...lk, dir: d }, [x, COOK_FLOOR], sp), dir: d });
+  if (f < 100) {   // seasoning over the pan: the hand shaking on twos; a sniff at 40
+    const shake = f >= 8 && f < 40 ? ((f >> 1) % 2) * 10 : 0, sniff = f >= 40;
+    return at(BDX, { ...P.stand, lean: 0.12, nod: sniff ? -0.1 : 0.24, reach: [HOB[0] - 10, HOB[1] - 60 - shake], hand: ['relax', 'grip'], face: sniff ? { eye: 'closed', mouth: 'frown', brow: -1 } : { eye: 'dot', mouth: 'smile', brow: 0.4 } });
+  }
+  if (f < 104) return at(BDX, { ...P.stand, lean: 0.1, nod: -0.2, hands: [[0.05, 0.47], { a: -1.2, l: 0.24 }], hand: ['relax', f < 102 ? 'open' : 'grip'], face: { eye: 'wide', mouth: 'open', brow: 1 } });
+  if (f < 160) { const upd = Math.floor((f - 104) / 2) % 2 === 0; return { ...at(BDX, upd ? P.fanUp : P.fanDown), tray: upd ? -PI / 2 + 0.45 : -PI / 2 + 1.3 }; }
+  const hold = { hands: [[0.05, 0.47], [0.08, 0.42]], hand: ['relax', 'grip'] };
+  if (f < 168) return { ...at(BDX, { ...P.stand, lean: 0.12, nod: 0.2, hip: [0, 0.02], ...hold, face: { eye: 'closed', mouth: 'open', brow: 0.4 } }), tray: PI / 2 };
+  if (f < 190) { const sp = IB.held(M.doubleTake, f - RING); return { ...at(BDX, { ...sp, ...hold, side: f >= 182 ? 1 : 0.6 }), tray: PI / 2 }; }
+  if (f < 236) {
+    const face = { eye: 'wide', mouth: 'flat', brow: -1 };
+    if (f < 194) return { ...at(BDX2, { ...P.stand, lean: 0.3, hands: [[0.34, 0.6], [0.36, 0.58]], hand: ['grip', 'grip'], face }), bag: 'hand' };
+    if (f < 198) return { ...at(BDX2, { ...P.stand, lean: 0.26, hands: [[0.3, 0.66], { a: 0.1, l: 0.2 }], hand: ['grip', 'grip'], face }), bag: 'hand', box: 'tip' };
+    if (f < 202) return { ...at(BDX2, { ...P.stand, lean: 0.28, hands: [[0.3, 0.66], { a: 0.75, l: 0.2 }], hand: ['grip', 'relax'], face }), bag: 'hand', box: 'done' };
+    if (f < 204) return { ...at(BDX2, { hip: [-0.03, 0.01], lean: -0.14, feet: [[0.08, 0], [-0.08, 0]], hands: [{ a: PI + 0.6, l: 0.26 }, [0.06, 0.5]], hand: ['grip', 'relax'], face }), bag: 'wind', box: 'done' };
+    if (f < 206) return { ...at(BDX2, { hip: [0.04, 0.0], lean: 0.24, feet: [[0.1, 0], [-0.06, 0.02, 0.4]], hands: [{ a: -0.5, l: 0.28 }, [0.08, 0.5]], hand: ['open', 'relax'], face }), bag: 'thrown', box: 'done' };
+    return { ...at(BDX2, f < 208 ? { ...P.hideHands, hip: [0, -0.012], lean: -0.08 } : P.hideHands), bag: 'thrown', box: 'done' };
+  }
+  const ps = (sp) => ({ ...IB.friendPose({ ...lk, dir: 1 }, [TB.beard, 882], sp), dir: 1 });
+  if (f < 266) return ps(P.hideHands);
+  return ps({ ...P.hideHands, side: f >= 304 ? -1 : 1, face: { eye: 'wide', mouth: 'smile', brow: 1 } });
+}
+
+/* ---------- the table: the guests ---------- */
+const TB = { at: [1440, TABLE_FLOOR], curls: 1188, lanky: 1708, bun: 1336, cap: 1528, bob: 1010, beard: 1086 };
+const seatC = (sp) => ({ ...P.chair, ...sp }), FIND = 246;
+function curlsOn(f) {
+  const lk = L.curls, at = (sp) => IB.friendPose(lk, [TB.curls, TABLE_FLOOR], sp);
+  if (f < 256) return at(seatC({ hands: [[0.24, 0.47], [0.22, 0.52]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0.4 } }));
+  const sp = IB.held(M.spitTake, f - 256);
+  return at(seatC({ lean: 0.1 + (sp.lean || 0) * 0.8, nod: sp.nod, hands: [[0.24, 0.47], sp.hands[1]], hand: ['relax', 'grip'], face: sp.face, cheeks: sp.cheeks, spray: sp.spray, side: f >= 264 && f < 268 ? 1 : undefined }));
+}
+function lankyOn(f) {
+  const lk = L.lanky, at = (sp) => IB.friendPose(lk, [TB.lanky, TABLE_FLOOR], sp);
+  if (f < 252) { const k = Math.floor((f - 236) / 4) % 2; return at(seatC({ hands: [[0.24, 0.47], { a: k ? -0.5 : -0.2, l: 0.22 }], hand: ['relax', 'open'], face: { eye: k ? 'closed' : 'dot', mouth: k ? 'open' : 'smile', brow: 0.8 } })); }
+  if (f < 266) return at(seatC({ hands: [[0.24, 0.47], [0.22, 0.48]], face: { eye: 'dot', mouth: 'smile', brow: 0.6 } }));
+  return at(seatC({ lean: -0.04, nod: 0.06, side: 1, hands: [[0.24, 0.47], [0.22, 0.48]], face: { eye: 'wide', mouth: 'open', brow: 1 } }));
+}
+function bunOn(f) {
+  const lk = L.bun, at = (sp) => IB.friendPose(lk, [TB.bun, BEHIND_TABLE], sp);
+  if (f < 264) { const k = Math.floor((f - 236) / 4) % 2; return at(seatC({ hands: [[0.24, 0.47], k ? [0.1, 0.62] : [0.22, 0.5]], hand: ['relax', 'grip'], face: { eye: k ? 'closed' : 'dot', mouth: k ? 'flat' : 'smile', brow: 0.4 } })); }
+  return at(seatC({ lean: 0.02, side: 1, hands: [[0.24, 0.47], [0.1, 0.62]], hand: ['relax', 'grip'], face: { eye: 'wide', mouth: 'open', brow: 1 } }));
+}
+function capOn(f) {
+  const lk = L.cap, at = (sp) => onStage(lk, [TB.cap, BEHIND_TABLE], sp);
+  if (f < FIND) return at(seatC({ hands: [[0.24, 0.47], [0.2, 0.5]], face: { eye: 'dot', mouth: 'smile', brow: 0.3 } }));
+  // he slides off the front of his seat and ducks under the table's top (his head below 821) to reach the bag on the floor
+  if (f < 248) return at(seatC({ hip: [0.02, 0.16], lean: 0.6, nod: 0.3, feet: [[0.2, 0, 0], [0.12, 0, 0.3]], hands: [[0.24, 0.4], { a: 1.0, l: 0.27 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat', brow: 0.3 } }));
+  if (f < 258) return at(seatC({ hip: [0.04, 0.4], lean: 0.85, nod: 0.3, feet: [[0.18, 0, 0.4], [0.08, 0, 0.6]], hands: [[0.24, 0.25], [0.3, 0.2]], reach: [BAG_LAND[0] + 14, BAG_LAND[1] - 10], hand: ['relax', f < 252 ? 'open' : 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.3 } }));
+  if (f < 260) return { ...at(seatC({ lean: 0.2, nod: 0.06, hands: [[0.24, 0.47], { a: -0.6, l: 0.24 }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'open', brow: 0.8 } })), bag: true };
+  if (f < 262) return { ...at(seatC({ lean: -0.06, nod: -0.14, hands: [[0.24, 0.47], { a: -1.25, l: 0.285 }], hand: ['relax', 'grip'], face: { eye: 'wide', mouth: 'open', brow: 1 } })), bag: true };
+  return { ...at(seatC({ lean: -0.02, nod: -0.06, hands: [[0.24, 0.47], { a: -1.15, l: 0.28 }], hand: ['relax', 'grip'], face: { eye: 'wide', mouth: 'open', brow: 1 } })), bag: true };
+}
+
+/* ---------- smoke ---------- */
+function puffsAt(f) {   // the smoke as IB.billow puffs, oldest first: one born at the pan every frame from 44 (before that only thin wisps) until the pan is in the oven (196)
+  const out = [], mouth = [HOB[0], HOB[1] - 24];
+  for (let fb = 44; fb <= Math.min(f, 194); fb++) {
+    const i = fb - 24, dt = f - fb, rise = 1 - Math.exp(-dt / 30), wob = Math.sin(i * 1.7), big = 0.7 + 0.6 * Math.abs(Math.sin(i * 2.3)), young = fb < 54 ? 0.7 : 1;
+    let x = mouth[0] + wob * 26 * rise + Math.max(0, dt - 20) * 3.2 * young, y = MG.lerp(mouth[1], CEIL + 40 + Math.abs(Math.sin(i * 0.8)) * 90, rise), r = young * big * (10 + 36 * Math.min(1, dt / 50));
+    let age = dt / (fb < 54 ? 60 : 90);
+    if (f >= WOPEN) { const k = f - Math.max(fb, WOPEN); x += k * 9; y = MG.lerp(y, 400, Math.min(1, k / 30)); age = x > WIN[0] + 60 ? 1 : Math.max(age, 0.3 + k / 70); }
+    if (age < 1) out.push({ x, y, r, age });
+  }
+  return out;
+}
+
+/* ---------- the takeaway bag ---------- */
+const THROW = 204, BAG_LAND = [1470, BEHIND_TABLE];
+function bagState(f, beard, cap) {
+  if (f < 190) return { at: BAG_AT, rot: 0 };
+  if (f < 236) {
+    if (beard.bag === 'hand' || beard.bag === 'wind') { const h = beard.hands[0]; return { at: [h[0] + 4, h[1] + 96], rot: beard.bag === 'wind' ? -0.5 : 0 }; }
+    const u = Math.min(1, (f - THROW) / 30), h = beardOn(THROW - 2).hands[0];
+    return u < 1 ? { at: [MG.lerp(h[0], BAG_LAND[0], u), MG.lerp(h[1] + 90, BAG_LAND[1], u) - 260 * 4 * u * (1 - u)], rot: (f - THROW) * 0.6 } : { at: BAG_LAND, rot: 1.3 };
+  }
+  if (!cap.bag) return { at: BAG_LAND, rot: 1.3, under: true };
+  const h = cap.hands[1]; return { at: [h[0] - 4, h[1] + 98], rot: 0.1 };
+}
+
+/* ---------- actors and camera ---------- */
+const withPrev = (fn, f, cuts) => { const p = fn(f); const q = f >= 2 && !cuts.includes(f) ? fn(f - 2) : null; return q ? { ...p, prev: q } : p; };
+IB.actors = (t) => {
+  const f = g2(t), A = {
+    bob: withPrev(bobOn, f, [100, 104, 128, 166, 190, 236]), beard: withPrev(beardOn, f, [100, 104, 160, 190, 236]),
+    curls: f >= 236 ? withPrev(curlsOn, f, [236]) : null, lanky: f >= 236 ? withPrev(lankyOn, f, [236]) : null, bun: f >= 236 ? withPrev(bunOn, f, [236]) : null, cap: f >= 236 ? withPrev(capOn, f, [236]) : null,
+    sash: sashOpen(f), oven: ovenOpen(f), smoke: puffsAt(f).length,
+  };
+  A.bag = bagState(f, A.beard, A.cap);
+  return A;
+};
+const HP = IB.friendHeadAt(bobOn(300), L.bob);
+const WIDE = { at: [700, 600], w: 1350 };
+const SHOTS = [
+  [0, WIDE],
+  [48, { at: [HOB[0] + 20, 560], w: 480 }, 'cut'],
+  [76, { at: [ALARM[0] + 20, 320], w: 420 }, 'cut'],
+  [100, WIDE, 'cut'],
+  [166, { at: [650, 610], w: 1060 }, 'cut'],
+  [190, { at: [600, 610], w: 1200 }, 'cut'],
+  [236, { at: [1350, 700], w: 900 }, 'cut'],
+  [292, { at: [HP[0] + 60, HP[1] + 36], w: 520 }, 'cut'],
+];
+
+MG.scene({
+  title: 'sitcom / smoke-alarm-dinner',
+  duration: 13.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const fr = IB.frame(t), f = g2(t), A = IB.actors(t), table = f >= 236;
+    IB.film(ctx, IB.shot(SHOTS, fr), (ctx, cam) => {
+      const lw = Math.min(3, 9 / cam.s), lk = (n, d) => ({ ...L[n], dir: d == null ? L[n].dir : d, lw: Math.min(IB.figLine(L[n].h), 9 / cam.s) });
+      IB.stageBox(ctx, { x0: 120, x1: 1840, back: 800, front: 1180, top: CEIL, lw: lw * 0.75 });
+      IB.sashWindow(ctx, WIN, { ...WIN_O, open: A.sash, lw });
+      IB.doorbell(ctx, BUZZER, { pressed: f >= RING && f < RING + 4, lw: lw * 0.8 });
+      if (f >= RING && f < RING + 10) IB.ringMarks(ctx, BUZZER, { k: (f >> 1) % 2, r: 30, gap: 11, w: lw * 0.9 });
+      const kit = IB.kitchenRun(ctx, KIT.at, { w: KIT.w, hobX: KIT.hobX, layer: 'wall', oven: A.oven, lw });
+      IB.kitchenRun(ctx, KIT.at, { w: KIT.w, hobX: KIT.hobX, layer: 'base', oven: A.oven, lw });
+      // on the worktop: the pan, the plate, the tray, the bag
+      const bob = A.bob, beard = A.beard;
+      if (!bob.pan) IB.fryPan(ctx, HOB, { burnt: burnt(f), s: 0.8, lw });
+      IB.dinnerPlate(ctx, PLATE_AT, { s: 0.8, food: f >= 198 ? 'noodles' : null, lw: lw * 0.85 });
+      if (f < 102) IB.serveTray(ctx, TRAY_AT, { a: -PI / 2 + 0.12, r: 50, lw: lw * 0.85 });
+      if (f < 190) IB.takeawayBag(ctx, BAG_AT, { s: 0.8, lw: lw * 0.85 });
+      // the dining table and its guests, behind the cooks' floor
+      IB.smear(ctx, 1440, TABLE_FLOOR - 4, 640, { h: 14, seed: 61 });
+      if (table) {
+        IB.diningChairSide(ctx, TB.bun, BEHIND_TABLE, L.bun.h, 1, { lw }); IB.diningChairSide(ctx, TB.cap, BEHIND_TABLE, L.cap.h, -1, { lw });
+        IB.friend(ctx, A.bun, lk('bun'));
+        if (A.cap.bag) IB.takeawayBag(ctx, A.bag.at, { s: 0.8, rot: A.bag.rot, lw: lw * 0.85 });   // held up behind him, so his face stays in front of it
+        IB.friend(ctx, A.cap, lk('cap'));
+        if (!A.cap.bag) IB.takeawayBag(ctx, A.bag.at, { s: 0.8, rot: A.bag.rot, lw: lw * 0.85 });
+      }
+      const tb = IB.diningTable(ctx, TB.at, { w: 470, lw });
+      if (table) {
+        IB.dinnerPlate(ctx, [1440, tb.top], { s: 0.9, food: 'noodles', lw: lw * 0.85 });
+        IB.dinnerPlate(ctx, [1300, tb.top + 2], { s: 0.7, food: 'noodles', lw: lw * 0.85 });
+        IB.dinnerPlate(ctx, [1580, tb.top + 2], { s: 0.7, food: 'greens', lw: lw * 0.85 });
+        IB.diningChairSide(ctx, TB.curls, TABLE_FLOOR, L.curls.h, 1, { lw }); IB.diningChairSide(ctx, TB.lanky, TABLE_FLOOR, L.lanky.h, -1, { lw });
+        IB.friend(ctx, A.curls, lk('curls'), 'far');
+        IB.friend(ctx, A.curls, lk('curls'), 'near');
+        IB.waterGlass(ctx, [A.curls.hands[1][0] + 4, A.curls.hands[1][1] + 14], { rot: (A.curls.nod || 0) < -0.1 ? -0.5 : 0, level: f >= 268 ? 0.25 : 0.7, lw: lw * 0.8 });
+        IB.friend(ctx, A.lanky, lk('lanky'));
+      }
+      // the cooks
+      if (!table) {
+        IB.smear(ctx, bob.hip[0], COOK_FLOOR - 4, 200, { h: 12, seed: 62 });
+        IB.smear(ctx, beard.hip[0], COOK_FLOOR - 4, 200, { h: 12, seed: 63 });
+      } else { IB.smear(ctx, TB.bob + 40, 905 - 4, 260, { h: 12, seed: 64 }); }
+      IB.friend(ctx, beard, lk('beard', beard.dir), 'far');
+      if (beard.tray != null) IB.serveTray(ctx, beard.hands[1], { a: beard.tray, r: 50, lw: lw * 0.85 });
+      if (f >= 190 && f < 236 && (beard.bag === 'hand' || beard.bag === 'wind' || beard.bag === 'thrown')) IB.takeawayBag(ctx, A.bag.at, { s: 0.8, rot: A.bag.rot, lw: lw * 0.85 });
+      if (beard.box === 'tip') IB.takeawayBox(ctx, [beard.hands[1][0] + 6, beard.hands[1][1] + 30], { s: 0.8, rot: 2.2, open: true, lw: lw * 0.85 });
+      IB.friend(ctx, beard, lk('beard', beard.dir), 'near');
+      IB.friend(ctx, bob, lk('bob', bob.dir), 'far');
+      if (bob.pan === 'lift' || bob.pan === 'low') IB.fryPan(ctx, [bob.hands[1][0] - 50, bob.hands[1][1] + 24], { burnt: 1, s: 0.8, lw });
+      IB.friend(ctx, bob, lk('bob', bob.dir), 'near');
+      if (f >= 198 && f < 202) IB.burst(ctx, [kit.oven[0] + kit.oven[2] / 2, kit.oven[1] + kit.oven[3] + 6], { n: 5, a0: -2.8, da: 0.6, r0: 60 + (f - 198) * 8, seed: 70 + f });
+      // the smoke and the alarm, over everything below the ceiling
+      if (f >= 24 && f < 56) [-14, 4, 18].forEach((dx, j) => IB.smoke(ctx, [HOB[0] + dx, HOB[1] - 20], { k: ((f - 24) / 2 + j * 3) % 7, seed: 320 + f * 3 + j }));   // the first thin wisps, three at a time, a new drawing each
+      const puffs = puffsAt(f);
+      if (puffs.length) IB.billow(ctx, puffs, { lw: lw * 0.9, seed: 4100 });
+      IB.smokeAlarm(ctx, ALARM, { beep: beeping(f), k: (f >> 1) % 2, lw });
+    });
+  },
+});
+</script>

@@ -1,4 +1,4 @@
-/* sets/hangout.js — the two rooms of an ensemble city sitcom (the sitcom family), designed for this repository and like no show's set: a corner café (a big window, a long counter with an espresso machine and a pastry stand, a mint sofa and armchair round a low table) and a friends' flat (a door to the hall with a light switch and a bell, a grey sofa, a kitchen run with a hob and an oven, a sash window, a dining table, a smoke alarm on the ceiling), with the small things on their tables and in their hands (a plate of cookies, mugs, a frying pan, a tray, a takeaway bag and boxes, a bag of groceries, a cake, bunting). A sitcom wide is a three-walled stage set seen from the missing fourth wall: IB.stageBox draws only the lines where those walls meet the floor and each other, never the walls themselves, so the stage stays one grey. Big pieces are drawn in layers so actors stand between them: a scene draws the back layer, the people behind, the front layer, the people in front (each part says its layers). Dark rooms are IB.roomDark (flat black over the stage with holes of light cut in it), drawn inside the camera, so it moves with the shot. Paper-white and grey in a brush-pen outline, graphite where things meet; colour in one or two small places. Sizes are set for friends 304-385 px tall (cast/friends6.js). New, not measured. Needs ink.js; adds to the global IB. */
+/* sets/hangout.js — the two rooms of an ensemble city sitcom (the sitcom family), designed for this repository and like no show's set: a corner café (a big window, a long counter with an espresso machine and a pastry stand, a mint sofa and armchair round a low table) and a friends' flat (a door to the hall with a light switch and a bell, a grey sofa, a kitchen run with a hob and an oven, a sash window, a dining table and its side-on chairs, a smoke alarm on the ceiling), with the small things on their tables and in their hands (a plate of cookies, mugs, a water glass, a frying pan, a tray, a takeaway bag and boxes, a bag of groceries, a cake, bunting). A sitcom wide is a three-walled stage set seen from the missing fourth wall: IB.stageBox draws only the lines where those walls meet the floor and each other, never the walls themselves, so the stage stays one grey. Big pieces are drawn in layers so actors stand between them: a scene draws the back layer, the people behind, the front layer, the people in front (each part says its layers). Dark rooms are IB.roomDark (flat black over the stage with holes of light cut in it), drawn inside the camera, so it moves with the shot. Paper-white and grey in a brush-pen outline, graphite where things meet; colour in one or two small places. Sizes are set for friends 304-385 px tall (cast/friends6.js). New, not measured. Needs ink.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
@@ -395,8 +395,13 @@
   };
 
   /* sashWindow(ctx, at, opts) — a sash window in the back wall, `at` = [its centre, the floor]: an opening w x h (280 x 380) whose bottom is `sill` px up (260); the lower sash slides up over the upper by open x h / 2 (move it on twos: a person heaves it). A paper frame, a sill, a glint on each pane. Returns { rail: [x0, x1, y] (the lower sash's bottom rail, where hands lift it), opening: [x, y, w, h] }. */
+  /* sashRail(at, opts) — where IB.sashWindow with the same at and opts puts the lower sash's bottom rail, [x0, x1, y], without drawing: to put a pair of hands on it before the window is drawn. */
+  IB.sashRail = ([cx, floor], o = {}) => {
+    const { w = 280, h = 380, sill = 260, open = 0 } = o;
+    return [cx - w / 2, cx + w / 2, floor - sill - clamp(open, 0, 1) * h * 0.46];
+  };
   IB.sashWindow = (ctx, [cx, floor], o = {}) => {
-    const { w = 280, h = 380, sill = 260, open = 0, lw = 3, seed = 4050 } = o, x0 = cx - w / 2, y1 = floor - sill, y0 = y1 - h, fr = 16, rise = clamp(open, 0, 1) * h * 0.46;
+    const { w = 280, h = 380, sill = 260, open = 0, lw = 3, seed = 4050 } = o, x0 = cx - w / 2, y1 = floor - sill, y0 = y1 - h, fr = 16, rise = y1 - IB.sashRail([cx, floor], o)[2];
     ctx.save();
     const sash = (sy, s) => {   // a sash h / 2 tall with its top at sy: a frame of 14 px round a pane
       IB.box(ctx, x0, sy, w, h / 2, { fill: C.paper, w: lw, seed: seed + s });
@@ -490,6 +495,32 @@
     if (food === 'noodles') { IB.ink(ctx, [[-34, -9], [-26, -24], [-8, -30], [12, -28], [28, -20], [34, -9]], { closed: true, fill: C.yellow, w, seed: seed + 2 }); [-16, 0, 14].forEach((fx, i) => IB.ink(ctx, [[fx - 8, -14], [fx, -24], [fx + 8, -16]], { w: w * 0.6, seed: seed + 3 + i })); }
     if (food === 'greens') [[-18, 0], [4, 1], [22, 2]].forEach(([fx, i]) => IB.ink(ctx, [[fx - 12, -10], [fx, -22], [fx + 12, -12], [fx, -8]], { closed: true, fill: C.mint, w: w * 0.8, seed: seed + 6 + i }));
     ctx.restore();
+  };
+
+  /* diningChairSide(ctx, x, floor, h, dir, opts) — a plain wooden dining chair seen from the side for a sitter of height h whose hip is at x facing dir (IB.friend.POSE.chair: the seat's top 0.31 h up): a seat slab, a straight back with one rail on the side away from dir, two legs and a stretcher. Draw it before the sitter. fill (paper), lw, seed. */
+  IB.diningChairSide = (ctx, x, floor, h, dir = 1, o = {}) => {
+    const { fill = C.paper, seat = 0.31, lw = 3, seed = 4330 } = o, k = (dx) => x + dx * h * dir, sy = floor - seat * h;
+    ctx.save();
+    [[-0.12, 0], [0.14, 1]].forEach(([dx, i]) => IB.box(ctx, k(dx) - 4, sy + 8, 8, floor - sy - 8, { fill, w: lw * 0.75, seed: seed + i }));
+    IB.seg(ctx, k(-0.12), floor - 0.1 * h, k(0.14), floor - 0.1 * h, { w: lw * 0.7, seed: seed + 2 });
+    IB.ink(ctx, [[k(-0.15), sy + 8], [k(-0.16), sy - 0.38 * h], [k(-0.12), sy - 0.38 * h], [k(-0.11), sy + 8]], { closed: true, smooth: false, fill, w: lw * 0.85, seed: seed + 3 });   // the back post
+    IB.ink(ctx, [[k(-0.155), sy - 0.34 * h], [k(-0.06), sy - 0.34 * h], [k(-0.06), sy - 0.27 * h], [k(-0.15), sy - 0.27 * h]], { closed: true, smooth: false, fill, w: lw * 0.75, seed: seed + 4 });   // the top rail
+    IB.box(ctx, Math.min(k(-0.16), k(0.17)), sy, Math.abs(k(0.17) - k(-0.16)), 9, { fill, w: lw, seed: seed + 5 });
+    IB.shade(ctx, Math.min(k(-0.15), k(0.15)), floor - 10, 0.3 * h, 10, { from: 'bottom', seed: seed + 6, alpha: 0.35 });
+    ctx.restore();
+  };
+
+  /* waterGlass(ctx, at, opts) — a tumbler of water, `at` = the middle of its base, 26 x 38 at s 1, the water `level` (0..1, 0.7) in sky; tipped by rot about its base (held at a lip: put `at` 12 s px below the hand). Returns its rim's middle. */
+  IB.waterGlass = (ctx, [x, y], o = {}) => {
+    const { s = 1, rot = 0, level = 0.7, lw = 2.2, seed = 4340 } = o;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    const w = lw / s, wy = -38 * level;
+    if (level > 0) IB.ink(ctx, [[-11, 0], [11, 0], [12.5 + 0 * wy, wy], [-12.5, wy]], { closed: true, smooth: false, fill: C.sky, w: 0, seed });
+    IB.ink(ctx, [[-11, 0], [11, 0], [14, -38], [-14, -38]], { closed: true, smooth: false, w, seed: seed + 1 });
+    IB.seg(ctx, -6, -30, -5, -10, { w: w * 1.2, color: C.paper, seed: seed + 2 });
+    ctx.restore();
+    const c = Math.cos(rot), sn = Math.sin(rot);
+    return [x + sn * 38 * s, y - c * 38 * s];
   };
 
   /* diningTable(ctx, at, opts) — a dining table seen from the front, `at` = [its centre, the floor], w long (560) with its top face's back edge h px up (150: a 340 px friend's IB.friend.POSE.chair hands rest on it) and `depth` deep (22), a slab and four legs (the back pair shorter, set in), graphite under. A cloth: a paper runner along its middle. Returns { top: y where things stand }. */

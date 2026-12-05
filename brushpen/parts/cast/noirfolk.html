@@ -18,7 +18,7 @@ MG.scene({
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
-    SAMPLE.title(ctx, 'cast/noirfolk.js — IB.NOIR, IB.noir, IB.noirPose, IB.noir.MOVE, IB.fedora, IB.droppedGlove, IB.stethoscope');
+    SAMPLE.title(ctx, 'cast/noirfolk.js — the people of the night');
     const c = SAMPLE.grid(12, 4, { gap: 20 }), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
     const one = (i, who, sp, label, more = {}) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, FLOOR], c[i][2] * (more.zoom || 1.8), c[i][3] * (more.zoom || 1.8), 40), () => {
       IB.smear(ctx, 960, FLOOR - 9, 260, { h: 14, seed: 9 + i });

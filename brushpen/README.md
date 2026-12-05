@@ -88,6 +88,7 @@ props/     소품
 sets/      배경 세트. 조각은 props를 쓰고 배치는 세트의 데이터다. `layer`로 나눠 그려서 배우가 그 사이에 선다
   city.js     도시와 경기장(IB.stadiumCity, IB.stadium, IB.tower, IB.roofBlock)
   hangout.js  시트콤 세트(트인 넷째 벽의 세 벽 무대 IB.stageBox, 어두운 방 IB.roomDark): 카페(IB.cafeWindow, IB.pendant, IB.cafeCounter, IB.sofaFront, IB.armchairSide, IB.pouf, IB.lowTable, IB.cookie, IB.cookiePlate, IB.mug, IB.coffeeSplash), 집(IB.flatDoor, IB.lightSwitch, IB.doorbell, IB.floorLamp, IB.pennants, IB.birthdayCake, IB.kitchenRun, IB.sashRail, IB.sashWindow, IB.smokeAlarm, IB.ringMarks, IB.fryPan, IB.serveTray, IB.takeawayBag, IB.takeawayBox, IB.dinnerPlate, IB.diningTable, IB.diningChairSide, IB.waterGlass, IB.groceryBag, IB.grocery)
+  hangout2.js 시트콤 세트 둘째 묶음: 게임의 밤(IB.sandTimer, IB.charadeCard, IB.cardDeck, IB.teapot, IB.teapotAt), 빨래방(IB.laundromatMachine, IB.drumView, IB.washBasket, IB.shirt, IB.towel, IB.tickClock), 옥상(IB.roofEdge, IB.stringLights, IB.picnicBlanket, IB.picnicBasket)
   street.js   금융가 거리(IB.financeStreet, IB.windowGrid)
   corridor.js 원근 복도(IB.corridor)
   facade.js   건물 정면의 두 창과 방(IB.apartmentFacade, IB.windowFrame, IB.sashAndSill)

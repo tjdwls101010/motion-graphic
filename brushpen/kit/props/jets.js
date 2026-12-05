@@ -1,4 +1,4 @@
-/* props/jets.js — naval fighter flying in the brush-pen look. Needs ink.js, solid.js and marks.js. The fighter (IB.fighter) is an original twin-engine, twin-tail carrier jet built as a small 3-D model in metres and projected through any world lens (IB.world, or IB.lens3d from props/pitch3d.js), so one jet banks, rolls and pitches and is seen from any side; it is still inked like everything else: the fuselage is one brush outline round the union of its sections, the plates (wings, tails, stabilators) are flat fills, and parts that hang off the fuselage are drawn behind or in front of it by which way they face the lens. Effects belong to the model and are redrawn every drawing (pass k, the drawing number): the afterburner, the vapour over the wings in a hard pull, the vapour cone, the wingtip vortices. Around it: flares (IB.flares on IB.flarePath), vapour trails along a flown path (IB.jetTrail), the carrier (IB.carrier: hull, deck, catapult track and shuttle, the jet blast deflector, the arresting wires, the island), catapult steam (IB.steam), an original glide-slope light (IB.glideLight), cloud banks (IB.cloudBank) and a canyon (IB.canyon).
+/* props/jets.js — naval fighter flying in the brush-pen look. Needs ink.js, solid.js and marks.js. The fighter (IB.fighter) is an original twin-engine, twin-tail carrier jet built as a small 3-D model in metres and projected through any world lens (IB.world, or IB.lens3d from props/pitch3d.js), so one jet banks, rolls and pitches and is seen from any side; it is still inked like everything else: the fuselage is one brush outline round the union of its sections, the plates (wings, tails, stabilators) are flat fills, and parts that hang off the fuselage are drawn behind or in front of it by which way they face the lens. Effects belong to the model and are redrawn every drawing (pass k, the drawing number): the afterburner, the vapour over the wings in a hard pull, the vapour cone, the wingtip vortices. Around it: the horizon and an undercast far below (IB.skyFloor), shreds of vapour fixed in the air that a moving lens passes (IB.airWisps), flares (IB.flares on IB.flarePath), vapour trails along a flown path (IB.jetTrail), the carrier (IB.carrier: hull, deck, catapult track and shuttle, the jet blast deflector, the arresting wires, the island), catapult steam (IB.steam), an original glide-slope light (IB.glideLight), cloud banks (IB.cloudBank) and a canyon (IB.canyon).
    Axes are IB.world's: metres, y down. The jet's own body: x to the nose, y down, z to the right wing; IB.jetFrame puts it in the world. No real aircraft, insignia, squadron badge or ship number is drawn: a jet is the palette's colours and a two-digit side number. */
 (function (window) {
   const IB = window.IB, C = IB.C, MG = window.MG;
@@ -193,6 +193,7 @@
     const burner = o.burner || 0;
     const drawExits = () => NZ.forEach(({ z }, i) => {
       const ringN = (r, x = NOZ[1][0]) => Array.from({ length: 14 }, (_, j) => { const a = (j / 14) * 2 * Math.PI; return map([x, 0.1 + Math.sin(a) * r, z + Math.cos(a) * r]); });
+      if (!ok(ringN(0.44))) return;
       IB.ink(ctx, ringN(0.44), { closed: true, fill: '#6b6b6b', w: lw * 0.8, seed: seed + 80 + i });
       IB.ink(ctx, ringN(0.33, NOZ[1][0] + 0.15), { closed: true, fill: burner > 0.5 ? C.yellow : burner > 0.2 ? C.mustard : DARK, w: lw * 0.5, seed: seed + 82 + i });
     });
@@ -340,6 +341,38 @@
       P.push({ x: w[0], y: w[1], r: (rad * map.U * f) / (f + w[2]), age: a / life });
     });
     IB.billow(ctx, P.sort((a, b) => b.age - a.age), { lw: o.lw || 2.4, seed: o.seed || 5950 });
+  };
+
+  /* skyFloor(ctx, map, opts) — where the air is when nothing else is in it: the horizon far below as one grey line (points 60 km out round the lens's x, z: opts.at, on the sea opts.sea m below the world's y = 0, 3000 by default), and over it a faint undercast, flat discs of cloud 1-2.4 km across, a third of the places left open, on a deck opts.deck m below (1500), drawn far to near with a paper fill and a pale outline, so perspective lays them out toward the horizon and a banked lens tips the whole floor of the sky. Draw it first. */
+  IB.skyFloor = (ctx, map, o = {}) => {
+    const at = o.at || [0, 0, 0], sea = o.sea == null ? 3000 : o.sea, deck = o.deck == null ? 1500 : o.deck, seed = o.seed || 6500, NZ0 = nearZ(map) + 0.05 * (map.f || 1500);
+    const sane = (p) => p[2] > NZ0 && Math.abs(p[0]) < 12000 && Math.abs(p[1]) < 12000;   // a point grazing the lens projects to millions of px, and inking that ruins the canvas for the rest of the frame
+    let cur = [];
+    const flush = () => { if (cur.length > 1) IB.ink(ctx, cur, { w: o.lw || 2.2, color: '#a3a3a3', seed: seed + cur.length, taper: false, wob: 0.6 }); cur = []; };
+    for (let i = 0; i <= 96; i++) { const a = (i / 96) * 2 * Math.PI, p = map([at[0] + 60000 * Math.cos(a), sea, at[2] + 60000 * Math.sin(a)]); if (sane(p) && p[2] > 0) cur.push(p); else flush(); }
+    flush();
+    if (deck === false) return;
+    const S = 2400, ci = Math.floor(at[0] / S), cj = Math.floor(at[2] / S), D = [];
+    for (let i = ci - 6; i <= ci + 6; i++) for (let j = cj - 6; j <= cj + 6; j++) {
+      const h = (k) => MG.hash(seed + i * 131 + k, j * 7919 + k), x = (i + h(1)) * S, z = (j + h(2)) * S, r = 500 + 700 * h(3);
+      if (h(6) < 0.35) continue;
+      const ring = Array.from({ length: 14 }, (_, k) => { const a = (k / 14) * 2 * Math.PI; return map([x + Math.cos(a) * r * (1 + 0.25 * Math.sin(3 * a + h(4) * 6)), deck, z + Math.sin(a) * r * 0.8]); });
+      if (ring.every(sane)) D.push({ ring, z: ring.reduce((a2, p) => a2 + p[2], 0) / 14, sd: seed + 100 + i * 31 + j });
+    }
+    D.sort((a, b) => b.z - a.z).forEach((d) => IB.ink(ctx, d.ring, { closed: true, fill: '#f6f6f6', w: 1.4, color: '#c4c4c4', seed: d.sd, wob: 0.5 }));
+  };
+
+  /* airWisps(ctx, map, opts) — shreds of vapour fixed in the air round a point (opts.at), one in each cell of a 3-D grid opts.cell m wide (90) out to opts.reach cells (2), each a short grey streak lying along the airflow opts.dir (a world unit vector, the way the jets fly) and len m long (16). They stay where they are, so a lens flying with the jets passes them on ones: near ones whip across the frame and thicken, far ones crawl. zmin / zmax keep only those in that band of the lens's depth, to draw the far ones before a jet and the near ones after it. */
+  IB.airWisps = (ctx, map, o = {}) => {
+    const at = o.at || [0, 0, 0], cell = o.cell || 90, n = o.reach || 2, dir = o.dir || [1, 0, 0], len = o.len || 16, seed = o.seed || 6600, f = map.f || 1500, NZ0 = nearZ(map), W = [];
+    const c = at.map((v) => Math.floor(v / cell));
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) {
+      const I = c[0] + i, J = c[1] + j, K = c[2] + k, h = (q) => MG.hash(seed + I * 131 + J * 17 + q, K * 7919 + q);
+      if (h(5) < 0.35) continue;
+      const p = [(I + h(1)) * cell, (J + h(2)) * cell, (K + h(3)) * cell], L = len * (0.6 + h(4) * 0.8), a = map(p), b = map([p[0] + dir[0] * L, p[1] + dir[1] * L, p[2] + dir[2] * L]);
+      if (a[2] > NZ0 && b[2] > NZ0 && a[2] >= (o.zmin == null ? -Infinity : o.zmin) && a[2] < (o.zmax == null ? Infinity : o.zmax)) W.push({ a, b, z: a[2], sd: seed + I * 7 + J * 3 + K });
+    }
+    W.sort((x, y) => y.z - x.z).forEach((w) => { const U = (map.U * f) / (f + w.z); IB.ink(ctx, [w.a, w.b], { w: MG.clamp(0.25 * U, 1, 9), color: '#c6c6c6', seed: w.sd, smooth: false, taper: true }); });
   };
 
   /* cloudBank(ctx, map, opts) — a cumulus in the world: a flat grey-shaded base and a heap of puffs above it, drawn with IB.billow as one outline. at [x, y, z] is the middle of its base (m), size its width (m, 120), seed. Puffs nearer than the lens are left out, so a jet climbing through it sees the cloud open round it. */

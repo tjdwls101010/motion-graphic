@@ -16,17 +16,17 @@
 <script src="../../kit/camera.js"></script>
 <script>
 /* 고기동 선회전: 회색 21번기가 짙은 42번기에게 꼬리를 물린 채 7g로 선회한다. 조종사는 중력에 눌린 얼굴로 뒤를 돌아보고, 날개 위로 증기가 피어오르며 플레어가 두 발씩 터진다. 42번기가 앞을 겨누는 순간 21번기가 기수를 하늘로 세워 속도를 버리고, 쫓던 쪽이 그 밑으로 지나쳐 나가며 쫓기던 쪽이 뒤에 붙는다. 원본에 없는 창작 장면이다. 전달하는 생각: 이기는 쪽은 더 빨리 도는 쪽이 아니라 먼저 속도를 버리는 쪽이다.
-   Motion notes: 12 s, eight shots on hard cuts, every lens an IB.lens3d in world metres flying with the jets. Both jets run one world turning circle (R 588 m, 200 m/s, 0.34 rad/s: 7 g, bank 82°); the attacker sits 0.30 rad (176 m) behind on a 25 m tighter circle with its nose 0.06 rad ahead (lead). Attitudes come from the path's own velocity. Machines and lenses on ones; pilots, flares, vapour, flames on twos. 0-2.25 s over the attacker's shoulder (34 m behind it, the lens rolled 70% with its bank): the target small ahead inside the turn, both drawing wingtip trails. 2.25 s the hunted pilot head-on: g rises to 0.85 over three drawings, he turns his head to check behind (0.9), sweat, shake marks. 3.5 s alongside the hunted jet from inside the turn: vapour over the wings and off the LEX, a flare pair every 0.25 s from 3.75 s (thrown 25 m/s down and 15 m/s out, tau 0.6 s, burning 1.4 s), the clouds below rushing past. 5.25 s the attacker's pilot, visor down, pulling lead. 6 s over the attacker's shoulder again: the hunted jet pulls 62 m inside the circle and 30 m up (a cone of vapour) and falls back 0.52 rad in 2.4 s, so the attacker slides outside it and overshoots; the lens widens (F 1600 to 1000) and its aim rises half way to the hunted jet as it comes back over the canopy, cut as it fills the top of the frame. 7.75 s the hunted pilot over the top, looking up through the canopy at 0.95 g-strain, the whole picture rolling from 0.42 to -0.1 rad on ones (IB.shot tilt, framed 1.2x so no edge shows), then the eyes go wide and lock on. 8.5 s over the hunted pilot's shoulder: the roles turned, the attacker small ahead popping flares, the camera rolling with the pull (a push-in or a swing onto the target lost one jet or the other off the frame). 11 s the same pilot head-on again, the strain gone from his brows, eyes calm on the target; held. Colours: the grey jet's navy, the dark jet's lavender, the flares' and afterburners' yellow and mustard. */
+   Motion notes: 12 s, nine shots on hard cuts, every lens an IB.lens3d in world metres flying with the jets. Both jets run one world turning circle (R 588 m, 200 m/s, 0.34 rad/s: 7 g, bank 82°), the attacker 0.14 rad (82 m) behind with its nose 0.06 rad ahead (lead); attitudes come from the path's own velocity. Space is drawn, not painted: the horizon 3 km down and a broken undercast 1.5 km down (IB.skyFloor) tip with every banked lens, small cloud banks at the jets' own height inside and outside the circle pass in front of and behind them, and shreds of vapour fixed in the air (IB.airWisps, one per 70 m cell) whip past the lens on ones. Machines and lenses on ones; pilots, flares, vapour, flames on twos. 0-2.25 s a long lens (F 2000-2250) 50 m behind and 13 m over the attacker, rolled 70% with its bank: the target just over its canopy. 2.25 s the hunted pilot head-on: g rises to 0.85 over three drawings, he turns his head to check behind (0.9). 3.5 s alongside the hunted jet from inside the turn: vapour over the wings and off the LEX, a flare pair every 0.25 s from 3.75 s (thrown 25 m/s down and 15 m/s out, tau 0.6 s, burning 1.4 s), the undercast streaming past below. 5.25 s the attacker's pilot, visor down, pulling lead. 6 s the overshoot in one shot: 75 m outside the circle, turning with the hunted jet and level with the middle of the two (F 1900), the hunted jet pulls 62 m inside and 30 m up and falls back 0.22 rad in 3 s, so the attacker comes up from the left, slides past under it between it and the lens, and goes on out of the right of the frame. 7.75 s the hunted pilot over the top, the picture rolling from 0.42 to -0.1 rad on ones (IB.shot tilt, framed 1.2x). 8.5 s 45 m over the hunter's shoulder (F 1900): the attacker now 47 m ahead. 9.83 s from the hunter's nose (F 2300, rolled 90% with it): the attacker large in its sights, popping flares. 11 s the same pilot head-on again, calm; held. Colours: the grey jet's navy, the dark jet's lavender, the flares' and afterburners' yellow and mustard. */
 const C = IB.C, PI = Math.PI;
 const R = 588, V = 200, W = V / R, BANK = Math.atan((V * V) / (R * 9.81));
-const T1 = 5.4, T2 = 8.4, GAP0 = 0.3, GAP1 = -0.15;
+const T1 = 5.4, T2 = 8.4, GAP0 = 0.14, GAP1 = -0.08;
 const ss = (u) => { const v = MG.clamp(u, 0, 1); return v * v * (3 - 2 * v); };
-const SHOT = [[0, 'chaseA'], [54, 'faceH'], [84, 'side'], [126, 'faceA'], [144, 'reverse'], [186, 'over'], [204, 'chaseH'], [264, 'faceEnd']];
+const SHOT = [[0, 'chaseA'], [54, 'faceH'], [84, 'side'], [126, 'faceA'], [144, 'reverse'], [186, 'over'], [204, 'chaseH'], [236, 'sight'], [264, 'faceEnd']];
 const HERO = { color: '#cfd3d7', accent: C.navy, num: '21', seed: 5100 }, BANDIT = { color: '#6a6e74', accent: C.lavender, num: '42', seed: 5300, helmet: C.lavender };
 
 /* ---------- the two paths on one world circle (y up is negative) ---------- */
 const onCircle = (th, r, y) => [r * Math.sin(th), y, -r * Math.cos(th)];
-const banditAt = (t) => onCircle(W * t, R - 25, 0);
+const banditAt = (t) => onCircle(W * t, R, 0);   // on the hunted jet's own circle, so from behind it sits just inside the turn: over the canopy
 const gapAt = (t) => GAP0 + (GAP1 - GAP0) * ss((t - T1) / (T2 - T1));
 const bumpAt = (t) => (t > T1 && t < T2 ? Math.sin(PI * (t - T1) / (T2 - T1)) : 0);   // the reversal: 0 .. 1 .. 0
 const heroAt = (t) => onCircle(W * t + gapAt(t), R - 62 * bumpAt(t), -30 * bumpAt(t));   // it pulls 62 m inside the attacker's circle and 30 m up while it bleeds off speed
@@ -53,21 +53,23 @@ const flaresAt = (tt) => {
   return out;
 };
 const trailOf = (who, t, sd) => { const pts = []; for (let i = 24; i >= 1; i--) { const tt = t - i * 0.06; pts.push(frameOf(who, tt)([-3.4, 0.14, 6 * sd])); } return pts; };
-// clouds: a broken deck 420-540 m under the circle
-const CLOUDS = Array.from({ length: 30 }, (_, i) => { const r = MG.rng(40 + i), a = (i / 30) * 2 * PI + r() * 0.2, rr = R + (r() - 0.5) * 1100; return { at: [rr * Math.sin(a), 420 + r() * 120, -rr * Math.cos(a)], size: 110 + r() * 90, seed: 6000 + i * 7 }; });
+// clouds: banks at the jets' own height, inside and outside the circle, that the jets pass close by; under them the horizon and an undercast 1.5 km down (IB.skyFloor)
+const CLOUDS = Array.from({ length: 26 }, (_, i) => { const r = MG.rng(40 + i), a = (i / 26) * 2 * PI + r() * 0.15, rr = R + (i % 2 ? 1 : -1) * (110 + r() * 240); return { at: [rr * Math.sin(a), 50 + r() * 110, -rr * Math.cos(a)], size: 55 + r() * 60, seed: 6000 + i * 7 }; });
+const flowAt = (t) => { const th = W * t; return [Math.cos(th), 0, Math.sin(th)]; };   // the way the air goes past, along the circle
 
 /* ---------- lenses ---------- */
-const chase = (who, t, back = 36, up = 11, rollK = 0.7, F = 1600, aim = 6) => {
+const chase = (who, t, back = 68, up = 16, rollK = 0.7, F = 2500, aim = -3) => {   // a long lens well back over the chaser's shoulder, so the one it chases is not a speck
   const body = frameOf(who, t), att = who === 'hero' ? heroAtt(t) : banditAtt(t);
-  return IB.lens3d({ from: body([-back, -up, 0]), to: body([150, aim, 0]), F, roll: att.bank * rollK, at: [960, 540] });
+  return IB.lens3d({ from: body([-back, -up, 0]), to: body([150, aim, 0]), F, roll: att.bank * rollK, at: [960, 430] });
 };
 const LENS = {
-  chaseA: (t) => chase('bandit', t, 36, 11, 0.7, 1450 + 200 * (t / 2.25)),   // a slow push on the hunt
-  reverse: (t) => {   // from outside the circle, turning with the hunted jet: it holds the middle of the frame while the attacker comes up from behind, slides past between it and the lens, and overshoots
-    const th = W * t + gapAt(t), h = heroAt(t);
-    return IB.lens3d({ from: onCircle(th - 0.03, R + 210, -24), to: [h[0], h[1] + 16, h[2]], F: 4100, at: [1000, 540] });
+  chaseA: (t) => chase('bandit', t, 50, 13, 0.7, 2000 + 250 * (t / 2.25)),   // a slow push on the hunt
+  reverse: (t) => {   // 75 m outside the hunted jet, turning with it and a little below: it holds the frame while the attacker comes up from behind, slides past between it and the lens, and overshoots
+    const th = W * t + gapAt(t), h = heroAt(t), r = R - 62 * bumpAt(t);
+    return IB.lens3d({ from: onCircle(th - 0.05, R + 75, h[1] * 0.5 + 6), to: [h[0], h[1] * 0.5 + 4, h[2]], F: 1900, at: [1000, 540] });   // level with the middle of the two, so the attacker passing under stays in frame
   },
-  chaseH: (t) => chase('hero', t),
+  chaseH: (t) => chase('hero', t, 45, 12, 0.65, 1900),
+  sight: (t) => { const body = frameOf('hero', t), att = heroAtt(t); return IB.lens3d({ from: body([9, -1.6, 0]), to: body([120, -14, 0]), F: 2300, roll: att.bank * 0.9, at: [960, 540] }); },   // from the hunter's nose: the attacker in its sights
   side: (t) => { const body = frameOf('hero', t); return IB.lens3d({ from: body([-9, -24, 7]), to: body([-1.5, 0, 0]), F: 1300, roll: -0.35, at: [960, 540] }); },
 };
 const PILOT = {
@@ -89,12 +91,16 @@ MG.scene({
     const cams = [[0, { at: [960, 540], w: 1920 }], [186, { at: [960, 560], w: 1600, tilt: 0.42 }, 'cut'], [186, { at: [960, 560], w: 1600, tilt: -0.1 }, 'ease', 18], [204, { at: [960, 540], w: 1920 }, 'cut']];
     IB.film(ctx, IB.shot(cams, f, { jolt: [[144 + 3, 10]] }), (ctx) => {
       if (PILOT[shot]) { const p = IB.held(PILOT[shot], d); IB.pilotFace(ctx, [960, 600], { s: 1.18, frame: true, accent: C.navy, k, ...p }); return; }
-      const map = LENS[shot](tc);
-      CLOUDS.forEach((c) => IB.cloudBank(ctx, map, c));
-      const jets = [['hero', heroLook(tc, k)], ['bandit', banditLook(tc, k)]].map(([who, o]) => ({ who, o, z: map(o.pos)[2] })).sort((a, b) => b.z - a.z);
-      jets.forEach(({ who }) => [-1, 1].forEach((sd) => IB.jetTrail(ctx, map, trailOf(who, tc, sd), { w: 0.5, seed: (who === 'hero' ? 5800 : 5850) + sd })));
-      IB.flares(ctx, map, flaresAt(tt));
-      jets.forEach(({ o }) => IB.fighter(ctx, { map, ...o }));
+      const map = LENS[shot](tc), eye = map.eye;
+      IB.skyFloor(ctx, map, { at: eye, sea: 3000, deck: 1500 });
+      const jets = [['hero', heroLook(tc, k)], ['bandit', banditLook(tc, k)]].map(([who, o]) => ({ who, o, z: map(o.pos)[2] })).sort((a, b) => b.z - a.z), zNear = jets[1].z;
+      // clouds and the jets far to near: a bank nearer than a jet passes in front of it
+      [...CLOUDS.map((c) => ({ z: map(c.at)[2], draw: () => IB.cloudBank(ctx, map, c) })), ...jets.map((j) => ({ z: j.z, draw: () => {
+        [-1, 1].forEach((sd) => IB.jetTrail(ctx, map, trailOf(j.who, tc, sd), { w: 0.5, seed: (j.who === 'hero' ? 5800 : 5850) + sd }));
+        if (j === jets[1]) { IB.airWisps(ctx, map, { at: eye, dir: flowAt(tc), cell: 70, reach: 2, zmin: zNear }); IB.flares(ctx, map, flaresAt(tt)); }
+        if (!(shot === 'sight' && j.who === 'hero')) IB.fighter(ctx, { map, ...j.o });   // the sights shot is from the hunter's own nose
+      } }))].sort((a, b) => b.z - a.z).forEach((e) => e.draw());
+      IB.airWisps(ctx, map, { at: eye, dir: flowAt(tc), cell: 70, reach: 2, zmax: zNear });   // the shreds of vapour between the lens and the nearer jet, whipping past
     });
   },
 });

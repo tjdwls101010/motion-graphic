@@ -13,7 +13,7 @@
 <script src="../../kit/props/jets.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 소품 견본: 전투기 주변의 세계. 항공모함(IB.carrier: 선체, 갑판, 사출기 홈과 셔틀, 후류 차단판, 착함 와이어, 아일랜드)을 뒤 위에서와 갑판 높이에서 보고, 사출기 증기(IB.steam), 플레어와 그 연기(IB.flares, IB.flarePath), 선회하며 남긴 비행운(IB.jetTrail), 적운(IB.cloudBank), 새로 디자인한 활공각 지시등(IB.glideLight), 협곡(IB.canyon)을 같은 붓펜으로 그린다. 모두 IB.world의 미터 좌표다.
+/* 소품 견본: 전투기 주변의 세계. 하늘에는 멀리 아래의 수평선과 구름 바닥(IB.skyFloor), 공기에 떠 있는 증기 조각(IB.airWisps)을 둔다. 항공모함(IB.carrier: 선체, 갑판, 사출기 홈과 셔틀, 후류 차단판, 착함 와이어, 아일랜드)을 뒤 위에서와 갑판 높이에서 보고, 사출기 증기(IB.steam), 플레어와 그 연기(IB.flares, IB.flarePath), 선회하며 남긴 비행운(IB.jetTrail), 적운(IB.cloudBank), 새로 디자인한 활공각 지시등(IB.glideLight), 협곡(IB.canyon)을 같은 붓펜으로 그린다. 모두 IB.world의 미터 좌표다.
    Motion notes: 4 s loop on twos. The deflector rises and falls, the shuttle runs its stroke on ones with steam pouring behind it, the caught wire is dragged into a V, flares are thrown every second and fall behind a jet flying on, the glide light's ball rides from high to low, the canyon rushes past a lens 30 m up. */
 const C = IB.C, PI = Math.PI, ctxRef = { c: null };
 const lens = (from, to, F) => IB.lens3d({ from, to, F, at: [960, 560] });
@@ -38,8 +38,11 @@ const CELLS = [
     IB.fighter(ctxRef.c, { map: L, pos: [-110 + t * 40, 0, 0], att: { pitch: 0.08 }, burner: 1, k: Math.floor(f / 2) });
     list.filter((fl) => fl.t < 0.1).forEach((fl, i) => { const q = L(IB.flarePath(fl.p0, fl.v0, fl.t)); IB.burst(ctxRef.c, [q[0], q[1]], { n: 6, a0: 0, da: 1.05, r0: 14, r1: 34, w: 2.4, color: C.mustard, seed: 90 + i }); });   // the pop as each leaves its dispenser
   }],
-  ['trail of a turn', (f) => {
-    const L = lens([0, -380, -330], [0, 0, 0], 2600), a0 = (f / 96) * PI * 2, R = 110, pts = [];
+  ['skyFloor, wisps, a trail', (f) => {
+    const L = lens([0, -380, -330], [0, 0, 0], 2600);
+    IB.skyFloor(ctxRef.c, L, { at: L.eye, sea: 3000, deck: 1500 });   // the horizon and the undercast far below
+    IB.airWisps(ctxRef.c, L, { at: [0, 0, 0], dir: [1, 0, 0], cell: 90, reach: 2 });
+    const a0 = (f / 96) * PI * 2, R = 110, pts = [];
     for (let i = 0; i <= 30; i++) { const a = a0 - (i / 30) * 2.4; pts.unshift([Math.cos(a) * R, 0, Math.sin(a) * R]); }
     IB.jetTrail(ctxRef.c, L, pts);
     IB.fighter(ctxRef.c, { map: L, pos: [Math.cos(a0) * R, 0, Math.sin(a0) * R], att: { yaw: a0 + PI / 2, bank: 1.25 }, vapour: 0.8, k: Math.floor(f / 2) });

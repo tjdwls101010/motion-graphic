@@ -8,6 +8,7 @@
 <script src="../../kit/time.js"></script>
 <script src="../../kit/marks.js"></script>
 <script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/dog.js"></script>
 <script src="../../kit/props/vehicles.js"></script>
 <script src="../../kit/props/lifeprops.js"></script>
 <script src="../../kit/cast/lifefolk.js"></script>
@@ -24,9 +25,9 @@ MG.scene({
   render(t, ctx) {
     IB.bg(ctx);
     SAMPLE.title(ctx, 'IB.FOLK on IB.folk: a life in small moments (cast/lifefolk.js)');
-    const f = Math.floor(IB.twos(t) * 24 + 1e-6), c = SAMPLE.grid(15, 5), view = (r, cx, cy, w) => { const h = (w * r[3]) / r[2]; return [cx - w / 2, cy - h / 2, w, h]; };
+    const f = Math.floor(IB.twos(t) * 24 + 1e-6), c = SAMPLE.grid(18, 6), view = (r, cx, cy, w) => { const h = (w * r[3]) / r[2]; return [cx - w / 2, cy - h / 2, w, h]; };
     // the cast, and the postman through the year
-    const r0 = SAMPLE.span(c, 0, 4);
+    const r0 = SAMPLE.span(c, 0, 5);
     SAMPLE.cell(ctx, r0, view(r0, 1700, 730, 3300), () => {
       ['grandpa', 'girl', 'postman', 'traveller', 'waiter', 'father', 'son'].forEach((n, i) => { const x = 220 + i * 280, lk = who(n, x); IB.smear(ctx, x, FLOOR - 8, 130, { h: 12, seed: 3 + i }); IB.folk(ctx, IB.folkPose(lk, [x, FLOOR], IB.folk.POSE.stand), lk); });
       ['autumn', 'winter', 'spring', 'summer'].forEach((s, i) => {
@@ -35,12 +36,12 @@ MG.scene({
       });
     }, 'IB.FOLK: grandpa, girl, postman, traveller, waiter, father, son;  IB.postmanLook autumn, winter, spring, summer');
     // the named poses
-    [['handsKnees', 'grandpa'], ['kneel', 'father'], ['sitBack', 'father'], ['holdUp', 'father'], ['watch', 'waiter']].forEach(([name, n], i) => SAMPLE.cell(ctx, c[5 + i], view(c[5 + i], 960, 740, 600), () => {
+    [['handsKnees', 'grandpa'], ['kneel', 'father'], ['sitBack', 'father'], ['holdUp', 'father'], ['watch', 'waiter']].forEach(([name, n], i) => SAMPLE.cell(ctx, c[6 + i], view(c[6 + i], 960, 740, 600), () => {
       const lk = who(n, 960); IB.smear(ctx, 960, FLOOR - 8, name === 'sitBack' ? 280 : 180, { h: 12, seed: 9 + i });
       IB.folk(ctx, IB.folkPose(lk, [960, FLOOR], IB.folk.POSE[name]), lk);
     }, 'POSE.' + name));
     // the moves, looped, and a hug
-    [['letGo', 'grandpa'], ['waveBye', 'waiter'], ['recognize', 'traveller']].forEach(([name, n], i) => SAMPLE.cell(ctx, c[10 + i], view(c[10 + i], 960, 740, 600), () => {
+    [['letGo', 'grandpa'], ['waveBye', 'waiter'], ['recognize', 'traveller']].forEach(([name, n], i) => SAMPLE.cell(ctx, c[12 + i], view(c[12 + i], 960, 740, 600), () => {
       const mv = IB.folk.MOVE[name], len = mv[mv.length - 1][0] + 16, ff = f % len, lk = who(n, 960), spec = IB.held(mv, ff), pv = prevOf(mv, ff);
       IB.smear(ctx, 960, FLOOR - 8, 200, { h: 12, seed: 14 + i });
       const pose = { ...IB.folkPose(lk, [960, FLOOR], spec), prev: pv ? IB.folkPose(lk, [960, FLOOR], pv) : null };
@@ -48,19 +49,29 @@ MG.scene({
       if (name === 'recognize' && (ff >> 1) % 30 === 0) { const hd = IB.folkHeadAt(pose, lk); IB.shake(ctx, hd[0], hd[1], 50, { a: -0.6, n: 2, seed: 7 }); }   // where IB.folkHeadAt says the head is
       IB.folk(ctx, pose, lk);
     }, 'MOVE.' + name + (name === 'recognize' ? ', IB.folkHeadAt' : name === 'letGo' ? ' + kidBike, kidRide' : '')));
-    SAMPLE.cell(ctx, c[13], view(c[13], 960, 740, 600), () => {
+    SAMPLE.cell(ctx, c[15], view(c[15], 960, 740, 600), () => {
       const ks = ['reach', 'wrap', 'squeeze', 'hold', 'hold', 'hold'], k = ks[(f >> 2) % ks.length], A = who('traveller', 900), B = who('waiter', 1020);
       if ((f >> 2) % ks.length === 0) { const mv = IB.folk.MOVE.embraceIn, ff = (f % 8) * 2; IB.folk(ctx, IB.folkPose(A, [860, FLOOR], IB.held(mv, ff)), A); return; }
       const [pa, pb] = IB.hug(A, B, [960, FLOOR], k);
       IB.smear(ctx, 960, FLOOR - 8, 240, { h: 12, seed: 18 });
       IB.hugDraw(ctx, { ...pa, face: { eye: 'closed', mouth: 'smile' } }, A, { ...pb, face: { eye: 'closed', mouth: 'smile' } }, B);
     }, 'MOVE.embraceIn, IB.hug + IB.hugDraw');
-    SAMPLE.cell(ctx, c[14], view(c[14], 960, 740, 600), () => {
+    SAMPLE.cell(ctx, c[16], view(c[16], 960, 740, 600), () => {
       const lk = who('son', 960), ph = ((f >> 1) % 8) / 8, p = IB.kiteRun(lk, 900, FLOOR, ph), q = IB.kiteRun(lk, 900, FLOOR, (((f >> 1) + 7) % 8) / 8);
       IB.smear(ctx, 900, FLOOR - 8, 200, { h: 12, seed: 19 });
       const j = IB.folk(ctx, { ...p, prev: q }, lk);
       IB.kiteLine(ctx, j.hands[1], [700, 450], { sag: 20 });
     }, 'IB.kiteRun');
+    // the same dog at four ages, and the poses IB.dog lacks; a bead of sweat
+    SAMPLE.cell(ctx, c[11], view(c[11], 960, 800, 600), () => {
+      ['puppy', 'young', 'adult', 'old'].forEach((a, i) => { const o = IB.folk.DOG.AGES[a], x = 720 + i * 150 + (i ? 40 : 0); IB.smear(ctx, x, FLOOR - 8, 120 * o.s, { h: 10, seed: 30 + i }); IB.dog(ctx, [x, FLOOR], i === 3 ? IB.folk.DOG.POSE.lie : IB.dog.POSE.stand, { ...o, s: o.s * 0.8 }); });
+    }, 'IB.folk.DOG.AGES');
+    SAMPLE.cell(ctx, c[17], view(c[17], 960, 800, 600), () => {
+      const o = IB.folk.DOG.AGES.old, n = (f >> 1) % 8, pose = n < 3 ? IB.folk.DOG.POSE.lie : { ...IB.folk.DOG.POSE.lieUp, wag: n % 2 };
+      IB.smear(ctx, 820, FLOOR - 8, 150, { h: 10, seed: 41 }); IB.dog(ctx, [820, FLOOR], pose, { ...o, dir: -1 });
+      const pp = IB.folk.DOG.AGES.puppy; IB.smear(ctx, 1110, FLOOR - 8, 80, { h: 10, seed: 42 }); IB.dog(ctx, [1110, FLOOR], n % 2 ? IB.folk.DOG.POSE.hop : IB.dog.POSE.stand, pp);
+      IB.sweatDrop(ctx, [980, 620], { k: n });
+    }, 'DOG.POSE lie, lieUp, hop; IB.sweatDrop');
   },
 });
 </script>

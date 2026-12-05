@@ -1,4 +1,4 @@
-/* props/lifeprops.js — the small things of a life told in moments (the lifestory family), made up for this repository: a child's bicycle with training wheels and a push handle on its seat post, a training wheel taken off and the spanner that took it off; a diamond kite with a torn sail, its tape and its bowed tail, the line it flies on and the gusts that lift it; a postman's satchel, letters, a mailbox on a post and a picket fence with a gate; a small country station (the platform's edge over the rails, a roofed waiting shelter with no bench, a clock on a bracket, a one-car railcar with sliding doors); one tree that stands through all four seasons, and the marks the seasons drop past it, all on twos: falling leaves, snow, blossom petals and the shimmer of summer heat, with what they leave on the ground. Flat fills in the brush-pen outline of the other props; a palette colour goes on one or two things at most and the rest is paper. Sizes are set for people of h 330-380 and a child of h 240; new, not measured. Needs ink.js and props/vehicles.js (IB.bikeWheel, IB.crankset); adds to the global IB. */
+/* props/lifeprops.js — the small things of a life told in moments (the lifestory family), made up for this repository: a child's bicycle with training wheels and a push handle on its seat post, a training wheel taken off and the spanner that took it off; a diamond kite with a torn sail, its tape and its bowed tail, the line it flies on and the gusts that lift it; a postman's satchel, letters, a mailbox on a post and a picket fence with a gate; a small country station (the platform's edge over the rails, a roofed waiting shelter with no bench, a clock on a bracket, a one-car railcar with sliding doors); one tree that stands through all four seasons, and the marks the seasons drop past it, all on twos: falling leaves, snow, blossom petals and the shimmer of summer heat and a bead of sweat, with what they leave on the ground. Flat fills in the brush-pen outline of the other props; a palette colour goes on one or two things at most and the rest is paper. Sizes are set for people of h 330-380 and a child of h 240; new, not measured. Needs ink.js and props/vehicles.js (IB.bikeWheel, IB.crankset); adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const lerp = (a, b, u) => a + (b - a) * u;
@@ -198,7 +198,7 @@
     if (stamp && !back) IB.ink(ctx, IB.rect(11, -11, 9, 11), { closed: true, smooth: false, fill: stamp, w: lw * 0.6, seed: seed + 6 });
     ctx.restore();
   };
-  /* mailbox(ctx, at, opts) — a household mailbox on a wooden post at a gate, `at` = [the post's foot, the floor]: a round-topped box in `fill` facing the street side-on with its door at the front (dir), a flag on the side that is up when there is mail, and a cap of snow in winter. opts { s (1: the box's top 190 px up), fill (C.paper), door (0 shut .. 1 dropped open), flag (true up), snow (false), dir (1: the door faces right), lw (2.4), seed }. Returns the mouth { x, y } a letter goes in at. */
+  /* mailbox(ctx, at, opts) — a household mailbox on a wooden post at a gate, `at` = [the post's foot, the floor]: a round-topped box in `fill` facing the street side-on with its door at the front (dir), a flag on the side that is up when there is mail, and a cap of snow in winter. opts { s (1: the box's top 190 px up), fill (C.paper), door (0 shut .. 1 dropped open), flag (true up, false down along the box, null: a box with no flag), snow (false), dir (1: the door faces right), lw (2.4), seed }. Returns the mouth { x, y } a letter goes in at. */
   IB.mailbox = (ctx, [x, floor], o = {}) => {
     const { s = 1, fill = C.paper, door = 0, flag = false, snow = false, dir = 1, lw = 2.4, seed = 3440 } = o;
     ctx.save(); ctx.translate(x, floor); ctx.scale(s * dir, s);
@@ -216,10 +216,12 @@
     IB.ink(ctx, [[0, 0], [0, -26], [-4, -44], [-8, -50], [-2, -51], [5, -44], [8, -26], [8, 0]], { closed: true, smooth: false, fill, w: lw, seed: seed + 8 });
     ctx.restore();
     // the flag on the near side, hinged at the back: up when there is mail to collect, down along the box when there is not
-    ctx.save(); ctx.translate(-34, -162); ctx.rotate(flag ? 0 : PI / 2);
-    IB.ink(ctx, [[-3, 4], [-3, -44], [22, -44], [22, -28], [3, -28], [3, 4]], { closed: true, smooth: false, fill: C.yellow, w: lw * 0.8, seed: seed + 3 });
-    IB.oval(ctx, 0, 0, 3, 3, { fill: C.ink, w: 0, n: 6 });
-    ctx.restore();
+    if (flag != null) {
+      ctx.save(); ctx.translate(-34, -162); ctx.rotate(flag ? 0 : PI / 2);
+      IB.ink(ctx, [[-3, 4], [-3, -44], [22, -44], [22, -28], [3, -28], [3, 4]], { closed: true, smooth: false, fill: C.yellow, w: lw * 0.8, seed: seed + 3 });
+      IB.oval(ctx, 0, 0, 3, 3, { fill: C.ink, w: 0, n: 6 });
+      ctx.restore();
+    }
     if (snow) IB.ink(ctx, [[-58, -170], [-50, -194], [-26, -208], [0, -212], [26, -208], [50, -194], [58, -172], [40, -184], [10, -190], [-28, -188]], { closed: true, fill: C.paper, w: lw * 0.9, seed: seed + 9 });
     ctx.restore();
     return { x: x + 50 * s * dir, y: floor - 172 * s };
@@ -467,6 +469,14 @@
       IB.ink(ctx, kind === 'petals' ? [[-7, 0], [-3, -5], [4, -5], [7, 0], [4, 5], [-3, 5]] : [[-11, 0], [-5, -6], [3, -7], [11, 0], [3, 7], [-5, 6]], { closed: true, fill, w: lw / s, seed: seed + 20 + i });
       ctx.restore();
     }
+  };
+  /* sweatDrop(ctx, at, opts) — a bead of sweat on a hot day at `at` (the temple, from IB.folkHeadAt or the rig's headAt plus a little back and up), sliding down 7 px a drawing k and stretching, gone after drawing 4 and born again: a small paper drop with an ink edge and a highlight. opts { k, dir (1: the face looks right, the drop sits behind it), s (1: 14 px), lw (1.8), seed }. */
+  IB.sweatDrop = (ctx, [x, y], o = {}) => {
+    const { k = 0, dir = 1, s = 1, lw = 1.8, seed = 3995 } = o, n = ((k % 5) + 5) % 5, cy = y + n * 7 * s, st = 1 + n * 0.12;
+    ctx.save(); ctx.translate(x - dir * 4 * s, cy); ctx.scale(s, s * st);
+    IB.ink(ctx, [[0, -9], [4, -2], [5, 3], [2, 7], [-2, 7], [-5, 3], [-4, -2]], { closed: true, fill: C.paper, w: lw / s, seed: seed + n });
+    IB.seg(ctx, -2, 0, -2, 3, { w: (lw * 0.7) / s, seed: seed + 6 });
+    ctx.restore();
   };
   /* coldBreath(ctx, at, opts) — a puff of breath in the cold leaving a mouth at `at` and going `dir`: a small paper cloud inked round that grows and rises over drawings k 0-3 and is gone from k 4. opts { k, dir (1), s (1), lw (2), seed }. */
   IB.coldBreath = (ctx, [x, y], o = {}) => {

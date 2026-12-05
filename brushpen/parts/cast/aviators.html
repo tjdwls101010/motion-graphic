@@ -20,15 +20,15 @@ const crewCell = (who, move, x = 960, dir = 1) => (f) => {
 };
 const face = (o) => (f) => IB.pilotFace(ctxRef.c, [960, 470], { s: 1, ...o(f) });
 const CELLS = [
-  ['director: beckon (MOVE.beckon)', crewCell('director', IB.deckSignal.MOVE.beckon, 960, -1)],
-  ['director: hold, then pass', (f) => crewCell('director', f % 36 < 18 ? 'hold' : 'pass', 960, -1)(f)],
-  ['shooter: run-up (MOVE.circle)', crewCell('shooter', IB.deckSignal.MOVE.circle)],
-  ['shooter: launch (MOVE.launch)', crewCell('shooter', IB.deckSignal.MOVE.launch, 900)],
-  ['hookup: brace (MOVE.brace)', crewCell('hookup', IB.deckSignal.MOVE.brace)],
+  ['director: beckon', crewCell('director', IB.deckSignal.MOVE.beckon, 960, -1)],
+  ['director: hold, pass', (f) => crewCell('director', f % 36 < 18 ? 'hold' : 'pass', 960, -1)(f)],
+  ['shooter: run-up', crewCell('shooter', IB.deckSignal.MOVE.circle)],
+  ['shooter: launch', crewCell('shooter', IB.deckSignal.MOVE.launch, 900)],
+  ['crew: brace', crewCell('hookup', IB.deckSignal.MOVE.brace)],
   ['pilot: visor up, calm', face((f) => ({ eyes: 'calm', look: [Math.sin(f / 6) * 0.6, 0], frame: true }))],
   ['pilot: visor down', face((f) => ({ visor: true, breath: Math.floor(f / 2) }))],
   ['pilot: g (0 .. 1)', face((f) => { const gg = Math.min(1, (f % 72) / 36); return { g: gg, eyes: gg > 0.5 ? 'squint' : 'tense', k: Math.floor(f / 2) }; })],
-  ['pilot: turn to check behind', face((f) => ({ turn: Math.sin((f / 72) * Math.PI * 2) * 0.9, eyes: 'tense', look: [Math.sin((f / 72) * Math.PI * 2), -0.3] }))],
+  ['pilot: check behind', face((f) => ({ turn: Math.sin((f / 72) * Math.PI * 2) * 0.9, eyes: 'tense', look: [Math.sin((f / 72) * Math.PI * 2), -0.3] }))],
   ['pilot: salute', face((f) => { const u = f % 72; return { eyes: 'calm', hand: u < 40 ? { kind: 'salute', u: Math.min(1, Math.floor(u / 2) / 3) } : u < 48 ? { kind: 'away', u: 1 } : null }; })],
 ];
 MG.scene({

@@ -412,7 +412,7 @@
     // the wires: steel across the landing area on small supports; a caught one runs from its two sheaves to the hook
     (o.wires || [42, 54, 66, 78]).forEach((s, i) => {
       const a = landAt(s, -15), b = landAt(s, 15);
-      if (o.caught && o.caught.i === i) { const h = [o.caught.hook[0], -0.05, o.caught.hook[1]]; seg(a, h, lw * 0.7, DARK, seed + 500 + i); seg(h, b, lw * 0.7, DARK, seed + 510 + i); }
+      if (o.caught && o.caught.i === i) { const h = [o.caught.hook[0], -0.05, o.caught.hook[1]]; seg(a, h, lw * 1.1, DARK, seed + 500 + i); seg(h, b, lw * 1.1, DARK, seed + 510 + i); }   // a wire under load, drawn heavier
       else { seg([a[0], -0.12, a[2]], [b[0], -0.12, b[2]], lw * 0.7, DARK, seed + 500 + i); [-10, 0, 10].forEach((dz, j) => { const p = landAt(s, dz); seg([p[0] - 0.4, 0, p[2]], [p[0], -0.14, p[2]], lw * 0.6, DARK, seed + 520 + i * 3 + j); }); }
       [a, b].forEach((p, j) => seg([p[0] - 1, 0, p[2]], [p[0] + 1, 0, p[2]], lw * 1.4, DARK, seed + 540 + i * 2 + j));   // the sheaves at each end
     });
@@ -430,12 +430,20 @@
     } else seg([jx, 0, cat.z - 6], [jx, 0, cat.z + 6], lw * 0.5, '#9a9a9a', seed + 641);
     // the island: two blocks, the bridge's dark windows, a mast and a radar bar
     if (o.island !== false) {
-      const box = (x0, x1, z0, z1, y0, y1, fill, sd) => {
+      const box = (x0, x1, z0, z1, y0, y1, fill, sd, rows = 0) => {
         const P = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
         const F = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [3, 7, 6, 2], [0, 4, 7, 3], [1, 2, 6, 5]];
-        F.map((fc, i) => ({ c: IB.cast(map, fc.map((j) => P[j])), i })).filter((e) => e.c.front && ok(e.c.pts)).sort((a, b) => b.c.z - a.c.z).forEach((e) => IB.ink(ctx, e.c.pts, { closed: true, smooth: false, fill: e.i === 2 ? C.bg : fill, w: lw, seed: sd + e.i, wob: 0.4 }));
+        const shade = [fill, fill, fill, fill === C.bg ? '#e6e6e6' : fill, fill === C.bg ? '#dadada' : fill, fill === C.bg ? '#dadada' : fill];   // the ends a shade darker, so the block has a side
+        F.map((fc, i) => ({ c: IB.cast(map, fc.map((j) => P[j])), i })).filter((e) => e.c.front && ok(e.c.pts)).sort((a, b) => b.c.z - a.c.z).forEach((e) => {
+          IB.ink(ctx, e.c.pts, { closed: true, smooth: false, fill: shade[e.i], w: lw, seed: sd + e.i, wob: 0.4 });
+          if (rows && e.i < 2) for (let r = 0; r < rows; r++) {   // a deck line and a row of small windows on each level of the long sides
+            const zz = e.i ? z1 : z0, yy = y0 + ((y1 - y0) * (r + 1)) / (rows + 1);
+            seg([x0, yy + 1.2, zz], [x1, yy + 1.2, zz], lw * 0.5, '#8a8a8a', sd + 20 + r);
+            for (let w = x0 + 2; w < x1 - 2; w += 3.2) { const c = IB.cast(map, [[w, yy - 0.5, zz], [w + 1.4, yy - 0.5, zz], [w + 1.4, yy + 0.4, zz], [w, yy + 0.4, zz]]); if (ok(c.pts)) IB.ink(ctx, c.pts, { closed: true, smooth: false, fill: C.charcoal, w: 0, seed: sd + 30 + r * 40 + Math.round(w) }); }
+          }
+        });
       };
-      box(0, 34, 30, 38, 0, -14, C.bg, seed + 700);
+      box(0, 34, 30, 38, 0, -14, C.bg, seed + 700, 2);
       box(6, 24, 30.5, 37, -14, -24, C.bg, seed + 710);
       box(6.4, 23.6, 30.3, 37.2, -18.5, -21.5, C.charcoal, seed + 720);   // the bridge's band of windows
       seg([15, -24, 33.5], [15, -40, 33.5], lw * 1.2, DARK, seed + 730);

@@ -22,6 +22,12 @@
     return [p0[0] + v0[0] * k, p0[1] + v0[1] * k + g * tau * (Math.max(0, t) - k), p0[2] + v0[2] * k];
   };
 
+  /* hoseCurve(a, b, sag, u) — the point u (0 at the drum, 1 at the basket) along a refuelling hose from a to b (world m): a quadratic Bezier whose control point hangs 2 sag below the chord's middle, so the hose's middle droops sag metres (y down). A fighter pushing the basket forward gives the hose slack: add it to sag, and take it away as the drum reels in. Contract: tools/test_jets.js. */
+  IB.hoseCurve = (a, b, sag, u) => {
+    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2 * sag, (a[2] + b[2]) / 2], v = 1 - u;
+    return [0, 1, 2].map((i) => v * v * a[i] + 2 * u * v * c[i] + u * u * b[i]);
+  };
+
   /* ---------- drawing helpers ---------- */
 
   // 2-D convex hull of stage points (monotone chain)
@@ -39,6 +45,11 @@
     const opt = { closed: true, step: 3, wob: o.wob == null ? 0.4 : o.wob };
     H.forEach((h, i) => h.length > 2 && IB.ink(ctx, h, { ...opt, fill: null, w: o.lw * 2, color: o.line || C.ink, seed: o.seed + i, smooth: o.smooth !== false }));
     if (o.fill) H.forEach((h, i) => h.length > 2 && IB.ink(ctx, h, { ...opt, fill: o.fill, w: 0, seed: o.seed + i, smooth: o.smooth !== false }));
+  };
+  // a light at night: a dot of colour with eight short rays round it in the same colour, so it reads as burning against the paper sky
+  const glow = (ctx, q, r, fill, seed, w = 1) => {
+    IB.oval(ctx, q[0], q[1], r, r, { fill, w: Math.max(0.8, w), n: 8, seed });
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * Math.PI + 0.2; IB.seg(ctx, q[0] + Math.cos(a) * r * 1.7, q[1] + Math.sin(a) * r * 1.7, q[0] + Math.cos(a) * r * (i % 2 ? 2.4 : 3), q[1] + Math.sin(a) * r * (i % 2 ? 2.4 : 3), { w: Math.max(1, r * 0.3), color: fill === C.paper ? '#9a9a9a' : fill, wob: 0, seed: seed + 1 + i }); }
   };
   // the near plane of a lens: 1.2 m in front of it (depth is in px at the lens's target, U px a metre there); anything nearer is cut or dropped
   const nearZ = (map) => -(map.f || 1500) + 1.2 * (map.U || 140);
@@ -84,14 +95,15 @@
   const FIN = [[-3.4, -0.52, 0.95], [-6.55, -3.0, 1.85], [-7.95, -3.0, 1.85], [-7.75, -0.52, 0.95]];   // root LE, tip LE, tip TE, root TE (canted out 20°)
 
   /* FIGHTER — the model's numbers a scene stands on: its length and span, the height of the fuselage's axis over the deck when it sits on its wheels (wheel), the seat (the helmet's centre), the hook's pivot and length, the nozzles' x. */
-  IB.FIGHTER = { len: 17.5, span: 12, wheel: 2.4, seat: [4.5, -1.08, 0], hookPivot: [-6.3, 0.55, 0], hookLen: 2.9, nozzle: -8.75 };
+  IB.FIGHTER = { len: 17.5, span: 12, wheel: 2.4, seat: [4.5, -1.08, 0], hookPivot: [-6.3, 0.55, 0], hookLen: 2.9, nozzle: -8.75, probe: [9.45, -0.78, 0.8] };   // probe: the refuelling probe's tip, out of the right side of the nose
 
   /* fighter(ctx, opts) — the jet. Lens: map (a world lens: IB.world or IB.lens3d, metres to stage [X, Y, depth], carrying .f and .U) or the view opts of IB.world (at, yaw, pitch, roll, f, look, s). Where: pos [x, y, z] world metres (the fuselage's axis at the wing), att { yaw, pitch, bank } (IB.jetFrame).
      Look: color (BODY grey), accent (fins, nose band, number; navy), num ('21'), helmet (the pilot's helmet), lw (outline; by default it grows with the jet's size on screen, 1.6 px plus 1 px a 500 px of length), seed.
      Moving parts: gear (0 up .. 1 down: the struts swing aft into the belly), bar (the launch bar: 0 raised along the strut .. 1 down on the shuttle), hook (0 stowed .. 1 down: 0.68 rad below the belly) or hookA (its angle, rad), stab (stabilators, rad: + trailing edges up, a pull), flap (0..1 the trailing edges down).
+     Night and tanking: probe (true: the refuelling probe extended from the right side of the nose, its tip at IB.FIGHTER.probe), lights (true: the navigation lights, a mustard dot on the left wingtip and a mint one on the right, and a paper one on each fin's top; no red in this palette).
      Effects (redrawn every drawing k): burner (0 off, 0.35 military power: a glow in the nozzles, 1 full afterburner: yellow flames 4-6 m long with mustard shock diamonds), vapour (0..1 the sheets over the wings and the vortices off the LEX in a hard pull), cone (0..1 the vapour cone round the aft fuselage near the speed of sound), trails (0..1 wingtip vortices, metres behind = 40 x trails), k.
      cockpit(ctx, seat) draws your own pilot inside the canopy instead of the helmet: seat is { at (stage), U (px a metre there), dir (1 when the nose points right on screen) }, and the canopy's glass is laid over it.
-     Returns { map (body -> stage), world (body -> world), U (px a metre at the jet), nose, nozzles, tips (wingtips), seat, hook (the hook's tip), hookW (its world point), wheels (contact points: nose, left, right) } in stage px. */
+     Returns { map (body -> stage), world (body -> world), U (px a metre at the jet), nose, probe (the probe tip's world point), nozzles, tips (wingtips), seat, hook (the hook's tip), hookW (its world point), wheels (contact points: nose, left, right) } in stage px. */
   IB.fighter = (ctx, o = {}) => {
     const lens = o.map || IB.world(o), f = lens.f || 1500, seed = o.seed || 5100;
     const toW = IB.jetFrame(o.pos || [0, 0, 0], o.att || {}), map = (p) => lens(toW(p));
@@ -168,6 +180,21 @@
       const tip = map([hookB[0] - 0.16, hookB[1] + 0.1, 0]), back = map([hookB[0] + 0.12, hookB[1] + 0.12, 0]);
       IB.ink(ctx, [back, b, tip], { w: wd * 1.2, color: DARK, seed: seed + 63, taper: false });
     }, -0.2);
+
+    // --- the refuelling probe: a tube out of the right side of the nose, as thick as it is (0.16 m) wherever the lens is, with the nozzle's collar at its tip
+    if (o.probe) part([6.2, -0.62, 0.72], [0, -0.35, 1], () => {
+      const P = IB.FIGHTER.probe, a = map([4.6, -0.55, 0.6]), b = map([P[0] - 0.25, P[1], P[2]]), c = map(P);
+      if (!ok([a, b, c])) return;
+      const wd = Math.max(lw * 1.1, (0.16 * lens.U * f) / (f + (a[2] + c[2]) / 2));
+      IB.tube(ctx, [a, b], { w: wd, edge: Math.max(1, lw * 0.6), fill: STEEL, seed: seed + 64 });
+      IB.tube(ctx, [b, c], { w: wd * 1.35, edge: Math.max(1, lw * 0.6), fill: DARK, seed: seed + 65 });
+    }, -0.3);
+    // --- navigation lights
+    if (o.lights) {
+      const dot = (p, fill, sd) => { const q = map(p); if (q[2] > NZ0) glow(ctx, q, Math.max(2.5, (0.22 * lens.U * f) / (f + q[2])), fill, sd, lw * 0.4); };
+      [-1, 1].forEach((sd) => part([-3.0, 0.14, 6.0 * sd], [0, -0.2, sd], () => dot([-3.0, 0.1, 6.05 * sd], sd > 0 ? C.mint : C.mustard, seed + 66 + sd), -0.6));
+      [-1, 1].forEach((sd) => part([-7.9, -3.0, 1.85 * sd], [0, -0.3, sd], () => dot([-7.95, -3.05, 1.86 * sd], C.paper, seed + 68 + sd), -0.6));
+    }
 
     // --- canopy and pilot: on the spine, facing up
     const canopy = CANOPY.map(([x, a, h]) => { const t = topAt(x); return ring([x, Math.min(a, t.w * 0.9), h, t.y + 0.04, 2.2], 9, true); });
@@ -290,7 +317,7 @@
     }
 
     const tipPts = [-1, 1].map((sd) => map([-3.0, 0.14, 6.0 * sd]));
-    return { map, world: toW, U, lw, nose: map([8.75, -0.04, 0]), nozzles: NZ.map((n) => n.c), tips: tipPts, seat: map(IB.FIGHTER.seat), hook: map(hookB), hookW: toW(hookB), wheels: wheelPts, cg };
+    return { map, world: toW, U, lw, nose: map([8.75, -0.04, 0]), probe: toW(IB.FIGHTER.probe), nozzles: NZ.map((n) => n.c), tips: tipPts, seat: map(IB.FIGHTER.seat), hook: map(hookB), hookW: toW(hookB), wheels: wheelPts, cg };
   };
 
   /* ---------- around the jet ---------- */
@@ -393,6 +420,119 @@
       P.push({ x: p[0], y: p[1], r: pr, age: 0.12 + 0.24 * MG.clamp((pr - 50) / 250, 0, 1) });   // a near puff's graphite underside is a broad band: it is paled (billow's tone falls with age) so a near cloud does not go dark
     }
     IB.billow(ctx, P, { lw: o.lw || 3, seed, fill: o.fill });
+  };
+
+  /* tanker(ctx, opts) — an original twin-engine tanker (not any real type's silhouette): a long round fuselage with a blunt nose and a row of windows, a low swept wing with a big engine under each half, a tall fin and a low tailplane, and a refuelling pod on a short pylon under the rear fuselage that trails the hose (IB.drogue). In body metres like IB.fighter (x to the nose, y down, z to the right wing; IB.FIGHTER's frame), placed by pos and att through IB.jetFrame, drawn through map (a world lens). Look: color (#e4e5e7), accent (a cheatline along the windows; navy), lights (true: the navigation lights, mustard left, mint right, and the pod's two signal lights), pod ('ready' lights the pod's mustard light, 'go' its mint one, null both dark), lw, seed. Parts that face away are drawn behind the fuselage, as in IB.fighter. Returns { hdu (the world point where the hose leaves the pod), map, U }. */
+  const TK = { body: [[24, 0.15], [23.2, 1.3], [21.5, 2.1], [18.5, 2.45], [-9, 2.45], [-15, 2.0], [-19.5, 1.2], [-22.5, 0.45]], hdu: [-9.6, 3.55, 0] };
+  IB.TANKER = { len: 46.5, span: 44, hdu: TK.hdu };
+  IB.tanker = (ctx, o = {}) => {
+    const lens = o.map, f = lens.f || 1500, seed = o.seed || 6800, toW = IB.jetFrame(o.pos || [0, 0, 0], o.att || {}), map = (p) => lens(toW(p));
+    const cg = map([0, 0, 0]), U = (lens.U * f) / (f + cg[2]), lw = o.lw || Math.min(7, Math.max(1.4, 1.4 + (46 * U) / 900)), color = o.color || '#e4e5e7', accent = o.accent || C.navy;
+    const NZ0 = nearZ(lens), ok = (q) => q.every((p) => p[2] > NZ0);
+    const facing = (a, n) => { const p = map(a), q = map([a[0] + n[0] * 0.5, a[1] + n[1] * 0.5, a[2] + n[2] * 0.5]); return p[2] - q[2]; };
+    const back = [], front = [];
+    const part = (anchor, n, draw, bias = 0) => { (facing(anchor, n) > bias ? front : back).push({ z: map(anchor)[2], draw }); };
+    const plate = (pts, fill, sd, w = lw) => { const q = pts.map(map); if (ok(q)) IB.ink(ctx, q, { closed: true, smooth: false, fill, w, seed: sd, wob: 0.4 }); };
+    const line = (pts, sd, w = lw * 0.55, col = C.ink) => { const q = pts.map(map); if (ok(q)) IB.ink(ctx, q, { w, color: col, seed: sd, smooth: false, taper: false, wob: 0.3 }); };
+    const pod = (x0, x1, r, c, sd, fill = color) => {   // a round body of revolution from x0 to x1 about c: one outline round its sections
+      const R = [[x0, r * 0.35], [x0 - (x0 - x1) * 0.15, r], [x1 + (x0 - x1) * 0.12, r], [x1, r * 0.7]].map(([x, rr]) => ring([x, rr, rr, 0, 2], 12).map((p) => map([p[0], p[1] + c[1], p[2] + c[2]])));
+      if (!R.every(ok)) return;
+      mass(ctx, R.slice(0, -1).map((r0, i) => hull([...r0, ...R[i + 1]])), { lw, seed: sd, fill });
+    };
+    [-1, 1].forEach((sd) => {
+      const S = (p) => [p[0], p[1], p[2] * sd];
+      // the wing: root 9.5 m chord, swept 28°, the tip 22 m out
+      const wing = [[3.5, 1.5, 2.2], [-6.2, 1.5, 2.2], [-15.6, 0.7, 22], [-12.6, 0.7, 22]].map(S);
+      const eng = () => { line([[-2.2, 1.3, 8.2], [-3.6, 2.2, 8.2]].map(S), seed + 6 + sd, lw * 1.3, '#9a9a9a'); pod(1.6, -5.4, 1.35, [0, 2.9, 8.2 * sd], seed + 8 + sd); const ex = map([-5.4, 2.9, 8.2 * sd]); if (ok([ex])) { const r = (0.75 * lens.U * f) / (f + ex[2]); if (facing([-5.4, 2.9, 8.2 * sd], [-1, 0, 0]) > 0) IB.oval(ctx, ex[0], ex[1], r * 0.8, r, { fill: DARK, w: lw * 0.6, n: 12, seed: seed + 10 + sd }); } };
+      part([-6, 1.1, 10 * sd], [0, 1, 0.05 * sd], () => {   // the wing seen from below: the engine hangs in front of it
+        plate(wing, color, seed + 12 + sd);
+        line([[-5.2, 1.5, 3], [-13.4, 0.75, 19.5]].map(S), seed + 14 + sd, lw * 0.45, '#8a8a8a');   // flap line
+        eng();
+      }, 0);
+      part([-6, 1.0, 10 * sd], [0, -1, 0.05 * sd], () => { eng(); plate(wing, color, seed + 12 + sd); line([[-5.2, 1.45, 3], [-13.4, 0.7, 19.5]].map(S), seed + 14 + sd, lw * 0.45, '#8a8a8a'); }, 0);
+      if (o.lights) part([-14, 0.7, 22 * sd], [0, 0, sd], () => { const q = map([-14.1, 0.65, 22.1 * sd]); if (q[2] > NZ0) glow(ctx, q, Math.max(3, (0.35 * lens.U * f) / (f + q[2])), sd > 0 ? C.mint : C.mustard, seed + 16 + sd, lw * 0.4); }, -0.8);
+      part([-19.5, -0.6, 4 * sd], [0, -0.3 * sd, sd], () => plate([[-17.3, -0.5, 1.5], [-21, -0.5, 1.5], [-23.4, -0.7, 8.4], [-21.6, -0.7, 8.4]].map(S), color, seed + 18 + sd));   // the tailplane
+    });
+    part([-18.5, -6, 0.2], [0, 0, 1], () => { plate([[-14.5, -2.0, 0], [-19.8, -10.6, 0], [-22.6, -10.6, 0], [-22.4, -1.4, 0]], color, seed + 20); plate([[-18.7, -8.9, 0], [-19.8, -10.6, 0], [-22.6, -10.6, 0], [-22.5, -8.9, 0]], accent, seed + 21, lw * 0.6); }, -2);   // the fin, its top in the accent: drawn over the body unless the lens is below it
+    const below = facing([0, 2.45, 0], [0, 1, 0]) > 0;
+    // the pod on its pylon under the rear fuselage, and its lights
+    const drawPod = () => {
+      line([[-7.2, 2.3, 0], [-8.2, 3.1, 0]], seed + 30, lw * 2.4, '#9a9a9a');
+      pod(-6.4, -9.6, 0.55, [0, 3.55, 0], seed + 31);
+      const hole = map(TK.hdu); if (ok([hole])) { const r = (0.38 * lens.U * f) / (f + hole[2]); IB.oval(ctx, hole[0], hole[1], r, r, { fill: DARK, w: lw * 0.5, n: 10, seed: seed + 33 }); }
+      if (o.lights) [['ready', C.mustard, -7.3], ['go', C.mint, -7.9]].forEach(([nm, col, x], i) => { const q = map([x, 3.6, 0.56]); if (q[2] > NZ0 && facing([x, 3.6, 0.56], [0, 0.2, 1]) > -0.3) { const r = Math.max(2.5, (0.16 * lens.U * f) / (f + q[2])); if (o.pod === nm) glow(ctx, q, r, col, seed + 34 + i * 10, lw * 0.4); else IB.oval(ctx, q[0], q[1], r, r, { fill: '#5a5a5a', w: Math.max(0.8, lw * 0.4), n: 8, seed: seed + 34 + i }); } });
+    };
+    if (below) front.push({ z: map([-8, 3.55, 0])[2], draw: drawPod });   // seen from below the pod hangs nearer than the body: it sorts in with the wings
+    back.sort((a, b) => b.z - a.z).forEach((p) => p.draw());
+    if (!below) drawPod();
+    // the fuselage: one outline round its sections
+    const R = TK.body.map(([x, r]) => ring([x, r, r, 0, 2], 16).map(map));
+    if (R.every(ok)) {
+      const H = R.slice(0, -1).map((r0, i) => hull([...r0, ...R[i + 1]]));
+      mass(ctx, H, { lw, seed: seed + 40, fill: color });
+      // the cheatline and windows on the side toward the lens, the cockpit glass at the nose
+      const sd = facing([0, 0, 2.45], [0, 0, 1]) > 0 ? 1 : -1;
+      if (Math.abs(facing([0, 0, 2.45 * sd], [0, 0, sd])) > 0.02) {
+        line([[20.5, -0.15, 2.4 * sd], [-14, -0.15, 2.36 * sd]], seed + 42, lw * 1.6, accent);
+        for (let x = 17; x > -12; x -= 2.1) line([[x, -0.75, 2.38 * sd], [x - 0.5, -0.75, 2.38 * sd]], seed + 44 + Math.round(x), lw * 1.4, '#6a6a6a');
+        plate([[22.6, -0.9, 0.9 * sd], [21.2, -1.3, 1.6 * sd], [21.1, -0.75, 1.95 * sd], [22.4, -0.5, 1.2 * sd]], DARK, seed + 46, lw * 0.6);
+      }
+    }
+    front.sort((a, b) => b.z - a.z).forEach((p) => p.draw());
+    return { hdu: toW(TK.hdu), map, U };
+  };
+
+  /* drogue(ctx, map, opts) — the refuelling hose and its basket. from: the drum's exit (world m, IB.tanker's hdu); at: the basket's coupling (world m), where the probe locks in; axis: the way the basket's mouth faces (a world unit vector, back along the flight: [-1, 0, 0]); sag (m): how far the hose's middle hangs (IB.hoseCurve), slack added when a fighter pushes it forward. The hose is a dark tube 0.14 m thick with a pale line along it; the basket a ring of 12 ribs from a 0.2 m collar to a 0.65 m canopy ring 0.9 m back, its fabric paper, with lights: a mint dot on every third rib's tip at night (lit: true). k (the drawing) shivers the canopy's ribs on twos (flutter, 0..1). seed. */
+  IB.drogue = (ctx, map, o = {}) => {
+    const f = map.f || 1500, seed = o.seed || 6900, A = o.from, B = o.at, ax = o.axis || [-1, 0, 0], sag = o.sag == null ? 1.5 : o.sag, k = o.k || 0, NZ0 = nearZ(map);
+    const px = (p) => (map.U * f) / (f + map(p)[2]);
+    // the hose
+    const H = []; for (let i = 0; i <= 24; i++) H.push(IB.hoseCurve(A, B, sag, i / 24));
+    const Q = H.map(map);
+    if (Q.every((q) => q[2] > NZ0)) {
+      const w0 = Math.max(2, 0.14 * px(A)), w1 = Math.max(2, 0.14 * px(B));
+      IB.ink(ctx, Q, { w: (w0 + w1) / 2 + 1.4, color: C.ink, seed, taper: false, wob: 0.3 });
+      IB.ink(ctx, Q, { w: Math.max(1, (w0 + w1) / 2 - 1.2), color: '#4a4d52', seed: seed + 1, taper: false, wob: 0.3 });
+      IB.ink(ctx, Q, { w: Math.max(0.8, (w0 + w1) / 9), color: '#9a9ea4', seed: seed + 2, taper: false, wob: 0.3 });
+    }
+    // the basket: an orthonormal frame round its axis
+    const up = Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nz = (v) => { const l = Math.hypot(...v); return v.map((c) => c / l); };
+    const e1 = nz(cr(ax, up)), e2 = nz(cr(ax, e1)), P = (s, r, a) => [B[0] + ax[0] * s + (e1[0] * Math.cos(a) + e2[0] * Math.sin(a)) * r, B[1] + ax[1] * s + (e1[1] * Math.cos(a) + e2[1] * Math.sin(a)) * r, B[2] + ax[2] * s + (e1[2] * Math.cos(a) + e2[2] * Math.sin(a)) * r];
+    const N = 12, fl = (o.flutter == null ? 0.5 : o.flutter) * 0.05, rim = Array.from({ length: N }, (_, i) => { const a = (i / N) * 2 * Math.PI, r = MG.rng(seed + 10 + i + k * 13)(); return P(0.9 + fl * (r - 0.5) * 4, 0.65 * (1 + fl * (r - 0.5)), a); });
+    const collar = Array.from({ length: N }, (_, i) => P(0, 0.2, (i / N) * 2 * Math.PI)), coll2 = Array.from({ length: N }, (_, i) => P(-0.35, 0.16, (i / N) * 2 * Math.PI));
+    const all = [...rim, ...collar, ...coll2].map(map);
+    if (!all.every((q) => q[2] > NZ0)) return;
+    const mouth = map(P(0.9, 0, 0)), base = map(B), open = mouth[2] < base[2];   // the mouth faces the lens: its inside shows
+    const lw = Math.max(1.2, Math.min(4, 0.05 * px(B)));
+    const R = rim.map(map), Cq = collar.map(map);
+    IB.ink(ctx, hull([...R, ...Cq]), { closed: true, fill: C.paper, w: lw, seed: seed + 30, wob: 0.4 });   // the canopy's outline
+    IB.ink(ctx, hull([...Cq, ...coll2.map(map)]), { closed: true, fill: '#6a6d72', w: lw, seed: seed + 31, smooth: false });   // the collar
+    if (open) IB.ink(ctx, R, { closed: true, fill: '#f6f6f6', w: lw * 0.8, seed: seed + 32, wob: 0.4 });   // the rim, the inside of the cone within it
+    R.forEach((q, i) => { const c = Cq[i]; if (open || (q[2] + c[2]) / 2 < base[2] + 1e9) IB.ink(ctx, [c, q], { w: lw * 0.6, color: '#7a7a7a', seed: seed + 40 + i, taper: false, smooth: false }); });   // the ribs
+    if (open) IB.ink(ctx, Cq, { closed: true, fill: DARK, w: lw * 0.6, seed: seed + 33 });   // looking into the mouth: the coupling, dark
+    if (o.lit) R.forEach((q, i) => { if (i % 3 === 0) glow(ctx, q, Math.max(2, 0.07 * px(rim[i])), C.mint, seed + 50 + i * 10, lw * 0.4); });
+  };
+
+  /* nightSky(ctx, map, opts) — night in line and graphite only, no dark fill: stars fixed at infinity (the lens's turn moves them, its flight does not) as small ink points and a few four-pointed glints, a thin crescent moon in outline (moon: a world direction, false for none), the horizon far below as a faint line (sea m under the world's y = 0, 3000), and a graphite stipple deepening the sky toward the top of the frame (vignette 0..1, 0.6); lights on the jets burn with short rays (a glow). Draw it first. n stars (160), seed. */
+  IB.nightSky = (ctx, map, o = {}) => {
+    const seed = o.seed || 6950, n = o.n || 160, r = MG.rng(seed), f = map.f || 1500, eye = map.eye || [0, 0, 0], NZ0 = nearZ(map);
+    for (let i = 0; i < n; i++) {
+      const az = r() * 2 * Math.PI, el = Math.asin(0.05 + r() * 0.95) * (r() < 0.85 ? 1 : -0.3), big = r(), d = [Math.cos(el) * Math.cos(az), -Math.sin(el), Math.cos(el) * Math.sin(az)];
+      const q = map([eye[0] + d[0] * 50000, eye[1] + d[1] * 50000, eye[2] + d[2] * 50000]);
+      if (!(q[2] > NZ0) || q[0] < -20 || q[0] > 1940 || q[1] < -20 || q[1] > 1100) continue;
+      if (big > 0.9) { const s = 6 + (big - 0.9) * 110; IB.seg(ctx, q[0] - s, q[1], q[0] + s, q[1], { w: 2, seed: seed + i }); IB.seg(ctx, q[0], q[1] - s, q[0], q[1] + s, { w: 2, seed: seed + i + 1 }); IB.seg(ctx, q[0] - s * 0.4, q[1] - s * 0.4, q[0] + s * 0.4, q[1] + s * 0.4, { w: 1.2, seed: seed + i + 2 }); IB.seg(ctx, q[0] - s * 0.4, q[1] + s * 0.4, q[0] + s * 0.4, q[1] - s * 0.4, { w: 1.2, seed: seed + i + 3 }); }
+      else IB.oval(ctx, q[0], q[1], 1.6 + big * 2.2, 1.6 + big * 2.2, { fill: C.ink, w: 0, n: 6, seed: seed + i });
+    }
+    if (o.moon !== false) {
+      const m = o.moon || [0.5, -0.55, 0.65], l = Math.hypot(...m), q = map([eye[0] + (m[0] / l) * 50000, eye[1] + (m[1] / l) * 50000, eye[2] + (m[2] / l) * 50000]);
+      if (q[2] > NZ0 && q[0] > -100 && q[0] < 2020 && q[1] > -100 && q[1] < 1180) {
+        const R = o.moonR || 46, outer = IB.ellipse(q[0], q[1], R, R, 28).slice(5, 20), inner = IB.ellipse(q[0] + R * 0.42, q[1] - R * 0.12, R * 0.86, R * 0.92, 28).slice(5, 20).reverse();
+        IB.ink(ctx, [...outer, ...inner], { closed: true, fill: C.paper, w: 2.2, seed: seed + 900 });
+      }
+    }
+    if (o.sea !== false) IB.skyFloor(ctx, map, { at: eye, sea: o.sea || 3000, deck: false, seed: seed + 950, lw: 1.6 });
+    const v = o.vignette == null ? 0.6 : o.vignette;
+    if (v > 0) IB.shade(ctx, 0, 0, 1920, 260, { from: 'top', alpha: 0.14 * v, seed: seed + 960, reach: 2.2 });   // the sky deepening overhead
   };
 
   /* glideLight(ctx, [x, y], opts) — an original glide-slope light for the pilot on approach (not any real system's design): a dark housing with a column of five lenses, the lit one (ball, -2 high .. 2 low, fractions light two) yellow, and a row of mint datum lights on each side; the lowest lens burns mustard. waveOff: true flashes the lavender lights over it on twos (k). s scales it (300 px tall at 1). */

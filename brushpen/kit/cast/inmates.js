@@ -148,39 +148,41 @@
     return { pose: st, x: st.hip[0], walking: false, planted: last.feet[i][0] };
   };
 
-  /* foldedHands(ctx, at, opts) — the insert of two hands clasped between the knees while their owner waits, seen from the front: the forearms in their sleeves (opts.sleeve, the uniform's sky) come up from the lower corners over the two knees, the backs of the hands face out to either side, and the fingers lace across the middle (the right hand's four over the left's, the left's tips showing between them), the two thumbs standing on top. opts.rub (0..1) slides the right thumb over the left one (alternate it on twos for the fidget; hold it for the wait), opts.squeeze (0..1) presses the clasp tighter, the knuckles pale, opts.s scales the insert about `at` (the middle of the clasp; 1 fills a 1920 x 1080 frame), lw the outline in stage px (7). */
+  /* foldedHands(ctx, at, opts) — the insert of his hands while he waits, side-on like the rig (facing right): his forearms lie along his thigh in their sleeves (opts.sleeve, the uniform's sky) with the cuff band the rig draws on a long sleeve, and past the knee the near hand closes over the far fist. Both hands are the rig's own fist ('grip' in figure.js: the same outline, the thumb laid over the fingers, the knuckle lines it draws from h 400) enlarged, so the insert stays in the family. opts.rub (0..1) slides the near thumb along the far one (alternate it on twos for the fidget; hold it for the wait), opts.squeeze (0..1) presses the near hand down and pales its knuckles, opts.s scales the insert about `at` (the middle of the clasp; 1 fills a 1920 x 1080 frame), skin, lw (7). */
+  const FIST = [[-0.4, -0.85], [0.5, -1.05], [1.35, -0.85], [1.75, -0.2], [1.7, 0.5], [1.2, 1.0], [0.3, 1.0], [-0.4, 0.82]];
   IB.foldedHands = (ctx, [cx, cy], o = {}) => {
-    const { s = 1, rub = 0, squeeze = 0, sleeve = UNI, skin = C.skin[2], lw = 7, seed = 860 } = o, w = lw / s, q = squeeze * 14, pale = squeeze > 0.5 ? '#f3e2d2' : skin;
-    ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
-    // the knees, low in the corners, and the sleeves of the forearms over them
-    IB.ink(ctx, IB.ellipse(-760, 640, 430, 300, 18), { closed: true, fill: sleeve, w, seed: seed + 1 });
-    IB.ink(ctx, IB.ellipse(760, 640, 430, 300, 18), { closed: true, fill: sleeve, w, seed: seed + 2 });
-    IB.ink(ctx, [[-1000, 380], [-380, 40], [-250, 240], [-1000, 620]], { closed: true, fill: sleeve, w, seed: seed + 3 });
-    IB.ink(ctx, [[1000, 380], [380, 40], [250, 240], [1000, 620]], { closed: true, fill: sleeve, w, seed: seed + 4 });
-    // the backs of the hands, wrist out of the cuff to the knuckle line
-    IB.ink(ctx, [[-390, 36], [-300, -60], [-150, -96 + q], [-60, -60 + q], [-50, 150], [-170, 230], [-262, 244]], { closed: true, fill: skin, w, seed: seed + 5 });
-    IB.ink(ctx, [[390, 36], [300, -60], [150, -96 + q], [60, -60 + q], [50, 150], [170, 230], [262, 244]], { closed: true, fill: skin, w, seed: seed + 6 });
-    IB.ink(ctx, [[-392, 30], [-256, 248]], { w: w * 0.9, seed: seed + 7 });   // the cuffs' edges
-    IB.ink(ctx, [[392, 30], [256, 248]], { w: w * 0.9, seed: seed + 8 });
-    IB.ink(ctx, [[-250, 40], [-190, 110], [-200, 170]], { w: w * 0.45, seed: seed + 9 });   // a tendon on each
-    IB.ink(ctx, [[250, 40], [190, 110], [200, 170]], { w: w * 0.45, seed: seed + 10 });
-    // the fingers: the left hand's four reach right, under; the right hand's four reach left, over, so the left's tips show between them
-    const finger = (x0, y0, x1, y1, wd, fill, sd, nail) => {
-      const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a) * wd / 2, ny = Math.cos(a) * wd / 2, pts = [[x0 + nx, y0 + ny]];
-      for (let i = 0; i <= 6; i++) { const t = a + PI / 2 - (i / 6) * PI; pts.push([x1 + Math.cos(t) * wd / 2, y1 + Math.sin(t) * wd / 2]); }
-      pts.push([x0 - nx, y0 - ny]);
-      IB.ink(ctx, pts, { closed: true, fill, w: w * 0.9, seed: sd });
-      if (nail) IB.ink(ctx, [[x1 - Math.cos(a) * wd * 0.5 + nx * 0.5, y1 - Math.sin(a) * wd * 0.5 + ny * 0.5], [x1 - Math.cos(a) * wd * 0.5 - nx * 0.5, y1 - Math.sin(a) * wd * 0.5 - ny * 0.5]], { w: w * 0.5, seed: sd + 1 });
+    const { s = 1, rub = 0, squeeze = 0, sleeve = UNI, skin = C.skin[2], lw = 7, seed = 860 } = o, w = lw / s;
+    const at = (w0, ang, r) => (pts) => pts.map(([x, y]) => [w0[0] + (x * Math.cos(ang) - y * Math.sin(ang)) * r, w0[1] + (x * Math.sin(ang) + y * Math.cos(ang)) * r]);
+    const sleeveTo = (from, to, wd, sd) => {   // a long sleeve from off the frame to the wrist, its cuff band across near the end
+      const a = Math.atan2(to[1] - from[1], to[0] - from[0]), nx = -Math.sin(a) * wd / 2, ny = Math.cos(a) * wd / 2;
+      IB.ink(ctx, [[from[0] + nx, from[1] + ny], [to[0] + nx * 0.85, to[1] + ny * 0.85], [to[0] - nx * 0.85, to[1] - ny * 0.85], [from[0] - nx, from[1] - ny]], { closed: true, fill: sleeve, w, seed: sd });
+      const c = [to[0] - Math.cos(a) * 92, to[1] - Math.sin(a) * 92];
+      IB.ink(ctx, [[c[0] + nx * 0.88, c[1] + ny * 0.88], [c[0] - nx * 0.88, c[1] - ny * 0.88]], { w: w * 0.75, seed: sd + 1, smooth: false });
     };
-    for (let i = 0; i < 4; i++) finger(-90, -40 + i * 58 + q * 0.5, 150 - i * 6 - q, -30 + i * 60, 66 - i * 4, skin, seed + 20 + i * 2, true);
-    for (let i = 0; i < 4; i++) {
-      finger(90, -66 + i * 58 + q * 0.5, -130 + i * 8 + q, -38 + i * 60, 70 - i * 4, i === 0 ? pale : skin, seed + 40 + i * 2, false);
-      IB.ink(ctx, [[30 - i * 4, -60 + i * 56], [18 - i * 4, -32 + i * 56]], { w: w * 0.45, seed: seed + 50 + i });   // a knuckle crease
-    }
-    // the thumbs on top: the left one standing, the right one rubbing across it
-    finger(-66, -60, -44, -196, 68, skin, seed + 60, true);
-    const tx = 4 - rub * 56, ty = -190 + rub * 8;
-    finger(74, -70, tx, ty, 68, skin, seed + 62, true);
+    const fist = (k, sd, fill, kn = true) => {
+      IB.ink(ctx, k(FIST), { closed: true, fill, w, seed: sd });
+      if (kn) [[[1.72, 0.12], [1.3, 0.16]], [[1.6, 0.6], [1.22, 0.6]]].forEach((ln, i) => IB.ink(ctx, k(ln), { w: w * 0.6, seed: sd + 2 + i }));   // knuckles
+    };
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+    // the thigh and the knee he leans on, then the shin going down
+    IB.ink(ctx, [[-1000, 205], [340, 192], [460, 212], [535, 285], [552, 390], [545, 620], [330, 620], [322, 452], [-1000, 452]], { closed: true, fill: sleeve, w, seed: seed + 1 });
+    IB.ink(ctx, [[338, 455], [396, 500]], { w: w * 0.5, seed: seed + 2 });   // a crease behind the knee
+    // the far forearm and fist, a little further down the thigh
+    const FW = [150, 140], fa = 0.3, fr = 120, kf = at(FW, fa, fr);
+    sleeveTo([-1000, 60], FW, 200, seed + 10);
+    fist(kf, seed + 20, skin);
+    IB.ink(ctx, kf([[0.1, -0.95], [0.85, -0.62], [1.25, -0.12]]), { w: w * 0.8, seed: seed + 26 });   // its thumb along the top
+    // the near forearm, and its hand closed over the far fist from above
+    const NW = [40 + squeeze * 6, 20 + squeeze * 10], na = 0.42, nr = 132, kn = at(NW, na, nr);
+    sleeveTo([-1000, -170], NW, 210, seed + 30);
+    fist(kn, seed + 40, squeeze > 0.5 ? '#efdcca' : skin);
+    // the near thumb lying along the far one: rub slides it forward and back
+    const tb = kn([[0.15, -0.9]])[0], tl = 1.2 + rub * 0.55, tip = kn([[tl, -0.78 + rub * 0.12]])[0];
+    const a = Math.atan2(tip[1] - tb[1], tip[0] - tb[0]), wd = 0.62 * nr, nx = -Math.sin(a) * wd / 2, ny = Math.cos(a) * wd / 2, pts = [[tb[0] + nx, tb[1] + ny]];
+    for (let i = 0; i <= 6; i++) { const t = a + PI / 2 - (i / 6) * PI; pts.push([tip[0] + Math.cos(t) * wd / 2, tip[1] + Math.sin(t) * wd / 2]); }
+    pts.push([tb[0] - nx, tb[1] - ny]);
+    IB.ink(ctx, pts, { closed: true, fill: skin, w: w * 0.9, seed: seed + 50 });
+    IB.ink(ctx, [[tip[0] - Math.cos(a) * wd * 0.55 + nx * 0.45, tip[1] - Math.sin(a) * wd * 0.55 + ny * 0.45], [tip[0] - Math.cos(a) * wd * 0.55 - nx * 0.35, tip[1] - Math.sin(a) * wd * 0.55 - ny * 0.35]], { w: w * 0.5, seed: seed + 51 });   // its nail
     ctx.restore();
   };
 

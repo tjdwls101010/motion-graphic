@@ -506,17 +506,17 @@
     return { top: back + depth * 0.5 };
   };
 
-  /* groceryBag(ctx, at, opts) — a paper grocery bag held against the body or standing, `at` = the middle of its base, 90 x 120 at s 1, a long loaf and a bunch of leek leaves (mint tips) out of the top; rot tips it about its base; spill true leaves the top empty (what was in it is flying: IB.grocery). */
+  /* groceryBag(ctx, at, opts) — a paper grocery bag held against the body or standing, `at` = the middle of its base, 90 x 120 at s 1, a long loaf and a bunch of leek leaves (mint tips) out of the top; rot tips it about its base; spill true leaves the top empty (what was in it is flying: IB.grocery). fill (paper) and tips (mint) colour it: both C.ink for a silhouette against a lit doorway. */
   IB.groceryBag = (ctx, [x, y], o = {}) => {
-    const { s = 1, rot = 0, spill = false, lw = 2.6, seed = 4400 } = o;
+    const { s = 1, rot = 0, spill = false, fill = C.paper, tips = C.mint, lw = 2.6, seed = 4400 } = o;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
     const w = lw / s;
     if (!spill) {
-      IB.ink(ctx, [[8, -110], [22, -168], [34, -164], [24, -108]], { closed: true, fill: C.paper, w, seed });
+      IB.ink(ctx, [[8, -110], [22, -168], [34, -164], [24, -108]], { closed: true, fill, w, seed });
       [[22, -152], [26, -136], [24, -122]].forEach(([px, py], i) => IB.seg(ctx, px - 4, py, px + 5, py + 4, { w: w * 0.6, seed: seed + 1 + i }));
-      [[-0.3, -26], [-0.1, -10], [0.15, -18]].forEach(([a, dx], i) => { const b = [dx, -112], t = [dx + Math.sin(a) * 70, -112 - Math.cos(a) * 70]; IB.ink(ctx, [b, [lerp(b[0], t[0], 0.5) + 6, lerp(b[1], t[1], 0.5)], t, [lerp(b[0], t[0], 0.5) - 5, lerp(b[1], t[1], 0.5)]], { closed: true, fill: C.mint, w: w * 0.8, seed: seed + 5 + i }); });
+      [[-0.3, -26], [-0.1, -10], [0.15, -18]].forEach(([a, dx], i) => { const b = [dx, -112], t = [dx + Math.sin(a) * 70, -112 - Math.cos(a) * 70]; IB.ink(ctx, [b, [lerp(b[0], t[0], 0.5) + 6, lerp(b[1], t[1], 0.5)], t, [lerp(b[0], t[0], 0.5) - 5, lerp(b[1], t[1], 0.5)]], { closed: true, fill: tips, w: w * 0.8, seed: seed + 5 + i }); });
     }
-    IB.ink(ctx, [[-44, 0], [44, 0], [46, -120], [-46, -120]], { closed: true, smooth: false, fill: C.paper, w, seed: seed + 10 });
+    IB.ink(ctx, [[-44, 0], [44, 0], [46, -120], [-46, -120]], { closed: true, smooth: false, fill, w, seed: seed + 10 });
     IB.ink(ctx, [[-46, -120], [-40, -110], [-30, -120], [-20, -110], [-10, -120], [0, -110], [10, -120], [20, -110], [30, -120], [40, -110], [46, -120]], { w: w * 0.6, smooth: false, seed: seed + 11 });
     IB.seg(ctx, -36, -6, -36, -108, { w: w * 0.5, seed: seed + 12 });
     ctx.restore();

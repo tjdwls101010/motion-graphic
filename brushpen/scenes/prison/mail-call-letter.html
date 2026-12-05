@@ -1,0 +1,196 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prison / mail-call-letter</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/props/prison2.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 우편 호출: 교도관이 감방 줄을 따라 걸으며 번호를 부르고 창살 사이로 봉투를 건넨다. 맨 끝 감방의 늙은 수감자는 창살을 쥐고 고개를 내밀어 기다리지만 교도관은 남은 봉투를 들여다보고는 그 앞에서 돌아선다. 벽에 긁은 날짜가 7, 14, 21로 늘어나는 같은 구도의 컷마다 그는 더 빨리 고개를 떨구고, 셋째 주에는 창살에 나오지도 않고 침상에 앉아 있다. 그러다 노란 봉투에 손글씨로 그의 번호가 적혀 오고, 교도관이 그 번호를 부른다. 그는 봉투를 두 손에 쥔 채 오래 멈춰 있다가 뒤집어 열고, 작게 웃는다. 원본에 없는 창작 장면이다. 전달하는 생각: 기다림이 길수록 작은 것 하나가 크게 닿는다.
+   Motion notes: 14 s, 7 shots, people on twos, the camera on ones; a row of three cells straight on (IB.cellRow, cells 320 wide, floor y 900) with each man standing between his cell's inside and its bars, his hands drawn again over the bars (IB.overBars), and a hand taking from the guard's bundle drawn once more over the guard. The old gardener (0417, IB.INMATES.elder) is in the end cell. (1) 0-60 the row (w 1300): the guard walks in from the right with a bundle of five envelopes (IB.mailStack in IB.inmateWith's fist), stops at the third cell on a planted foot (IB.stroll, 15 drawings from phase 2), lifts the bundle, calls the number (IB.bubble '2290', the young man's tag), and the young man's hand comes out between the bars to the bundle's near end in two drawings (a drawing 4 % past), closes on the top one and comes back to his chest; the guard walks on at 48. (2) 60-126 the end of the row (w 1040): the old man's head comes up as the guard reaches the middle cell (a drawing past), the middle man takes his envelope the same way, the guard lifts the bundle to look at what is left (8 frames, his nod 0.26) and the old man leans in between the bars, eyes wide; the guard lowers it, turns and goes at 106; the old man holds 8 more frames, then his head drops a drawing past (nod 0.18, then 0.36) and his hands slide down the bars. Day marks on his wall (IB.cellTally): 7. (3) 126-156 the same cell tighter (w 720) a week on, 14 marks: at the bars, leaning in by frame 4, the drop at frame 14 instead of 18. (4) 156-186 three weeks, 21 marks: the bars empty, he sits on the bunk, elbows on his knees, head down; dead still for the whole shot. (5) 186-212 the insert (IB.mailInsert): the guard's fingers lift a yellow envelope into frame in two drawings (260, 40, 0 px) with 0417 written on it by hand (IB.handDigits). (6) 212-276 back to (2)'s framing: the guard in front of the end cell calls 0417 (the bubble; the old man's tag); the old man's head comes up a drawing past (nod -0.22, then -0.14), he stands in three drawings (the second a lunge, lean 0.62) and takes one step to the bars, his hand comes out to the guard's fist (a drawing 3 % past), takes the envelope and brings it to his chest; the guard walks off at 254. (7) 276-336 from inside the cell (w 560, the bars behind him, the others not seen): the envelope in both hands at his chest, its number toward us, dead still for 18 frames; he turns it over (one drawing), the flap lifts in two drawings and the letter slides up in two, his eyes drop to it, and at 310 a small smile comes, his eyes close a drawing later, and that holds 24 frames to the end. Colours: the uniforms' sky and the one yellow envelope; the guard in charcoal. Poster (0.72, 10.08 s): the old man's hand meeting the guard's at the bars. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES;
+const L = (n, dir, more = {}) => ({ ...IN[n], dir, ...more });
+const OX = L('elder', 1, { tuck: true }), KN = L('knit', 1), KID = L('kid', 1), GL = L('guard', -1), GR = L('guard', 1);
+
+/* ---------- shots (raw frames) ---------- */
+const END = 60, W2 = 126, W3 = 156, INS = 186, CALL = 212, FACE = 276;
+const ROW = { at: [980, 690], w: 1300 }, ENDV = { at: [620, 650], w: 1040 }, OXV = { at: [480, 682], w: 720 };
+const SHOTS = [
+  [0, ROW],
+  [END, ENDV, 'cut'],
+  [W2, OXV, 'cut'],
+  [W3, OXV, 'cut'],
+  [INS, { at: [960, 540], w: 1920 }, 'cut'],
+  [CALL, ENDV, 'cut'],
+  [FACE, { at: [585, 640], w: 560 }, 'cut'],
+];
+const X0 = 250, CW = 320;   // the row: cells at 290, 650, 1010
+const tallyAt = (f) => (f < W2 ? 7 : f < W3 ? 14 : 21);
+
+/* ---------- the guard ---------- */
+const SW = IB.walkLen(GL, 0.21) / 12, GX1 = 1395, GX2 = 1030, GX3 = 680;
+const STACK = (n) => (ctx, g) => IB.mailStack(ctx, g.grip, { n, s: g.s, d: g.d, lw: g.lw * 0.7 });
+const YELLOW = (front) => (ctx, g) => IB.mailEnvelope(ctx, [g.grip[0] + g.d * 12 * g.s, g.grip[1] - 6 * g.s], { s: g.s, rot: g.d * -0.1, fill: C.yellow, num: front ? '0417' : '', lw: g.lw * 0.7 });
+const HANDUP = { hip: [0, 0], lean: 0.04, nod: 0.08, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [[0.06, 0.5], [0.27, 0.6]], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat' } };
+const HANDMID = { ...HANDUP, lean: 0.02, nod: 0.04, hands: [[0.05, 0.5], [0.17, 0.53]] };
+const CARRY = { hip: [0, 0], lean: 0, nod: 0.04, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [[0.03, 0.5], [0.1, 0.53]], hand: ['relax', 'grip'] };
+/* first week: [pose, prop] */
+const guard1 = (f) => {
+  const n1 = f < 34 ? 5 : 4;
+  if (f < 24) { const w = IB.stroll(GL, [GX1 + 15 * SW, FLOOR], -8, 15, f, { ph0: 2 }); return [w.pose, STACK(5), GL]; }
+  if (f < 48) {
+    const rows = [[24, HANDMID], [26, HANDUP], [38, { ...HANDUP, nod: 0.12 }], [42, HANDMID], [44, CARRY]];
+    return [IB.inmatePose(GL, [GX1, FLOOR], IB.held(rows, f)), STACK(n1), GL];
+  }
+  if (f < 80) { const w = IB.stroll(GL, [GX1, FLOOR], 48, 15, f, { ph0: 2 }); return [w.pose, STACK(4), GL]; }
+  if (f < 104) {
+    const n = f < 90 ? 4 : 3;
+    const LOOK = { ...CARRY, lean: 0.03, nod: 0.26, hands: [[0.1, 0.6], [0.17, 0.66]], face: { eye: 'dot', mouth: 'flat' } };
+    const rows = [[80, HANDMID], [82, HANDUP], [92, HANDMID], [94, LOOK], [102, { ...LOOK, nod: 0.1, hands: [[0.03, 0.5], [0.1, 0.56]] }]];   // hands it over, looks at what is left in the bundle, lowers it
+    return [IB.inmatePose(GL, [GX2, FLOOR], IB.held(rows, f)), STACK(n), GL];
+  }
+  // turns and goes: the bundle under his arm (held at the hip, out of the story now)
+  const w = IB.stroll(GR, [GX2, FLOOR], 106, 20, f);
+  return [f < 106 ? IB.inmatePose(GR, [GX2, FLOOR], CARRY) : w.pose, STACK(3), GR];
+};
+/* the last week: walks in already in front of the end cell (cut), calls, hands over, goes */
+const guard4 = (f) => {
+  const g = f - CALL;
+  if (g < 40) {
+    const rows = [[0, { ...CARRY, nod: 0.12 }], [4, HANDMID], [6, { ...HANDUP, hands: [[0.05, 0.5], [0.22, 0.6]] }], [30, { ...HANDUP, hands: [[0.05, 0.5], [0.24, 0.6]], nod: 0.1 }], [36, HANDMID]];
+    return [IB.inmatePose(GL, [GX3, FLOOR], IB.held(rows, g)), g < 34 ? YELLOW(false) : null, GL];
+  }
+  const w = IB.stroll(GR, [GX3, FLOOR], CALL + 42, 20, f);
+  return [f < CALL + 42 ? IB.inmatePose(GR, [GX3, FLOOR], CARRY) : w.pose, null, GR];
+};
+
+/* ---------- the men in the cells ---------- */
+const OXX = 490, SITX = 400;
+const BARS = { hip: [0, 0], lean: 0.1, nod: -0.06, feet: [[0.05, 0, 0], [-0.04, 0, 0]], hands: [[0.12, 0.62], [0.13, 0.6]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat' } };
+const SLID = { ...BARS, lean: 0.14, nod: 0.3, hands: [[0.12, 0.52], [0.13, 0.5]], face: { eye: 'closed', mouth: 'flat' } };
+const SEATDY = 0.1;   // a hip on the bunk (its top 142 px up)
+const SITDOWN = { hip: [0, SEATDY], lean: 0.26, nod: 0.36, feet: [[0.27, 0, 0], [0.22, 0, 0]], hands: [[0.25, 0.3], [0.26, 0.3]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat' } };
+/* the drop at the bars: holding, a drawing past, settled */
+const HOPE = { ...BARS, lean: 0.16, nod: -0.12, face: { eye: 'wide', mouth: 'flat' } };   // leaning in between the bars as the guard looks at his bundle
+const LOOKS = { ...BARS, nod: -0.12, lean: 0.12 };   // the guard comes into view at the next cell: his head comes up
+const drop = (f, at, hope) => (f < hope ? BARS : f < at ? HOPE : f < at + 2 ? { ...BARS, nod: 0.18, lean: 0.12 } : f < at + 4 ? { ...SLID, nod: 0.36 } : SLID);
+const oxAt = (f) => {
+  if (f < 64) return IB.inmatePose(OX, [OXX, FLOOR], BARS);
+  if (f < 96) return IB.inmatePose(OX, [OXX, FLOOR], f < 66 ? { ...BARS, nod: -0.16, lean: 0.12 } : LOOKS);
+  if (f < W2) return IB.inmatePose(OX, [OXX, FLOOR], drop(f, 114, 96));
+  if (f < W3) return IB.inmatePose(OX, [OXX, FLOOR], drop(f, W2 + 14, W2 + 4));
+  if (f < CALL + 8) return IB.inmatePose(OX, [SITX, FLOOR], SITDOWN);
+  const g = f - CALL;
+  // hears it: head up, stands, one step to the bars, a hand out between them, takes it, back to the chest
+  const rows = [
+    [8, { ...SITDOWN, lean: 0.36, nod: -0.22, face: { eye: 'wide', mouth: 'flat' } }],
+    [10, { ...SITDOWN, lean: 0.34, nod: -0.14, face: { eye: 'wide', mouth: 'flat' } }],
+    [18, { ...SITDOWN, hip: [0.04, SEATDY], lean: 0.62, nod: 0.0, feet: [[0.25, 0, 0], [0.2, 0, 0]], hands: [[0.25, 0.3], [0.26, 0.3]], hand: ['relax', 'relax'], face: { eye: 'wide', mouth: 'flat' } }],
+    [20, { hip: [0.16, 0.06], lean: 0.3, nod: 0.0, feet: [[0.25, 0, 0], [0.2, 0, 0]], hands: [[0.24, 0.42], [0.25, 0.42]], hand: ['relax', 'relax'], face: { eye: 'wide', mouth: 'flat' } }],
+    [22, { hip: [0.22, -0.005], lean: 0.02, nod: -0.04, feet: [[0.25, 0, 0], [0.2, 0, 0]], hands: [[0.24, 0.5], [0.2, 0.5]], hand: ['relax', 'relax'], face: { eye: 'wide', mouth: 'flat' } }],
+    [24, { hip: [0.24, 0], lean: 0.06, nod: 0.02, feet: [[0.25, 0, 0], [0.3, 0.04, -0.2]], hands: [[0.26, 0.5], [0.24, 0.5]], hand: ['relax', 'relax'], face: { eye: 'wide', mouth: 'flat' } }],
+    [26, { hip: [0.3, 0], lean: 0.08, nod: 0.04, feet: [[0.25, 0, 0], [0.36, 0, 0]], hands: [[0.38, 0.55], [0.4, 0.55]], hand: ['relax', 'relax'], face: { eye: 'wide', mouth: 'flat' } }],
+    [28, { hip: [0.3, 0], lean: 0.12, nod: 0.12, feet: [[0.25, 0, 0], [0.36, 0, 0]], hands: [[0.42, 0.6], OX_TO(1.03)], hand: ['grip', 'open'], face: { eye: 'wide', mouth: 'flat' } }],
+    [30, { hip: [0.3, 0], lean: 0.12, nod: 0.14, feet: [[0.25, 0, 0], [0.36, 0, 0]], hands: [[0.42, 0.6], OX_TO(1)], hand: ['grip', 'open'], face: { eye: 'wide', mouth: 'flat' } }],
+    [34, { hip: [0.3, 0], lean: 0.12, nod: 0.14, feet: [[0.25, 0, 0], [0.36, 0, 0]], hands: [[0.42, 0.6], OX_TO(1)], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'flat' } }],
+    [38, { hip: [0.3, 0], lean: 0.1, nod: 0.18, feet: [[0.25, 0, 0], [0.36, 0, 0]], hands: [[0.42, 0.6], OX_TO(0.55)], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat' } }],
+    [40, { hip: [0.3, 0], lean: 0.08, nod: 0.24, feet: [[0.25, 0, 0], [0.36, 0, 0]], hands: [[0.41, 0.64], [0.42, 0.65]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat' } }],
+  ];
+  return IB.inmatePose(OX, [SITX, FLOOR], IB.held(rows, g));
+};
+/* his hand u of the way from the bars to the guard's fist (week 4's HANDUP), in his anchor's units */
+const OX_TO = (u) => { const [tx, ty] = spot(OX, SITX, OX_GRIP); return [0.42 + (tx - 0.42) * u, 0.6 + (ty - 0.6) * u]; };
+const oxProp = (f) => (f >= CALL + 34 ? YELLOW(true) : null);
+/* the close-up: the envelope at his chest, still, then opened */
+const oxClose = (f) => {
+  const g = f - FACE, hold = { hip: [0.3, 0], lean: 0.08, nod: 0.26, feet: [[0.25, 0, 0], [0.36, 0, 0]], hands: [[0.41, 0.64], [0.42, 0.65]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat' } };
+  const rows = [
+    [0, hold],
+    [20, { ...hold, hands: [[0.42, 0.67], [0.42, 0.65]], hand: ['open', 'grip'] }],
+    [22, { ...hold, hands: [[0.41, 0.69], [0.42, 0.65]], hand: ['open', 'grip'] }],
+    [28, { ...hold, nod: 0.32, hands: [[0.4, 0.68], [0.42, 0.65]], hand: ['grip', 'grip'] }],
+    [34, { ...hold, nod: 0.34, hands: [[0.4, 0.68], [0.42, 0.65]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'smile' } }],
+    [36, { ...hold, nod: 0.3, lean: 0.06, hands: [[0.4, 0.68], [0.42, 0.65]], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'smile' } }],
+    [38, { ...hold, nod: 0.31, lean: 0.065, hands: [[0.4, 0.68], [0.42, 0.65]], hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'smile' } }],
+  ];
+  return IB.inmatePose(OX, [SITX, FLOOR], IB.held(rows, g));
+};
+/* [front, flap, sheet]: his number toward us while he holds it, turned over, then opened */
+const OPEN = [[0, [true, 0, 0]], [18, [false, 0, 0]], [20, [false, 0.35, 0]], [22, [false, 0.8, 0]], [24, [false, 1, 0.35]], [26, [false, 1, 0.7]], [28, [false, 1, 0.78]]];
+const openProp = (f) => { const [front, flap, sheet] = IB.held(OPEN, f - FACE); return (ctx, g) => IB.mailEnvelope(ctx, [g.grip[0] + 4 * g.s, g.grip[1] - 10 * g.s], { s: g.s, rot: -0.05, front, num: '0417', flap, sheet, fill: C.yellow, lw: g.lw * 0.7 }); };
+
+const KNX = 850, KIDX = 1205;
+const REST = { hip: [0, 0], lean: 0.05, nod: 0.06, feet: [[0.05, 0, 0], [-0.04, 0, 0]], hands: [[0.12, 0.62], [0.13, 0.6]], hand: ['grip', 'grip'] };
+/* a hand out between the bars to the top of the guard's bundle (`to`, a stage point: his fist in HANDUP), and back with the envelope */
+const spot = (look, x, [px, py]) => [(px - x) / look.h, (FLOOR - py) / look.h];
+const takes = (look, x, f, at, to) => {
+  const g = f - at;
+  if (g < 0) return [IB.inmatePose(look, [x, FLOOR], REST), null];
+  const [tx, ty] = spot(look, x, to), part = (u) => [0.13 + (tx - 0.13) * u, 0.6 + (ty - 0.6) * u];
+  const reach = (u, hd) => ({ ...REST, lean: 0.06 + 0.06 * u, nod: 0.08 + 0.08 * u, hands: [[0.12, 0.62], part(u)], hand: ['grip', hd], face: { eye: 'dot', mouth: 'flat' } });
+  const rows = [[0, reach(0.45, 'relax')], [2, reach(1.04, 'open')], [4, reach(1, 'open')], [6, reach(1, 'grip')], [8, reach(0.6, 'grip')], [10, { ...REST, nod: 0.12, hands: [[0.12, 0.62], [0.1, 0.62]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'smile' } }]];
+  const sp = IB.held(rows, g);
+  return [IB.inmatePose(look, [x, FLOOR], sp), g >= 6 ? (ctx, gg) => IB.mailEnvelope(ctx, [gg.grip[0] + 10 * gg.s, gg.grip[1] - 4 * gg.s], { s: gg.s, rot: 0.1, lw: gg.lw * 0.7 }) : null];
+};
+const TOP = (gx) => { const { grip } = IB.holdAt(IB.inmatePose(GL, [gx, FLOOR], HANDUP), GL); return [grip[0] + 14, grip[1] - 6]; };   // the near end of the bundle
+const KN_TO = TOP(GX2), KID_TO = TOP(GX1), OX_GRIP = (() => { const { grip } = IB.holdAt(IB.inmatePose(GL, [GX3, FLOOR], { ...HANDUP, hands: [[0.05, 0.5], [0.24, 0.6]] }), GL); return [grip[0] + 6, grip[1] - 4]; })();
+
+IB.actors = (t) => {
+  const f = IB.frame(IB.twos(t));
+  return { guard: f < INS ? guard1(f)[0] : guard4(f)[0], ox: f < FACE ? oxAt(f) : oxClose(f), knit: takes(KN, KNX, f, 84, KN_TO)[0], kid: takes(KID, KIDX, f, 28, KID_TO)[0] };
+};
+const withPrev = (fn, f) => { const p = fn(f), q = fn(f - 2); return p && q && !p.prev ? { ...p, prev: { ...q, prev: undefined } } : p; };
+const handsOf = (pose) => pose.hands;
+
+MG.scene({
+  title: 'prison / mail-call-letter',
+  duration: 14, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6);
+    const cam = IB.shot(SHOTS, raw);
+    const thin = (look) => ({ ...look, lw: Math.min(IB.figLine(look.h), 8 / cam.s) }), plw = Math.min(3, 8 / cam.s);
+    IB.film(ctx, cam, (ctx) => {
+      if (raw >= INS && raw < CALL) {   // the insert: the envelope lifted into frame
+        const g = f - INS, dy = g < 2 ? 260 : g < 4 ? 40 : 0;
+        IB.mailInsert(ctx, [980, 560 + dy], { num: '0417', rot: g < 4 ? -0.12 : -0.06 });
+        return;
+      }
+      IB.smear(ctx, 900, FLOOR - 9, 2600, { h: 14, seed: 31 });
+      // who is where this week
+      const week4 = raw >= CALL, oxPose = f < FACE ? oxAt(f) : oxClose(f), oxP = f < FACE ? oxProp(f) : openProp(f);
+      const [gPose, gProp, gLook] = f < INS ? guard1(f) : guard4(f);
+      const [knPose, knProp] = takes(KN, KNX, week4 ? 0 : f, 84, KN_TO), [kidPose, kidProp] = takes(KID, KIDX, week4 ? 0 : f, 28, KID_TO);
+      const people = [
+        () => IB.inmateWith(ctx, f < FACE ? withPrev(oxAt, f) : withPrev(oxClose, f), thin(OX), oxP),
+        () => IB.inmateWith(ctx, knPose, thin(KN), week4 ? null : knProp),
+        () => IB.inmateWith(ctx, kidPose, thin(KID), week4 ? null : kidProp),
+      ];
+      const sitting = raw >= W3 && f < CALL + 20, inCell = raw >= FACE;   // the close-up is from inside the cell: the bars behind him
+      IB.cellRow(ctx, [X0, FLOOR], {
+        n: 3, cellW: CW, lw: plw, tally: inCell ? null : { i: 0, n: tallyAt(raw) }, bunk: !inCell,
+        inside: (i) => { if (!inCell) people[i](); },
+        front: (i) => { if ((i === 0 && sitting) || inCell) return; const p = [oxPose, knPose, kidPose][i]; IB.overBars(ctx, people[i], handsOf(p).map((h) => [h[0], h[1]]), 0.075 * [OX, KN, KID][i].h); },
+      });
+      if (inCell) people[0]();
+      if (raw < W2 || (raw >= CALL && !inCell)) {
+        IB.inmateWith(ctx, gPose, thin(gLook), gProp);
+        // a hand taking from the bundle is on its near side: drawn again over the guard
+        [[kidPose, 2, 28], [knPose, 1, 84], [oxPose, 0, CALL + 28]].forEach(([p, i, at]) => { if (f >= at && f < at + 12) IB.overBars(ctx, people[i], [p.hands[1]], 0.09 * [OX, KN, KID][i].h); });
+        if (raw < END) { const j = IB.joints(gPose, GL); IB.bubble(ctx, ['2290'], tt, 26 / 24, { tip: [j.sh[0] - 30, j.sh[1] - 70], x: j.sh[0] - 120, y: j.sh[1] - 190, until: 46 / 24, seed: 7 }); }
+        if (raw >= CALL) { const j = IB.joints(gPose, GL); IB.bubble(ctx, ['0417'], tt, (CALL + 6) / 24, { tip: [j.sh[0] - 30, j.sh[1] - 70], x: j.sh[0] - 110, y: j.sh[1] - 180, until: (CALL + 30) / 24, seed: 8 }); }
+      }
+    });
+  },
+});
+</script>

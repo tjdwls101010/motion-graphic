@@ -1,4 +1,4 @@
-/* props/noir.js — the city of a night crime thriller in the brush-pen look, made up for this repository (no building, vehicle or emblem of any film or comic). Night is drawn without a dark fill over the stage: the stage stays #f0f0f0, a graphite stipple deepens the top of the frame (IB.nightVeil), rain is fine graphite strokes re-drawn on every drawing (IB.noirRain), and light is yellow: lit windows are yellow cells, lamps, headlights and torches throw pale yellow line fans (IB.lightFan), wet ground answers with broken reflection strokes and puddles (IB.wetStreak, IB.rainPuddle). a bright light seen straight on is IB.glow. The set: city roofs with lit windows, a pitched roof of wet tiles, a water tank, a skylight, a fire escape, an alley seen from below and the far skyline (IB.nightRoof, IB.noirWindows, IB.tileSlope, IB.roofTank, IB.skylight, IB.fireEscape, IB.alleyUp, IB.nightSkyline); a street lamp that flickers (IB.noirLamp, IB.lampFlicker); a bank vault door with a dial, a wheel and bolts, its dial in close-up, an alarm beacon and the room (IB.vaultDoor, IB.vaultDial, IB.alarmBeacon, IB.depositWall, IB.vaultRoom); an original getaway sedan from the side and the front, a lorry, a road tunnel in one-point perspective and from the side, its mouth, the wet road beyond it, and the smear of something passing the lens (IB.getawayCar, IB.lorry, IB.roadTunnel, IB.tunnelSide, IB.tunnelMouth, IB.wetRoad, IB.whoosh); an elevated railway platform, its track and a train (IB.elPlatform, IB.elTrack, IB.elTrain). Colour stays inside the palette: yellow and mustard for light, the car mint, never red. Machines move on ones, rain and light flicker on twos (pass k, the drawing). New, not measured: sizes are set against figures of h 360. Needs ink.js, time.js and marks.js; adds to the global IB. */
+/* props/noir.js — the city of a night crime thriller in the brush-pen look, made up for this repository (no building, vehicle or emblem of any film or comic). Night is drawn without a dark fill over the stage: the stage stays #f0f0f0, a graphite stipple deepens the top of the frame (IB.nightVeil), rain is fine graphite strokes re-drawn on every drawing (IB.noirRain), and light is yellow: lit windows are yellow cells, lamps, headlights and torches throw pale yellow line fans (IB.lightFan), wet ground answers with broken reflection strokes and puddles (IB.wetStreak, IB.rainPuddle). a bright light seen straight on is IB.glow. The set: city roofs with lit windows, a pitched roof of wet tiles, a water tank, a skylight, a fire escape, an alley seen from below and the far skyline (IB.nightRoof, IB.noirWindows, IB.tileSlope, IB.roofTank, IB.skylight, IB.fireEscape, IB.alleyUp, IB.nightSkyline); a street lamp that flickers (IB.noirLamp, IB.lampFlicker); a bank vault door with a dial, a wheel and bolts, its dial in close-up, an alarm beacon and the room (IB.vaultDoor, IB.vaultDial, IB.alarmBeacon, IB.depositWall, IB.vaultRoom); an original getaway sedan from the side and the front, a lorry, a road tunnel in one-point perspective and from the side, its mouth, the wet road beyond it, the smear of something passing the lens and a tyre's spray in a puddle (IB.getawayCar, IB.lorry, IB.roadTunnel, IB.tunnelSide, IB.tunnelMouth, IB.wetRoad, IB.whoosh, IB.puddleSpray); an elevated railway platform, its track and a train (IB.elPlatform, IB.elTrack, IB.elTrain). Colour stays inside the palette: yellow and mustard for light, the car mint, never red. Machines move on ones, rain and light flicker on twos (pass k, the drawing). New, not measured: sizes are set against figures of h 360. Needs ink.js, time.js and marks.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const lerp = (a, b, u) => a + (b - a) * u;
@@ -366,9 +366,9 @@
     IB.oval(ctx, x, y, R * 0.36, R * 0.36, { fill: STEEL, w: lw * 0.6, seed: seed + 2, n: 10, wob: 0.2 });
     for (let i = 0; i < 3; i++) { const a = spin + (i * 2 * PI) / 3; IB.seg(ctx, x + Math.cos(a) * R * 0.12, y + Math.sin(a) * R * 0.12, x + Math.cos(a) * R * 0.34, y + Math.sin(a) * R * 0.34, { w: lw * 0.6, seed: seed + 3 + i, wob: 0 }); }
   };
-  /* getawayCar(ctx, [x, road], opts) — the getaway sedan, an original design: a long low four-door with a fastback roof, a chrome grille and bumpers, white-wall tyres, in one body colour (mint). view 'side' (heading right, dir -1 left; `at` = its middle x and the road's y, 600 px long at s 1), 'front' or 'rear' (`at` = its middle x and the road; 300 px wide at s 1; from behind its tail lamps glow mustard). roof 'box' is a second model, an upright saloon with a squared roof and no fins (the detective's car, in grey). spin turns the wheels (the distance / radius), lights (0 / 1) lights the headlamps yellow and throws their beams forward (beam: their length, 700; 0 for none), crew (0..2) puts that many masked heads in the windows. bounce (px) lifts the body off the wheels for a bump, pitch (rad) tips it (nose up +). Returns the headlamps' points and the beams. */
+  /* getawayCar(ctx, [x, road], opts) — the getaway sedan, an original design: a long low four-door with a fastback roof, a chrome grille and bumpers, white-wall tyres, in one body colour (mint). view 'side' (heading right, dir -1 left; `at` = its middle x and the road's y, 600 px long at s 1), 'front' or 'rear' (`at` = its middle x and the road; 300 px wide at s 1; from behind its tail lamps glow mustard). roof 'box' is a second model, an upright saloon with a squared roof and no fins (the detective's car, in grey). From the front: wipe (0..1) sweeps the two wipers up from rest (machines: turn it on ones), fist (0..1) brings the driver's fist down onto the steering wheel behind the glass (1 the hit), rain (k) streaks the windscreen, glare (1) scales the lamps' glare. A crew whose skin is not charcoal (no mask) shows two eyes and a brow from the front. spin turns the wheels (the distance / radius), lights (0 / 1) lights the headlamps yellow and throws their beams forward (beam: their length, 700; 0 for none), crew (0..2) puts that many masked heads in the windows. bounce (px) lifts the body off the wheels for a bump, pitch (rad) tips it (nose up +). Returns the headlamps' points and the beams. */
   IB.getawayCar = (ctx, [x, y], o = {}) => {
-    const { view = 'side', s = 1, dir = 1, spin = 0, lights = 1, beam = 700, crew = 2, body = C.mint, k = 0, bounce = 0, pitch = 0, lw = 3.2, seed = 8700, skin = C.charcoal, roof = 'fast', hats = false } = o, beams = [], box = roof === 'box';
+    const { view = 'side', s = 1, dir = 1, spin = 0, lights = 1, beam = 700, crew = 2, body = C.mint, k = 0, bounce = 0, pitch = 0, lw = 3.2, seed = 8700, skin = C.charcoal, roof = 'fast', hats = false, wipe = null, fist = null, rain = null, glare = 1 } = o, beams = [], box = roof === 'box';
     ctx.save(); ctx.translate(x, y); ctx.scale(s * (view === 'side' ? dir : 1), s);
     const L = lw / s;
     if (view === 'side') {
@@ -402,7 +402,8 @@
     for (const sx of [-1, 1]) { IB.box(ctx, sx * 120 - 28, -50 + bounce, 56, 50 - bounce, { fill: C.charcoal, w: L, seed: seed + 60 + sx }); }
     IB.ink(ctx, box ? [[-150, -40], [-152, -114], [-126, -134], [-110, -206], [110, -206], [126, -134], [152, -114], [150, -40]] : [[-150, -40], [-152, -110], [-120, -132], [-92, -200], [92, -200], [120, -132], [152, -110], [150, -40]], { closed: true, smooth: false, fill: body, w: L, seed: seed + 62 });
     IB.ink(ctx, box ? [[-112, -138], [-100, -198], [100, -198], [112, -138]] : [[-108, -136], [-84, -192], [84, -192], [108, -136]], { closed: true, smooth: false, fill: GLASS, w: L * 0.8, seed: seed + 63 });
-    for (let i = 0; i < crew; i++) { const hx = i ? 44 : -44, hy = -158; IB.oval(ctx, hx, hy, 18, 22, { fill: skin, w: L * 0.6, seed: seed + 64 + i, n: 10 }); if (hats) IB.ink(ctx, [[hx - 28, hy - 12], [hx + 28, hy - 12], [hx + 16, hy - 18], [hx + 14, hy - 36], [hx - 14, hy - 36], [hx - 16, hy - 18]], { closed: true, fill: C.charcoal, w: L * 0.6, seed: seed + 68 + i }); }
+    for (let i = 0; i < crew; i++) { const hx = i ? 44 : -44, hy = -158; IB.oval(ctx, hx, hy, 18, 22, { fill: skin, w: L * 0.6, seed: seed + 64 + i, n: 10 }); if (skin !== C.charcoal && !rear) { for (const ex of [-6, 6]) IB.oval(ctx, hx + ex, hy - 2, 1.8, 1.8, { fill: C.ink, w: 0, n: 6, seed: 1 }); IB.seg(ctx, hx - 11, hy - 9, hx + 11, hy - 7, { w: L * 0.7, seed: seed + 70 + i }); }   // a bare face from the front: two eyes under a straight brow
+      if (hats) IB.ink(ctx, [[hx - 28, hy - 12], [hx + 28, hy - 12], [hx + 16, hy - 18], [hx + 14, hy - 36], [hx - 14, hy - 36], [hx - 16, hy - 18]], { closed: true, fill: C.charcoal, w: L * 0.6, seed: seed + 68 + i }); }
     if (rear) {
       IB.seg(ctx, -128, -128, 128, -128, { w: L * 0.7, seed: seed + 66 });   // the boot lid's edge
       IB.box(ctx, -40, -100, 80, 26, { fill: C.paper, w: L * 0.7, seed: seed + 67 });   // a blank plate
@@ -410,6 +411,19 @@
       IB.box(ctx, 100, -46, 30, 10, { fill: STEEL, w: L * 0.6, seed: seed + 73 });   // the exhaust
       for (const [lx, ly] of lamps) IB.box(ctx, lx - 22, ly + bounce - 16, 44, 32, { fill: lights ? C.mustard : C.paper, w: L * 0.8, seed: seed + 75 + lx });
     } else {
+      if (fist != null) {   // the steering wheel's rim behind the glass and the driver's fist coming down on it
+        IB.ink(ctx, IB.ellipse(-44, -134, 34, 10, 16, PI, 2 * PI), { w: L * 1.4, color: C.ink, seed: seed + 90 });
+        const fy = -176 + fist * 40;
+        IB.ink(ctx, [[-62, fy], [-36, fy - 4], [-28, fy + 8], [-32, fy + 22], [-60, fy + 22], [-66, fy + 8]], { closed: true, fill: C.skin[1], w: L * 0.7, seed: seed + 91 });
+        for (const dx of [-54, -46, -38]) IB.seg(ctx, dx, fy + 2, dx, fy + 10, { w: L * 0.4, seed: seed + 92 + dx });
+        IB.ink(ctx, [[-60, fy + 22], [-70, -128], [-40, -128], [-34, fy + 22]], { closed: true, fill: C.charcoal, w: L * 0.6, seed: seed + 95 });   // the sleeve
+      }
+      if (rain != null) { const r = MG.rng(seed + rain * 23); for (let i = 0; i < 16; i++) { const x = -96 + r() * 192, y = -194 + r() * 50; IB.seg(ctx, x, y, x + 1, y + 4 + r() * 8, { w: L * 0.7, color: '#8a8a8a', seed: seed + 100 + i, grain: 0 }); } }
+      if (wipe != null) for (const [px, sd] of [[-70, 0], [20, 1]]) {   // two wipers pivoting at the windscreen's foot, swept up together
+        const a = PI - 0.12 - wipe * PI * 0.62, e = [px + Math.cos(a) * 88, -142 + Math.sin(a) * 88];
+        IB.seg(ctx, px, -142, e[0], e[1], { w: L * 1.6, seed: seed + 110 + sd });
+        IB.seg(ctx, px + Math.cos(a) * 20, -142 + Math.sin(a) * 20, e[0], e[1], { w: L * 0.6, color: '#8a8a8a', seed: seed + 112 + sd });
+      }
       IB.box(ctx, -62, -112, 124, 46, { fill: C.paper, w: L * 0.8, seed: seed + 66 });
       for (let i = 1; i < 6; i++) IB.seg(ctx, -62 + 4, -112 + i * 7.7, 62 - 4, -112 + i * 7.7, { w: L * 0.5, seed: seed + 67 + i });
       IB.box(ctx, -156, -62, 312, 16, { fill: C.paper, w: L * 0.8, seed: seed + 74 });
@@ -418,7 +432,7 @@
     ctx.restore();
     ctx.restore();
     const at = lamps.map(([lx, ly]) => [x + lx * s, y + ly * s]);
-    if (lights) at.forEach((p, i) => (rear ? IB.glow(ctx, p, { r: 9 * s, n: 7, k, seed: seed + 80 + i, color: C.mustard }) : IB.glow(ctx, p, { r: 16 * s, n: 9, k, seed: seed + 80 + i })));
+    if (lights) at.forEach((p, i) => (rear ? IB.glow(ctx, p, { r: 9 * s * glare, n: 7, k, seed: seed + 80 + i, color: C.mustard }) : IB.glow(ctx, p, { r: 16 * s * glare, n: 9, k, seed: seed + 80 + i })));
     return { lamps: at, beams };
   };
 
@@ -450,6 +464,17 @@
     for (const [lx, ly] of lamps) IB.box(ctx, lx - 24, ly - 18, 48, 36, { fill: lights ? C.yellow : C.paper, w: L * 0.8, seed: seed + 77 + lx });
     ctx.restore();
     if (lights) lamps.forEach(([lx, ly], i) => IB.glow(ctx, [x + lx * s, y + ly * s], { r: 22 * s, n: 10, k, seed: seed + 80 + i }));
+  };
+
+  /* puddleSpray(ctx, [x, ground], opts) — the water a tyre throws as it ploughs into a puddle: two curling sheets (ink arcs) and a scatter of drops (paper with a graphite rim) fanned up and forward (dir 1 to the right), amt (0..1) how hard, s its size (1: a car at s 1), re-rolled every drawing (k). Draw it in front of the wheel. */
+  IB.puddleSpray = (ctx, [x, y], o = {}) => {
+    const { k = 0, amt = 1, dir = 1, seed = 9450, lw = 2.4, s = 1 } = o, r = MG.rng(seed + k * 19);
+    if (amt <= 0) return;
+    for (let j = 0; j < 2; j++) { const reach = s * amt * (110 + j * 70) * (0.85 + r() * 0.3), hgt = s * amt * (80 + j * 60); IB.ink(ctx, [[x, y], [x + dir * reach * 0.35, y - hgt * 0.9], [x + dir * reach * 0.8, y - hgt], [x + dir * reach, y - hgt * 0.6]], { w: lw * (1.2 - j * 0.3), color: '#6b6b6b', seed: seed + j }); }
+    for (let i = 0; i < Math.round(22 * amt); i++) {
+      const a = -PI / 2 + dir * (0.25 + r() * 1.05), d = s * amt * (40 + r() * 200), sz = (3 + r() * 6) * Math.sqrt(s), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.8;
+      IB.oval(ctx, px, py, sz, sz * 1.2, { fill: C.paper, w: lw * 0.6, color: '#6b6b6b', seed: seed + 10 + i, n: 8 });
+    }
   };
 
   /* whoosh(ctx, [x0, y0, x1, y1], opts) — something big going past right beside the lens, too close and too fast to draw: a box of long horizontal ink and paper streaks (a white smear with ink edges) re-rolled every drawing (k), heaviest toward the box's outer edge (side -1: the left edge, 1 the right). */

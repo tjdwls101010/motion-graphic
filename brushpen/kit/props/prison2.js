@@ -1,8 +1,8 @@
-/* props/prison2.js — more of the prison drama's places and things (props/prison.js has the first set), designed for this repository with no prison, agency, film or insignia copied: mail call along a row of cells (a row whose people stand between the cell's inside and its bars, hands that come out through the bars, day marks scratched on a cell wall, numbers written by hand, envelopes, a guard's bundle of mail and the insert of one envelope in his fingers). Flat fills and ink outlines, as prison.js: steel grey, paper white, and one accent a shot (a yellow envelope). Needs ink.js, figure.js, props/prison.js and cast/inmates.js; adds to the global IB. */
+/* props/prison2.js — more of the prison drama's places and things (props/prison.js has the first set), designed for this repository with no prison, agency, film or insignia copied: mail call along a row of cells (a row whose people stand between the cell's inside and its bars, hands that come out through the bars, day marks scratched on a cell wall, numbers written by hand, envelopes, a guard's bundle of mail and the insert of one envelope in his fingers); the barber's corner (a barber chair, the cape over the man in it with the clippings that land on it, clippers on a cord, a straight razor, falling tufts of hair, a mirror on the side wall with a shelf and a jar of combs, and the mirror seen straight on for the reveal). Flat fills and ink outlines, as prison.js: steel grey, paper white, and one accent a shot (a yellow envelope, the mint of the comb jar). Needs ink.js, figure.js, props/prison.js and cast/inmates.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
-  const LGREY = '#bdbdbd', GREY = '#8a8a8a';
+  const LGREY = '#bdbdbd', GREY = '#8a8a8a', STEEL = '#c9c9c9', GZ = [0.8, -0.3];   // GZ: the oblique view's depth, as props/prison.js
 
   /* ---------- people with things ---------- */
   /* inmateWith(ctx, pose, look, prop) — IB.inmate with something in the near fist that is not one of IB.inmate's own holds: the far pass, then prop(ctx, { grip, ang, s, lw, d }) at the near fist (IB.holdAt: grip is the middle of the fist, ang the forearm's direction on screen, s = h / 340), then the near pass so the fingers close over it. Without prop it is IB.inmate. Returns what IB.figure returns. */
@@ -123,5 +123,122 @@
     IB.ink(ctx, [[146, 124], [124, 148], [136, 174]], { w: w * 0.6, seed: seed + 21 });
     IB.ink(ctx, [[262, 168], [246, 196]], { w: w * 0.5, seed: seed + 22 });
     ctx.restore();
+  };
+
+  /* ---------- the barber's corner ---------- */
+  /* barberChair(ctx, at, opts) — a barber chair seen side-on, `at` = [the column's foot, the floor], facing dir (1: right): a round steel foot, a steel column and the housing under the seat, a padded charcoal seat whose top is `seat` px up (128: the hip of a figure of h 334 sits on it at dy 0.143), a raked padded back 110 px tall with a headrest on a stem behind the sitter's head (seat + 124..152; headrest: false leaves it off, so a barber standing beside the chair is not crossed by it), an armrest 40 px over the seat on each side (paper on a steel post) and a footrest bar with its plate ahead, 120 px out and 44 up. layer 'back' draws all but the near armrest (draw the sitter next), 'front' only the near armrest, 'all' both. Returns { hip: [x, y] a sitter's hip, foot: [x, y] the footrest plate's top }. */
+  IB.barberChair = (ctx, [x, floor], o = {}) => {
+    const { dir = 1, seat = 128, layer = 'all', headrest = true, lw = 3, seed = 4600 } = o, d = dir, S = (px, py) => [x + px * d, floor - py];
+    const pts = (a) => a.map(([px, py]) => S(px, py));
+    if (layer !== 'front') {
+      IB.shade(ctx, x - 80, floor - 8, 160, 10, { from: 'bottom', seed: seed + 1, alpha: 0.4 });
+      IB.ink(ctx, pts([[-70, 2], [-64, 10], [64, 10], [70, 2]]), { closed: true, fill: STEEL, w: lw, seed: seed + 2 });   // the foot
+      IB.tube(ctx, pts([[0, 10], [0, seat - 30]]), { w: 22, edge: lw * 0.7, fill: STEEL, seed: seed + 3 });
+      IB.ink(ctx, pts([[-44, seat - 32], [42, seat - 32], [38, seat - 4], [-40, seat - 4]]), { closed: true, smooth: false, fill: STEEL, w: lw, seed: seed + 4 });
+      IB.ink(ctx, pts([[-26, seat - 18], [-60, seat - 24]]), { w: lw * 1.6, seed: seed + 5 });   // the pump lever
+      IB.ink(ctx, pts([[-58, seat], [-74, seat + 104], [-46, seat + 110], [-30, seat + 4]]), { closed: true, fill: C.charcoal, w: lw, seed: seed + 6 });   // the back
+      if (headrest) {
+        IB.tube(ctx, pts([[-66, seat + 106], [-70, seat + 128]]), { w: 9, edge: lw * 0.5, fill: STEEL, seed: seed + 7 });
+        IB.ink(ctx, pts([[-88, seat + 124], [-52, seat + 128], [-52, seat + 152], [-86, seat + 150]]), { closed: true, fill: C.charcoal, w: lw, seed: seed + 8 });   // the headrest
+      }
+      IB.ink(ctx, pts([[-64, seat - 6], [60, seat - 6], [62, seat + 18], [-60, seat + 22]]), { closed: true, fill: C.charcoal, w: lw, seed: seed + 9 });   // the seat cushion
+      IB.tube(ctx, pts([[48, seat - 20], [116, 40]]), { w: 10, edge: lw * 0.6, fill: STEEL, seed: seed + 10 });   // the footrest bar
+      IB.ink(ctx, pts([[92, 46], [150, 46], [150, 36], [92, 36]]), { closed: true, smooth: false, fill: STEEL, w: lw, seed: seed + 11 });
+      arm(-10, seed + 12);
+    }
+    if (layer !== 'back') arm(0, seed + 20);
+    return { hip: S(-6, seat + 12), foot: S(118, 46) };
+    function arm(dy, sd) {   // an armrest: a paper pad on a steel post from the seat
+      IB.tube(ctx, pts([[34, seat + 10 + dy], [34, seat + 34 + dy]]), { w: 9, edge: lw * 0.5, fill: STEEL, seed: sd });
+      IB.ink(ctx, pts([[-40, seat + 34 + dy], [62, seat + 34 + dy], [64, seat + 46 + dy], [-38, seat + 46 + dy]]), { closed: true, fill: C.paper, w: lw, seed: sd + 1 });
+    }
+  };
+
+  /* hairTuft(ctx, at, rot, opts) — a clump of cut hair about 16 px long (s 1), turned rot: four short curved strands lying together in the hair's colour. Throw a few from the clippers and let them fall on twos (IB.barberCape lays them on the cape). opts.s, color (C.ink), lw, seed. */
+  IB.hairTuft = (ctx, [x, y], rot = 0, o = {}) => {
+    const { s = 1, color = C.ink, lw = 2, seed = 4700 } = o;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    [[[-8, 1], [-2, -1.5], [5, -1], [9, 1.5]], [[-7, 2.5], [0, 0.5], [7, 2], [10, 4.5]], [[-6, -0.5], [0, -3], [6, -3.5]], [[-5, 3.5], [1, 3], [6, 5]]].forEach((st, i) => IB.ink(ctx, st, { w: (lw * (i < 2 ? 0.55 : 0.4)) / s, color, seed: seed + i, grain: 0 }));
+    ctx.restore();
+  };
+
+  /* barberCape(ctx, pose, look, opts) — the paper cape tied at the neck of someone sitting in IB.barberChair (pose and look as IB.inmate takes them, drawn over the figure): from a band at the neck over the shoulder and the chest, down the lap to the knees and hanging past them (0.13 h), back under the thighs and up behind the back, with two folds. opts.tufts lays that many clippings (IB.hairTuft) on its top line, the latest nearest the knees; opts.shiver (a drawing number, or null) nudges its hem a pixel or two each drawing (a leg jiggling under it); fill, lw, seed. Returns { neck, lap } (stage points: the band's front, the middle of the lap). */
+  IB.barberCape = (ctx, pose, look, o = {}) => {
+    const { tufts = 0, shiver = null, fill = C.paper, lw = 3, seed = 4720 } = o, F = IB.FIG, h = look.h, d = look.dir || 1, lean = pose.lean || 0;
+    const at = (u, f) => [pose.hip[0] + (Math.sin(lean) * u + Math.cos(lean) * f) * d * h, pose.hip[1] + (-Math.cos(lean) * u + Math.sin(lean) * f) * h];
+    const j = IB.joints(pose, look), [knee] = IB.ik(j.roots[1], pose.feet[1], F.thigh * h, F.shin * h, -d), jig = shiver == null ? 0 : (MG.hash(seed + 9, shiver) - 0.5) * 3;
+    const k = (fx, fy) => [knee[0] + fx * d * h, knee[1] + fy * h];
+    const neckF = at(0.262, 0.03), neckB = at(0.262, -0.032), chest = at(0.16, 0.09), kneeTop = k(0.01, -0.05), lap = [(chest[0] + kneeTop[0]) / 2, (chest[1] + kneeTop[1]) / 2 + 0.02 * h];
+    IB.ink(ctx, [neckF, chest, kneeTop, k(0.055, -0.005), [knee[0] + (0.06 * h + jig) * d, knee[1] + 0.13 * h], [pose.hip[0] - 0.02 * d * h, pose.hip[1] + 0.13 * h + jig], at(0.02, -0.09), at(0.2, -0.085), at(0.25, -0.065), neckB], { closed: true, fill, w: lw, seed });
+    IB.ink(ctx, [at(0.17, 0.05), k(-0.04, 0.05)], { w: lw * 0.45, seed: seed + 1, color: GREY });   // folds
+    IB.ink(ctx, [k(0.03, 0.02), k(0.035, 0.11)], { w: lw * 0.45, seed: seed + 2, color: GREY });
+    IB.ink(ctx, [neckB, at(0.275, 0), neckF], { w: lw * 1.2, seed: seed + 3 });   // the band at the neck
+    for (let i = 0; i < tufts; i++) {
+      const u = 0.08 + 0.84 * MG.hash(seed + 5, i), dn = (0.008 + 0.05 * MG.hash(seed + 7, i)) * h, p = [lerp(chest[0], kneeTop[0], u) - 0.4 * dn * d, lerp(chest[1], kneeTop[1], u) + dn];   // scattered over the lap, not only on its edge
+      IB.hairTuft(ctx, p, Math.atan2(kneeTop[1] - chest[1], kneeTop[0] - chest[0]) + (MG.hash(seed + 6, i) - 0.5) * 0.8, { s: h / 340, lw, seed: seed + 20 + i * 3 });
+    }
+    return { neck: neckF, lap };
+  };
+
+  /* hairClippers(ctx, grip, ang, opts) — electric clippers in a fist at `grip`, the blade end ang (rad on screen) ahead: a charcoal body 0.1 h long with a steel blade head and its comb teeth, and a cord from the back end drooping `cord` px (60) down to off the hand. buzz (a drawing number, or null) adds two short zigzags at the blade, new every drawing. opts.s (h / 340), lw, seed. Returns { tip } (the blade's teeth). */
+  IB.hairClippers = (ctx, [gx, gy], ang, o = {}) => {
+    const { s = 1, buzz = null, cord = 60, lw = 3, seed = 4760 } = o, w = lw / s, c = Math.cos(ang), sn = Math.sin(ang), P = (x, y) => [gx + (x * c - y * sn) * s, gy + (x * sn + y * c) * s];
+    const back = P(-17, 0);
+    IB.ink(ctx, [back, [back[0] - c * 14 * s, back[1] + 10 * s], [back[0] - c * 18 * s, back[1] + cord * 0.6 * s], [back[0] - c * 10 * s, back[1] + cord * s]], { w: lw * 0.7, seed: seed + 1 });
+    ctx.save(); ctx.translate(gx, gy); ctx.rotate(ang); ctx.scale(s, s);
+    IB.ink(ctx, [[-18, -5], [12, -7], [18, -6], [18, 6], [12, 7], [-18, 5], [-20, 0]], { closed: true, fill: C.charcoal, w, seed });
+    IB.ink(ctx, IB.rect(18, -8, 8, 16), { closed: true, smooth: false, fill: STEEL, w, seed: seed + 2 });
+    for (let i = 0; i < 4; i++) IB.ink(ctx, [[26, -6 + i * 4], [30, -6 + i * 4]], { w: w * 0.5, seed: seed + 3 + i, grain: 0 });
+    ctx.restore();
+    if (buzz != null) [-1, 1].forEach((side, i) => { const flip = MG.hash(seed + 8 + buzz, i) > 0.5 ? 1 : -1; IB.ink(ctx, [0, 1, 2, 3, 4].map((q) => P(8 + q * 6, side * (13 + (q % 2 ? 3 : -3) * flip))), { w: lw * 0.5, smooth: false, seed: seed + 9 + buzz * 2 + i, grain: 0 }); });   // vibration either side of the head
+    return { tip: P(29, 0) };
+  };
+
+  /* straightRazor(ctx, grip, ang, opts) — a straight razor held at its pivot in a fist at `grip`, its blade ang (rad on screen) ahead: a steel blade 0.09 h long with a paper edge along its cutting side (the +y side of its direction, as drawn: turn ang so that side meets the skin), and the charcoal handle swung back behind the hand. opts.s (h / 340), lw, seed. Returns { edge: [from, to] } (the cutting edge, stage px). */
+  IB.straightRazor = (ctx, [gx, gy], ang, o = {}) => {
+    const { s = 1, lw = 3, seed = 4790 } = o, w = lw / s, c = Math.cos(ang), sn = Math.sin(ang), P = (x, y) => [gx + (x * c - y * sn) * s, gy + (x * sn + y * c) * s];
+    ctx.save(); ctx.translate(gx, gy); ctx.rotate(ang); ctx.scale(s, s);
+    ctx.save(); ctx.rotate(-0.75); IB.ink(ctx, [[0, -2.5], [-30, -5], [-34, -1], [-30, 3], [0, 2.5]], { closed: true, fill: C.charcoal, w, seed }); ctx.restore();   // the handle, swung back over the hand
+    IB.ink(ctx, [[0, -5], [26, -6], [31, -2], [30, 6], [2, 5]], { closed: true, smooth: false, fill: STEEL, w, seed: seed + 1 });
+    IB.ink(ctx, [[4, 3.4], [29, 3.8]], { w: w * 0.7, color: C.paper, seed: seed + 2, grain: 0 });
+    ctx.restore();
+    return { edge: [P(4, 5), P(30, 6)] };
+  };
+
+  /* combJar(ctx, at, opts) — a glass jar of disinfectant on a shelf, `at` = [its middle, the shelf's top]: a paper jar 30 x 46 px (s 1) with the liquid (mint) in its lower two thirds and three charcoal combs standing in it, their teeth ticked. opts.s, fill, lw, seed. */
+  IB.combJar = (ctx, [x, y], o = {}) => {
+    const { s = 1, fill = C.mint, lw = 2.4, seed = 4810 } = o, w = lw / s;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    [[-7, 0.1], [0, -0.05], [7, -0.18]].forEach(([cx, r], i) => { ctx.save(); ctx.translate(cx, -26); ctx.rotate(r); IB.ink(ctx, IB.rect(-2.5, -38, 5, 40), { closed: true, smooth: false, fill: C.charcoal, w: w * 0.7, seed: seed + 1 + i }); for (let q = 0; q < 4; q++) IB.ink(ctx, [[2.5, -34 + q * 5], [5.5, -34 + q * 5]], { w: w * 0.5, seed: seed + 5 + i * 4 + q, grain: 0 }); ctx.restore(); });
+    IB.ink(ctx, [[-15, -46], [-15, -2], [-12, 0], [12, 0], [15, -2], [15, -46]], { closed: true, fill: C.paper, w, seed: seed + 20 });
+    IB.ink(ctx, [[-14, -30], [14, -30], [14, -2], [-14, -2]], { closed: true, smooth: false, fill, w: w * 0.5, seed: seed + 21 });
+    [[-7, 0.1], [0, -0.05], [7, -0.18]].forEach(([cx], i) => IB.ink(ctx, [[cx, -29], [cx + 0.5, -4]], { w: w * 0.7, color: C.charcoal, seed: seed + 22 + i, grain: 0 }));   // the combs through the liquid
+    IB.ink(ctx, [[10, -42], [10, -34]], { w: w * 0.8, color: C.paper, seed: seed + 26, grain: 0 });   // a glint
+    ctx.restore();
+  };
+
+  /* sideMirror(ctx, at, opts) — the barber's mirror on the side wall the chair faces, in the oblique view (depth up and to the right, as IB.paroleTable): `at` = [where the wall meets the floor at depth 0, the floor]; the glass spans depth z0..z1 (40..230) and from y0 to y1 px up (170..400: a seated man's head in the middle of it), a paper frame round it, pale glints across it, and under it a shelf sticking out 36 px toward the room with IB.combJar on it (jar: true). opts.lw, seed. */
+  IB.sideMirror = (ctx, [x, floor], o = {}) => {
+    const { z0 = 40, z1 = 230, y0 = 170, y1 = 400, jar = true, lw = 3, seed = 4830 } = o, P = (z, up, out = 0) => [x + z * GZ[0] - out, floor - up + z * GZ[1]];
+    IB.ink(ctx, [P(z0 - 14, y0 - 14), P(z1 + 14, y0 - 14), P(z1 + 14, y1 + 14), P(z0 - 14, y1 + 14)], { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    IB.ink(ctx, [P(z0, y0), P(z1, y0), P(z1, y1), P(z0, y1)], { closed: true, smooth: false, fill: '#f7f7f7', w: lw * 0.7, seed: seed + 1 });
+    [[0.3, 0.55, 0.05], [0.42, 0.6, 0.02]].forEach(([a, b, k], i) => IB.ink(ctx, [P(lerp(z0, z1, a), lerp(y0, y1, 0.85 - k)), P(lerp(z0, z1, b), lerp(y0, y1, 0.45 - k))], { w: lw * (i ? 0.8 : 1.6), color: LGREY, seed: seed + 2 + i, grain: 0 }));
+    const sy = y0 - 40;   // the shelf
+    IB.ink(ctx, [P(z0, sy), P(z1, sy), P(z1, sy, 36), P(z0, sy, 36)], { closed: true, smooth: false, fill: C.paper, w: lw * 0.8, seed: seed + 4 });
+    IB.ink(ctx, [P(z0, sy - 8, 36), P(z1, sy - 8, 36)], { w: lw * 0.8, seed: seed + 5 });
+    if (jar) IB.combJar(ctx, P(lerp(z0, z1, 0.6), sy, 18), { lw: lw * 0.8, seed: seed + 6 });
+  };
+
+  /* mirrorInsert(ctx, at, opts, inside) — the mirror seen straight on, filling an insert, `at` = its middle: a paper frame band (40 px) round a glass w x h (1360 x 860), inside() drawn clipped to the glass (the reflection: draw the people facing the other way), then graphite along the glass's top edge and two pale glints across its corner. opts.lw (8), seed. */
+  IB.mirrorInsert = (ctx, [cx, cy], o = {}, inside = null) => {
+    const { w = 1360, h = 860, lw = 8, seed = 4850 } = o, x = cx - w / 2, y = cy - h / 2;
+    IB.ink(ctx, IB.rect(x - 40, y - 40, w + 80, h + 80), { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    IB.ink(ctx, IB.rect(x, y, w, h), { closed: true, smooth: false, fill: '#f7f7f7', w: lw * 0.7, seed: seed + 1 });
+    ctx.save(); IB.clipRect(ctx, [x, y, w, h]);
+    if (inside) inside();
+    IB.shade(ctx, x, y, w, 40, { from: 'top', alpha: 0.14, seed: seed + 2 });
+    [[0.7, 0.08, 0.94, 0.42, 1.8], [0.78, 0.05, 0.99, 0.32, 0.8]].forEach(([a, b, c2, e, k], i) => IB.ink(ctx, [[x + w * a, y + h * b], [x + w * c2, y + h * e]], { w: lw * k, color: C.paper, seed: seed + 3 + i, grain: 0 }));
+    ctx.restore();
+    IB.ink(ctx, IB.rect(x, y, w, h), { closed: true, smooth: false, w: lw * 0.7, seed: seed + 1 });
   };
 })(window);

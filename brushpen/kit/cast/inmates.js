@@ -7,6 +7,8 @@
      lean     a middle-aged man (h 344): grey crop, grey stubble (the parole scenes); released is the same man in his own clothes, a lavender jacket and charcoal trousers, no number
      guard, guard2, gateman   guards: a moustache; a woman with a bun; a bearded older man in glasses
      chair, judge, member     the parole board: a grey-haired woman in glasses and a grey jacket, a bald old man in glasses in charcoal, a man with a moustache in a white shirt and tie
+     barber   the prison barber, an old man (h 336): bald with a silver fringe, a silver moustache, short sleeves
+     fresh    a new arrival (h 334): long shaggy black hair over his brow and nape, dark stubble; look.shorn (0..1) is how much of it the clippers have taken, from the nape forward (1: a buzz cut, IB.INMATES.shorn)
    IB.inmate draws one (with what pose.hold says is in the near hand: a tin cup, a long pole, a rubber stamp, a paper bag); IB.inmatePose builds a pose from a spec in units of h (the look's stoop added); IB.shuffle is the short dragging step of a line; IB.stroll walks someone across a still stage and stops them cleanly; IB.holdAt is where the near fist is; IB.foldedHands is the insert of two hands clasped and waiting, thumbs rubbing. POSE and MOVE hold the acting. New, not measured: the rig's proportions (IB.FIG), sizes set for h 330-370 in a wide shot. Needs ink.js, time.js, figure.js and props/prison.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
@@ -27,6 +29,9 @@
     chair: { h: 330, skin: C.skin[0], hair: 'bun', hairColor: GREY, glasses: true, top: LGREY, topKind: 'long', bottom: C.ink, shoe: C.ink, collar: true, seed: 391 },
     judge: { h: 340, skin: C.skin[3], hair: 'bald', hairdo: 'fringe', hairColor: SILVER, glasses: true, lines: true, top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.ink, collar: true, seed: 401 },
     member: { h: 336, skin: C.skin[4], hair: 'short', stache: C.ink, top: C.bg, topKind: 'long', bottom: C.ink, shoe: C.ink, tie: C.charcoal, seed: 411 },
+    barber: { h: 336, skin: C.skin[4], hair: 'bald', hairdo: 'fringe', hairColor: SILVER, stache: SILVER, lines: true, stoop: 0.06, top: UNI, topKind: 'tee', bottom: UNI, shoe: C.ink, num: '0088', seed: 421 },
+    fresh: { h: 334, skin: C.skin[0], hair: 'bald', hairdo: 'shag', hairColor: C.ink, stubble: GREY, top: UNI, topKind: 'long', bottom: UNI, shoe: C.paper, num: '3471', seed: 431 },
+    shorn: { h: 334, skin: C.skin[0], hair: 'bald', hairdo: 'shag', hairColor: C.ink, shorn: 1, top: UNI, topKind: 'long', bottom: UNI, shoe: C.paper, num: '3471', seed: 431 },
   };
 
   /* the body frame of a pose: the point u x h up the spine and f x h forward of the hip, as the rig places the torso */
@@ -37,6 +42,7 @@
   const T = 0.235;   // IB.FIG.torso
 
   /* hair, caps and faces in head units (profile radius 21, facing +x; eye (12, -4), ear (-10, 2), nape (-16, 12)) */
+  const BUZZLINE = (x) => (x > 6 ? -14 + (14 - x) * 0.4 : x > -4 ? -10.5 + (6 - x) * 0.5 : x > -11 ? -5.5 + (-4 - x) * 0.86 : 0.5 + (-11 - x) * 1.2);   // a buzz cut's hairline: brow, temple, over the ear, down the nape (head units)
   const HAIRDO = {
     fringe: (ctx, L, w, sd) => IB.ink(ctx, [[-10, -10], [-17, -13], [-23, -5], [-23, 7], [-18, 14], [-14, 9], [-15, 0], [-13, -6]], { closed: true, fill: L.hairColor || SILVER, w, seed: sd }),   // a horseshoe of hair behind the ear, the crown bald
     mop: (ctx, L, w, sd) => IB.ink(ctx, [[17, -12], [11, -14], [13, -21], [4, -29], [-9, -31], [-21, -25], [-27, -12], [-25, 6], [-17, 4], [-13, -5], [-4, -10], [1, -8], [5, -12], [9, -9]], { closed: true, fill: L.hairColor || C.ink, w, seed: sd }),   // thick black hair falling over the brow in two locks
@@ -46,6 +52,19 @@
       IB.ink(ctx, [[16, -13], [13, -25], [2, -33], [-11, -33], [-22, -26], [-26, -14], [-24, -6]], { closed: true, fill, w, seed: sd });
       IB.ink(ctx, [[18, -9], [17, -17], [-25, -12], [-26, -2]], { closed: true, fill, w, seed: sd + 1 });
       for (let i = 0; i < 5; i++) { const x = 12 - i * 8.5; IB.ink(ctx, [[x + 0.5, -9 + i * 1.2], [x, -16 + i * 1.1]], { w: w * 0.55, seed: sd + 3 + i, smooth: false, color: C.paper }); }   // ribs of the cuff
+    },
+    shag: (ctx, L, w, sd) => {   // long shaggy hair: a fringe in points over the brow, locks over the ear, ragged ends past the nape; L.shorn (0..1) clips it away from the back and leaves IB.INMATES' buzz (stubble on the scalp) where it has gone
+      const u = clamp(L.shorn || 0), bx = -32 + u * 56, col = L.hairColor || C.ink;
+      if (u > 0) {
+        ctx.save(); ctx.beginPath(); ctx.rect(-60, -60, bx + 60, 120); ctx.clip();
+        for (let i = 0; i < 240; i++) { const x = -22 + MG.hash(sd + 20, i) * 37, y = -22 + MG.hash(sd + 21, i) * 36; if (x * x + y * y < 420 && y < BUZZLINE(x)) IB.oval(ctx, x, y, 0.55, 0.55, { fill: col, w: 0, n: 5, seed: sd + 30 + i }); }   // close stubble over the scalp, down to the hairline
+        ctx.restore();
+      }
+      if (u >= 1) return;
+      ctx.save(); ctx.beginPath(); ctx.rect(bx, -60, 120, 120); ctx.clip();
+      IB.ink(ctx, [[19, -9], [16, -15], [13, -8], [10, -15], [7, -7], [3, -12], [-2, -9], [-7, -6], [-11, 0], [-12, 8], [-15, 4], [-17, 13], [-21, 8], [-25, 16], [-27, 6], [-30, 9], [-28, -6], [-25, -17], [-16, -27], [-3, -31], [9, -28], [17, -21], [21, -14]], { closed: true, fill: col, w, seed: sd });
+      [[[6, -24], [-6, -20], [-14, -12]], [[-2, -28], [-16, -22], [-24, -8]]].forEach((ln, i) => IB.ink(ctx, ln, { w: w * 0.4, color: GREY, seed: sd + 3 + i }));
+      ctx.restore();
     },
     peak: (ctx, L, w, sd) => {   // the guards' peaked cap: a charcoal crown, an ink band, a black visor, a blank paper badge
       IB.ink(ctx, [[14, -16], [16, -29], [2, -34], [-15, -32], [-23, -24], [-22, -14]], { closed: true, fill: C.charcoal, w, seed: sd });
@@ -63,6 +82,14 @@
     if (L.stache && !L.beard) IB.ink(ctx, [[14, 7.5], [22, 6.5], [25, 10.5], [19, 10.5], [15, 10]], { closed: true, fill: L.stache, w: w * 0.85, seed: sd + 32 });
     if (L.lines) { IB.ink(ctx, [[4, -7], [0, -9]], { w: w * 0.5, seed: sd + 40 }); IB.ink(ctx, [[4, -2], [0, -1]], { w: w * 0.5, seed: sd + 41 }); IB.ink(ctx, [[13, 4], [10, 10]], { w: w * 0.5, seed: sd + 42 }); }   // crow's feet and a cheek line
     if (P.puff) IB.oval(ctx, 11, 9, 7.5, 6.5, { fill: L.skin, w: w * 0.8, seed: sd + 50, n: 10 });   // a cheek blown out: the held breath
+    if (P.lather) {   // shaving foam over the jaw, the chin and the throat, in puffs; P.shaved (0..1) is how far the razor has cleared it, from the throat up
+      const top = 40 - clamp(P.shaved || 0) * 44, pts = [];
+      [[0, 3], [8, 4], [15, 9], [21, 13], [20, 20], [15, 25], [9, 33], [-2, 34], [-9, 26], [-11, 15], [-6, 8]].forEach(([x, y], i, a) => { const [nx, ny] = a[(i + 1) % a.length]; pts.push([x, y], [(x + nx) / 2 + (ny - y) * 0.18, (y + ny) / 2 - (nx - x) * 0.18]); });
+      ctx.save(); ctx.beginPath(); ctx.rect(-60, -60, 120, top + 60); ctx.clip();
+      IB.ink(ctx, pts, { closed: true, fill: C.paper, w: w * 0.7, seed: sd + 55 });
+      [[4, 14], [11, 20], [1, 24]].forEach(([x, y], i) => IB.oval(ctx, x, y, 2.2, 1.8, { w: w * 0.35, seed: sd + 56 + i, n: 8, color: GREY }));   // bubbles
+      ctx.restore();
+    }
     if (L.glasses) { IB.oval(ctx, 13, -4, 6.6, 5.6, { w: w * 0.7, seed: sd + 60, n: 10 }); IB.ink(ctx, [[6.4, -5], [-9, -4]], { w: w * 0.6, seed: sd + 61, smooth: false }); }
     if (P.sweat) IB.ink(ctx, [[1, -19], [-1.6, -13], [1, -11], [3.6, -13]], { closed: true, fill: C.paper, w: w * 0.6, seed: sd + 70 });   // a bead of sweat at the temple
   };
@@ -104,7 +131,7 @@
     return { grip: [wrist[0] + ((wrist[0] - elbow[0]) / L) * 0.026 * h, wrist[1] + ((wrist[1] - elbow[1]) / L) * 0.026 * h], ang: Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]) };
   };
 
-  /* inmate(ctx, pose, look) — one of IB.INMATES drawn by IB.figure with its tag, cap, glasses, beard, belt, and with pose.hold in the near hand, drawn between the rig's far and near passes so the near fist closes over it. pose.hold: 'cup' (a tin cup by its handle, tipped holdA rad forward from upright; pour 0..1 and k for the water: IB.tinCup), 'pole' (a long pole through the fist along holdA, rad as the figure faces: 0 forward, PI / 2 down; IB.probePole), 'stamp' (a rubber stamp, handle up through the fist; stampInk), 'bag' (a paper bag hanging from the fist; IB.paperBag), 'pen' (a pen in the writing hand, tipped holdA from its usual slant; IB.pen). pose.puff blows out a cheek (a held breath), pose.sweat hangs a bead at the temple. Pass only 'far' or 'near' to draw one of the rig's two passes (a hand resting on a table drawn over the person). Returns what IB.figure returns. */
+  /* inmate(ctx, pose, look) — one of IB.INMATES drawn by IB.figure with its tag, cap, glasses, beard, belt, and with pose.hold in the near hand, drawn between the rig's far and near passes so the near fist closes over it. pose.hold: 'cup' (a tin cup by its handle, tipped holdA rad forward from upright; pour 0..1 and k for the water: IB.tinCup), 'pole' (a long pole through the fist along holdA, rad as the figure faces: 0 forward, PI / 2 down; IB.probePole), 'stamp' (a rubber stamp, handle up through the fist; stampInk), 'bag' (a paper bag hanging from the fist; IB.paperBag), 'pen' (a pen in the writing hand, tipped holdA from its usual slant; IB.pen). pose.puff blows out a cheek (a held breath), pose.sweat hangs a bead at the temple, pose.lather puts shaving foam on the jaw and throat (pose.shaved 0..1 clears it from the throat up). Pass only 'far' or 'near' to draw one of the rig's two passes (a hand resting on a table drawn over the person). Returns what IB.figure returns. */
   IB.inmate = (ctx, pose, look, only) => {
     const L = { ...look, wear };
     if (!pose.hold || only === 'far') return IB.figure(ctx, pose, L, only);

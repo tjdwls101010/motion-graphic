@@ -450,7 +450,7 @@
     ctx.restore();
   };
   /* boardSeat(at, i, opts) — where board member i (0 nearest) sits at IB.paroleTable `at`, without drawing: [x, floor] for IB.inmatePose with a seated hip, facing left (dir -1) across the table's width; each seat is `gap` (170) further back in depth. opts.wd as the table's. */
-  IB.boardSeat = ([x, floor], i, o = {}) => { const { wd = 150, gap = 170 } = o, z = 80 + i * gap; return [x + wd + 50 + z * GZ[0], floor + z * GZ[1]]; };
+  IB.boardSeat = ([x, floor], i, o = {}) => { const { wd = 150, gap = 170 } = o, z = 80 + i * gap; return [x + wd + 36 + z * GZ[0], floor + z * GZ[1]]; };   // the hip just past the side skirt: the knees go in under the top
   /* paroleTable(ctx, at, opts) — the hearing room's long table seen end-on in the oblique view: its length runs away in depth (up and to the right), `at` = [the near end's left foot, the floor]. layer 'back' draws the board's high-backed chairs (a padded charcoal back seen side-on behind each IB.boardSeat, far to near); layer 'front' the table: a paper top `ht` (150) up, wd (150) wide and len (620) deep with its thickness, a charcoal skirt on the near end and steel legs, and on the top a closed folder and a water jug with a glass; opts.sheet [z, dx] lays the form flat on the top at depth z, dx across. Draw the board between the two layers; a hand that rests on the top is drawn again after it (IB.figure's only: 'near'). */
   IB.paroleTable = (ctx, [x, floor], o = {}) => {
     const { len = 620, wd = 150, ht = 150, seats = 3, gap = 170, layer = null, lw = 3, seed = 3700 } = o;
@@ -469,6 +469,7 @@
       IB.ink(ctx, [P(0, 0, ht), P(len, 0, ht), P(len, wd, ht), P(0, wd, ht)], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 23 });   // the top
       IB.ink(ctx, [P(0, 0, ht), P(0, wd, ht), P(len, wd, ht), P(len, wd, ht - 16), P(0, wd, ht - 16), P(0, 0, ht - 16)], { closed: true, smooth: false, fill: C.paper, w: lw * 0.9, seed: seed + 24 });   // its thickness on the near end and the right
       IB.box(ctx, x + 6, floor - ht + 16, wd - 12, ht - 70, { fill: C.charcoal, w: lw * 0.8, seed: seed + 25 });   // the skirt on the near end
+      IB.ink(ctx, [P(0, wd, ht - 16), P(len, wd, ht - 16), P(len, wd, 18), P(0, wd, 18)], { closed: true, smooth: false, fill: C.charcoal, w: lw * 0.8, seed: seed + 34 });   // the skirt along the side the board sits at: their knees go in behind it (IB.underTable)
       for (const dx of [14, wd - 14]) IB.tube(ctx, [P(0, dx, 56), P(0, dx, 0)], { w: 12, edge: lw * 0.6, fill: STEEL, seed: seed + 26 + dx });
       IB.shade(ctx, x - 10, floor - 6, wd + 40, 10, { from: 'bottom', seed: seed + 28, alpha: 0.35 });
       if (o.sheet != null) { const [sz, sdx] = o.sheet; IB.ink(ctx, [P(sz - 40, sdx - 34, ht), P(sz + 40, sdx - 34, ht), P(sz + 40, sdx + 34, ht), P(sz - 40, sdx + 34, ht)], { closed: true, smooth: false, fill: C.paper, w: lw * 0.6, seed: seed + 33 }); }   // the form, laid in front of a member
@@ -478,6 +479,21 @@
       const gl = P(len * 0.88, 90, ht); IB.ink(ctx, [[gl[0] - 9, gl[1]], [gl[0] - 11, gl[1] - 30], [gl[0] + 11, gl[1] - 30], [gl[0] + 9, gl[1]]], { closed: true, smooth: false, fill: INSIDE, w: lw * 0.6, seed: seed + 32 });
     }
     ctx.restore();
+  };
+  /* underTable(ctx, at, i, draw, opts) — run draw() for board member i of IB.paroleTable `at` with what is under the table hidden: whatever falls on the part of the table's side skirt that is nearer than that member (the skirt from the near end back to the member's depth, up to the top) is clipped away. In this oblique view a point in under the top projects onto the skirt at a nearer depth, so knees and shins vanish behind it while the lap outside the table, the body and the hands on the top stay. opts as the table's (wd, ht, gap). Returns what draw returns. */
+  IB.underTable = (ctx, [x, floor], i, draw, o = {}) => {
+    const { wd = 150, ht = 150, gap = 170 } = o, z = 80 + i * gap, P = (zz, up) => [x + wd + zz * GZ[0], floor - up + zz * GZ[1]];
+    const q = [P(-20, 0), P(z, 0), P(z, ht - 2), P(-20, ht - 2)];
+    ctx.save(); ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5); ctx.moveTo(...q[0]); q.slice(1).forEach((p) => ctx.lineTo(...p)); ctx.closePath(); ctx.clip('evenodd');
+    const r = draw();
+    ctx.restore();
+    return r;
+  };
+  /* pen(ctx, grip, ang, opts) — a ballpoint pen in a fist at `grip`, its tip ang (rad on screen) away: a thin charcoal barrel with a paper clip line, 0.1 h long for a figure of h 340 (opts.s scales it), lw. */
+  IB.pen = (ctx, [gx, gy], ang, o = {}) => {
+    const { s = 1, lw = 3, seed = 3850 } = o, c = Math.cos(ang), n = Math.sin(ang), L = 34 * s;
+    IB.tube(ctx, [[gx - c * L * 0.45, gy - n * L * 0.45], [gx + c * L * 0.55, gy + n * L * 0.55]], { w: 6 * s, edge: lw * 0.5, fill: C.charcoal, seed });
+    IB.ink(ctx, [[gx + c * L * 0.55, gy + n * L * 0.55], [gx + c * L * 0.72, gy + n * L * 0.72]], { w: Math.max(1.4, lw * 0.5), seed: seed + 1, smooth: false });
   };
   /* rubberStamp(ctx, grip, opts) — a rubber stamp held with its neck in a fist at `grip`: a round paper knob above the fist, a short neck, a charcoal mount and the rubber face below it (mint when it has been inked). tip turns it about the grip (rad on screen). opts.s scales it (1 for a figure of h 340: 45 px from knob to face), lw. smear: true draws the one stretched drawing of a fast stroke (the mount pulled out into a band of 3 x its height). Returns { face: [x, y] } (the middle of the rubber face). */
   IB.rubberStamp = (ctx, [gx, gy], o = {}) => {

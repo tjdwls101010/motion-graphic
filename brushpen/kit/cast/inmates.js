@@ -104,7 +104,7 @@
     return { grip: [wrist[0] + ((wrist[0] - elbow[0]) / L) * 0.026 * h, wrist[1] + ((wrist[1] - elbow[1]) / L) * 0.026 * h], ang: Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]) };
   };
 
-  /* inmate(ctx, pose, look) — one of IB.INMATES drawn by IB.figure with its tag, cap, glasses, beard, belt, and with pose.hold in the near hand, drawn between the rig's far and near passes so the near fist closes over it. pose.hold: 'cup' (a tin cup by its handle, tipped holdA rad forward from upright; pour 0..1 and k for the water: IB.tinCup), 'pole' (a long pole through the fist along holdA, rad as the figure faces: 0 forward, PI / 2 down; IB.probePole), 'stamp' (a rubber stamp, handle up through the fist; stampInk), 'bag' (a paper bag hanging from the fist; IB.paperBag). pose.puff blows out a cheek (a held breath), pose.sweat hangs a bead at the temple. Pass only 'far' or 'near' to draw one of the rig's two passes (a hand resting on a table drawn over the person). Returns what IB.figure returns. */
+  /* inmate(ctx, pose, look) — one of IB.INMATES drawn by IB.figure with its tag, cap, glasses, beard, belt, and with pose.hold in the near hand, drawn between the rig's far and near passes so the near fist closes over it. pose.hold: 'cup' (a tin cup by its handle, tipped holdA rad forward from upright; pour 0..1 and k for the water: IB.tinCup), 'pole' (a long pole through the fist along holdA, rad as the figure faces: 0 forward, PI / 2 down; IB.probePole), 'stamp' (a rubber stamp, handle up through the fist; stampInk), 'bag' (a paper bag hanging from the fist; IB.paperBag), 'pen' (a pen in the writing hand, tipped holdA from its usual slant; IB.pen). pose.puff blows out a cheek (a held breath), pose.sweat hangs a bead at the temple. Pass only 'far' or 'near' to draw one of the rig's two passes (a hand resting on a table drawn over the person). Returns what IB.figure returns. */
   IB.inmate = (ctx, pose, look, only) => {
     const L = { ...look, wear };
     if (!pose.hold || only === 'far') return IB.figure(ctx, pose, L, only);
@@ -114,6 +114,7 @@
     if (pose.hold === 'pole') IB.probePole(ctx, grip, d === 1 ? a : PI - a, { len: (pose.poleLen || 1.1) * h, back: 0.22 * h, lw, seed: sd });
     if (pose.hold === 'stamp') IB.rubberStamp(ctx, grip, { s: h / 340, lw, tip: a * d, smear: !!pose.smear, seed: sd });
     if (pose.hold === 'bag') IB.paperBag(ctx, grip, { s: h / 340, lw, swing: pose.swing || 0, seed: sd });
+    if (pose.hold === 'pen') IB.pen(ctx, grip, d === 1 ? a + 0.9 : PI - a - 0.9, { s: h / 340, lw, seed: sd });
     return IB.figure(ctx, pose, L, 'near');
   };
 
@@ -239,20 +240,20 @@
       [24, { hip: [0, SEAT], lean: 0.42, nod: 0.12, feet: [[0.25, 0, 0], [0.2, 0, 0]], hands: [[0.24, 0.27], [0.25, 0.27]], hand: ['grip', 'grip'] }],
     ],
     stampUp: [
-      [0, { hip: [0, SEAT], lean: 0.18, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], [0.33, 0.47]], hand: ['relax', 'relax'] }],
-      [2, { hip: [0, SEAT], lean: 0.22, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], [0.31, 0.48]], hand: ['relax', 'grip'], hold: 'stamp' }],
-      [4, { hip: [0, SEAT], lean: 0.12, nod: -0.05, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], { a: -0.45, l: 0.24 }], hand: ['relax', 'grip'], hold: 'stamp' }],
-      [6, { hip: [-0.01, SEAT], lean: 0.02, nod: -0.12, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], { a: -1.05, l: 0.27 }], hand: ['relax', 'grip'], hold: 'stamp' }],
-      [8, { hip: [-0.015, SEAT], lean: -0.02, nod: -0.16, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], { a: -1.22, l: 0.28 }], hand: ['relax', 'grip'], hold: 'stamp' }],
-      [10, { hip: [-0.01, SEAT], lean: 0.0, nod: -0.14, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], { a: -1.15, l: 0.28 }], hand: ['relax', 'grip'], hold: 'stamp' }],
+      [0, { hip: [0, SEAT], lean: 0.3, nod: 0.18, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], [0.24, 0.47]], hand: ['relax', 'relax'] }],
+      [2, { hip: [0, SEAT], lean: 0.3, nod: 0.12, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], [0.3, 0.48]], hand: ['relax', 'grip'], hold: 'stamp' }],
+      [4, { hip: [0, SEAT], lean: 0.12, nod: -0.05, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], { a: -0.45, l: 0.24 }], hand: ['relax', 'grip'], hold: 'stamp' }],
+      [6, { hip: [-0.01, SEAT], lean: 0.02, nod: -0.12, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], { a: -1.05, l: 0.27 }], hand: ['relax', 'grip'], hold: 'stamp' }],
+      [8, { hip: [-0.015, SEAT], lean: -0.02, nod: -0.16, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], { a: -1.22, l: 0.28 }], hand: ['relax', 'grip'], hold: 'stamp' }],
+      [10, { hip: [-0.01, SEAT], lean: 0.0, nod: -0.14, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], { a: -1.15, l: 0.28 }], hand: ['relax', 'grip'], hold: 'stamp' }],
     ],
     stampDown: [
-      [0, { hip: [-0.01, SEAT], lean: 0.0, nod: -0.14, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], { a: -1.15, l: 0.28 }], hand: ['relax', 'grip'], hold: 'stamp' }],
-      [2, { hip: [0.01, SEAT], lean: 0.2, nod: 0.05, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], { a: 0.1, l: 0.24 }], hand: ['relax', 'grip'], hold: 'stamp', smear: true }],
-      [4, { hip: [0.02, SEAT], lean: 0.34, nod: 0.12, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], [0.33, 0.5]], hand: ['relax', 'grip'], hold: 'stamp', hit: true }],
-      [6, { hip: [0.015, SEAT], lean: 0.27, nod: 0.08, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], [0.33, 0.52]], hand: ['relax', 'grip'], hold: 'stamp' }],
-      [8, { hip: [0.02, SEAT], lean: 0.3, nod: 0.1, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], [0.33, 0.5]], hand: ['relax', 'grip'], hold: 'stamp' }],
-      [20, { hip: [0.01, SEAT], lean: 0.2, nod: 0.05, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.45], [0.33, 0.6]], hand: ['relax', 'grip'], hold: 'stamp' }],
+      [0, { hip: [-0.01, SEAT], lean: 0.0, nod: -0.14, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], { a: -1.15, l: 0.28 }], hand: ['relax', 'grip'], hold: 'stamp' }],
+      [2, { hip: [0.01, SEAT], lean: 0.2, nod: 0.05, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], { a: 0.1, l: 0.24 }], hand: ['relax', 'grip'], hold: 'stamp', smear: true }],
+      [4, { hip: [0.02, SEAT], lean: 0.34, nod: 0.12, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], [0.33, 0.5]], hand: ['relax', 'grip'], hold: 'stamp', hit: true }],
+      [6, { hip: [0.015, SEAT], lean: 0.27, nod: 0.08, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], [0.33, 0.52]], hand: ['relax', 'grip'], hold: 'stamp' }],
+      [8, { hip: [0.02, SEAT], lean: 0.3, nod: 0.1, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], [0.33, 0.5]], hand: ['relax', 'grip'], hold: 'stamp' }],
+      [20, { hip: [0.01, SEAT], lean: 0.2, nod: 0.05, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.2, 0.46], [0.3, 0.52]], hand: ['relax', 'grip'], hold: 'stamp' }],
     ],
     stepOut: [
       [0, STAND],

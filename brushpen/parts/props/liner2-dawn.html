@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / liner2-dawn</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/props/liner2.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 새벽의 구조. 채움 없이 옅은 선으로만 그린 새벽: 수평선의 해(IB.dawnSun: 떠오르는 정도와 물 위의 반짝임), 다가오는 구조선(IB.rescueShip: 여객선보다 작은 굴뚝 하나의 증기선, 차례로 켜지는 등불), 뱃전의 줄사다리(IB.voyagerClimb로 오르는 사람과 IB.ropeLadder), 구명보트의 노(IB.oar: 노를 젓는 사람의 MOVE.row, 물에 잠기는 노깃)를 보인다.
+   Motion notes: 4 s loop. The sun rises from 0.2 to 0.8 over the loop; the ship's lamps come on one by one over 2 s, the rays turning on twos; the climber goes up on twos, two rungs every four drawings; the rower pulls one stroke every 16 frames and the oar's blade dips below the waterline on the drive. */
+const C = IB.C, ctxRef = { c: null }, M = IB.voyager.MOVE;
+const CELLS = [
+  ['dawnSun, rescueShip (lights)', (f) => { const c = ctxRef.c; IB.seaStrokes(c, { y0: 620, y1: 1080, k: f >> 1, color: '#b8b8b8', rows: 6, horizon: true }); IB.dawnSun(c, [1500, 620], { r: 110, rise: 0.2 + 0.6 * (f / 96) }); IB.rescueShip(c, { at: [760, 640], s: 0.9, lights: Math.min(1, f / 48), k: f >> 1 }); }],
+  ['ropeLadder, voyagerClimb', (f) => { const c = ctxRef.c, lk = IB.nightLook(IB.voyagerLook('sketcher', 420, { dir: -1, seed: 5 })), L = IB.ropeLadder(c, [900, -100], [910, 1060], { sp: 0.12 * 420, lw: 3 }); void L; IB.voyager(c, IB.voyagerClimb(900, 1040 - (f % 48 < 0 ? 0 : 0), lk, (f >> 1) % 16, { sp: 0.12 * 420 }), lk); }],
+  ['oar, MOVE.row (deckhand in a lifeboat)', (f) => { const c = ctxRef.c, lk = IB.nightLook(IB.voyagerLook('deckhand', 420, { dir: -1, seed: 7 })), fl = 860, sp = IB.held(M.row, f % 16), p = IB.voyagerPose(sp, [1000, fl], lk); IB.seaStrokes(c, { y0: 900, y1: 1080, k: f >> 1, color: '#b8b8b8', rows: 4 }); IB.lifeboat(c, [960, 800], { len: 900, night: true, layer: 'back' }); const j = IB.voyager(c, p, lk); IB.lifeboat(c, [960, 800], { len: 900, night: true, layer: 'front' }); IB.oar(c, j.hands[1], [1180, 790], { len: 520, water: 930 }); }],
+];
+MG.scene({
+  title: 'props / liner2-dawn',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'the rescue at dawn, in pale line-work (props/liner2.js, cast/voyagers.js)');
+    const c = SAMPLE.grid(CELLS.length, 3), f = Math.floor(t * 24 + 1e-6);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], [0, 0, 1920, 1080], () => draw(f), label));
+  },
+});
+</script>

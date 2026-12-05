@@ -1,4 +1,4 @@
-/* props/liner2.js — more places aboard the ocean liner of props/liner.js, made up for this repository: the stokehold (a boiler face with its furnace doors, the fire inside them, coal on the plates and on a stoker's shovel, the engine-room telegraph's wall dial, a steam gauge), the engine itself (three cranks and their pistons), lagged steam pipes, sweat flung off a brow; the promenade deck on a sunny day (its posts, rail and lifebuoys under the deck above, a steamer chair that skids, a slatted bench); the wireless room at night (the operator's desk with its receiver, transmitter, spark gap and key, a headset, a cabin lamp, a wall clock without numerals, a steel cabin door, the signal as marks: dots and dashes, the crackle of a faint reply, the message pad, waves off the aerial). Nothing here is from any film or any real ship. Needs ink.js, marks.js, figure.js and props/liner.js; adds to the global IB. */
+/* props/liner2.js — more places aboard the ocean liner of props/liner.js, made up for this repository: the stokehold (a boiler face with its furnace doors, the fire inside them, coal on the plates and on a stoker's shovel, the engine-room telegraph's wall dial, a steam gauge), the engine itself (three cranks and their pistons), lagged steam pipes, sweat flung off a brow; the promenade deck on a sunny day (its posts, rail and lifebuoys under the deck above, a steamer chair that skids, a slatted bench); the wireless room at night (the operator's desk with its receiver, transmitter, spark gap and key, a headset, a cabin lamp, a wall clock without numerals, a steel cabin door, the signal as marks: dots and dashes, the crackle of a faint reply, the message pad, waves off the aerial); the rescue at dawn in pale line-work (a low sun, the rescue ship and her lamps, a rope ladder down her side, a lifeboat's oar). Nothing here is from any film or any real ship. Needs ink.js, marks.js, figure.js and props/liner.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
@@ -470,5 +470,58 @@
       const r = r0 + age * step;
       [0, PI].forEach((a0, i) => IB.ink(ctx, IB.ellipse(x, y, r, r * 0.9, 8, a0 - 0.55, a0 + 0.55), { w: lw * (1 - age * 0.09), color: faint ? PALE : C.ink, seed: seed + i + (born % 7) * 3 }));
     }
+  };
+  /* ---------- the rescue at dawn (pale line-work: no fills at all, pale yellow only in the low sun and the ship's lamps) ---------- */
+  /* dawnSun(ctx, at, opts) — the sun at dawn as a pale outline on the horizon, at = [its middle x, the horizon y]: the part of a circle of radius r above the horizon (rise 0..1: how much of it is up), drawn in a thin pale yellow line with short rays round it that stand still (the reference never boils); a second, broken line of its glitter lies on the water under it. lw, seed. */
+  IB.dawnSun = (ctx, [x, hy], o = {}) => {
+    const { r = 90, rise = 0.5, seed = 10700 } = o, lw = o.lw || 2.6, cy = hy + r - 2 * r * clamp(rise);
+    ctx.save(); IB.clipRect(ctx, [x - r * 4, hy - r * 4, r * 8, r * 4]);
+    IB.ink(ctx, IB.ellipse(x, cy, r, r, 30), { closed: true, w: lw, color: C.mustard, seed });
+    for (let i = 0; i < 11; i++) { const a = PI + ((i + 0.5) / 11) * PI, r0 = r + 14, r1 = r + 30 + (i % 2) * 12; IB.seg(ctx, x + Math.cos(a) * r0, cy + Math.sin(a) * r0, x + Math.cos(a) * r1, cy + Math.sin(a) * r1, { w: lw * 0.8, color: C.yellow, seed: seed + 1 + i }); }
+    ctx.restore();
+    for (let i = 0; i < 6; i++) { const w = r * (1.2 - i * 0.16), y = hy + 14 + i * 16; IB.seg(ctx, x - w / 2 + (i % 2) * 14, y, x + w / 2 - (i % 3) * 10, y, { w: lw * 0.7, color: C.yellow, seed: seed + 20 + i }); }   // its glitter on the water
+  };
+
+  /* rescueShip(ctx, opts) — the ship that comes to the boats: a smaller steamer than the liner, side on and in line-work only: a long low hull with a raised forecastle and a straight stem, a bridge house forward, one tall raked funnel with a band, two masts and their stays. at = the waterline amidships, s (1: 1000 px long), dir (1 bow right). lights 0..1: how many of her lamps are lit, in order (the masthead lamp first, then the bridge, then the ports): pale yellow cores with rays (IB.lampGlow) that turn a little each drawing k; smoke: a thin pale trail from the funnel (k). lw, seed. */
+  IB.rescueShip = (ctx, o = {}) => {
+    const { at = [960, 700], s = 1, dir = 1, lights = 1, k = 0, smoke = true, seed = 10750 } = o, lw = (o.lw || 2.6) / s, col = GREY;
+    ctx.save(); ctx.translate(at[0], at[1]); ctx.scale(s * dir, s);
+    const line = (pts, sd, w = 1, closed = false) => IB.ink(ctx, pts, { w: lw * w, color: col, seed: seed + sd, closed, smooth: false });
+    line([[-500, -60], [-470, 0], [470, 0], [500, -96], [380, -96], [380, -70], [-500, -60]], 1, 1.1, true);   // the hull, the forecastle raised at the bow
+    line([[-470, -8], [470, -8]], 2, 0.5);
+    line([[150, -70], [150, -150], [300, -150], [300, -70]], 3);   // the bridge house
+    line([[140, -150], [310, -150], [310, -164], [140, -164]], 4, 0.8, true);
+    for (let i = 0; i < 4; i++) line([[166 + i * 36, -128], [186 + i * 36, -128], [186 + i * 36, -112], [166 + i * 36, -112]], 5 + i, 0.6, true);
+    line([[-60, -66], [-40, -300], [30, -300], [20, -66]], 10);   // the funnel, raked
+    line([[-46, -250], [26, -250]], 11, 0.7); line([[-44, -232], [24, -232]], 12, 0.7);
+    line([[360, -96], [350, -420]], 13, 0.9); line([[-330, -62], [-340, -390]], 14, 0.9);   // the masts
+    line([[350, -420], [500, -96]], 15, 0.4); line([[350, -420], [-340, -390]], 16, 0.4); line([[-340, -390], [-500, -60]], 17, 0.4);
+    line([[-420, -62], [-420, -92], [-280, -92], [-280, -64]], 18, 0.6);   // a deckhouse aft
+    const L = [[350, -420], [300, -140], [430, -60], ...Array.from({ length: 9 }, (_, i) => [-400 + i * 80, -34])];
+    L.slice(0, Math.round(L.length * clamp(lights))).forEach(([px, py], i) => IB.lampGlow(ctx, [px, py], { r: i < 3 ? 9 : 6, rays: i < 3 ? 6 : 4, len: i < 3 ? 22 : 12, lw: lw * 0.8, k, seed: seed + 30 + i }));
+    if (smoke) for (let i = 0; i < 5; i++) { const n = i + (k % 2) * 0.5; IB.ink(ctx, [[-10 - n * 70, -310 - n * 18], [-50 - n * 70, -322 - n * 20], [-90 - n * 70, -316 - n * 22]], { w: lw * (0.9 - i * 0.12), color: PALE, seed: seed + 50 + i }); }
+    ctx.restore();
+  };
+
+  /* ropeLadder(ctx, top, bottom, opts) — a rope ladder hanging from `top` (the middle of its head on the rail) to `bottom`: two side ropes and a wooden rung every `sp` px, w wide; sway (px) bows it out at the bottom. Line-work (night or dawn). lw, seed. Returns rung(i): the middle of rung i counted up from the bottom, and n, the number of rungs. */
+  IB.ropeLadder = (ctx, top, bottom, o = {}) => {
+    const { w = 60, sp = 50, sway = 0, seed = 10800 } = o, lw = o.lw || 3, n = Math.floor(Math.hypot(bottom[0] - top[0], bottom[1] - top[1]) / sp);
+    const at = (u) => [lerp(top[0], bottom[0], u) + sway * u * u, lerp(top[1], bottom[1], u)];
+    const rung = (i) => at(1 - (i * sp) / Math.hypot(bottom[0] - top[0], bottom[1] - top[1]));
+    [-1, 1].forEach((d, j) => { const pts = []; for (let i = 0; i <= 12; i++) { const p = at(i / 12); pts.push([p[0] + (d * w) / 2, p[1]]); } IB.ink(ctx, pts, { w: lw * 0.9, seed: seed + j }); });
+    for (let i = 0; i <= n; i++) { const p = rung(i); IB.ink(ctx, [[p[0] - w / 2 - 6, p[1]], [p[0] + w / 2 + 6, p[1]], [p[0] + w / 2 + 6, p[1] + 9], [p[0] - w / 2 - 6, p[1] + 9]], { closed: true, smooth: false, fill: C.bg, w: lw * 0.8, seed: seed + 3 + (i % 30) }); }
+    return { rung, n };
+  };
+
+  /* oar(ctx, hands, lock, opts) — a lifeboat's oar seen from the side: from its handle in the rower's fists (`hands`) over the rowlock (`lock`, on the gunwale) and on outboard to the blade, len px in all (inboard: the share from the handle to the lock); the blade dips into the water when it is below `water` (drawn cut by a few ripple strokes there). Line-work. lw, seed. */
+  IB.oar = (ctx, hands, lock, o = {}) => {
+    const { len = 420, inboard = 0.3, water = null, seed = 10850 } = o, lw = o.lw || 3, ux = lock[0] - hands[0], uy = lock[1] - hands[1], m = Math.hypot(ux, uy) || 1, L = len * (1 - inboard), end = [lock[0] + (ux / m) * L, lock[1] + (uy / m) * L];
+    IB.ink(ctx, [hands, end], { w: lw * 2.4, seed });
+    IB.ink(ctx, [hands, end], { w: lw * 0.9, color: C.bg, seed: seed + 1, grain: 0 });
+    const bw = 16, nx = -uy / m, ny = ux / m, b0 = [end[0] - (ux / m) * 90, end[1] - (uy / m) * 90];
+    IB.ink(ctx, [[b0[0] + nx * 5, b0[1] + ny * 5], [end[0] + nx * bw, end[1] + ny * bw], [end[0] - nx * bw, end[1] - ny * bw], [b0[0] - nx * 5, b0[1] - ny * 5]], { closed: true, fill: C.bg, w: lw * 0.9, seed: seed + 2 });   // the blade
+    IB.oval(ctx, lock[0], lock[1], 7, 7, { w: lw * 0.8, n: 8, seed: seed + 3 });
+    if (water != null && end[1] > water - 4) [-1, 1].forEach((d, i) => IB.ink(ctx, [[end[0] + d * 24, water + 2], [end[0] + d * 44, water - 4], [end[0] + d * 66, water + 2]], { w: lw * 0.7, color: GREY, seed: seed + 4 + i }));
+    return { blade: end };
   };
 })(window);

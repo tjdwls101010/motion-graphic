@@ -1,4 +1,4 @@
-/* cast/voyagers.js — the people of an ocean voyage in the early twentieth century, made up for this repository and drawn on the side-view rig (IB.figure): passengers in the clothes of the period (long skirts and wide hats, suits with bowlers and boaters, a child in a sailor collar) and the crew in uniform (an officer in a double-breasted coat and a white-topped cap, a lookout in a pea coat and knitted cap, a deckhand in a navy jersey and flat cap, a waiter in a white jacket). They are told apart by hat, hair and clothes. Nobody here is from any film. Also here: a hat off the head (IB.voyagerHat), a suitcase, a sketchbook, a hand at insert size for the close-ups of hands that reach and catch (IB.handInsert) and one writing with a pencil (IB.pencilHand), the poses as numbers (IB.voyagerPose, which also stands a person plumb on a tilted floor) and the named moves (IB.voyager.MOVE: waving a hat, carrying a tray on a rolling floor, ringing a bell, hauling a rope, reaching across a gap, sketching, catching a plate), the same people drawn for a night shot (IB.nightLook) and a cold night's breath (IB.seaBreath). Needs ink.js, marks.js and figure.js; adds to the global IB. */
+/* cast/voyagers.js — the people of an ocean voyage in the early twentieth century, made up for this repository and drawn on the side-view rig (IB.figure): passengers in the clothes of the period (long skirts and wide hats, suits with bowlers and boaters, a child in a sailor collar) and the crew in uniform (an officer in a double-breasted coat and a white-topped cap, a lookout in a pea coat and knitted cap, a deckhand in a navy jersey and flat cap, a waiter in a white jacket). They are told apart by hat, hair and clothes. Nobody here is from any film. Also here: a hat off the head (IB.voyagerHat), a suitcase, a sketchbook, a hand at insert size for the close-ups of hands that reach and catch (IB.handInsert) and one writing with a pencil (IB.pencilHand), the poses as numbers (IB.voyagerPose, which also stands a person plumb on a tilted floor) and the named moves (IB.voyager.MOVE: waving a hat, carrying a tray on a rolling floor, ringing a bell, hauling a rope, reaching across a gap, sketching, catching a plate, shovelling coal, wiping a brow, rowing) and a ladder climb (IB.voyagerClimb), the same people drawn for a night shot (IB.nightLook) and a cold night's breath (IB.seaBreath). Needs ink.js, marks.js and figure.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const GREYC = '#bdbdbd', GREY = '#8a8a8a';
@@ -263,6 +263,16 @@
     return IB.posed(look, { ...spec, hip, lean: (spec.lean || 0) - tilt * d + st, nod: (spec.nod || 0) - st * 0.5, feet, hands });
   };
 
+  /* voyagerClimb(lx, y0, look, n, opts) — climbing a ladder that hangs at x = lx, its bottom rung at y0, facing it (look.dir), on drawing n of the climb: hand and foot of one side go up together while the other side holds, then the sides swap; each half takes four drawings (lift, place, two to settle) and raises the body two rungs (sp px apart, 0.12 h). The body hangs off (0.2 h) behind the ladder. Rungs climbed so far: Math.floor(n / 4) * 2. Returns a pose (IB.posed) with the hands gripping their rungs. */
+  IB.voyagerClimb = (lx, y0, look, n, o = {}) => {
+    const h = look.h, d = look.dir || 1, sp = o.sp || 0.12 * h, off = o.off || 0.2 * h, F = IB.FIG;
+    const half = Math.floor(n / 4), ph = n % 4, lead = half % 2, base = half * 2, R = (r) => y0 - r * sp;
+    const go = ph === 0 ? 0 : ph === 1 ? 2 : 4, rise = ph === 0 ? 0 : ph === 1 ? 1 : ph === 2 ? 1.8 : 2;
+    const limb = (side) => { const L = side === lead, hr = (L ? base + 6 : base + 8) + (L ? go : 0), fr = (L ? base : base + 2) + (L ? go : 0), air = L && ph === 1; return { hand: air ? [lx - d * 0.07 * h, R(hr) - 0.02 * h] : [lx - d * 0.025 * h, R(hr) + 0.01 * h], foot: air ? [lx - d * 0.16 * h, R(fr) - F.ankle * h - 0.03 * h, 0.5] : [lx - d * 0.09 * h, R(fr) - F.ankle * h, 0.15] }; };
+    const A = limb(0), B = limb(1), hiFoot = Math.max(base + 2, base + rise + 1);
+    return IB.posed(look, { hip: [lx - d * off, R(hiFoot) - 0.36 * h], lean: 0.12, nod: -0.12, feet: [A.foot, B.foot], hands: [A.hand, B.hand], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } });
+  };
+
   /* POSE and MOVE: specs for IB.voyagerPose, frames on twos from each move's first drawing, for anyone of any height facing either way. */
   const hang = { a: 1.45, l: 0.27 }, hang2 = { a: 1.3, l: 0.27 }, FEET = [[0.04, 0, 0], [-0.036, 0, 0]], WIDE = [[0.08, 0, 0], [-0.07, 0, 0]];
   const P = {
@@ -316,6 +326,14 @@
     wipeAcross: { hip: [-0.005, 0.008], lean: -0.08, nod: -0.22, feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.24, 0.53], [0.035, 0.92]], hand: ['grip', 'relax'], face: { eye: 'closed', mouth: 'open', brow: 0.6 } },
     wipeFlick: { hip: [0.005, 0.012], lean: 0.08, nod: 0.06, feet: [[0.06, 0, 0], [-0.05, 0, 0]], hands: [[0.24, 0.53], [0.2, 0.7]], hand: ['grip', 'open'], face: { eye: 'dot', mouth: 'open', brow: 0.2 } },
   });
+  /* rowing a lifeboat's oar, seated on a thwart facing the stern (the boat goes the other way): the fists on the handle as [dx, up] points (x h from [x, the boat's floor]); catch reaches forward over the knees, the drive pulls, the finish lies back with the fists at the chest, the recovery pushes the handle away low. */
+  const RF = [[0.3, 0, 0], [0.25, 0, 0]], OAR = (dx, up) => [[dx, up], [dx - 0.03, up + 0.01]];
+  Object.assign(P, {
+    rowCatch: { hip: [0, 0.227], lean: 0.5, nod: 0.05, feet: RF, hands: OAR(0.44, 0.44), hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } },
+    rowDrive: { hip: [0, 0.227], lean: 0.12, nod: 0, feet: RF, hands: OAR(0.3, 0.47), hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'flat', brow: 1 } },
+    rowFinish: { hip: [0, 0.227], lean: -0.28, nod: -0.05, feet: RF, hands: OAR(0.1, 0.5), hand: ['grip', 'grip'], face: { eye: 'closed', mouth: 'open', brow: 1 } },
+    rowRecover: { hip: [0, 0.227], lean: 0.1, nod: 0.02, feet: RF, hands: OAR(0.3, 0.4), hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } },
+  });
   IB.voyager.POSE = P;
   const mix = (a, b, u) => ({ ...(u < 0.5 ? a : b), hip: [MG.lerp((a.hip || [0, 0])[0], (b.hip || [0, 0])[0], u), MG.lerp((a.hip || [0, 0])[1], (b.hip || [0, 0])[1], u)], lean: MG.lerp(a.lean || 0, b.lean || 0, u), nod: MG.lerp(a.nod || 0, b.nod || 0, u), hands: a.hands.map((p, i) => (p.a != null && b.hands[i].a != null ? { a: MG.lerp(p.a, b.hands[i].a, u), l: MG.lerp(p.l, b.hands[i].l, u) } : u < 0.5 ? p : b.hands[i])) });
   IB.voyager.mix = mix;
@@ -330,7 +348,8 @@
        trayRoll  carrying through one roll: tray → thrown forward → a step to catch it → thrown back → caught → tray. 22 frames.
        stoke     one shovelful at a working pace: ready → down into the heap → scoop (the blade pushed in) → lift (loaded) → wound back, held a drawing → thrown at the mouth → past it, up on the back toe (the coal leaves here, frame 16) → back. 24 frames, loop it.
        stokeFast the same at full speed: no ready, no held wind-up. 16 frames (the coal leaves on frame 10), loop it.
-       wipe      the near forearm up to the brow → drawn across it, held → flicked out and down (sweat flies on frame 12) → rest. 16 frames. */
+       wipe      the near forearm up to the brow → drawn across it, held → flicked out and down (sweat flies on frame 12) → rest. 16 frames.
+       row       one stroke of an oar: catch (the blade goes in) → drive → finish (lying back, the blade out on frame 6) → held a drawing → recovery → catch. 16 frames, loop it; the boat surges on the drive. */
   IB.voyager.MOVE = {
     waveHat: [[0, P.stand], [2, mix(P.stand, P.hatReach, 0.6)], [4, P.hatReach], [6, P.hatLift], [8, P.waveOut], [10, P.waveIn], [12, P.waveOut], [14, P.waveIn]],
     waveLoop: [[0, P.waveOut], [2, mix(P.waveOut, P.waveIn, 0.5)], [4, P.waveIn], [6, mix(P.waveIn, P.waveOut, 0.5)]],
@@ -341,6 +360,7 @@
     stoke: [[0, P.stokeReady], [2, P.stokeDig], [4, P.stokeScoop], [8, P.stokeLift], [10, P.stokeWind], [14, P.stokeThrow], [16, P.stokeOver], [18, mixS(P.stokeOver, P.stokeBack, 0.5)], [20, P.stokeBack]],
     stokeFast: [[0, P.stokeDig], [2, P.stokeScoop], [4, P.stokeLift], [6, P.stokeWind], [8, P.stokeThrow], [10, P.stokeOver], [12, P.stokeBack], [14, mixS(P.stokeBack, P.stokeDig, 0.5)]],
     wipe: [[0, P.wipeRest], [2, mixS(P.wipeRest, P.wipeUp, 0.55)], [4, P.wipeUp], [6, mixS(P.wipeUp, P.wipeAcross, 0.6)], [8, P.wipeAcross], [12, P.wipeFlick], [14, mixS(P.wipeFlick, P.wipeRest, 0.6)], [16, P.wipeRest]],
+    row: [[0, P.rowCatch], [2, mixS(P.rowCatch, P.rowDrive, 0.5)], [4, P.rowDrive], [6, P.rowFinish], [10, mixS(P.rowFinish, P.rowRecover, 0.6)], [12, P.rowRecover], [14, mixS(P.rowRecover, P.rowCatch, 0.6)]],
     trayRoll: [[0, P.tray], [4, mix(P.tray, P.tipFwd, 0.5)], [6, P.tipFwd], [8, mix(P.tipFwd, P.catch, 0.6)], [10, P.catch], [14, mix(P.catch, P.tipBack, 0.5)], [16, P.tipBack], [18, mix(P.tipBack, P.tray, 0.6)], [22, P.tray]],
   };
 })(window);

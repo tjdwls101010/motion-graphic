@@ -1,0 +1,162 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>liner / rescue-ship-dawn</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/props/liner2.js"></script>
+<script src="../../kit/cast/voyagers.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 새벽의 구조선: 옅은 선으로만 그린 잔잔한 새벽 바다에 구명보트 셋이 떠 있다. 스케치하는 승객이 고개를 들어 수평선에 하나둘 켜지는 구조선의 불빛을 가리키고, 갑판원과 견시원이 노를 저어 다가간다. 구조선 뱃전에 늘어뜨린 줄사다리를 그녀가 한 칸씩 올라 난간을 넘고, 돌아서서 텅 빈 바다를 내려다본다. 원본에 없는 창작 장면이다. 전달하는 생각: 살아남은 사람은 올라선 자리에서 비어 있는 쪽을 한 번 돌아본다.
+   Motion notes: 13.5 s, 324 frames, ten camera keys (IB.shot, on ones). Dawn is drawn like the night: no fills anywhere, the people in IB.nightLook with only their hair in colour, the sea in pale strokes (#b8b8b8, density 0.6), and the only colour a thin mustard outline of the low sun with pale yellow rays and the rescue ship's lamps. The boats ride a swell of 2-4 px on ones (they carry their people, like a machine); the people act on twos. 0 the wide (push 1920 to 1700): three lifeboats on a flat sea, the sun at 0.12 of its rise and climbing 0.002 a frame. 56 the boat (w 1500): she wakes (74), looks up wide-eyed (78), points at the horizon (84, held); the deckhand turns to look (92). 96 her view (w 1920 pushing to 1300 over 34 frames): the rescue ship (IB.rescueShip, s 0.3) on the horizon, her twelve lamps coming on in order over 22 frames from 104. 132 rowing toward her (the camera on the boat's path): the deckhand and the lookout row (MOVE.row, 16 frames a stroke, the lookout 4 frames behind); the boat surges 9 px a frame on the drive and glides 3 px between; the ship grows from s 0.42. 190 alongside, looking along the ship's side (IB.deckEdge end-on, IB.lifeboatEnd): she looks up the ladder, grabs two rungs and puts a foot on the lowest (206-212); 214 she climbs (IB.voyagerClimb: one side's hand and foot together, then the other, two rungs every four drawings) with the camera following her hips smoothly up the hull (two rungs every eight frames) while the boat and the deckhand drop out below; 254 on the deck (w 900): her breath on fours, facing in; 262 she turns back to the rail, 266 looks down at the water and holds 18 frames. 284 what she sees (w 1920): an empty sea, her boat drifting off empty at half a pixel a frame, the sun up; held to the end. */
+const C = IB.C, PI = Math.PI, M = IB.voyager.MOVE, PO = IB.voyager.POSE;
+const tw = (f) => f - (f % 2), PALE = '#b8b8b8';
+const H = 420, NL = (name, dir, seed, h = H) => IB.nightLook(IB.voyagerLook(name, h, { dir, seed }));   // dawn is drawn like the night: no fills, the hair alone keeps its colour
+const bob = (f, ph = 0, a = 4) => a * Math.sin(f / 19 + ph);   // the boats ride the swell on ones (they are carried, like a machine)
+
+/* ---------- the wide at dawn ---------- */
+const HOR = 560, SUNX = 1500;
+const sunRise = (f) => 0.12 + 0.002 * tw(f);
+
+/* ---------- the boat (side on, its bow to the right) ---------- */
+const BX = 3000, BW = 1150, GUN = 820, BFL = GUN + 0.25 * BW * 0.5;   // the gunwale and where the sitters' feet rest
+const SK = NL('sketcher', 1, 11), DH = NL('deckhand', -1, 21), LO = NL('lookout', -1, 31);
+const SEE = 74, POINT = 84, TURN = 92;
+const skBoat = (x, floor, f) => {
+  const g = tw(f), base = { ...PO.seat, feet: [[0.2, 0, 0], [0.14, 0, 0]], hands: [{ a: 0.95, l: 0.15 }, { a: 0.85, l: 0.15 }], hand: ['grip', 'grip'] };
+  if (g < SEE) return IB.voyagerPose({ ...base, nod: 0.3, face: { eye: 'closed', mouth: 'flat', brow: 0.4 } }, [x, floor], SK);
+  if (g < SEE + 4) return IB.voyagerPose({ ...base, nod: 0.05, face: { eye: 'dot', mouth: 'flat', brow: 0 } }, [x, floor], SK);
+  if (g < POINT) return IB.voyagerPose({ ...base, nod: -0.12, lean: -0.04, face: { eye: 'wide', mouth: 'open', brow: -0.6 } }, [x, floor], SK);
+  return IB.voyagerPose({ ...base, nod: -0.1, lean: 0.06, hands: [{ a: 0.95, l: 0.15 }, { a: -0.25, l: 0.285 }], hand: ['grip', 'point'], face: { eye: 'wide', mouth: 'open', brow: -0.8 } }, [x, floor], SK);
+};
+const rower = (x, floor, f, look, rowing, ph = 0) => {
+  if (rowing) return IB.voyagerPose(IB.held(M.row, (tw(f) + ph) % 16), [x, floor], look);
+  return IB.voyagerPose({ ...PO.rowFinish, lean: 0.25, nod: 0.25, hands: [[0.3, 0.38], [0.27, 0.39]], face: { eye: 'closed', mouth: 'flat', brow: 0.6 } }, [x, floor], look);   // slumped over the oar, resting
+};
+
+/* ---------- the lights on the horizon (her view) ---------- */
+const PX = 6000, PHOR = 600;
+const lightsOn = (f) => Math.max(0, Math.min(1, (tw(f) - 104) / 22));
+
+/* ---------- rowing toward her ---------- */
+const RX = 9500, ROW = 132, R1 = 190;
+const boatX = (f) => { let x = RX; for (let i = ROW; i < Math.min(f, R1); i++) { const ph = (i - ROW) % 16; x += ph < 6 ? 9 : 3; } return x; };   // a surge on each drive, gliding between
+
+/* ---------- alongside, looking along her side (her hull on the left, the sea on the right) ---------- */
+const EX = 13000, DECK = 300, WL = 960, LADX = EX + 64, RUNG0 = 872, SP = 0.12 * H;
+const ALONG = 190, GRAB = 206, CLIMB = 214, TOP = 250, OVER = 254, BACK = 262, DOWN = 266, POV = 284;
+const climbN = (f) => Math.max(0, Math.min(Math.floor((TOP - CLIMB) / 2), (tw(f) - CLIMB) / 2));
+const SKL = { ...SK, dir: -1 };
+function skSide(f) {
+  const g = tw(f), bf = WL + 14 + bob(f, 1, 3);
+  if (g < GRAB) return IB.voyagerPose({ hip: [0, 0.004], lean: 0.05, nod: -0.2, hands: [{ a: 1.4, l: 0.27 }, { a: 1.3, l: 0.27 }], face: { eye: 'dot', mouth: 'flat', brow: 0.4 } }, [LADX + 0.26 * H, bf], SKL);
+  if (g < CLIMB) return IB.posed(SKL, { hip: [LADX + 0.22 * H, bf - 0.52 * H], lean: 0.18, nod: -0.25, feet: [[LADX + 0.24 * H, bf - 0.05 * H, 0], [LADX + 0.1 * H, RUNG0 - 0.05 * H, 0.15]], hands: [[LADX + 4, RUNG0 - 6 * SP + 4], [LADX + 4, RUNG0 - 8 * SP + 4]], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.8 } });
+  if (g < TOP) return IB.voyagerClimb(LADX, RUNG0, SKL, climbN(f), { sp: SP });
+  const cap = DECK - 250 - 18;
+  if (g < OVER) return IB.voyagerClimb(LADX, RUNG0, SKL, climbN(TOP - 2), { sp: SP });   // at the top, held
+  if (g < BACK) { const pant = ((g - OVER) >> 2) % 2; return IB.voyagerPose({ hip: [0, 0.02 + pant * 0.01], lean: 0.12 + pant * 0.04, nod: 0.1, hands: [{ a: 1.3, l: 0.26 }, { a: 1.25, l: 0.26 }], face: { eye: pant ? 'closed' : 'dot', mouth: 'open', brow: 0.2 } }, [EX - 170, DECK], SKL); }   // over: on her deck, getting her breath, facing in
+  const L = { ...SK, dir: 1 };
+  if (g < DOWN) return IB.voyagerPose({ hip: [0, 0.006], lean: 0.04, nod: 0.0, hands: [{ a: 0.6, l: 0.27 }, { a: 0.55, l: 0.27 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.3 } }, [EX - 90, DECK], L);   // turned back to the rail
+  return IB.voyagerPose({ hip: [0, 0.006], lean: 0.1, nod: 0.34, hands: [{ a: 0.6, l: 0.27 }, { a: 0.55, l: 0.27 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.7 } }, [EX - 90, DECK], L);   // looking down at the water, held
+}
+const skSideLook = (f) => (tw(f) >= BACK ? { ...SK, dir: 1 } : SKL);
+const hipY = (f) => RUNG0 - (Math.max(0, Math.min(f, TOP) - CLIMB) / 4) * SP - 0.36 * H;   // smooth, for the camera: two rungs every eight frames
+
+/* ---------- the empty sea, from her height ---------- */
+const QX = 18000, QHOR = 250;
+
+IB.actors = (t) => { const f = IB.frame(t); return { sketcher: f < 190 ? skBoat(BX - 380, BFL, f) : skSide(f), deckhand: rower(BX + 40, BFL, f, DH, f >= ROW) }; };
+
+const SHOTS = [
+  [0, { at: [960, 560], w: 1920 }],
+  [2, { at: [900, 600], w: 1700 }, 'push', 54],
+  [56, { at: [BX - 60, 640], w: 1500 }, 'cut'],
+  [96, { at: [PX + 40, PHOR - 30], w: 1920 }, 'cut'],
+  [98, { at: [PX + 60, PHOR - 30], w: 1300 }, 'push', 34],
+  [ROW, (f) => ({ at: [boatX(f) + 120, 650], w: 1500 }), 'cut'],
+  [ALONG, { at: [EX + 330, 700], w: 1300 }, 'cut'],
+  [CLIMB, (f) => ({ at: [EX + 230, Math.min(700, hipY(f) + 60)], w: 1200 }), 'ease', 6],
+  [OVER, { at: [EX - 20, DECK - 240], w: 900 }, 'cut'],
+  [POV, { at: [QX, 560], w: 1920 }, 'cut'],
+];
+
+MG.scene({
+  title: 'liner / rescue-ship-dawn',
+  duration: 13.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(t), k = f >> 1;
+    IB.film(ctx, IB.shot(SHOTS, f), (ctx) => {
+      const sea = (x0, x1, y0, y1, rows = 7) => IB.seaStrokes(ctx, { x0, x1, y0, y1, k, color: PALE, rows, lw: 2.2, density: 0.6, horizon: true });
+      const boat = (x, y, len, people, rot = 0) => { IB.lifeboat(ctx, [x, y], { len, rot, night: true, layer: 'back', lw: Math.max(1.6, len / 300) }); people(); IB.lifeboat(ctx, [x, y], { len, rot, night: true, layer: 'front', lw: Math.max(1.6, len / 300) }); };
+      if (f < 56) {   // the wide: three boats on a flat sea, the sun coming up
+        sea(-200, 2120, HOR, 1140, 8);
+        IB.dawnSun(ctx, [SUNX, HOR], { r: 80, rise: sunRise(f), lw: 2.2 });
+        [[300, 640, 240, 0.4], [1250, 690, 380, 1.3], [760, 840 , 720, 2.1]].forEach(([x, y, len, ph], i) => {
+          const yy = y + bob(f, ph, 2 + i), h = len * 0.38;
+          boat(x, yy, len, () => [[-0.28, 'sketcher', 1], [0.05, 'deckhand', -1], [0.3, 'lookout', -1]].slice(0, i + 1).forEach(([u, n, d], j) => { const lk = NL(n, d, 40 + i * 5 + j, h); IB.voyager(ctx, IB.voyagerPose({ ...PO.seat, feet: [[0.2, 0, 0], [0.14, 0, 0]], hands: [{ a: 0.9, l: 0.15 }, { a: 0.8, l: 0.15 }], nod: 0.25 }, [x + u * len, yy + len * 0.1], lk), lk); }));
+        });
+        return;
+      }
+      if (f < 96) {   // the boat
+        sea(BX - 1100, BX + 1100, 520, 1200, 8);
+        IB.dawnSun(ctx, [BX + 560, 520], { r: 70, rise: sunRise(f), lw: 2.2 });
+        const yy = GUN + bob(f, 2.1, 3);
+        boat(BX, yy, BW, () => {
+          IB.voyager(ctx, skBoat(BX - 380, BFL + (yy - GUN), f), SK, (j) => IB.sketchbook(ctx, [j.hands[0][0] + 16, j.hands[0][1] + 10], { ang: -1.5, s: 0.4, face: 'away', night: true, lw: 2 }));
+          const dl = tw(f) >= TURN ? { ...DH, dir: 1 } : DH;
+          IB.voyager(ctx, tw(f) >= TURN ? IB.voyagerPose({ ...PO.seat, feet: [[0.2, 0, 0], [0.14, 0, 0]], hands: [{ a: 0.9, l: 0.16 }, { a: 0.8, l: 0.16 }], nod: -0.1, face: { eye: 'wide', mouth: 'open', brow: -0.6 } }, [BX + 40, BFL + (yy - GUN)], dl) : rower(BX + 40, BFL + (yy - GUN), f, DH, false), dl);
+          IB.voyager(ctx, rower(BX + 360, BFL + (yy - GUN), f, LO, false), LO);
+        });
+        return;
+      }
+      if (f < ROW) {   // her view: lamps coming on along the horizon
+        sea(PX - 1100, PX + 1100, PHOR, 1200, 8);
+        IB.dawnSun(ctx, [PX + 620, PHOR], { r: 60, rise: sunRise(f), lw: 2 });
+        IB.rescueShip(ctx, { at: [PX + 60, PHOR + 4], s: 0.3, dir: -1, lights: lightsOn(f), k, lw: 1.8 });
+        return;
+      }
+      if (f < ALONG) {   // rowing toward her
+        const bx = boatX(f), cx = bx + 120;
+        sea(cx - 1100, cx + 1100, 470, 1200, 8);
+        IB.dawnSun(ctx, [cx + 700, 470], { r: 50, rise: sunRise(f), lw: 2 });
+        IB.rescueShip(ctx, { at: [cx + 380 + (f - ROW) * 0.6, 474], s: 0.42 + (f - ROW) * 0.002, dir: -1, lights: 1, k, lw: 2 });
+        const yy = GUN + bob(f, 0.6, 3), rot = 0.012 * Math.sin((f - ROW) / 16 * 2 * PI);
+        let dj = null;
+        boat(bx, yy, BW, () => {
+          IB.voyager(ctx, IB.voyagerPose({ ...PO.seat, feet: [[0.2, 0, 0], [0.14, 0, 0]], hands: [{ a: 0.95, l: 0.15 }, { a: 0.85, l: 0.15 }], hand: ['grip', 'grip'], nod: -0.06, face: { eye: 'dot', mouth: 'flat', brow: -0.3 } }, [bx + 420, BFL + (yy - GUN)], SK), SK, (j) => IB.sketchbook(ctx, [j.hands[0][0] + 16, j.hands[0][1] + 10], { ang: -1.5, s: 0.4, face: 'away', night: true, lw: 2 }));
+          IB.voyager(ctx, rower(bx - 300, BFL + (yy - GUN), f, LO, true, 4), LO);
+          dj = IB.voyager(ctx, rower(bx + 40, BFL + (yy - GUN), f, DH, true), DH);
+        }, rot);
+        IB.oar(ctx, dj.hands[1], [bx - 150, yy - 8], { len: 560, inboard: 0.3, water: yy + 70 });
+        return;
+      }
+      if (f >= POV) {   // the empty sea from up on her deck
+        sea(QX - 1100, QX + 1100, QHOR, 1200, 10);
+        IB.dawnSun(ctx, [QX + 560, QHOR], { r: 70, rise: 0.92, lw: 2.2 });
+        boat(QX - 160 - (f - POV) * 0.5, 760 + bob(f, 0.3, 2), 320, () => {});   // her boat, empty now, drifting off
+        return;
+      }
+      // alongside: her side end-on, the ladder, the boat, the climb, the rail
+      sea(EX - 200, EX + 1400, WL, 1400, 5);
+      const rail = IB.deckEdge(ctx, [EX, DECK], { out: 1, h: 250, deck: 1200, drop: 1300, night: true });
+      void rail;
+      const L = IB.ropeLadder(ctx, [LADX, DECK - 250 - 10], [LADX + 6, WL + 30], { sp: SP, w: 56, lw: 2.6 });
+      void L;
+      const by = WL - 60 + bob(f, 1, 3);
+      IB.lifeboatEnd(ctx, [EX + 420, by], { w: 560, night: true, layer: 'back' });
+      IB.voyager(ctx, IB.voyagerPose({ hip: [0, 0.02], lean: 0.2, nod: -0.25, feet: [[0.06, 0, 0], [-0.06, 0, 0]], hands: [{ a: 0.9, l: 0.27 }, { p: [LADX + 8, by - 60] }], hand: ['relax', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.6 } }, [EX + 360, by + 110], { ...DH, dir: -1 }), { ...DH, dir: -1 });   // the deckhand in the boat, steadying the ladder's foot
+      const p = skSide(f), lk = skSideLook(f);
+      if (tw(f) < CLIMB) { IB.voyager(ctx, p, lk, (j) => IB.sketchbook(ctx, [j.hip[0] + 40, j.hip[1] - 0.2 * H], { ang: -1.5, s: 0.4, face: 'away', night: true, lw: 2 })); IB.lifeboatEnd(ctx, [EX + 420, by], { w: 560, night: true, layer: 'front' }); }
+      else { IB.lifeboatEnd(ctx, [EX + 420, by], { w: 560, night: true, layer: 'front' }); if (tw(f) >= OVER) IB.smear(ctx, p.hip[0], DECK - 10, 0.3 * H, { h: 10, seed: 3 }); IB.voyager(ctx, p, lk, (j) => IB.sketchbook(ctx, [j.hip[0] + 30 * -lk.dir, j.hip[1] - 0.2 * H], { ang: -1.5, s: 0.4, face: 'away', night: true, lw: 2 })); }
+    });
+  },
+});
+</script>

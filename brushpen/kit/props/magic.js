@@ -1,4 +1,4 @@
-/* props/magic.js — the things of a school for young witches and wizards in the IBM look, all newly designed (no franchise's wand, crest or object): a plain wooden wand and the light it makes (a spark at its tip, a trail of sparkles, a beam, the crackling knot where two beams meet, the puff of a spell gone wrong), a feather to lift, a cauldron over a small fire with its brew, bubbles and coloured smoke, a vial, a broomstick, a book that flies by flapping its covers, a floating candle, a banner and an old tree for the lawn. Magic light is never a glow: it is a flat palette colour (yellow, mustard, sky, mint, lavender) inside the same ink outline as everything else, redrawn with a new seed on every drawing (pass k, the drawing number), so it crackles on twos instead of shimmering. Needs ink.js and marks.js; adds to the global IB. */
+/* props/magic.js — the things of a school for young witches and wizards in the IBM look, all newly designed (no franchise's wand, crest or object): a plain wooden wand and the light it makes (a spark at its tip, a trail of sparkles, a beam, the crackling knot where two beams meet, the puff of a spell gone wrong), a feather to lift, a cauldron over a small fire with its brew, bubbles and coloured smoke, a vial, a broomstick, a book that flies by flapping its covers and the same book shut, a library bookcase whose books can leave their slots and come back, an arched window at night, a floating candle, a banner and an old tree for the lawn. Magic light is never a glow: it is a flat palette colour (yellow, mustard, sky, mint, lavender) inside the same ink outline as everything else, redrawn with a new seed on every drawing (pass k, the drawing number), so it crackles on twos instead of shimmering. Needs ink.js and marks.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C;
   const TAU = Math.PI * 2;
@@ -212,11 +212,11 @@
     return { tip: at(len + wd * 0.6, 0), at: [x, y], point: (d) => at(d, 0) };
   };
 
-  /* flyingBook(ctx, at, opts) — a book that flies by flapping its covers like wings, `at` = its spine, seen from the side: two covers (fill) opened by `open` (rad between them, 0.3 shut .. 2.6 spread), a fan of paper pages between them; flap (0 / 1) alternates the covers up and down a little on twos. rot tips the whole book. opts: s (1 = covers 70 px), fill (sky), open (1.6), flap, rot, lw (2.4), seed. */
+  /* flyingBook(ctx, at, opts) — a book that flies by flapping its covers like wings, `at` = its spine, seen from the side: two covers (fill) opened by `open` (rad between them, 0.3 shut .. 2.6 spread), a fan of paper pages between them; flap (0 / 1) alternates the covers up and down a little on twos. rot tips the whole book. thick widens the covers (1: 9 px; 1.8 shows them tilted toward the viewer, so a flock reads in its cover colour and not as white pages). opts: s (1 = covers 70 px), fill (sky), open (1.6), flap, rot, thick, lw (2.4), seed. */
   IB.flyingBook = (ctx, [x, y], o = {}) => {
-    const { s = 1, fill = C.sky, open = 1.6, flap = 0, rot = 0, lw = 2.4, seed = 1800 } = o;
+    const { s = 1, fill = C.sky, open = 1.6, flap = 0, rot = 0, thick = 1, lw = 2.4, seed = 1800 } = o;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
-    const half = open / 2 + (flap ? 0.22 : -0.08), L = 70, T = 9, w = lw / s;
+    const half = open / 2 + (flap ? 0.22 : -0.08), L = 70, T = 9 * thick, w = lw / s;
     const cover = (a, sd) => { const ux = Math.sin(a), uy = -Math.cos(a), nx = -uy, ny = ux; IB.ink(ctx, [[0, 0], [ux * L, uy * L], [ux * L + nx * T * Math.sign(a), uy * L + ny * T * Math.sign(a)], [nx * T * Math.sign(a), ny * T * Math.sign(a)]], { closed: true, smooth: false, fill, w, seed: sd }); };
     cover(-half, seed + 1);
     for (let i = 0; i < 3; i++) { const a = -half * 0.7 + (i / 2) * half * 1.4, ux = Math.sin(a), uy = -Math.cos(a); IB.ink(ctx, [[0, 0], [ux * L * 0.55 + (i - 1) * 3, uy * L * 0.6], [ux * L * 0.92, uy * L * 0.92]], { closed: false, w: w * 0.8, seed: seed + 10 + i }); }
@@ -268,5 +268,66 @@
     IB.ink(ctx, [[-13, 0], [-2, -7], [13, 0], [-2, 7]], { closed: true, fill: C.mint, w: lw / s, seed });
     IB.seg(ctx, -12, 0, 10, 0, { w: (lw * 0.6) / s, seed: seed + 1 });
     ctx.restore();
+  };
+
+  /* bookcaseSlots(at, opts) — where the books of IB.bookcase stand, without drawing: at = [its centre x, the floor]; the same opts. Each slot { i, x (centre), y (the shelf it stands on), w, h, fill, shelf }: launch a flying book from it, or land one in it. Books are 20-38 px thick and 62-90 % of their shelf's height, now and then a gap; fill is one of opts.fills, or opts.special for the slot numbered opts.specialAt. */
+  IB.bookcaseSlots = ([x, floor], o = {}) => {
+    const { w = 360, h = 860, shelves = 4, seed = 2400, fills = [C.lavender, C.paper, C.charcoal], special = null, specialAt = -1 } = o;
+    const side = 0.06 * w, ix0 = x - w / 2 + side, ix1 = x + w / 2 - side, iy0 = floor - h + 0.05 * h, iy1 = floor - 0.07 * h, gap = (iy1 - iy0) / shelves, rnd = MG.rng(seed), slots = [];
+    for (let sh = 0; sh < shelves; sh++) {
+      const y = iy0 + (sh + 1) * gap - 12;
+      let cx = ix0 + 4;
+      while (true) {
+        if (rnd() < 0.08) cx += 18 + rnd() * 18;
+        const bw = 20 + rnd() * 18, bh = (gap - 12) * (0.62 + rnd() * 0.28);
+        if (cx + bw > ix1 - 4) break;
+        const i = slots.length;
+        slots.push({ i, x: cx + bw / 2, y, w: bw, h: bh, fill: i === specialAt && special ? special : fills[Math.floor(rnd() * fills.length)], shelf: sh });
+        cx += bw + 1;
+      }
+    }
+    return slots;
+  };
+
+  /* bookcase(ctx, at, opts) — a tall library bookcase seen from the front, at = [its centre x, the floor]: a paper carcass w x h with a cornice and a plinth, `shelves` boards, graphite under each board where the shelf above shadows the books, and the books of IB.bookcaseSlots standing on them as spines (a fill colour, two bands). gone(i) leaves slot i empty (its book is flying). opts: w (360), h (860), shelves (4), fills, special, specialAt, gone, lw (3), seed. Returns the slots. */
+  IB.bookcase = (ctx, [x, floor], o = {}) => {
+    const { w = 360, h = 860, shelves = 4, lw = 3, seed = 2400, gone = null } = o, slots = IB.bookcaseSlots([x, floor], o);
+    const x0 = x - w / 2, top = floor - h, side = 0.06 * w, ix0 = x0 + side, iw = w - 2 * side, iy0 = top + 0.05 * h, iy1 = floor - 0.07 * h, gap = (iy1 - iy0) / shelves;
+    IB.ink(ctx, IB.rect(x0, top, w, h), { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    IB.ink(ctx, IB.rect(ix0, iy0, iw, iy1 - iy0), { closed: true, smooth: false, fill: C.bg, w: lw * 0.8, seed: seed + 1 });
+    IB.ink(ctx, IB.rect(x0 - 14, top - 16, w + 28, 22), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 2 });   // the cornice
+    IB.ink(ctx, IB.rect(x0 - 6, floor - 0.035 * h, w + 12, 0.035 * h), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 3 });   // the plinth
+    for (let sh = 0; sh < shelves; sh++) IB.shade(ctx, ix0 + 2, iy0 + sh * gap + (sh ? 0 : 1), iw - 4, gap * 0.45, { from: 'top', alpha: 0.42, seed: seed + 10 + sh });
+    slots.forEach((b) => {
+      if (gone && gone(b.i)) return;
+      const bx = b.x - b.w / 2, by = b.y - b.h, dark = b.fill === C.charcoal;
+      IB.ink(ctx, IB.rect(bx, by, b.w, b.h), { closed: true, smooth: false, fill: b.fill, w: lw * 0.75, seed: seed + 100 + b.i });
+      for (const v of [0.14, 0.82]) IB.seg(ctx, bx + 3, by + b.h * v, bx + b.w - 3, by + b.h * v, { w: lw * 0.55, color: dark ? '#9a9a9a' : C.ink, seed: seed + 300 + b.i * 2 + v * 10 });
+    });
+    for (let sh = 0; sh < shelves; sh++) IB.ink(ctx, IB.rect(ix0, iy0 + (sh + 1) * gap - 12, iw, 12), { closed: true, smooth: false, fill: C.paper, w: lw * 0.8, seed: seed + 20 + sh });
+    return slots;
+  };
+
+  /* archWindow(ctx, at, opts) — a tall arched window at night, at = [its centre x, the top of the arch]: a paper stone frame, panes of charcoal dark with a paper crescent moon and three small stars in them, a paper mullion and transom, a sill. The charcoal panes are the only night in the picture: the wall stays the background grey. opts: w (240), h (560), lw (3.2), seed. */
+  IB.archWindow = (ctx, [cx, top], o = {}) => {
+    const { w = 240, h = 560, lw = 3.2, seed = 2500 } = o, r = w / 2, fw = 18;
+    const shape = (rr, t0, bottom) => [[cx - rr, bottom]].concat(IB.ellipse(cx, t0 + rr, rr, rr, 18, Math.PI, Math.PI * 2), [[cx + rr, bottom]]);
+    IB.ink(ctx, shape(r, top, top + h), { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    IB.ink(ctx, shape(r - fw, top + fw, top + h - fw), { closed: true, smooth: false, fill: C.charcoal, w: lw * 0.8, seed: seed + 1 });
+    const mx = cx + r * 0.32, my = top + r * 0.95, R = r * 0.22;
+    IB.ink(ctx, IB.ellipse(mx, my, R, R, 14, 0.6, 5.7).concat(IB.ellipse(mx + R * 0.42, my - R * 0.1, R * 0.78, R * 0.82, 12, 5.0, 1.3).reverse()), { closed: true, fill: C.paper, w: lw * 0.7, seed: seed + 2 });
+    [[-0.45, 0.7], [-0.2, 1.5], [0.4, 1.9]].forEach(([dx, dy], i) => IB.ink(ctx, star([cx + dx * r, top + dy * r], 6, 0, 4, 0.38), { closed: true, smooth: false, fill: C.paper, w: lw * 0.5, seed: seed + 3 + i }));
+    IB.ink(ctx, IB.rect(cx - 5, top + fw, 10, h - 2 * fw), { closed: true, smooth: false, fill: C.paper, w: lw * 0.7, seed: seed + 6 });   // the mullion
+    IB.ink(ctx, IB.rect(cx - r + fw, top + h * 0.58, w - 2 * fw, 10), { closed: true, smooth: false, fill: C.paper, w: lw * 0.7, seed: seed + 7 });   // the transom
+    IB.ink(ctx, IB.rect(cx - r - 14, top + h, w + 28, 16), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 8 });   // the sill
+    IB.shade(ctx, cx - r, top + h + 16, w, 26, { from: 'top', alpha: 0.35, seed: seed + 9 });
+  };
+
+  /* closedBook(ctx, at, opts) — a shut book seen from the side, at = the middle of its spine: a slab len x thick of two covers (fill) with the paper of the pages between them, the spine rounded at `at`'s end; rot turns it (0: lying flat, the spine at the left). For a book landed on a head or a table. opts: len (90), thick (22), fill, rot, lw (2.6), seed. */
+  IB.closedBook = (ctx, [x, y], o = {}) => {
+    const { len = 90, thick = 22, fill = C.yellow, rot = 0, lw = 2.6, seed = 2600 } = o, c = Math.cos(rot), s = Math.sin(rot), at = (u, v) => [x + c * u - s * v, y + s * u + c * v], t = thick / 2;
+    IB.ink(ctx, [at(0, -t), at(len, -t), at(len, t), at(0, t), at(-t * 0.5, 0)], { closed: true, fill, w: lw, seed });
+    IB.ink(ctx, [at(t * 0.3, -t * 0.45), at(len - 4, -t * 0.45), at(len - 4, t * 0.45), at(t * 0.3, t * 0.45)], { closed: true, smooth: false, fill: C.paper, w: lw * 0.7, seed: seed + 1 });
+    for (const v of [-0.15, 0.15]) IB.seg(ctx, ...at(t * 0.6, v * t), ...at(len - 8, v * t), { w: lw * 0.4, seed: seed + 2 + v * 10 });
   };
 })(window);

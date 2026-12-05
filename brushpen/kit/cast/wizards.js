@@ -284,17 +284,41 @@
     caughtPast: { hip: [-0.145, 0.05], lean: -0.2, nod: 0.04, feet: [[0.0, 0, 0], [-0.22, 0, 0]], hands: [{ a: 2.2, l: 0.26 }, { a: 1.0, l: 0.26 }], hand: ['open', 'open'], wand: W(-2.9), face: { eye: 'wide', mouth: 'flat', brow: -1 } },
     steady: { hip: [-0.12, 0.035], lean: -0.04, nod: 0.06, feet: [[0.0, 0, 0], [-0.22, 0, 0]], hands: [{ a: 1.5, l: 0.27 }, { a: 1.2, l: 0.27 }], hand: ['relax', 'open'], wand: W(-2.9), face: { eye: 'dot', mouth: 'flat', brow: 0.3 } },
   };
+  /* a sneeze with a wand in hand, after school/chalk-dust-sneeze's three held drawings back and the one forward: the nose wrinkling (eyes shut, brows down), the head going back with the mouth open, furthest back with the hips 0.025 h back, then forward in one drawing (lean 0.42, nod 0.3, hips 0.03 h forward and 0.02 h down) with the wand hand jerking out, a rebound and the bent hold. The wand hand drifts up as the head goes back. */
+  const SN = { feet: [[0.07, 0, 0], [-0.06, 0, 0]], hand: ['relax', 'grip'] };
+  Object.assign(P, {
+    ah1: { ...SN, hip: [0, 0.004], lean: -0.02, nod: -0.1, hands: [hang, { a: 0.2, l: 0.21 }], wand: W(-0.75), face: { eye: 'closed', mouth: 'flat', brow: 0.8 } },
+    ah2: { ...SN, hip: [-0.01, 0.004], lean: -0.1, nod: -0.2, hands: [{ a: 1.3, l: 0.25 }, { a: -0.05, l: 0.22 }], wand: W(-1.0), face: { eye: 'closed', mouth: 'open', brow: 0.8 } },
+    ah3: { ...SN, hip: [-0.025, 0.006], lean: -0.19, nod: -0.32, hands: [{ a: 1.15, l: 0.25 }, { a: -0.3, l: 0.23 }], wand: W(-1.25), face: { eye: 'closed', mouth: 'open', brow: 1 } },
+    choo: { ...SN, hip: [0.03, 0.02], lean: 0.42, nod: 0.3, hands: [{ a: 1.7, l: 0.26 }, { a: 0.35, l: 0.285 }], wand: W(0.25), face: { eye: 'closed', mouth: 'open', brow: 1 } },
+    chooBack: { ...SN, hip: [0.02, 0.016], lean: 0.3, nod: 0.2, hands: [{ a: 1.6, l: 0.26 }, { a: 0.5, l: 0.27 }], wand: W(0.5), face: { eye: 'closed', mouth: 'flat', brow: 1 } },
+    chooHold: { ...SN, hip: [0.024, 0.018], lean: 0.34, nod: 0.24, hands: [{ a: 1.62, l: 0.26 }, { a: 0.45, l: 0.275 }], wand: W(0.42), face: { eye: 'closed', mouth: 'flat', brow: 1 } },
+    /* ducking under something flying overhead: knees bent, bent over, both arms over the head, eyes screwed shut */
+    duck: { hip: [-0.01, 0.1], lean: 0.5, nod: 0.3, feet: [[0.1, 0, 0], [-0.08, 0, 0.3]], hands: [{ a: -2.3, l: 0.16 }, { a: -1.9, l: 0.18 }], hand: ['open', 'grip'], wand: W(-2.6), face: { eye: 'closed', mouth: 'flat', brow: 1 } },
+    /* looking straight up, mouth open, the wand hand half up */
+    lookUp: { hip: [-0.008, 0.004], lean: -0.1, nod: -0.4, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [hang, { a: 0.3, l: 0.22 }], hand: ['relax', 'grip'], wand: W(-0.6), face: { eye: 'wide', mouth: 'open', brow: -1 } },
+    /* conducting: the free hand up and open as a cue, the wand beating a bar of four: high, down in front, out and across, up again */
+    beatUp: { hip: [0, 0.004], lean: -0.04, nod: -0.12, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: -0.9, l: 0.25 }, { a: -1.35, l: 0.27 }], hand: ['open', 'grip'], wand: W(-1.6) },
+    beatDown: { hip: [0.012, 0.012], lean: 0.1, nod: 0.02, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: -0.7, l: 0.24 }, { a: 0.35, l: 0.26 }], hand: ['open', 'grip'], wand: W(0.3) },
+    beatOut: { hip: [0.016, 0.008], lean: 0.08, nod: -0.04, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: -0.8, l: 0.24 }, { a: -0.3, l: 0.285 }], hand: ['open', 'grip'], wand: W(-0.55) },
+    beatIn: { hip: [0.004, 0.006], lean: 0.0, nod: -0.08, feet: [[0.07, 0, 0], [-0.06, 0, 0]], hands: [{ a: -0.95, l: 0.25 }, { a: -0.85, l: 0.24 }], hand: ['open', 'grip'], wand: W(-1.2) },
+  });
   IB.wizard.POSE = P;
   const mix = (a, b, u) => ({ ...(u < 0.5 ? a : b), hip: [MG.lerp(a.hip[0], b.hip[0], u), MG.lerp(a.hip[1], b.hip[1], u)], lean: MG.lerp(a.lean || 0, b.lean || 0, u), nod: MG.lerp(a.nod || 0, b.nod || 0, u), hands: a.hands.map((p, i) => ({ a: MG.lerp(p.a, b.hands[i].a, u), l: MG.lerp(p.l, b.hands[i].l, u) })), wand: { ...b.wand, a: MG.lerp(a.wand.a, b.wand.a, u) } });
   /* MOVE (frames from each move's first drawing, on twos):
        flick   ready → wind the wand back over the shoulder → loop it over → swish down → flick the tip up → past it → point (held). 14 frames.
        cast    ready → coil (front foot up, wand cocked behind the head) → lunge (front foot planted 0.26 h ahead, wand thrust level, the free arm flung back) → past it → the free fist swinging down past the hip → braced, the free fist clamped on the wand wrist (held while a beam pours out). 12 frames.
        recoil  braced or ready → shock (thrown back upright, hands up) → stagger (the back foot steps back off the floor) → caught (planted, arms out) → past it → steady. 14 frames.
+       Also here: sneeze (with the wand jerking out on it) and conduct (a bar of four beats with the free hand cueing), and the poses duck and lookUp.
      The specs carry the wand angle: the wand turns through the same drawings as the arm. */
   IB.wizard.MOVE = {
     flick: [[0, P.ready], [2, mix(P.ready, P.wind, 0.6)], [4, P.wind], [6, P.loop], [8, P.swish], [10, P.flick], [12, P.flickPast], [14, P.point]],
     cast: [[0, P.ready], [2, P.coil], [4, mix(P.coil, P.lunge, 0.7)], [6, P.lunge], [8, P.lungePast], [10, { ...P.braced, clutch: false, hands: [{ a: 1.3, l: 0.2 }, P.braced.hands[1]], hand: ['grip', 'grip'] }], [12, P.braced]],
     recoil: [[0, P.shock], [2, P.stagger], [4, P.caught], [6, P.caughtPast], [8, mix(P.caughtPast, P.steady, 0.5)], [10, P.steady]],
+    /* sneeze: three held drawings back (8, 8, 12 frames), the sneeze in one drawing at 28, a rebound, the bent hold from 32. Draw IB.burst at the mouth on 28-31. */
+    sneeze: [[0, P.ah1], [8, P.ah2], [16, P.ah3], [28, P.choo], [30, P.chooBack], [32, P.chooHold]],
+    /* conduct: one bar of four beats, 8 frames a beat: on each beat a held drawing and, two frames before the next, an in-between, so the wand lands on the beat and hangs there. Loop it from a multiple of 32. */
+    conduct: [[0, P.beatUp], [6, mix(P.beatUp, P.beatDown, 0.5)], [8, P.beatDown], [14, mix(P.beatDown, P.beatOut, 0.5)], [16, P.beatOut], [22, mix(P.beatOut, P.beatIn, 0.5)], [24, P.beatIn], [30, mix(P.beatIn, P.beatUp, 0.5)]],
     /* wobble: a rider on IB.rideOn losing the broom's line, as ride states { tilt (added to the broom's angle), lean, legs, grip, face }: nose up, nose down, kicking out, clutching, steady. */
     wobble: [[0, { tilt: 0, legs: 'tuck', face: { mouth: 'flat', brow: 0.5 } }], [2, { tilt: -0.28, lean: -0.22, legs: 'dangle', face: { eye: 'wide', mouth: 'open', brow: -1 } }], [4, { tilt: 0.22, lean: 0.12, legs: 'kick', face: { eye: 'wide', mouth: 'open', brow: -1 } }], [6, { tilt: -0.16, lean: -0.1, legs: 'kick', face: { eye: 'wide', mouth: 'flat', brow: -1 } }], [8, { tilt: 0.1, lean: 0.06, legs: 'dangle', face: { eye: 'wide', mouth: 'flat', brow: -0.5 } }], [10, { tilt: 0, legs: 'tuck', face: { mouth: 'flat', brow: 0.5 } }]],
     /* mount: standing over a broom held at the hip (broom: [dx, dy, a] of its binding in body units, as the figure faces): hold it out, swing the near leg up over the handle (the knee high in front, pushing the robe), astride, crouch, push off on the toes. */

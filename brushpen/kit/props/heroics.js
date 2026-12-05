@@ -1,4 +1,4 @@
-/* props/heroics.js — the effects and the set of a superhero team-up in the brush-pen look, for the team in cast/heroes.js: boot thruster flames and the jet trail they leave (IB.thrust, IB.jetTrail), a kite shield that is carried, thrown flat and spinning, and the sparks of its ricochet (IB.kiteShield, IB.ricochet), what a hard landing does to the ground (IB.groundCrack, IB.debris, IB.dustBurst, IB.shockRing, IB.skidMark), the speed lines of a dash or a fall (IB.speedLines), a city rooftop with its parapet edge, water tank and mast (IB.rooftop, IB.waterTower, IB.antenna), a street lamp that bends, a brick wall that chips and a camera drone (IB.streetLamp, IB.brickWall, IB.drone), the flyer's launch pad and suit-up gantry (IB.launchPad, IB.suitGantry), a cane and a shoulder bag for the city's people (IB.walkingCane, IB.toteBag), a giant robot and its heavy walk, a street kiosk and the trail of a run round something (IB.giantRobot, IB.robotWalk, IB.kiosk, IB.whirlTrail), a broken overpass and a bus tipped off it (IB.overpass, IB.tippedBus, IB.busPoint). Effects stay inside the palette: flame and sparks are yellow round a paper core with an ink edge, smoke and dust are white puffs, never red. Effects are drawings: the scene re-rolls them every drawing (k) on twos. New, not measured: sizes are set against a hero of h 340. Needs ink.js, time.js, marks.js and props/traffic.js; adds to the global IB. */
+/* props/heroics.js — the effects and the set of a superhero team-up in the brush-pen look, for the team in cast/heroes.js: boot thruster flames and the jet trail they leave (IB.thrust, IB.jetTrail), a kite shield that is carried, thrown flat and spinning, and the sparks of its ricochet (IB.kiteShield, IB.ricochet), what a hard landing does to the ground (IB.groundCrack, IB.debris, IB.dustBurst, IB.shockRing, IB.skidMark), the speed lines of a dash or a fall (IB.speedLines), a city rooftop with its parapet edge, water tank and mast (IB.rooftop, IB.waterTower, IB.antenna), a street lamp that bends, a brick wall that chips and a camera drone (IB.streetLamp, IB.brickWall, IB.drone), the flyer's launch pad and suit-up gantry (IB.launchPad, IB.suitGantry), a cane and a shoulder bag for the city's people (IB.walkingCane, IB.toteBag), a giant robot and its heavy walk, a street kiosk and the trail of a run round something (IB.giantRobot, IB.robotPoints, IB.robotWalk, IB.kiosk, IB.whirlTrail), the training room's arm-wrestling table that cracks and splits and a punching bag (IB.armTable, IB.heavyBag), a broken overpass and a bus tipped off it (IB.overpass, IB.tippedBus, IB.busPoint). Effects stay inside the palette: flame and sparks are yellow round a paper core with an ink edge, smoke and dust are white puffs, never red. Effects are drawings: the scene re-rolls them every drawing (k) on twos. New, not measured: sizes are set against a hero of h 340. Needs ink.js, time.js, marks.js and props/traffic.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const GREY = '#d9d9d9', STONE = '#e6e2d6';
@@ -457,6 +457,41 @@
       IB.ink(ctx, pts, { w: lw * 0.8, seed: seed + 10 + j + k * 3 });
     }
     ctx.restore();
+  };
+
+  /* ---------- the team's training room ---------- */
+
+  /* armTable(ctx, [x, floor], opts) — a heavy arm-wrestling table seen side on: a thick slab opts.w wide (420) whose top is opts.top px above the floor (200, chest height for a hero of h 340, who leans on it), two square legs and a crossbar, two elbow pads on the top either side of the middle and a grip peg near each end. crack (0..1) runs a split down from the middle of the top with splinters off it (0.4, 0.8, 1 on three drawings); split (0..1) breaks it in two: each half tips over its leg's inner corner (0.87 rad at 1) while the leg slides out 75 px, so the broken ends come down to the floor at the middle and the halves rest on their legs and their broken ends, each end jagged. Returns { top: the top's y, mid: [x, top] }. */
+  IB.armTable = (ctx, [x, y], o = {}) => {
+    const { w = 420, top: th = 200, crack = 0, split = 0, lw = 3, seed = 3900 } = o, T = y - th, slab = 40, lx = w / 2 - 46, WOOD = STONE;
+    const half = (sd) => {   // one half (sd -1 left, +1 right) about its leg's foot
+      const a = -sd * split * 0.87, f0 = [x + sd * (lx - 30), y], pv = [f0[0] + sd * 75 * split, y], P = (px, py) => add(pv, rot([px - f0[0], py - f0[1]], a)), end = split > 0 ? x + sd * 6 : x;   // it tips over the leg's inner corner, which slides out 75 px as the broken end comes down to the floor at the middle
+      const jag = split > 0 ? [[end, T + 4], [end - sd * 12, T + 14], [end + sd * 4, T + 24], [end - sd * 10, T + slab]] : [[end, T], [end, T + slab]];
+      IB.ink(ctx, [P(x + sd * lx - 30, y), P(x + sd * lx - 30, T + slab), P(x + sd * lx + 30, T + slab), P(x + sd * lx + 30, y)].map((q, i) => (i === 0 || i === 3 ? q : q)), { closed: true, smooth: false, fill: GREY, w: lw, seed: seed + 10 + sd });   // the leg
+      if (split <= 0) IB.ink(ctx, [P(x + sd * lx, y - 70), P(end, y - 70)], { w: lw * 2.4, color: C.charcoal, seed: seed + 12 + sd, taper: false });   // the crossbar (gone with the split)
+      const outer = [P(x + sd * (w / 2), T), ...jag.map((q) => P(q[0], q[1])), P(x + sd * (w / 2), T + slab)];
+      IB.ink(ctx, [outer[0], ...jag.map((q) => P(q[0], q[1])), outer[outer.length - 1]], { closed: true, smooth: false, fill: WOOD, w: lw, seed: seed + 14 + sd });   // the slab
+      IB.ink(ctx, [P(x + sd * (w / 2) - sd * 8, T + slab * 0.5), P(x + sd * 40, T + slab * 0.5)], { w: lw * 0.5, seed: seed + 16 + sd });   // the grain
+      IB.ink(ctx, [P(x + sd * 22, T - 6), P(x + sd * 74, T - 6), P(x + sd * 74, T), P(x + sd * 22, T)], { closed: true, smooth: false, fill: C.charcoal, w: lw * 0.8, seed: seed + 18 + sd });   // the elbow pad
+      IB.tube(ctx, [P(x + sd * (w / 2 - 34), T), P(x + sd * (w / 2 - 34), T - 50)], { w: 14, edge: lw * 0.8, fill: GREY, seed: seed + 20 + sd });   // the grip peg
+    };
+    half(-1); half(1);
+    if (crack > 0 && split <= 0) {   // the split running down from the middle, splinters off it
+      const pts = [[x, T - 1]], n = 4;
+      for (let i = 1; i <= n; i++) pts.push([x + (i % 2 ? 7 : -6), T + (slab + 6) * crack * (i / n)]);
+      IB.ink(ctx, pts, { w: lw * 1.1, smooth: false, seed: seed + 30 });
+      for (let i = 0; i < 4; i++) { const r0 = T + 4 + i * 8 * crack, sd = i % 2 ? 1 : -1, L = (18 + i * 6) * crack; IB.ink(ctx, [[x + sd * 3, r0], [x + sd * L, r0 + 6 + i * 2]], { w: lw * 0.7, smooth: false, seed: seed + 31 + i }); }
+    }
+    return { top: T, mid: [x, T] };
+  };
+
+  /* heavyBag(ctx, [x, y], opts) — a punching bag hung on a chain from a hook at [x, y] (above the frame): the chain opts.chain px (220), then a white canvas bag 96 px wide and opts.len tall (280) with charcoal bands at its top and bottom, a seam down its side and graphite under it, turned by swing (rad) about the hook. */
+  IB.heavyBag = (ctx, [x, y], o = {}) => {
+    const { chain = 220, len = 280, swing = 0, lw = 3, seed = 3950 } = o, P = (px, py) => add([x, y], rot([px, py], swing)), bw = 48;
+    for (let i = 0; i < 7; i++) IB.oval(ctx, ...P(0, i * chain / 7 + 14), 6, 12, { w: lw * 0.7, seed: seed + i, n: 8 });   // the chain's links
+    IB.ink(ctx, [P(-bw, chain), P(bw, chain), P(bw + 4, chain + len * 0.5), P(bw, chain + len), P(-bw, chain + len), P(-bw - 4, chain + len * 0.5)], { closed: true, fill: C.paper, w: lw, seed: seed + 10 });
+    for (const yy of [chain + 18, chain + len - 18]) IB.ink(ctx, [P(-bw - 2, yy - 12), P(bw + 2, yy - 12), P(bw + 2, yy + 12), P(-bw - 2, yy + 12)], { closed: true, smooth: false, fill: C.charcoal, w: lw * 0.8, seed: seed + 11 + yy % 7 });
+    IB.ink(ctx, [P(bw * 0.4, chain + 34), P(bw * 0.42, chain + len - 34)], { w: lw * 0.5, seed: seed + 14 });
   };
 
   /* overpass(ctx, [x0, x1], deck, opts) — a concrete road bridge seen side on: a deck slab from x0 to x1 whose road surface is at y `deck` (opts.thick deep), a guard rail of posts and two rails along its top, square piers at opts.piers (x list) down to opts.ground, graphite under the slab. opts.broken: the end at x1 is snapped (a jagged face with bent rebar, the rail torn and hanging down over the edge). */

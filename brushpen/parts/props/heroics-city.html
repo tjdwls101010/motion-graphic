@@ -13,7 +13,7 @@
 <script src="../../kit/props/heroics.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 소품 견본: 히어로 팀 장면의 도시 사람들이 드는 것과 새 세트(props/heroics.js 뒤쪽). 도시 사람의 지팡이 IB.walkingCane(짚은 것, 비스듬히 든 것)과 어깨 가방 IB.toteBag(가만히, 흔들림), 광장에 들어오는 거대 로봇 IB.giantRobot(선 것, IB.robotWalk의 무거운 두 걸음, 뒤로 넘어가며 눈이 도는 것), 길가 매점 IB.kiosk(뒤 층과 앞 층 사이에 점원이 선다), 무언가를 빙 도는 달리기의 자취 IB.whirlTrail(먼 쪽 반과 가까운 쪽 반). */
+/* 소품 견본: 히어로 팀 장면의 도시 사람들이 드는 것과 새 세트(props/heroics.js 뒤쪽). 도시 사람의 지팡이 IB.walkingCane(짚은 것, 비스듬히 든 것)과 어깨 가방 IB.toteBag(가만히, 흔들림), 광장에 들어오는 거대 로봇 IB.giantRobot(선 것, IB.robotWalk의 무거운 두 걸음, 뒤로 넘어가며 눈이 도는 것), 길가 매점 IB.kiosk(뒤 층과 앞 층 사이에 점원이 선다), 무언가를 빙 도는 달리기의 자취 IB.whirlTrail(먼 쪽 반, 기둥, 가까운 쪽 반), 훈련실의 팔씨름 탁자 IB.armTable(금이 가고 둘로 쪼개짐)과 샌드백 IB.heavyBag(흔들림). */
 const C = IB.C, PI = Math.PI;
 MG.scene({
   title: 'props / heroics-city',
@@ -21,7 +21,7 @@ MG.scene({
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
-    SAMPLE.title(ctx, 'props/heroics.js — walkingCane, toteBag, giantRobot, robotWalk, kiosk, whirlTrail');
+    SAMPLE.title(ctx, 'props/heroics.js — walkingCane, toteBag, giantRobot, robotPoints, robotWalk, kiosk, whirlTrail, armTable, heavyBag');
     const c = SAMPLE.grid(10, 5, { gap: 20 }), tt = IB.twos(t), k = Math.floor(IB.frame(tt) / 2), at = (i) => [c[i][0], c[i][1], c[i][2], c[i][3]];
     const win = (i, cx, cy, s = 1) => [cx - c[i][2] * s / 2, cy - c[i][3] * s / 2, c[i][2] * s, c[i][3] * s];
     SAMPLE.cell(ctx, at(0), win(0, 960, 760), () => { IB.walkingCane(ctx, [920, 700], [935, 900]); IB.walkingCane(ctx, [1010, 700], [1080, 860], { d: -1 }); }, 'walkingCane: planted · held');
@@ -30,6 +30,8 @@ MG.scene({
     SAMPLE.cell(ctx, at(3), win(3, 960, 640, 3), () => { IB.smear(ctx, 960, 991, 900, { h: 14, seed: 6 }); IB.giantRobot(ctx, IB.robotWalk(700, 1000, (k % 8) / 4), {}); }, 'robotWalk: two steps on twos');
     SAMPLE.cell(ctx, at(4), win(4, 960, 640, 3), () => { IB.smear(ctx, 960, 991, 600, { h: 14, seed: 7 }); const p = IB.robotWalk(980, 1000, 0); IB.giantRobot(ctx, { ...p, eye: 'dizzy', k, arms: [[-1.2, -1.6], [-0.9, -1.3]], grip: [1, 1], rot: -0.5, pivot: [p.feet[0][0] - 70, 1000] }, {}); }, 'giantRobot · tipping, dizzy');
     SAMPLE.cell(ctx, at(5), win(5, 960, 760, 1.2), () => { IB.smear(ctx, 960, 991, 420, { h: 14, seed: 8 }); IB.kiosk(ctx, [960, 1000], { layer: 'back' }); IB.kiosk(ctx, [960, 1000], { layer: 'front', shutter: Math.min(1, (k % 8) / 4) }); }, 'kiosk (back, front, shutter)');
+    SAMPLE.cell(ctx, at(7), win(7, 960, 760, 1.3), () => { IB.smear(ctx, 960, 891, 520, { h: 14, seed: 10 }); const n = k % 8; IB.armTable(ctx, [960, 900], { crack: n < 3 ? 0 : n < 6 ? [0.4, 0.8, 1][n - 3] : 1, split: n < 6 ? 0 : n === 6 ? 0.6 : 1 }); }, 'armTable: crack, split');
+    SAMPLE.cell(ctx, at(8), win(8, 960, 700, 1.3), () => { IB.heavyBag(ctx, [960, 360], { swing: [0, 0.12, 0.18, 0.12, 0, -0.1, -0.14, -0.08][k % 8] }); }, 'heavyBag (swing)');
     SAMPLE.cell(ctx, at(6), win(6, 960, 900, 1.4), () => { IB.smear(ctx, 960, 991, 600, { h: 14, seed: 9 }); const a0 = (k % 6) * 1.05; IB.whirlTrail(ctx, [960, 850], 220, 44, a0, a0 - 4, { k, part: 'far' }); IB.streetLamp(ctx, [960, 1000], { h: 420 }); IB.whirlTrail(ctx, [960, 850], 220, 44, a0, a0 - 4, { k, part: 'near' }); }, 'whirlTrail (far, a post, near)');
   },
 });

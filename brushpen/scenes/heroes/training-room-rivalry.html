@@ -1,0 +1,186 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>heroes / training-room-rivalry</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../../kit/cast/heroes.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 훈련실의 팔씨름: 팀 기지의 훈련실에서 속도의 사람이 팔씨름 탁자에 팔꿈치를 대고 손짓하자 힘의 사람이 건너와 손을 잡는다. 방패의 사람이 방패를 들었다 내리쳐 시작을 알리고, 비행사는 팔짱을 끼고 떠서 구경한다. 속도의 사람이 떨리듯 빠르게 밀어붙여 이기는 듯하다가, 하품하던 힘의 사람이 씩 웃고 천천히 되밀자 그의 발이 바닥에서 뜨고 탁자가 갈라져 무너진다. 둘은 잔해 속에 주저앉고, 비행사는 웃다가 불꽃이 꺼져 떨어진다. 둘이 일어나 다시 손을 잡자 방패의 사람이 방패를 둘 사이에 내리꽂아 떼어 놓는다. 원본에 없는 창작 장면이다. 전달하는 생각: 팀 안의 승부는 승자보다 탁자가 먼저 진다.
+   Motion notes: 12 s, the training room side on (floor y 900): a punching bag on a chain, the arm-wrestling table (props/heroics.js IB.armTable, 300 px wide, its top 170 px up), heroes h 340 on twos. The clasped hands turn about a point 8 px over the middle of the table (radius 62 px), their angle the score; the wrestlers lean 0.85 rad over it with the near hand on the clasp and the far hand on the grip peg. Shots: (1) 0-2.33 s a wide (w 1500): the speedster leans on the table and beckons (the forearm swings in three times), the strongwoman walks in (twelve drawings, the body a twelfth of the cycle a drawing) and plants her elbow (8 px jolt); the shield-bearer stands at the left, the flyer hovers at the right with his arms folded. (2) 2.33-3 s a medium on the shield-bearer: the shield over his head, held 0.5 s, chopped down past his mark: go (12 px jolt, a burst on the hands). (3) 3-4.17 s the two-shot (w 980): the speedster surges, his body shaking 6 px on twos with an after-image and speed lines, and takes the hands 0.6 rad over in five drawings that slow (0.12, 0.3, 0.42, 0.52, 0.58); she yawns. (3b) 4.17-4.83 s an insert on the hands and her face (w 600): she smirks and the hands start back (0.56, 0.46, 0.32, 0.16). (3c) 4.83-5.42 s the two-shot: on past upright to 1.0 rad over his side, faster; his feet leave the floor and kick on twos; the table creaks (shake marks) and cracks (0.4, 0.8, 1). (4) 5.42-6.25 s close on the table (w 760): him flat out over it, then the split in two drawings (22 px jolt, dust, splinters): each half tips over its leg into an M and the two go down into the middle in a heap. (5) 6.25-7.75 s on the wreck and the flyer (w 1200): the two sit dazed, still holding hands (shake arcs); the flyer laughs, doubled over and shaking on twos, his flames sputter (0.3, 0, 0.4, 0, 0.15) and he drops to the floor, knees giving. (5b) 7.75-8.58 s the shield-bearer, his hand over his mask. (6) 8.58-12 s a medium (w 1150): the two look at each other, spring up and grab hands again standing, straining; the shield-bearer strides in behind them, raises the shield over their hands and chops it down between them (a clang, 14 px jolt); they stagger back 60 px x 1.7 with their arms up and stand; the camera eases in (w 900) and they point at each other across him at the same moment, a drawing past it, while he drops his head; held. The poster (0.72 of the length, 8.64 s) is the start of round two in the wreck. A fist bump over his shield was tried for the button: the three bodies became one lump. Colours: the four suits (mint, yellow, lavender, navy with mustard) as in the team shots; the room white, grey and ink. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, TX = 960, HZ = IB.HEROES, H = 340, ST = IB.hero.POSE, MV = IB.hero.MOVE;
+const TBL = { w: 300, top: 170 }, TOP = FLOOR - TBL.top, PIV = [TX, TOP - 8], R = 62;
+const AY = FLOOR - IB.FIG.ankle * H, HY = FLOOR - 0.566 * H;
+const L = (who, dir) => ({ ...HZ[who], h: H, dir });
+const clasp = (th) => [PIV[0] + R * Math.sin(th), PIV[1] - R * Math.cos(th)];
+
+/* ---------- the score: the hands' angle (+ toward her side, the speedster winning), on twos ---------- */
+const GO = 70, CRACK = 118, SPLIT = 138;
+const thetaAt = (f) => IB.held([[0, 0], [72, 0.12], [74, 0.3], [76, 0.42], [80, 0.52], [86, 0.58], [92, 0.6], [108, 0.56], [110, 0.46], [112, 0.32], [114, 0.16], [116, -0.04], [118, -0.26], [120, -0.48], [122, -0.68], [124, -0.84], [126, -0.96], [128, -1.0]], f);
+
+/* a wrestler leaning on the table: hip at x, the near hand on the clasp, the far hand on the grip peg */
+const lean = (who, x, dir, hand, more = {}) => {
+  const d = dir;
+  return IB.posed(L(who, d), { hip: [x, HY + 0.02 * H], lean: 0.85, nod: -0.25, feet: [[x + d * 0.1 * H, AY, 0], [x - d * 0.2 * H, AY, 0.4]], hands: [[TX - d * 116, TOP - 40], hand], hand: ['grip', 'grip'], ...more });
+};
+const DX = 824, AX0 = 1096;
+
+/* ---------- the speedster ---------- */
+const dashAt = (f) => {
+  const lk = L('dash', 1);
+  if (f < GO) {   // leaning on the table, beckoning: the near hand curls three times, then waits upright for her
+    const curl = f < 24 ? Math.floor(f / 4) % 2 : 0, up = clasp(0), beck = [up[0] - 52, up[1] - 34];   // come on: the forearm swings in and out three times, the hand open and curled
+    return { p: lean('dash', DX, 1, curl ? beck : up, { hand: ['grip', f < 24 ? (curl ? 'grip' : 'open') : f < 36 ? 'open' : 'grip'], face: { eye: 'shades', mouth: 'smile' } }) };
+  }
+  if (f < SPLIT) {
+    const th = thetaAt(f), c = clasp(th);
+    if (f < 108) { const sh = (Math.floor(f / 2) % 2 ? 1 : -1) * 6; return { p: lean('dash', DX + sh, 1, c, { lean: 0.9, face: { eye: 'shades', mouth: 'open' } }), shake: true }; }   // the surge: shaking on twos
+    const lift = MG.clamp((-th - 0.3) / 0.7, 0, 1), kick = Math.floor(f / 2) % 2;
+    if (lift <= 0) return { p: lean('dash', DX, 1, c, { face: { eye: 'shades', mouth: 'open', brow: 1 } }) };
+    return { p: IB.posed(lk, { hip: [DX + 10 * lift, HY - 70 * lift], lean: 0.85 + 0.5 * lift, nod: -0.2, feet: [{ a: PI - 0.5 + (kick ? 0.25 : -0.1), l: 0.46 }, { a: PI - 0.2 + (kick ? -0.2 : 0.15), l: 0.44 }], hands: [[TX - 116, TOP - 40], c], hand: ['grip', 'grip'], face: { eye: 'shades', mouth: 'open', brow: 1 } }), kick: true };   // lifted off the floor, legs kicking
+  }
+  if (f < 150) return { p: IB.heroPose(lk, [DX + 30, FLOOR], { hip: [0, 0.3], lean: 0.6, nod: 0.3, feet: [[0.2, 0.05, -0.3], [-0.1, 0, 0.6]], hands: [{ a: PI / 2 - 0.2, l: 0.24 }, [0.3, 0.12]], hand: ['open', 'grip'], face: { eye: 'shades', mouth: 'open' } }) };   // down in the wreck
+  return null;
+};
+/* ---------- the strongwoman ---------- */
+const anvilAt = (f) => {
+  const lk = L('anvil', -1);
+  const sw = IB.walkLen(lk) / 12, x0 = AX0 + 60 + 12 * sw;   // twelve drawings of a walk, the body a twelfth of the cycle a drawing, so the planted foot stays put
+  if (f < 8) return IB.heroPose(lk, [x0, FLOOR], ST.stand);
+  if (f < 32) { const n = (f - 8) / 2 | 0; return IB.walk(x0 - (n + 1) * sw, FLOOR, lk, (n % 12) / 12); }
+  if (f < 36) return IB.heroPose(lk, [AX0 + 60, FLOOR], { ...ST.stand, hands: [[0.05, 0.6], { a: -0.6, l: 0.24 }], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'smile', brow: 0.6 } });   // the elbow raised
+  if (f < GO) return lean('anvil', AX0, -1, clasp(0), { face: { eye: 'dot', mouth: 'smile', brow: 0.6 } });
+  if (f < SPLIT) {
+    const th = thetaAt(f), c = clasp(th);
+    if (f >= 88 && f < 100) return lean('anvil', AX0, -1, c, { nod: -0.18, face: { eye: 'closed', mouth: 'open' } });   // yawns
+    if (f < 108) return lean('anvil', AX0, -1, c, { face: { eye: 'dot', mouth: f < 88 ? 'flat' : 'smile', brow: f < 88 ? -0.5 : 1 } });
+    return lean('anvil', AX0 - 6, -1, c, { lean: 0.95, face: { eye: 'dot', mouth: 'smile', brow: 1 } });
+  }
+  if (f < 150) return IB.heroPose(lk, [AX0 - 40, FLOOR], { hip: [0, 0.3], lean: 0.55, nod: 0.25, feet: [[0.2, 0.05, -0.3], [-0.1, 0, 0.6]], hands: [{ a: PI / 2 + 0.3, l: 0.24 }, [0.3, 0.12]], hand: ['open', 'grip'], face: { eye: 'closed', mouth: 'open' } });
+  return null;
+};
+
+/* ---------- the sitting, the rematch, the break (both, from 150) ---------- */
+const PAIR = { d: 870, a: 1050 };
+const sit = (who, x, dir, hand, more = {}) => IB.posed(L(who, dir), { hip: [x, FLOOR - 0.13 * H], lean: 0.35, nod: 0.2, feet: [[x + dir * 0.36 * H, AY, -0.4], [x + dir * 0.3 * H, AY - 0.06 * H, -0.2]], hands: [[x - dir * 0.12 * H, FLOOR - 0.06 * H], hand], hand: ['open', 'grip'], ...more });
+const BREAK = 238, BUMP = 264;
+const pairAt = (f) => {   // [speedster, strongwoman]
+  const mid = [TX - 10, FLOOR - 0.3 * H];
+  if (f < 206) return [sit('dash', PAIR.d, 1, mid, { face: { eye: 'shades', mouth: 'open' } }), sit('anvil', PAIR.a, -1, mid, { face: { eye: 'closed', mouth: 'flat' } })];
+  if (f < 212) return [sit('dash', PAIR.d, 1, mid, { nod: -0.05, face: { eye: 'shades', mouth: 'flat' } }), sit('anvil', PAIR.a, -1, mid, { nod: -0.05, face: { eye: 'dot', mouth: 'flat', brow: 1 } })];   // they look at each other
+  const g = [TX - 8, FLOOR - 0.68 * H];
+  if (f < 216) return [IB.heroPose(L('dash', 1), [PAIR.d - 30, FLOOR], { hip: [0, 0.12], lean: 0.3, feet: [[0.12, 0, 0], [-0.12, 0, 0.3]], hands: [{ a: PI - 0.4, l: 0.25 }, { a: 0.1, l: 0.27 }], hand: ['open', 'open'] }), IB.heroPose(L('anvil', -1), [PAIR.a + 30, FLOOR], { hip: [0, 0.12], lean: 0.3, feet: [[0.12, 0, 0], [-0.12, 0, 0.3]], hands: [{ a: PI - 0.4, l: 0.25 }, { a: 0.1, l: 0.27 }], hand: ['open', 'open'] })];   // springing up
+  if (f < BREAK) { const sh = (Math.floor(f / 2) % 2 ? 1 : -1) * 4, G = [g[0] + sh, g[1]]; return [IB.heroPose(L('dash', 1), [PAIR.d - 30 + sh, FLOOR], { hip: [0, 0.05], lean: 0.3, feet: [[0.14, 0, 0], [-0.16, 0, 0.4]], hands: [[0.06, 0.6], G], hand: ['grip', 'grip'], face: { eye: 'shades', mouth: 'open', brow: 1 } }), IB.heroPose(L('anvil', -1), [PAIR.a + 30 + sh, FLOOR], { hip: [0, 0.05], lean: 0.3, feet: [[0.14, 0, 0], [-0.16, 0, 0.4]], hands: [[0.06, 0.6], G], hand: ['grip', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 1 } })]; }   // round two, standing
+  const back = IB.held([[BREAK, 1], [BREAK + 2, 1.6], [BREAK + 4, 1.8], [BREAK + 8, 1.7]], f), arms = f < BREAK + 8;
+  const st = (who, x, dir) => IB.heroPose(L(who, dir), [x, FLOOR], arms ? { hip: [-0.05, 0.03], lean: -0.25, nod: -0.2, feet: [[0.14, 0, -0.3], [-0.16, 0, 0.2]], hands: [{ a: -PI / 2 - 0.6, l: 0.27 }, { a: -PI / 2 + 0.2, l: 0.27 }], hand: ['open', 'open'], face: { eye: who === 'dash' ? 'shades' : 'wide', mouth: 'open' } } : { ...ST.stand, nod: -0.1, face: { eye: who === 'dash' ? 'shades' : 'dot', mouth: 'flat' } });
+  if (f < BUMP) return [st('dash', PAIR.d - 30 - 60 * back, 1), st('anvil', PAIR.a + 30 + 60 * back, -1)];   // pushed apart, staggering back, then standing
+  // the button: either side of him they point at each other at once, a drawing past it: next time
+  const pt = f < BUMP + 2 ? { a: -0.32, l: 0.285 } : { a: -0.24, l: 0.285 };
+  const point = (who, x, dir) => IB.heroPose(L(who, dir), [x, FLOOR], { ...ST.stand, hip: [0.01, 0.005], lean: 0.08, nod: -0.06, hands: [ST.stand.hands[0], pt], hand: ['grip', 'point'], face: { eye: who === 'dash' ? 'shades' : 'dot', mouth: 'smile', brow: 1 } });
+  return [point('dash', PAIR.d - 30 - 60 * 1.7, 1), point('anvil', PAIR.a + 30 + 60 * 1.7, -1)];
+};
+
+/* ---------- the shield-bearer ---------- */
+const WX = 470;   // behind the speedster, at the room's left
+const wardenAt = (f) => {
+  const lk = L('warden', 1);
+  if (f < 54) return IB.heroPose(lk, [WX, FLOOR], { ...ST.standShield });
+  if (f < 58) return IB.heroPose(lk, [WX, FLOOR], { ...ST.standShield, hands: [[0.04, 0.61], { a: -PI / 2 - 0.1, l: 0.22 }], shield: 'hand' });
+  if (f < GO) return IB.heroPose(lk, [WX, FLOOR], { ...ST.stand, hip: [0, 0.01], lean: -0.06, hands: [[0.04, 0.61], { a: -PI / 2 - 0.35, l: 0.27 }], hand: ['grip', 'grip'], shield: 'hand', nod: -0.15, face: { eye: 'dot', mouth: 'flat', brow: 1 } });   // the shield up over his head, held
+  if (f < GO + 2) return IB.heroPose(lk, [WX, FLOOR], { hip: [0.03, 0.04], lean: 0.25, nod: 0.1, feet: [[0.1, 0, 0], [-0.09, 0, 0]], hands: [[0.04, 0.61], { a: 0.2, l: 0.27 }], hand: ['grip', 'grip'], shield: 'hand', smear: true, face: { eye: 'dot', mouth: 'open', brow: 1 } });   // chopped down: go
+  if (f < GO + 6) return IB.heroPose(lk, [WX, FLOOR], { hip: [0.02, 0.03], lean: 0.15, nod: 0.05, feet: [[0.1, 0, 0], [-0.09, 0, 0]], hands: [[0.04, 0.61], { a: 0.5, l: 0.27 }], hand: ['grip', 'grip'], shield: 'hand' });   // past it
+  if (f < 150) return IB.heroPose(lk, [WX, FLOOR], { ...ST.standShield, nod: 0.06 });
+  if (f < 158) return IB.heroPose(lk, [WX, FLOOR], { ...ST.standShield });
+  if (f < 206) return IB.heroPose(lk, [WX, FLOOR], { ...ST.standShield, hands: [[0.04, 0.61], ST.standShield.hands[1]], nod: 0.2 });
+  if (f < 228) return IB.heroPose(lk, [WX, FLOOR], f < 162 ? ST.standShield : { ...ST.standShield, nod: 0.1 });
+  if (f < 232) { const n = (f - 228) / 2 | 0, sw = IB.walkLen(lk) / 12 * 2.2; return IB.walk(WX + (n + 1) * sw * 2, FLOOR, lk, ((n * 2) % 12) / 12); }   // strides in behind them
+  const WB = TX - 10;
+  if (f < BREAK) return IB.heroPose(lk, [WB, FLOOR], { ...ST.stand, hip: [0, 0.01], lean: -0.06, hands: [[0.04, 0.61], { a: -PI / 2 - 0.2, l: 0.27 }], hand: ['grip', 'grip'], shield: 'hand', nod: -0.1, face: { eye: 'dot', mouth: 'flat', brow: 1 } });   // the shield up over their hands
+  return IB.heroPose(lk, [WB, FLOOR], { hip: [0.03, 0.05], lean: 0.2, nod: f >= BUMP + 4 ? 0.3 : 0.08, feet: [[0.12, 0, 0], [-0.12, 0, 0.2]], hands: [[0.04, 0.61], { a: 0.55, l: 0.27 }], hand: ['grip', 'grip'], shield: 'hand', face: f >= BUMP + 4 ? { eye: 'closed', mouth: 'flat' } : { eye: 'dot', mouth: 'flat', brow: f < BREAK + 10 ? 1 : 0.3 } });   // chopped down between them and held there; drops his head with a sigh at their pointing
+};
+// the facepalm while the flyer laughs: his free hand over his mask
+const facepalm = (f) => f >= 186 && f < 206;
+
+/* ---------- the flyer: hovers with his arms folded, laughs, sputters, drops ---------- */
+const FX = 1640, HOVER = 150, LAUGH = 154, DROP = 176;
+const flyerAt = (f, k) => {
+  const lk = L('flyer', -1);
+  const fold = { ...ST.hover, hands: [{ a: 0.55, l: 0.15 }, { a: 0.3, l: 0.16 }], hand: ['grip', 'grip'] };
+  if (f < LAUGH) return IB.heroPose(lk, [FX, FLOOR - HOVER], { ...fold, thrust: 0.55, k, floor: FLOOR });
+  const sh = Math.floor(f / 2) % 2, laugh = { ...ST.hover, hip: [0, sh ? 0.012 : -0.012], lean: 0.45, nod: 0.35 + (sh ? 0.08 : 0), hands: [{ a: 1.0, l: 0.17 }, { a: 0.8, l: 0.18 }], hand: ['open', 'open'] };   // doubled over, shaking on twos
+  if (f < DROP) return IB.heroPose(lk, [FX, FLOOR - HOVER], { ...laugh, thrust: f < 166 ? 0.55 : [0.3, 0, 0.4, 0, 0.15][Math.min(4, (f - 166) / 2)], k, floor: FLOOR });
+  if (f < DROP + 6) { const u = (f - DROP + 2) / 6; return IB.heroPose(lk, [FX, FLOOR - HOVER * (1 - u * u)], { ...ST.hover, lean: 0.1, nod: -0.3, hands: [{ a: -0.9, l: 0.25 }, { a: -1.2, l: 0.25 }], hand: ['open', 'open'], thrust: 0 }); }   // drops
+  if (f < DROP + 10) return IB.heroPose(lk, [FX, FLOOR], { hip: [0, 0.12], lean: 0.3, nod: 0.2, feet: [[0.1, 0, 0], [-0.09, 0, 0.3]], hands: [{ a: PI / 2 - 0.6, l: 0.26 }, { a: PI / 2 - 0.3, l: 0.26 }], hand: ['open', 'open'] });   // lands, knees giving
+  return IB.heroPose(lk, [FX, FLOOR], { ...laugh, ...{ feet: [[0.1, 0, 0], [-0.09, 0, 0]] }, hip: [0, sh && f < 250 ? 0.035 : 0.025], lean: 0.4 });   // still laughing on the floor, and still from 250
+};
+
+/* ---------- the camera ---------- */
+const SHOTS = [
+  [0, { at: [1010, 610], w: 1500 }],
+  [56, { at: [WX + 110, 640], w: 900 }, 'cut'],
+  [72, { at: [TX + 40, 640], w: 980 }, 'cut'],
+  [100, { at: [TX + 40, 650], w: 600 }, 'cut'],   // the hands and her face: the smirk, the turn
+  [116, { at: [TX + 40, 640], w: 980 }, 'cut'],
+  [130, { at: [TX, 760], w: 760 }, 'cut'],
+  [150, { at: [1290, 650], w: 1200 }, 'cut'],
+  [186, { at: [WX + 30, 650], w: 760 }, 'cut'],
+  [206, { at: [TX - 20, 660], w: 1150 }, 'cut'],
+  [250, { at: [TX - 10, 700], w: 900 }, 'ease', 12],   // in on the three for the last beat
+];
+const JOLT = [[36, 8], [GO, 12], [SPLIT, 22], [BREAK, 14], [DROP + 4, 10]];
+
+const still = (p) => p && { ...p, k: 0, prev: undefined };
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)), dp = dashAt(f), pr = f >= 150 ? pairAt(f) : null; return { dash: still(dp ? dp.p : pr[0]), anvil: still(anvilAt(f) || pr[1]), warden: still(wardenAt(f)), flyer: still(flyerAt(f, 0)) }; };
+
+MG.scene({
+  title: 'heroes / training-room-rivalry',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6), k = Math.floor(f / 2);
+    IB.film(ctx, IB.shot(SHOTS, raw, { jolt: JOLT }), (ctx) => {
+      IB.smear(ctx, 1000, FLOOR - 9, 2000, { h: 14, seed: 8 });
+      const sw = f >= SPLIT && f < SPLIT + 24 ? [0.05, 0.09, 0.06, 0, -0.06, -0.08, -0.05, 0, 0.04, 0.05, 0.02, 0][(f - SPLIT) / 2] : 0;   // the bag swings from the crash, on twos
+      IB.heavyBag(ctx, [250, 110], { swing: sw });
+      // the shield-bearer and the flyer stand behind the table
+      const W = wardenAt(f), Wl = L('warden', 1);
+      IB.hero(ctx, facepalm(f) ? { ...W, hands: [[W.hip[0] + 0.08 * H, W.hip[1] - 0.36 * H], W.hands[1]], hand: ['open', 'grip'] } : W, Wl);
+      if (f >= GO && f < GO + 2) IB.speedLines(ctx, [WX + 60, 560], PI / 2 - 0.4, { k, n: 4, len: 140, spread: 80, gap: 40 });
+      const fl = flyerAt(f, k);
+      IB.hero(ctx, fl, L('flyer', -1));
+      if (f >= LAUGH && f < 186) IB.shake(ctx, fl.hip[0], fl.hip[1] - 0.45 * H, 50, { a: -PI / 2, n: 3, seed: 8000 + k });
+      if (f >= DROP + 4 && f < DROP + 8) IB.dustBurst(ctx, [FX, FLOOR], tt - (DROP + 4) / 24, { w: 160, life: 0.5, r0: 14, seed: 8010 });
+      // the table
+      const crack = f < CRACK ? 0 : [0.4, 0.8, 1][Math.min(2, (f - CRACK) / 2)] || 1, split = f < SPLIT ? 0 : f < SPLIT + 2 ? 0.5 : 1;
+      IB.armTable(ctx, [TX, FLOOR], { ...TBL, crack, split, seed: 8100 });
+      if (f >= 108 && f < SPLIT) IB.shake(ctx, TX + 170, TOP + 10, 30, { a: 0, n: 2, seed: 8110 + k });   // it creaks
+      IB.debris(ctx, [TX, TOP + 20], tt - SPLIT / 24, { n: 8, v: 700, floor: FLOOR - 2, s: 0.6, fill: '#e6e2d6', seed: 8120 });
+      IB.dustBurst(ctx, [TX, FLOOR], tt - SPLIT / 24, { w: 360, life: 0.8, r0: 22, seed: 8130 });
+      // the two
+      const dp = dashAt(f), an = anvilAt(f);
+      if (dp) {
+        if (dp.shake) IB.heroGhost(ctx, { ...dp.p, hip: [dp.p.hip[0] - 14, dp.p.hip[1]] }, L('dash', 1), { fade: 2 });
+        IB.hero(ctx, dp.p, L('dash', 1));
+        if (dp.shake) IB.speedLines(ctx, [DX - 40, 620], 0, { k, n: 4, len: 90, spread: 160, gap: 30 });
+      }
+      if (an) IB.hero(ctx, { ...an, wind: [0.2, 0], wave: f >= 8 && f < 36 ? k : 0 }, L('anvil', -1));
+      if (f >= 150) {
+        const [pd, pa] = pairAt(f);
+        IB.hero(ctx, { ...pa, wave: 0 }, L('anvil', -1)); IB.hero(ctx, pd, L('dash', 1));
+        if (f < 186) [pd, pa].forEach((p, i) => IB.shake(ctx, p.hip[0], p.hip[1] - 0.55 * H, 30, { a: -PI / 2, n: 3, seed: 8200 + i * 7 + k * 3 }));   // dazed
+      }
+      const g = IB.drawn(tt, GO / 24); if (g >= 0 && g < 2) IB.burst(ctx, clasp(0), { n: 6, a0: -PI + 0.3, da: 0.5, r0: 40 + g * 14, r1: 70 + g * 18, w: 2.6, seed: 8300 + g });   // the hands lock
+      const b = IB.drawn(tt, BREAK / 24); if (b >= 0 && b < 2) IB.burst(ctx, [TX - 8, FLOOR - 0.6 * H], { n: 7, a0: -PI, da: PI / 6, r0: 50 + b * 16, r1: 86 + b * 20, w: 2.8, seed: 8310 + b });   // the clang
+    });
+  },
+});
+</script>

@@ -1,4 +1,4 @@
-/* props/noir.js — the city of a night crime thriller in the brush-pen look, made up for this repository (no building, vehicle or emblem of any film or comic). Night is drawn without a dark fill over the stage: the stage stays #f0f0f0, a graphite stipple deepens the top of the frame (IB.nightVeil), rain is fine graphite strokes re-drawn on every drawing (IB.noirRain), and light is yellow: lit windows are yellow cells, lamps, headlights and torches throw pale yellow line fans (IB.lightFan), wet ground answers with broken reflection strokes and puddles (IB.wetStreak, IB.rainPuddle). a bright light seen straight on is IB.glow. The set: city roofs with lit windows, a pitched roof of wet tiles, a water tank, a skylight, a fire escape, an alley seen from below and the far skyline (IB.nightRoof, IB.noirWindows, IB.tileSlope, IB.roofTank, IB.skylight, IB.fireEscape, IB.alleyUp, IB.nightSkyline); a street lamp that flickers (IB.noirLamp, IB.lampFlicker); a bank vault door with a dial, a wheel and bolts, its dial in close-up, and an alarm beacon (IB.vaultDoor, IB.vaultDial, IB.alarmBeacon, IB.depositWall); an original getaway sedan from the side and the front, a lorry, a road tunnel in one-point perspective and from the side, its mouth (IB.getawayCar, IB.lorry, IB.roadTunnel, IB.tunnelSide, IB.tunnelMouth); an elevated railway platform and a train (IB.elPlatform, IB.elTrain). Colour stays inside the palette: yellow and mustard for light, the car mint, never red. Machines move on ones, rain and light flicker on twos (pass k, the drawing). New, not measured: sizes are set against figures of h 360. Needs ink.js, time.js and marks.js; adds to the global IB. */
+/* props/noir.js — the city of a night crime thriller in the brush-pen look, made up for this repository (no building, vehicle or emblem of any film or comic). Night is drawn without a dark fill over the stage: the stage stays #f0f0f0, a graphite stipple deepens the top of the frame (IB.nightVeil), rain is fine graphite strokes re-drawn on every drawing (IB.noirRain), and light is yellow: lit windows are yellow cells, lamps, headlights and torches throw pale yellow line fans (IB.lightFan), wet ground answers with broken reflection strokes and puddles (IB.wetStreak, IB.rainPuddle). a bright light seen straight on is IB.glow. The set: city roofs with lit windows, a pitched roof of wet tiles, a water tank, a skylight, a fire escape, an alley seen from below and the far skyline (IB.nightRoof, IB.noirWindows, IB.tileSlope, IB.roofTank, IB.skylight, IB.fireEscape, IB.alleyUp, IB.nightSkyline); a street lamp that flickers (IB.noirLamp, IB.lampFlicker); a bank vault door with a dial, a wheel and bolts, its dial in close-up, an alarm beacon and the room (IB.vaultDoor, IB.vaultDial, IB.alarmBeacon, IB.depositWall, IB.vaultRoom); an original getaway sedan from the side and the front, a lorry, a road tunnel in one-point perspective and from the side, its mouth (IB.getawayCar, IB.lorry, IB.roadTunnel, IB.tunnelSide, IB.tunnelMouth); an elevated railway platform and a train (IB.elPlatform, IB.elTrain). Colour stays inside the palette: yellow and mustard for light, the car mint, never red. Machines move on ones, rain and light flicker on twos (pass k, the drawing). New, not measured: sizes are set against figures of h 360. Needs ink.js, time.js and marks.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const lerp = (a, b, u) => a + (b - a) * u;
@@ -262,9 +262,9 @@
   };
 
   /* ---------- the vault ---------- */
-  /* vaultDoor(ctx, [cx, cy], opts) — a round bank vault door seen from the front, its centre at (cx, cy) and radius r (230), set in a thick steel collar in the wall. On its face: a ring, a dial (dial: its turn, rad) above a three-spoke wheel (wheel: its turn), and round its rim n bolts (8) that stand out into the collar when locked and slide into the door (bolts 0..1, 1 drawn back). open (0..1) swings it on its hinge at the right through 100 degrees: the face foreshortens toward the hinge, its thick edge shows, and the vault behind (IB.depositWall) is uncovered. lit (0..1) a torch's spot on its face. lw (3.4). */
+  /* vaultDoor(ctx, [cx, cy], opts) — a round bank vault door seen from the front, its centre at (cx, cy) and radius r (230), set in a thick steel collar in the wall. On its face: a ring, a dial (dial: its turn, rad; dialAt [dx, dy] its place in r from the centre, [0, -0.45] above the wheel by default) and a three-spoke wheel (wheel: its turn), and round its rim n bolts (8) that stand out into the collar when locked and slide into the door (bolts 0..1, 1 drawn back). open (0..1) swings it on its hinge at the right through 100 degrees: the face foreshortens toward the hinge, its thick edge shows, and the vault behind (IB.depositWall) is uncovered. lw (3.4). Returns the dial's and the wheel's centres on screen, knob(i) the end of spoke i (0..2, for the hands that turn it) and the hinge. */
   IB.vaultDoor = (ctx, [cx, cy], o = {}) => {
-    const { r = 230, dial = 0, wheel = 0, bolts = 0, open = 0, n = 8, lw = 3.4, seed = 8300, inside = true } = o;
+    const { r = 230, dial = 0, wheel = 0, bolts = 0, open = 0, n = 8, lw = 3.4, seed = 8300, inside = true, dialAt = [0, -0.45] } = o;
     const R = r * 1.22;
     IB.oval(ctx, cx, cy, R, R, { fill: STEEL, w: lw, seed, n: 40 });   // the collar
     IB.oval(ctx, cx, cy, r * 1.04, r * 1.04, { fill: '#d9d9d9', w: lw * 0.8, seed: seed + 1, n: 40 });   // the bore
@@ -297,25 +297,38 @@
       for (let i = 0; i < 3; i++) { const a = wheel + (i / 3) * 2 * PI - PI / 2, e = [wc[0] + Math.cos(a) * r * 0.42, wc[1] + Math.sin(a) * r * 0.42]; IB.ink(ctx, face([wc, e]), { w: lw * 2.2, seed: seed + 80 + i }); IB.ink(ctx, face([wc, e]), { w: lw * 2.2 - lw * 1.4, color: C.paper, seed: seed + 80 + i, grain: 0 }); IB.ink(ctx, face(IB.ellipse(e[0], e[1], r * 0.055, r * 0.055, 10)), { closed: true, fill: C.paper, w: lw * 0.8, seed: seed + 84 + i }); }
       IB.ink(ctx, face(IB.ellipse(wc[0], wc[1], r * 0.12, r * 0.12, 14)), { closed: true, fill: C.paper, w: lw, seed: seed + 88 });
       // the dial above it
-      const dc = [cx, cy - r * 0.45], dr = r * 0.15;
+      const dc = [cx + dialAt[0] * r, cy + dialAt[1] * r], dr = r * 0.15;
       IB.ink(ctx, face(IB.ellipse(dc[0], dc[1], dr * 1.15, dr * 1.15, 16)), { closed: true, fill: C.bg, w: lw * 0.8, seed: seed + 90 });
       IB.ink(ctx, face(IB.ellipse(dc[0], dc[1], dr, dr, 16)), { closed: true, fill: C.paper, w: lw * 0.7, seed: seed + 91 });
       for (let i = 0; i < 12; i++) { const a = dial + (i / 12) * 2 * PI; IB.ink(ctx, face([[dc[0] + Math.cos(a) * dr * 0.7, dc[1] + Math.sin(a) * dr * 0.7], [dc[0] + Math.cos(a) * dr * 0.95, dc[1] + Math.sin(a) * dr * 0.95]]), { w: lw * 0.4, seed: seed + 92 + i }); }
       IB.ink(ctx, face([[dc[0], dc[1] - dr * 1.15], [dc[0], dc[1] - dr * 1.45]]), { w: lw * 0.9, color: C.mustard, seed: seed + 105 });   // the index
       IB.ink(ctx, face([[cx - r * 0.95, cy], [cx - r * 0.82, cy]]), { w: lw * 0.6, seed: seed + 106 });
     }
-    return { dial: P(cx, cy - r * 0.45), wheel: P(cx, cy + r * 0.12), hinge: [hinge, cy] };
+    return { dial: P(cx + dialAt[0] * r, cy + dialAt[1] * r), wheel: P(cx, cy + r * 0.12), knob: (i) => { const a = wheel + (i / 3) * 2 * PI - PI / 2; return P(cx + Math.cos(a) * r * 0.42, cy + r * 0.12 + Math.sin(a) * r * 0.42); }, hinge: [hinge, cy] };
   };
 
-  /* depositWall(ctx, [cx, cy], r, opts) — what a vault shows behind its open door, inside a circle of radius r: rows of deposit boxes, each a small panel with a keyhole, in line, and a shelf of cash bricks at the bottom (mint bands). */
+  /* depositWall(ctx, [cx, cy], r, opts) — what a vault shows behind its open door, inside a circle of radius r: rows of deposit boxes, each a small panel with a keyhole, in line, and a shelf of cash bricks at the bottom (mustard bands). */
   IB.depositWall = (ctx, [cx, cy], r, o = {}) => {
     const { lw = 2.4, seed = 8400 } = o;
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * PI); ctx.clip();
     IB.box(ctx, cx - r, cy - r, r * 2, r * 2, { fill: '#e6e6e6', w: 0, seed });
     for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) { const x = cx - r + 8 + i * (r / 4), y = cy - r + 10 + j * 50; if (y > cy + r * 0.45) continue; IB.box(ctx, x, y, r / 4 - 8, 42, { fill: C.bg, w: lw * 0.7, seed: seed + i + j * 9 }); IB.oval(ctx, x + r / 8 - 4, y + 21, 3, 3, { fill: C.ink, w: 0, n: 6, seed: 1 }); }
-    for (let i = 0; i < 6; i++) { const x = cx - r * 0.6 + i * r * 0.2, y = cy + r * 0.58; IB.box(ctx, x, y, r * 0.18, 34, { fill: C.paper, w: lw * 0.8, seed: seed + 100 + i }); IB.box(ctx, x + r * 0.07, y, r * 0.04, 34, { fill: C.mint, w: 0, seed: 1 }); }
+    for (let i = 0; i < 6; i++) { const x = cx - r * 0.6 + i * r * 0.2, y = cy + r * 0.58; IB.box(ctx, x, y, r * 0.18, 34, { fill: C.paper, w: lw * 0.8, seed: seed + 100 + i }); IB.box(ctx, x + r * 0.07, y, r * 0.04, 34, { fill: C.mustard, w: 0, seed: 1 }); }
     IB.seg(ctx, cx - r, cy + r * 0.58 + 36, cx + r, cy + r * 0.58 + 36, { w: lw, seed: seed + 120 });
     ctx.restore();
+  };
+
+  /* vaultRoom(ctx, [x0, x1], floor, opts) — the bank's vault room in line, no fill: a steel skirting band along the back wall's foot, the wall's riveted panel seams every `panel` px (320), a cornice line at the ceiling (h px above the floor, 820) and a ceiling lamp hanging dark (lamp x, null for none). */
+  IB.vaultRoom = (ctx, [x0, x1], y, o = {}) => {
+    const { h = 820, panel = 320, lw = 2.6, seed = 8380, lamp = null } = o;
+    IB.box(ctx, x0, y - 34, x1 - x0, 34, { fill: STEEL, w: lw, seed });
+    IB.seg(ctx, x0, y - h, x1, y - h, { w: lw, seed: seed + 1 });
+    IB.seg(ctx, x0, y - h + 26, x1, y - h + 26, { w: lw * 0.5, seed: seed + 2 });
+    for (let x = x0 + panel, i = 0; x < x1; x += panel, i++) {
+      IB.seg(ctx, x, y - h + 26, x, y - 34, { w: lw * 0.45, color: '#9a9a9a', seed: seed + 10 + i });
+      for (let j = 0; j < 5; j++) IB.oval(ctx, x + 10, y - h + 80 + j * 150, 2.5, 2.5, { fill: '#8a8a8a', w: 0, n: 6, seed: 1 });
+    }
+    if (lamp != null) { IB.seg(ctx, lamp, y - h + 26, lamp, y - h + 150, { w: lw * 0.6, seed: seed + 40 }); IB.ink(ctx, [[lamp - 60, y - h + 200], [lamp - 18, y - h + 150], [lamp + 18, y - h + 150], [lamp + 60, y - h + 200]], { closed: true, smooth: false, fill: C.bg, w: lw, seed: seed + 41 }); }
   };
 
   /* vaultDial(ctx, [cx, cy], r, ang, opts) — the vault's combination dial in close-up: a knurled rim, a face of 100 ticks (long every 10) turned by ang (rad), the mustard index notch at the top, and the knob in the middle with its grip. click (0 or 1, one drawing) draws two short marks off the index where it just gave. lw (6). */

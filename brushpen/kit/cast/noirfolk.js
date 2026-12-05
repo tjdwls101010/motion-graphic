@@ -4,7 +4,7 @@
      cracker    lavender cardigan, bald with a grey fringe, round glasses and a stethoscope round the neck (listening: the earpieces in, the chest piece in the far hand)
      lookout    big (h 1.12 of the others), charcoal jacket, navy trousers, a charcoal knit cap
    A shot carries at most three colours: the light (yellow, props/noir.js) and one or two of these (mustard, navy, lavender). New, not measured: sizes are set for h 360.
-   IB.noir draws one (pose.spin turns the whole figure about its middle, for a roll or a fall); IB.noirPose builds a pose from a spec in units of h (spec.run starts from a sprint drawing); IB.fedora draws a hat on its own (knocked off); IB.droppedGlove a glove lying on the ground. POSE and MOVE hold the acting as specs (see IB.noirPose). Needs ink.js, time.js and figure.js; adds to the global IB. */
+   IB.noir draws one (pose.spin turns the whole figure about its middle, for a roll or a fall); IB.noirPose builds a pose from a spec in units of h (spec.run starts from a sprint drawing); IB.fedora draws a hat on its own (knocked off); IB.droppedGlove a glove lying on the ground; IB.stethoscope the safecracker's, dropped. POSE and MOVE hold the acting as specs (see IB.noirPose). Needs ink.js, time.js and figure.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp } = MG;
@@ -143,6 +143,17 @@
     ctx.restore();
   };
 
+  /* stethoscope(ctx, [x, floor], opts) — the safecracker's stethoscope dropped on the floor: two earpieces on a Y of tube, the tube looping out to the chest piece, graphite under it. s scale (1 for a figure h 336), lw. */
+  IB.stethoscope = (ctx, [x, y], o = {}) => {
+    const { s = 1, lw = 2.4, seed = 740 } = o, k = (px, py) => [x + px * s, y + py * s];
+    IB.shade(ctx, x - 50 * s, y - 4 * s, 110 * s, 8 * s, { from: 'bottom', alpha: 0.35, seed: seed + 9 });
+    IB.ink(ctx, [k(-40, -10), k(-30, -3), k(-14, -2)], { w: lw * 1.2, seed });
+    IB.ink(ctx, [k(-38, -16), k(-26, -7), k(-14, -2)], { w: lw * 1.2, seed: seed + 1 });
+    IB.ink(ctx, [k(-14, -2), k(10, -4), k(34, -12), k(50, -4), k(38, 2), k(20, -1)], { w: lw * 1.2, seed: seed + 2 });
+    IB.oval(ctx, x + 20 * s, y - 3 * s, 9 * s, 5 * s, { fill: '#bdbdbd', w: lw * 0.8, seed: seed + 3, n: 10 });
+    for (const [a, b] of [[-40, -10], [-38, -16]]) IB.oval(ctx, x + a * s, y + b * s, 3 * s, 3 * s, { fill: C.bg, w: lw * 0.6, seed: seed + 4, n: 6 });
+  };
+
   /* droppedGlove(ctx, [x, floor], opts) — a glove lying flat on the ground where it fell: a palm with four fingers fanned and the thumb out, its cuff turned, graphite under its edge. opts.s scale (1 = a glove of a figure h 350), fill (charcoal), lw, flip. */
   IB.droppedGlove = (ctx, [x, y], o = {}) => {
     const { s = 1, fill = C.charcoal, lw = 2.6, seed = 720, flip = 1 } = o, k = (px, py) => [x + px * s * flip, y + py * s];
@@ -237,6 +248,6 @@
   };
   // the safecracker's kneel at the dial: the far hand holds the chest piece flat on the door, the near hand's fingers on the dial, turning it by `turn` (h) of its rim
   function STANDKNEEL(turn, more = {}) {
-    return { hip: [0, 0.27], lean: 0.2, nod: 0.18, feet: [[0.17, 0, 0], [-0.19, 0.0, 1.35]], hands: [[0.31, 0.5], [0.28 + turn * 0.4, 0.41 + turn]], hand: ['open', 'grip'], face: { eye: 'closed', mouth: 'flat', brow: 0.6 }, ...more };
+    return { hip: [0, 0.27], lean: 0.2, nod: 0.18, feet: [[0.17, 0, 0], [-0.19, 0.0, 1.35]], hands: [[0.33, 0.62], [0.3 + turn * 0.4, 0.52 + turn]], hand: ['open', 'grip'], face: { eye: 'closed', mouth: 'flat', brow: 0.6 }, ...more };
   }
 })(window);

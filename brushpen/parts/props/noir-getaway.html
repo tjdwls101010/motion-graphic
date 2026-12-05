@@ -10,7 +10,7 @@
 <script src="../../kit/props/noir.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 소품 견본: 누아르의 금고와 도주(props/noir.js 뒤쪽). 금고 문 IB.vaultDoor(다이얼과 바퀴가 돌고, 빗장이 물러나고, 경첩으로 열리며 안의 IB.depositWall이 보인다), 다이얼 클로즈업 IB.vaultDial(걸리는 한 장의 표시), 회전 경보등 IB.alarmBeacon(빨강 없이 노란 빛 부채가 돈다). 새로 디자인한 도주 세단 IB.getawayCar(옆과 앞, 전조등 빛 부채), 화물차 IB.lorry(옆과 앞), 터널 IB.roadTunnel(한 점 투시, 천장 등이 1프레임마다 스쳐 지나감)과 옆에서 본 IB.tunnelSide, 터널 입구 IB.tunnelMouth, 고가 역 승강장 IB.elPlatform과 열차 IB.elTrain(빠르면 창이 노란 줄로 번진다). */
+/* 소품 견본: 누아르의 금고와 도주(props/noir.js 뒤쪽). 금고 방 IB.vaultRoom, 금고 문 IB.vaultDoor(다이얼과 바퀴가 돌고, 빗장이 물러나고, 경첩으로 열리며 안의 IB.depositWall이 보인다), 다이얼 클로즈업 IB.vaultDial(걸리는 한 장의 표시), 회전 경보등 IB.alarmBeacon(빨강 없이 노란 빛 부채가 돈다). 새로 디자인한 도주 세단 IB.getawayCar(옆과 앞, 전조등 빛 부채), 화물차 IB.lorry(옆과 앞), 터널 IB.roadTunnel(한 점 투시, 천장 등이 1프레임마다 스쳐 지나감)과 옆에서 본 IB.tunnelSide, 터널 입구 IB.tunnelMouth, 고가 역 승강장 IB.elPlatform과 열차 IB.elTrain(빠르면 창이 노란 줄로 번진다). */
 const C = IB.C, PI = Math.PI;
 MG.scene({
   title: 'props / noir-getaway',
@@ -18,10 +18,10 @@ MG.scene({
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
-    SAMPLE.title(ctx, 'props/noir.js — vaultDoor, depositWall, vaultDial, alarmBeacon · getawayCar, lorry, roadTunnel, tunnelSide, tunnelMouth, elPlatform, elTrain');
+    SAMPLE.title(ctx, 'props/noir.js — vaultRoom, vaultDoor, depositWall, vaultDial, alarmBeacon · getawayCar, lorry, roadTunnel, tunnelSide, tunnelMouth, elPlatform, elTrain');
     const c = SAMPLE.grid(12, 4, { gap: 20 }), raw = Math.floor(t * 24), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2), u = (raw % 48) / 48;
     const win = (i, cx, cy, s = 1) => [cx - c[i][2] * s / 2, cy - c[i][3] * s / 2, c[i][2] * s, c[i][3] * s];
-    SAMPLE.cell(ctx, c[0], win(0, 960, 540, 1.6), () => IB.vaultDoor(ctx, [960, 540], { dial: u * 6, wheel: 0, bolts: 0 }), 'vaultDoor: locked, dial turning');
+    SAMPLE.cell(ctx, c[0], win(0, 960, 560, 1.9), () => { IB.vaultRoom(ctx, [300, 1620], 880, { h: 760, lamp: 500 }); IB.vaultDoor(ctx, [960, 600], { r: 210, dial: u * 6, wheel: 0, bolts: 0, dialAt: [-0.5, 0.18] }); }, 'vaultRoom · vaultDoor: locked, dial beside the wheel');
     SAMPLE.cell(ctx, c[1], win(1, 960, 540, 1.6), () => IB.vaultDoor(ctx, [960, 540], { wheel: Math.min(1, u * 2) * 2.1, bolts: Math.min(1, u * 2) }), 'vaultDoor: wheel, bolts back');
     SAMPLE.cell(ctx, c[2], win(2, 1000, 540, 1.6), () => IB.vaultDoor(ctx, [960, 540], { wheel: 2.1, bolts: 1, open: u }), 'vaultDoor: open 0..1 · depositWall');
     SAMPLE.cell(ctx, c[3], win(3, 960, 540, 0.9), () => IB.vaultDial(ctx, [960, 560], 180, -u * 3, { click: k % 6 === 0 ? 1 : 0 }), 'vaultDial (click)');

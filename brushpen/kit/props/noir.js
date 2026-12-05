@@ -1,4 +1,4 @@
-/* props/noir.js — the city of a night crime thriller in the brush-pen look, made up for this repository (no building, vehicle or emblem of any film or comic). Night is drawn without a dark fill over the stage: the stage stays #f0f0f0, a graphite stipple deepens the top of the frame (IB.nightVeil), rain is fine graphite strokes re-drawn on every drawing (IB.noirRain), and light is yellow: lit windows are yellow cells, lamps, headlights and torches throw pale yellow line fans (IB.lightFan), wet ground answers with broken reflection strokes and puddles (IB.wetStreak, IB.rainPuddle). a bright light seen straight on is IB.glow. The set: city roofs with lit windows, a pitched roof of wet tiles, a water tank, a skylight, a fire escape, an alley seen from below and the far skyline (IB.nightRoof, IB.noirWindows, IB.tileSlope, IB.roofTank, IB.skylight, IB.fireEscape, IB.alleyUp, IB.nightSkyline); a street lamp that flickers (IB.noirLamp, IB.lampFlicker); a bank vault door with a dial, a wheel and bolts, its dial in close-up, an alarm beacon and the room (IB.vaultDoor, IB.vaultDial, IB.alarmBeacon, IB.depositWall, IB.vaultRoom); an original getaway sedan from the side and the front, a lorry, a road tunnel in one-point perspective and from the side, its mouth, the wet road beyond it, and the smear of something passing the lens (IB.getawayCar, IB.lorry, IB.roadTunnel, IB.tunnelSide, IB.tunnelMouth, IB.wetRoad, IB.whoosh); an elevated railway platform and a train (IB.elPlatform, IB.elTrain). Colour stays inside the palette: yellow and mustard for light, the car mint, never red. Machines move on ones, rain and light flicker on twos (pass k, the drawing). New, not measured: sizes are set against figures of h 360. Needs ink.js, time.js and marks.js; adds to the global IB. */
+/* props/noir.js — the city of a night crime thriller in the brush-pen look, made up for this repository (no building, vehicle or emblem of any film or comic). Night is drawn without a dark fill over the stage: the stage stays #f0f0f0, a graphite stipple deepens the top of the frame (IB.nightVeil), rain is fine graphite strokes re-drawn on every drawing (IB.noirRain), and light is yellow: lit windows are yellow cells, lamps, headlights and torches throw pale yellow line fans (IB.lightFan), wet ground answers with broken reflection strokes and puddles (IB.wetStreak, IB.rainPuddle). a bright light seen straight on is IB.glow. The set: city roofs with lit windows, a pitched roof of wet tiles, a water tank, a skylight, a fire escape, an alley seen from below and the far skyline (IB.nightRoof, IB.noirWindows, IB.tileSlope, IB.roofTank, IB.skylight, IB.fireEscape, IB.alleyUp, IB.nightSkyline); a street lamp that flickers (IB.noirLamp, IB.lampFlicker); a bank vault door with a dial, a wheel and bolts, its dial in close-up, an alarm beacon and the room (IB.vaultDoor, IB.vaultDial, IB.alarmBeacon, IB.depositWall, IB.vaultRoom); an original getaway sedan from the side and the front, a lorry, a road tunnel in one-point perspective and from the side, its mouth, the wet road beyond it, and the smear of something passing the lens (IB.getawayCar, IB.lorry, IB.roadTunnel, IB.tunnelSide, IB.tunnelMouth, IB.wetRoad, IB.whoosh); an elevated railway platform, its track and a train (IB.elPlatform, IB.elTrack, IB.elTrain). Colour stays inside the palette: yellow and mustard for light, the car mint, never red. Machines move on ones, rain and light flicker on twos (pass k, the drawing). New, not measured: sizes are set against figures of h 360. Needs ink.js, time.js and marks.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const lerp = (a, b, u) => a + (b - a) * u;
@@ -546,12 +546,23 @@
     if (girder) { IB.box(ctx, x0, y + 40, x1 - x0, 70, { fill: STEEL, w: lw, seed: seed + 82 }); for (let x = x0 + 30, i = 0; x < x1; x += 60, i++) IB.oval(ctx, x, y + 75, 4, 4, { fill: C.bg, w: lw * 0.4, seed: seed + 90 + (i & 31), n: 6 }); }
   };
 
-  /* elTrain(ctx, [x, floor], opts) — an elevated train of `cars` (4) seen side on, heading right (dir -1 left), its front at x (`floor`: the floor of the cars, level with the platform): each car 760 px long, a white body with a lavender band, lit yellow windows (the people inside only shapes), doors, a pantograph-free roof with vents, and the bogies under it. speed (px a frame) draws speed lines off its tail and smears the windows into streaks when fast. lw (3). */
+  /* elTrack(ctx, [x0, x1], y, opts) — the track bed between two elevated platforms seen from the side and a little above: two rails (the far one 26 px up), sleepers between them every 46 px, the ballast's lower edge and graphite in the trough. wet (1) adds broken glints on the rails, re-rolled with k. */
+  IB.elTrack = (ctx, [x0, x1], y, o = {}) => {
+    const { lw = 2.6, seed = 9250, k = 0, wet = 1 } = o;
+    IB.shade(ctx, x0, y - 40, x1 - x0, 60, { from: 'bottom', alpha: 0.22, seed: seed + 1 });
+    for (let x = x0 + 10, i = 0; x < x1; x += 46, i++) IB.ink(ctx, [[x, y + 6], [x + 22, y - 30]], { w: lw * 1.6, color: '#8a8a8a', seed: seed + 10 + (i & 31), grain: 0 });
+    IB.seg(ctx, x0, y - 26, x1, y - 26, { w: lw, seed: seed + 2 });
+    IB.seg(ctx, x0, y, x1, y, { w: lw * 1.2, seed: seed + 3 });
+    IB.seg(ctx, x0, y + 24, x1, y + 24, { w: lw * 0.6, seed: seed + 4 });
+    if (wet) { const r = MG.rng(seed + k * 13); for (let i = 0; i < 10; i++) { const x = lerp(x0, x1, r()), yy = r() < 0.5 ? y - 26 : y; IB.seg(ctx, x, yy - 3, x + 30 + r() * 50, yy - 3, { w: 1.6, color: C.yellow, seed: seed + 60 + i, grain: 0 }); } }
+  };
+
+  /* elTrain(ctx, [x, floor], opts) — an elevated train of `cars` (4) seen side on, heading right (dir -1 left), its front at x (`floor`: the floor of the cars, level with the platform): each car 760 px long and `gap` px (30) from the next, a white body with a lavender band, lit yellow windows (the people inside only shapes), doors, a pantograph-free roof with vents, and the bogies under it. speed (px a frame) draws speed lines off its tail and smears the windows into streaks when fast. lw (3). */
   IB.elTrain = (ctx, [x, y], o = {}) => {
-    const { cars = 4, dir = 1, speed = 0, k = 0, lw = 3, seed = 9300, band = C.lavender } = o, CL = 760, X = (u) => x + u * dir;
+    const { cars = 4, dir = 1, speed = 0, k = 0, lw = 3, seed = 9300, band = C.lavender, gap = 30 } = o, CL = 760, X = (u) => x + u * dir;
     const fast = speed > 30;
     for (let c = 0; c < cars; c++) {
-      const a = -c * (CL + 30), b = a - CL, sd = seed + c * 50, lo = Math.min(X(a), X(b)), hi = Math.max(X(a), X(b));
+      const a = -c * (CL + gap), b = a - CL, sd = seed + c * 50, lo = Math.min(X(a), X(b)), hi = Math.max(X(a), X(b));
       IB.ink(ctx, c === 0 ? [[X(b), y], [X(b), y - 330], [X(a - 60), y - 330], [X(a), y - 270], [X(a), y]] : [[X(b), y], [X(b), y - 330], [X(a), y - 330], [X(a), y]], { closed: true, smooth: false, fill: C.bg, w: lw, seed: sd });
       IB.box(ctx, lo + 6, y - 80, hi - lo - 12, 26, { fill: band, w: 0, seed: sd + 1 });
       IB.seg(ctx, lo, y - 80, hi, y - 80, { w: lw * 0.6, seed: sd + 2 });
@@ -565,7 +576,7 @@
       IB.box(ctx, lo + 80, y - 350, 120, 20, { fill: C.bg, w: lw * 0.7, seed: sd + 48 });
     }
     if (c0Light(o)) IB.glow(ctx, [X(-40), y - 140], { r: 14, n: 9, k, seed: seed + 900 });
-    if (fast) { const r = MG.rng(seed + k * 7), tail = X(-cars * (CL + 30)); for (let i = 0; i < 8; i++) { const yy = y - 20 - r() * 320, L = 200 + r() * 400; IB.seg(ctx, tail - dir * 20, yy, tail - dir * (20 + L), yy, { w: 2, seed: seed + 950 + i, grain: 0 }); } }
+    if (fast) { const r = MG.rng(seed + k * 7), tail = X(-cars * (CL + gap)); for (let i = 0; i < 8; i++) { const yy = y - 20 - r() * 320, L = 200 + r() * 400; IB.seg(ctx, tail - dir * 20, yy, tail - dir * (20 + L), yy, { w: 2, seed: seed + 950 + i, grain: 0 }); } }
   };
   const c0Light = (o) => o.headlight !== false;
 })(window);

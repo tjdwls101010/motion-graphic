@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / heroics</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/heroics.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 소품 견본: 히어로 팀 장면의 효과와 세트(props/heroics.js). 윗줄은 부츠 불꽃 IB.thrust와 그것이 남기는 IB.jetTrail, 방패 IB.kiteShield(정면, 날아가는 납작한 회전과 회오리선, 등에 멘 비스듬한 것), 튕기는 불꽃 IB.ricochet(세 장), 착지 자리 IB.groundCrack과 IB.debris, IB.dustBurst. 가운데 줄은 IB.shockRing(공중과 바닥), IB.skidMark와 IB.speedLines, 휘는 가로등 IB.streetLamp, 찍히는 벽 IB.brickWall, 드론 IB.drone(멀쩡한 것과 맞은 것). 윗줄 끝은 슈트를 입는 틀 IB.suitGantry와 발판 IB.launchPad(그 위의 먼지 IB.dustBurst). 아랫줄은 옥상 IB.rooftop에 IB.waterTower와 IB.antenna, 끊어진 고가 IB.overpass에서 기운 버스 IB.tippedBus(모서리는 IB.busPoint로 짚는다). 효과는 2프레임마다 새로 그린다. 빨강 없이 노랑·흰 심·먹선으로만. */
+const C = IB.C, PI = Math.PI;
+MG.scene({
+  title: 'props / heroics',
+  duration: 3, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'props/heroics.js — thrust, jetTrail, kiteShield, ricochet, groundCrack, debris, dustBurst, shockRing, skidMark, speedLines, streetLamp, brickWall, drone, suitGantry, launchPad, rooftop, waterTower, antenna, overpass, tippedBus');
+    const c = SAMPLE.grid(15, 5, { gap: 20 }), tt = IB.twos(t), k = Math.floor(IB.frame(tt) / 2), at = (i) => [c[i][0], c[i][1], c[i][2], c[i][3]];
+    const win = (i, cx, cy) => [cx - c[i][2] / 2, cy - c[i][3] / 2, c[i][2], c[i][3]];
+    SAMPLE.cell(ctx, at(0), win(0, 960, 520), () => {
+      const puffs = []; for (let j = 0; j < 6; j++) puffs.push({ x: 1000 + j * 22, y: 640 - j * 30, age: Math.min(0.99, ((k % 12) + j * 2) / 14) });
+      IB.jetTrail(ctx, puffs, { r0: 14 });
+      IB.thrust(ctx, [930, 430], PI / 2, { len: 140, w: 26, k });
+    }, 'thrust · jetTrail');
+    SAMPLE.cell(ctx, at(1), win(1, 960, 540), () => {
+      IB.kiteShield(ctx, [870, 540], { s: 150 });
+      IB.kiteShield(ctx, [1060, 470], { s: 150, tilt: 0.28, spin: k * 1.1, whirl: 1, k });
+      IB.kiteShield(ctx, [1060, 640], { s: 120, tilt: 0.32, rot: 1.45 });
+    }, 'kiteShield: face, thrown, back');
+    SAMPLE.cell(ctx, at(2), win(2, 960, 540), () => { const r = k % 6; IB.brickWall(ctx, [700, 1200], [560, 800], { pattern: 0 }); IB.ricochet(ctx, [960, 540], { a: PI, k: r < 3 ? r : 3 }); }, 'ricochet k 0, 1, 2');
+    SAMPLE.cell(ctx, at(3), win(3, 960, 820), () => {
+      const dt = (k % 18) / 12;
+      IB.smear(ctx, 960, 891, 260, { h: 14, seed: 4 });
+      IB.groundCrack(ctx, [960, 900], { w: 150, k: Math.min(1, dt * 4) });
+      IB.debris(ctx, [960, 896], dt, { n: 9 });
+    }, 'groundCrack · debris');
+    SAMPLE.cell(ctx, at(5), win(5, 960, 560), () => { const r = k % 4; IB.shockRing(ctx, [960, 480], { r: 50 + r * 25, k: r }); IB.shockRing(ctx, [960, 680], { r: 80 + r * 40, sy: 0.22, k: r }); }, 'shockRing: air · floor');
+    SAMPLE.cell(ctx, at(6), win(6, 960, 820), () => { IB.skidMark(ctx, [760, 1100], 900); IB.speedLines(ctx, [1060, 760], 0, { k, len: 200, spread: 150 }); }, 'skidMark · speedLines');
+    SAMPLE.cell(ctx, [c[7][0], c[7][1], c[7][2], c[7][3]], [960 - 350, 900 - 640 + 20, 700, 660], () => { IB.streetLamp(ctx, [880, 900], { h: 560, bend: k % 6 < 3 ? 0 : 0.22, lit: 1 }); }, 'streetLamp (bend)');
+    SAMPLE.cell(ctx, at(8), win(8, 960, 640), () => IB.brickWall(ctx, [760, 1180], [520, 800], { chip: [960, 640], chipK: Math.min(1, (k % 6) / 3) }), 'brickWall (chip)');
+    SAMPLE.cell(ctx, at(9), win(9, 960, 540), () => { IB.drone(ctx, [880, 520], { k }); IB.drone(ctx, [1060, 560], { k, hit: 1, rot: 0.5 }); }, 'drone · hit');
+    SAMPLE.cell(ctx, at(4), [960 - 420, 900 - 700, 840, 740], () => { IB.suitGantry(ctx, [960, 900], { h: 600, w: 600 }); IB.launchPad(ctx, [960, 900], { w: 420 }); IB.dustBurst(ctx, [960, 878], (k % 12) / 12, { w: 150 }); }, 'suitGantry · launchPad · dustBurst');
+    const wide = SAMPLE.span(c, 10, 12), bus = SAMPLE.span(c, 13, 14);
+    SAMPLE.cell(ctx, wide, [-300, 290, 2600, 2600 * wide[3] / wide[2]], () => {
+      IB.rooftop(ctx, [-100, 1500], 860, { parapet: 96 });
+      IB.waterTower(ctx, [330, 860], { h: 500 });
+      IB.antenna(ctx, [1150, 860], { h: 520, blink: k % 6 < 3 ? 1 : 0 });
+      IB.smear(ctx, 700, 851, 1500, { h: 14, seed: 3 });
+    }, 'rooftop · waterTower · antenna');
+    SAMPLE.cell(ctx, bus, [80, 40, 1900, 1900 * bus[3] / bus[2]], () => {
+      IB.overpass(ctx, [100, 1100], 420, { piers: [500], ground: 1000 });
+      const ang = 0.3 + 0.1 * Math.sin(k * 0.5), cB = IB.busPoint([1150, 520], ang, [0, 0]), b = IB.tippedBus(ctx, cB, ang, { s: 0.8 });
+      IB.ricochet(ctx, b.nose, { k: 2 });
+    }, 'overpass · tippedBus · busPoint');
+  },
+});
+</script>

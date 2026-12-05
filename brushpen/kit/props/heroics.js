@@ -1,0 +1,328 @@
+/* props/heroics.js — the effects and the set of a superhero team-up in the brush-pen look, for the team in cast/heroes.js: boot thruster flames and the jet trail they leave (IB.thrust, IB.jetTrail), a kite shield that is carried, thrown flat and spinning, and the sparks of its ricochet (IB.kiteShield, IB.ricochet), what a hard landing does to the ground (IB.groundCrack, IB.debris, IB.dustBurst, IB.shockRing, IB.skidMark), the speed lines of a dash or a fall (IB.speedLines), a city rooftop with its parapet edge, water tank and mast (IB.rooftop, IB.waterTower, IB.antenna), a street lamp that bends, a brick wall that chips and a camera drone (IB.streetLamp, IB.brickWall, IB.drone), the flyer's launch pad and suit-up gantry (IB.launchPad, IB.suitGantry), a broken overpass and a bus tipped off it (IB.overpass, IB.tippedBus, IB.busPoint). Effects stay inside the palette: flame and sparks are yellow round a paper core with an ink edge, smoke and dust are white puffs, never red. Effects are drawings: the scene re-rolls them every drawing (k) on twos. New, not measured: sizes are set against a hero of h 340. Needs ink.js, time.js, marks.js and props/traffic.js; adds to the global IB. */
+(function (g) {
+  const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
+  const GREY = '#d9d9d9', STONE = '#e6e2d6';
+  const rot = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+
+  /* thrust(ctx, at, ang, opts) — a thruster flame from a nozzle at `at` blowing along ang (rad; PI / 2 straight down). opts.len its length and opts.w its width at the nozzle (px), k the drawing (re-roll it every drawing: the tongue's ragged edge and length change, ±14 %), lw the outline. A yellow tongue with a ragged tail in an ink edge round a paper core, and one or two loose licks past its tip. opts.floor (a y) stops a flame that reaches the ground there: it is cut at the floor and what is left of it splashes out both ways along it. len 0 draws nothing. */
+  IB.thrust = (ctx, at, ang, o = {}) => {
+    const { len = 120, w = 34, k = 0, lw = 2.6, seed = 1500 } = o;
+    if (len <= 1) return;
+    const r = MG.rng(seed + k * 31), L = len * (0.88 + r() * 0.26), P = (x, y) => add(at, rot([x, y], ang));
+    const fl = o.floor, over = fl == null ? 0 : at[1] + Math.sin(ang) * L - fl;
+    if (over > 0) {   // a flame on the ground: cut at the floor, the rest splashed sideways
+      const sp = Math.min(over, L) * 0.8;
+      for (const sd of [-1, 1]) IB.ink(ctx, [[at[0] + sd * w * 0.3, fl - 2], [at[0] + sd * (w * 0.6 + sp * 0.5), fl - w * 0.45], [at[0] + sd * (w * 0.6 + sp), fl - w * 0.12 - (r() * w * 0.2)], [at[0] + sd * (w * 0.5 + sp * 0.7), fl], [at[0], fl]], { closed: true, fill: C.yellow, w: lw, seed: seed + k + 40 + sd });
+      ctx.save(); ctx.beginPath(); ctx.rect(at[0] - 2000, fl - 4000, 4000, 4000); ctx.clip();
+      IB.thrust(ctx, at, ang, { ...o, floor: null });
+      ctx.restore();
+      return;
+    }
+    const jag = () => 0.75 + r() * 0.5;
+    const outer = [[0, -w * 0.5], [L * 0.22, -w * 0.62 * jag()], [L * 0.48, -w * 0.42 * jag()], [L * 0.7, -w * 0.26 * jag()], [L * 0.84, -w * 0.12], [L, (r() - 0.5) * w * 0.3], [L * 0.8, w * 0.16], [L * 0.62, w * 0.34 * jag()], [L * 0.38, w * 0.5 * jag()], [L * 0.16, w * 0.6], [0, w * 0.5]];
+    IB.ink(ctx, outer.map(([x, y]) => P(x, y)), { closed: true, fill: C.yellow, w: lw, seed: seed + k, wob: 0.6 });
+    const core = [[0, -w * 0.3], [L * 0.2, -w * 0.32], [L * 0.42, -w * 0.16], [L * 0.52, 0], [L * 0.4, w * 0.16], [L * 0.18, w * 0.3], [0, w * 0.3]];
+    IB.ink(ctx, core.map(([x, y]) => P(x, y)), { closed: true, fill: C.paper, w: 0, seed: seed + k + 5, wob: 0.4 });
+    for (let i = 0; i < 1 + (k % 2); i++) {   // licks torn off past the tip
+      const x = L * (1.06 + r() * 0.22), y = (r() - 0.5) * w * 0.6, s = w * (0.1 + r() * 0.08);
+      IB.ink(ctx, [P(x - s * 1.6, y), P(x, y - s), P(x + s * 1.4, y), P(x, y + s)], { closed: true, fill: C.yellow, w: lw * 0.8, seed: seed + k + 9 + i });
+    }
+  };
+
+  /* jetTrail(ctx, puffs, opts) — the white exhaust a thruster leaves hanging: puffs [{ x, y, age }] oldest first (age 0 just left the nozzle .. 1 gone), each growing from r0 to 2.4 x r0 as it ages, inked as one cloud with IB.billow. The scene keeps the puffs where they were blown (they do not follow the flyer) and ages them on twos. */
+  IB.jetTrail = (ctx, puffs, o = {}) => {
+    const { r0 = 16, lw = 2.4, seed = 1600 } = o;
+    IB.billow(ctx, puffs.filter((p) => p.age < 1).map((p) => ({ x: p.x, y: p.y, r: r0 * (0.6 + 1.8 * p.age), age: p.age })), { lw, seed });
+  };
+
+  /* kiteShield(ctx, at, opts) — the shield-bearer's shield, an original design: a lavender kite (round shoulders, a point at the foot) with a white rim and a white hexagon nut in the middle. `at` is its centre, opts.s its height in px, rot its turn on screen, spin its turn about its own face (a thrown shield spins flat), tilt how much of its face shows (1 face on; 0.25 a shield flying flat seen from the side: the face squashes and the edge shows its thickness under it), lw the outline. whirl > 0 adds two arcs round a spinning shield, re-rolled with k. Returns the screen point of its rim nearest `toward` (when given), where a hand grips it. */
+  const KITE = (() => { const p = []; for (let i = 0; i <= 8; i++) { const a = PI + (i / 8) * PI; p.push([Math.cos(a) * 0.42, -0.22 + Math.sin(a) * 0.3]); } p.push([0.36, 0.04], [0.16, 0.3], [0, 0.5], [-0.16, 0.3], [-0.36, 0.04]); return p; })();
+  const HEX = Array.from({ length: 6 }, (_, i) => [Math.cos((i / 6) * 2 * PI + PI / 6) * 0.13, -0.06 + Math.sin((i / 6) * 2 * PI + PI / 6) * 0.13]);
+  const HEXIN = HEX.map(([x, y]) => [x * 0.45, -0.06 + (y + 0.06) * 0.45]);
+  IB.kiteShield = (ctx, at, o = {}) => {
+    const { s = 140, rot: R = 0, spin = 0, tilt = 1, lw = 3, whirl = 0, k = 0, seed = 1700, fill = C.lavender } = o;
+    const map = (pts, dy = 0) => pts.map((p) => { const q = rot(p, spin); return add(at, rot([q[0] * s, q[1] * s * tilt + dy], R)); });
+    const thick = 0.045 * s * (1 - tilt);
+    if (thick > 0.5) IB.ink(ctx, map(KITE, thick), { closed: true, fill, w: lw, seed: seed + 1 });   // the edge under a shield seen flat
+    IB.ink(ctx, map(KITE), { closed: true, fill: C.paper, w: lw, seed });
+    IB.ink(ctx, map(KITE.map(([x, y]) => [x * 0.8, (y - 0.03) * 0.8 + 0.01])), { closed: true, fill, w: lw * 0.7, seed: seed + 2 });
+    IB.ink(ctx, map(HEX), { closed: true, fill: C.paper, w: lw * 0.75, seed: seed + 3, smooth: false });
+    IB.ink(ctx, map(HEXIN), { closed: true, fill, w: lw * 0.6, seed: seed + 4, smooth: false });
+    if (tilt > 0.6) IB.ink(ctx, map([[-0.3, -0.42], [-0.12, -0.49]]), { w: lw * 0.6, color: C.paper, seed: seed + 5 });   // a glint on the shoulder
+    if (whirl > 0) for (let i = 0; i < 2; i++) {
+      const a0 = spin + i * PI + (k % 3) * 0.4, pts = [];
+      for (let j = 0; j <= 6; j++) { const a = a0 + j * 0.16 * whirl; pts.push([Math.cos(a) * 0.62, Math.sin(a) * 0.62]); }
+      IB.ink(ctx, pts.map((p) => add(at, rot([p[0] * s, p[1] * s * tilt], R))), { w: lw * 0.8, seed: seed + 10 + i + k * 3 });
+    }
+    if (o.toward) { const pts = map(KITE); return pts.reduce((b, p) => (Math.hypot(p[0] - o.toward[0], p[1] - o.toward[1]) < Math.hypot(b[0] - o.toward[0], b[1] - o.toward[1]) ? p : b)); }
+    return null;
+  };
+
+  /* ricochet(ctx, at, opts) — sparks where metal hits metal, at `at`, thrown out round the angle a (rad, the surface's normal: the side the hit came from) within ±spread. k is the drawing since the hit: 0 a paper star flash with yellow streaks, 1 the streaks further out and thinner and the star smaller, 2 a few yellow specks; from 3 nothing. s scales it (1: streaks 70-120 px). */
+  IB.ricochet = (ctx, at, o = {}) => {
+    const { a = -PI / 2, spread = 1.4, k = 0, s = 1, seed = 1800, lw = 2.6 } = o;
+    if (k > 2) return;
+    const r = MG.rng(seed);
+    if (k < 2) {
+      const R = (k ? 26 : 44) * s, star = [];
+      for (let i = 0; i < 16; i++) { const t = (i / 16) * 2 * PI + 0.2, rr = i % 2 ? R * 0.36 : R * (0.8 + 0.4 * MG.hash(seed + k, i)); star.push(add(at, [Math.cos(t) * rr, Math.sin(t) * rr])); }
+      IB.ink(ctx, star, { closed: true, smooth: false, fill: k ? C.yellow : C.paper, w: lw, seed: seed + 1 + k });
+    }
+    for (let i = 0; i < 7; i++) {
+      const t = a + (r() * 2 - 1) * spread, d0 = (k === 0 ? 40 : k === 1 ? 86 : 150) * s * (0.8 + r() * 0.4), len = (k === 0 ? 70 : k === 1 ? 64 : 10) * s * (0.7 + r() * 0.6);
+      const p0 = add(at, [Math.cos(t) * d0, Math.sin(t) * d0]), p1 = add(at, [Math.cos(t) * (d0 + len), Math.sin(t) * (d0 + len) + (k === 2 ? 30 * s : k * 14 * s)]);
+      if (k === 2) { if (i % 2) IB.oval(ctx, p1[0], p1[1], 5 * s, 5 * s, { fill: C.yellow, w: lw * 0.6, seed: seed + 20 + i, n: 6 }); continue; }
+      IB.tube(ctx, [p0, p1], { w: (k ? 6 : 9) * s, edge: lw * 0.7, fill: C.yellow, seed: seed + 30 + i + k * 9 });
+    }
+  };
+
+  /* groundCrack(ctx, at, opts) — the floor where something hit it hard, at `at` = [x, the floor line], seen a little from above: a shallow crater (an ink ellipse half w wide, graphite in its back half), jagged cracks running out along the floor and two or three slabs of the floor tipped up round its rim. k (0..1) is how far the cracks have run (0.4, 0.8, 1 on the three drawings after the hit, then hold). Draw it under the feet that made it. */
+  IB.groundCrack = (ctx, [x, y], o = {}) => {
+    const { w = 150, k = 1, lw = 3, seed = 1900, sy = 0.2, slabs = 3 } = o, r = MG.rng(seed);
+    if (k <= 0) return;
+    const cr = w * 0.42 * Math.min(1, k * 1.6);
+    IB.ink(ctx, IB.ellipse(x, y + 2, cr, cr * sy * 1.3, 18), { closed: true, fill: GREY, w: lw, seed: seed + 1 });
+    ctx.save(); ctx.beginPath(); ctx.ellipse(x, y + 2, cr, cr * sy * 1.3, 0, 0, 2 * PI); ctx.clip();
+    IB.shade(ctx, x - cr, y + 2 - cr * sy * 1.3, cr * 2, cr * sy * 2, { from: 'top', alpha: 0.7, seed: seed + 2 });
+    ctx.restore();
+    for (let i = 0; i < 9; i++) {   // cracks: zig-zags out along the floor plane, longer to the sides than toward and away from the lens
+      const t = (i / 9) * 2 * PI + r() * 0.4, reach = w * (0.75 + r() * 0.55) * k, pts = [];
+      for (let j = 0; j <= 4; j++) { const d = cr * 0.9 + (reach - cr * 0.9) * (j / 4), jt = t + (j ? (r() - 0.5) * 0.35 : 0); pts.push([x + Math.cos(jt) * d, y + 2 + Math.sin(jt) * d * sy]); }
+      if (reach > cr) IB.ink(ctx, pts, { w: lw * (0.9 - 0.15 * (i % 3)), smooth: false, seed: seed + 10 + i });
+    }
+    for (let i = 0; i < slabs; i++) {   // tipped-up slabs on the rim
+      const t = (i + 0.5) / slabs * PI + PI + (r() - 0.5) * 0.4, cx = x + Math.cos(t) * cr * 1.05, cy = y + 2 + Math.sin(t) * cr * sy * 1.3, sw = w * (0.16 + r() * 0.08), up = sw * (0.4 + r() * 0.4) * Math.min(1, k * 1.5), tip = Math.cos(t) > 0 ? 1 : -1;
+      IB.ink(ctx, [[cx - sw * 0.5, cy], [cx - sw * 0.5 + tip * 4, cy - up * (tip > 0 ? 0.4 : 1)], [cx + sw * 0.5 + tip * 4, cy - up * (tip > 0 ? 1 : 0.4)], [cx + sw * 0.5, cy]], { closed: true, smooth: false, fill: STONE, w: lw * 0.85, seed: seed + 30 + i });
+    }
+  };
+
+  /* debris(ctx, at, dt, opts) — chunks of floor or wall thrown from `at` dt s ago (pass the drawing time: IB.twos(t) - hit): n stones launched up and out (speed v px/s, within ±spread of straight up, or round opts.a), falling under g px/s² onto the floor line (opts.floor, the y of `at` by default), where they stay; each turns as it flies. Before dt 0 nothing. s scales the stones (1: 10-24 px). */
+  IB.debris = (ctx, at, dt, o = {}) => {
+    const { n = 9, v = 900, spread = 1.1, a = -PI / 2, g: G = 2600, floor = at[1], s = 1, lw = 2.4, seed = 2000, fill = STONE } = o;
+    if (dt < 0) return;
+    const r = MG.rng(seed);
+    for (let i = 0; i < n; i++) {
+      const t = a + (r() * 2 - 1) * spread, sp = v * (0.45 + r() * 0.6), vx = Math.cos(t) * sp, vy = Math.sin(t) * sp, size = (10 + r() * 14) * s, spin = (r() - 0.5) * 14;
+      const land = (-vy + Math.sqrt(vy * vy + 2 * G * Math.max(0, floor - at[1] - size * 0.3))) / G, tt = Math.min(dt, land);   // stops where it lands
+      const x = at[0] + vx * tt, y = Math.min(floor - size * 0.3, at[1] + vy * tt + 0.5 * G * tt * tt), turn = spin * tt;
+      const pts = []; for (let j = 0; j < 5; j++) { const q = (j / 5) * 2 * PI + MG.hash(seed + i, j) * 0.9; pts.push(add([x, y], rot([Math.cos(q) * size * (0.6 + 0.5 * MG.hash(seed + i, j + 9)), Math.sin(q) * size * 0.7], turn))); }
+      IB.ink(ctx, pts, { closed: true, smooth: false, fill: i % 3 ? fill : GREY, w: lw, seed: seed + 5 + i });
+    }
+  };
+
+  /* dustBurst(ctx, at, dt, opts) — a bank of dust rolling out along the floor from `at` = [x, floor] dt s ago (a landing, a lift-off, the end of a skid): on each side (opts.side: 0 both, 1 right, -1 left) one IB.billow cloud whose front runs out to w px on an ease-out, its puffs never further apart than half their radius so the cloud is one outline with graphite under it, the near end (the oldest dust) fraying first and the whole bank gone after life s. r0 is the puff size at the source; puffs grow to 1.8 x and swell toward the front, and a second, smaller row rides on the first so the bank is a mound, not a string. */
+  IB.dustBurst = (ctx, [x, y], dt, o = {}) => {
+    const { w = 260, life = 0.9, side = 0, r0 = 26, lw = 2.4, seed = 2100 } = o;
+    if (dt < 0 || dt >= life) return;
+    const u = dt / life, out = 1 - Math.pow(1 - Math.min(1, u * 1.6), 2), front = w * (0.2 + 0.8 * out);
+    for (const sd of side ? [side] : [-1, 1]) {
+      const puffs = [];
+      let d = w * 0.06, i = 0;
+      while (d < front && i < 40) {
+        const f = d / Math.max(1, front), r = r0 * (0.75 + 0.55 * f) * (1 + 0.8 * u), age = Math.min(0.97, u * (1.15 - 0.55 * f));
+        puffs.push({ x: x + sd * d, y: y - r * 0.72 - 4 * u * (1 - f), r, age });
+        if (i % 2 === 1 && f > 0.25) puffs.push({ x: x + sd * (d - r * 0.3), y: y - r * 1.35, r: r * 0.62, age: Math.min(0.97, age + 0.1) });   // the top of the mound
+        d += r * 0.5; i++;
+      }
+      IB.billow(ctx, puffs.sort((a, b) => b.age - a.age), { lw, seed: seed + (sd > 0 ? 0 : 50) });
+    }
+  };
+
+  /* shockRing(ctx, at, opts) — the ring a blow pushes out: an ink ellipse of radius r (squashed by sy: 0.22 for a ring on the floor, 1 in the air), broken into three arcs that turn with k, and short ticks outside it. Draw two or three drawings with r growing (k 0, 1, 2). */
+  IB.shockRing = (ctx, [x, y], o = {}) => {
+    const { r = 120, sy = 1, k = 0, lw = 3, seed = 2200, color = C.ink } = o;
+    for (let i = 0; i < 3; i++) {
+      const a0 = (i / 3) * 2 * PI + k * 0.5 + 0.3, a1 = a0 + 2 * PI / 3 - 0.45;
+      IB.ink(ctx, IB.ellipse(x, y, r, r * sy, 10, a0, a1), { w: lw * (1 - k * 0.18), seed: seed + i + k * 5, color });
+    }
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * 2 * PI + 0.2 + k * 0.3, r1 = r * 1.12, r2 = r * (1.24 + 0.06 * (i % 2)); IB.seg(ctx, x + Math.cos(a) * r1, y + Math.sin(a) * r1 * sy, x + Math.cos(a) * r2, y + Math.sin(a) * r2 * sy, { w: lw * 0.8, seed: seed + 20 + i + k * 9, color }); }
+  };
+
+  /* skidMark(ctx, [x0, x1], floor, opts) — what a skid leaves on the floor between x0 and x1: two graphite streaks that thicken toward the end where the feet stopped (x1), and a few flecks. */
+  IB.skidMark = (ctx, [x0, x1], y, o = {}) => {
+    const { seed = 2300, w = 9 } = o, dir = Math.sign(x1 - x0) || 1;
+    for (let i = 0; i < 2; i++) {
+      const yy = y - 4 + i * 7, pts = [];
+      for (let j = 0; j <= 8; j++) pts.push([x0 + (x1 - x0) * (j / 8), yy + Math.sin(j * 1.7 + i) * 1.2]);
+      IB.smudge(ctx, pts, { w: w * (i ? 0.7 : 1), dw: 2, dy: 1.5, seed: seed + i, color: 'rgba(40, 40, 40, 0.22)' });
+    }
+    const r = MG.rng(seed + 9);
+    for (let i = 0; i < 6; i++) { const fx = x1 - dir * r() * Math.abs(x1 - x0) * 0.3, fy = y - 2 + r() * 8; IB.seg(ctx, fx, fy, fx - dir * (8 + r() * 14), fy, { w: 2, seed: seed + 20 + i }); }
+  };
+
+  /* speedLines(ctx, at, ang, opts) — n straight lines trailing behind something that moves fast along ang (rad), centred on `at` across a band `spread` px wide, each len px with some longer and shorter; re-roll them with k every drawing. color for lines in a hero's colour; w their width. */
+  IB.speedLines = (ctx, at, ang, o = {}) => {
+    const { n = 6, len = 220, spread = 160, gap = 30, k = 0, w = 2.6, color = C.ink, seed = 2400 } = o, r = MG.rng(seed + k * 13);
+    const back = [-Math.cos(ang), -Math.sin(ang)], side = [-Math.sin(ang), Math.cos(ang)];
+    for (let i = 0; i < n; i++) {
+      const off = ((i + 0.5) / n - 0.5) * spread + (r() - 0.5) * spread * 0.15, d0 = gap + r() * len * 0.3, L = len * (0.5 + r() * 0.6);
+      const p0 = [at[0] + side[0] * off + back[0] * d0, at[1] + side[1] * off + back[1] * d0];
+      IB.seg(ctx, p0[0], p0[1], p0[0] + back[0] * L, p0[1] + back[1] * L, { w, color, seed: seed + i + k * 7 });
+    }
+  };
+
+  /* ---------- the set ---------- */
+
+  /* rooftop(ctx, [x0, edge], floor, opts) — the top of a city block seen from the side, the roof running from x0 to its corner at `edge` (the drop is to the right of it; opts.side -1 puts the drop on the left): under the floor line a cornice band and the tops of a row of windows (pattern on part of the run only, the rest left white), the building's corner running down off the frame, a parapet on the roof at the corner (opts.parapet: its height, 0 for none) and far below and behind the edge the tops of three distant towers in thin line. The roof itself is the chalk smear under the feet. */
+  IB.rooftop = (ctx, [x0, edge], y, o = {}) => {
+    const { parapet = 96, side = 1, lw = 3, seed = 2500, far = true } = o, d = side, X = (u) => (d > 0 ? u : 2 * edge - u);
+    if (far) [[150, -40, 70], [330, 50, 60], [520, -130, 95]].forEach(([dx, top, wd], i) => {   // distant towers behind the drop, in thin line
+      const bx = edge + d * dx;
+      IB.ink(ctx, [[bx - wd / 2, y + 700], [bx - wd / 2, y + top], [bx + wd / 2, y + top], [bx + wd / 2, y + 700]], { smooth: false, w: 1.6, seed: seed + 60 + i });
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) IB.box(ctx, bx - wd / 2 + 12 + c * (wd / 2 - 6), y + top + 18 + r * 34, wd / 2 - 24, 16, { w: 1.2, seed: seed + 70 + i * 10 + r * 2 + c });
+    });
+    const a = Math.min(x0, X(x0)), b = Math.max(x0, X(x0));
+    const L = Math.min(a, edge), R = Math.max(b, edge);
+    IB.box(ctx, L, y + 4, R - L, 26, { fill: C.bg, w: lw, seed: seed + 1 });   // cornice
+    IB.seg(ctx, L, y + 42, R, y + 42, { w: lw * 0.6, seed: seed + 2 });
+    IB.seg(ctx, edge, y + 30, edge, y + 900, { w: lw, seed: seed + 3 });   // the corner, down off the frame
+    for (let i = 0; i < 40; i++) {   // the tops of the top floor's windows, on the stretch near the corner
+      const wx = edge - d * (90 + i * 150);
+      if ((wx - L) * (R - wx) < 0 || i % 5 === 3) continue;
+      IB.ink(ctx, [[wx - 38, y + 220], [wx - 38, y + 92], [wx + 38, y + 92], [wx + 38, y + 220]], { smooth: false, w: lw * 0.7, seed: seed + 10 + i });
+      IB.seg(ctx, wx, y + 92, wx, y + 200, { w: lw * 0.45, seed: seed + 30 + i });
+    }
+    if (parapet > 0) {
+      const px = edge - d * 22;
+      IB.box(ctx, px - 22, y - parapet, 44, parapet, { fill: C.bg, w: lw, seed: seed + 4 });
+      IB.box(ctx, px - 30, y - parapet - 14, 60, 16, { fill: C.paper, w: lw, seed: seed + 5 });   // coping
+      IB.shade(ctx, px - 22, y - 26, 44, 26, { from: 'bottom', alpha: 0.4, seed: seed + 6 });
+    }
+    return { top: [edge - d * 22, y - parapet - 14], lip: [edge, y] };
+  };
+
+  /* waterTower(ctx, [x, floor], opts) — the timber water tank on a city roof: four steel legs (two seen) with cross braces, a stave barrel with two iron hoops, a cone roof with a finial. opts.h its height (px). White fills, graphite under the barrel. */
+  IB.waterTower = (ctx, [x, y], o = {}) => {
+    const { h = 520, lw = 3, seed = 2600 } = o, k = h / 520, bw = 120 * k, by = y - 200 * k, bt = by - 210 * k;
+    for (const s of [-1, 1]) IB.seg(ctx, x + s * bw * 0.8, y, x + s * bw * 0.7, by, { w: lw * 1.3, seed: seed + s });
+    IB.seg(ctx, x - bw * 0.78, y - 10, x + bw * 0.72, by + 8, { w: lw * 0.8, seed: seed + 3 });
+    IB.seg(ctx, x + bw * 0.78, y - 10, x - bw * 0.72, by + 8, { w: lw * 0.8, seed: seed + 4 });
+    IB.seg(ctx, x - bw * 0.8, by + 4, x + bw * 0.8, by + 4, { w: lw * 1.2, seed: seed + 5 });
+    IB.box(ctx, x - bw, bt, bw * 2, by - bt, { fill: C.bg, w: lw, seed: seed + 6 });
+    for (let i = 1; i < 6; i++) IB.seg(ctx, x - bw + (i * bw) / 3, bt + 8, x - bw + (i * bw) / 3, by - 8, { w: lw * 0.4, seed: seed + 10 + i });
+    for (const f of [0.28, 0.72]) IB.seg(ctx, x - bw - 3, bt + (by - bt) * f, x + bw + 3, bt + (by - bt) * f, { w: lw * 1.1, seed: seed + 20 + f * 10 });
+    IB.ink(ctx, [[x - bw - 12, bt + 4], [x, bt - 110 * k], [x + bw + 12, bt + 4]], { closed: true, smooth: false, fill: C.bg, w: lw, seed: seed + 30 });
+    IB.oval(ctx, x, bt - 116 * k, 7 * k, 7 * k, { fill: C.bg, w: lw * 0.8, seed: seed + 31, n: 8 });
+    IB.shade(ctx, x - bw, by - 40 * k, bw * 2, 40 * k, { from: 'bottom', alpha: 0.45, seed: seed + 32 });
+  };
+
+  /* antenna(ctx, [x, floor], opts) — a lattice mast on a box: two rails narrowing up, zig-zag bracing, a small dish, and a light at the top (yellow when opts.blink is 1, white when 0). */
+  IB.antenna = (ctx, [x, y], o = {}) => {
+    const { h = 560, lw = 2.6, blink = 0, seed = 2700 } = o, top = y - h;
+    IB.box(ctx, x - 50, y - 70, 100, 70, { fill: C.bg, w: lw * 1.1, seed: seed + 1 });
+    IB.seg(ctx, x - 26, y - 70, x - 4, top, { w: lw, seed: seed + 2 });
+    IB.seg(ctx, x + 26, y - 70, x + 4, top, { w: lw, seed: seed + 3 });
+    for (let i = 0; i < 9; i++) { const u0 = i / 9, u1 = (i + 1) / 9, w0 = 26 - 22 * u0, w1 = 26 - 22 * u1, y0 = y - 70 - (h - 70) * u0, y1 = y - 70 - (h - 70) * u1, s = i % 2 ? 1 : -1; IB.seg(ctx, x - s * w0, y0, x + s * w1, y1, { w: lw * 0.55, seed: seed + 10 + i }); }
+    IB.ink(ctx, [[x + 8, top + 150], [x + 34, top + 128], [x + 40, top + 176]], { closed: true, fill: C.bg, w: lw * 0.9, seed: seed + 20 });
+    IB.seg(ctx, x, top, x, top - 34, { w: lw * 0.8, seed: seed + 21 });
+    IB.oval(ctx, x, top - 40, 9, 9, { fill: blink ? C.yellow : C.paper, w: lw * 0.8, seed: seed + 22, n: 8 });
+    if (blink) IB.burst(ctx, [x, top - 40], { n: 6, a0: 0, da: PI / 3, r0: 16, r1: 28, w: 2, seed: seed + 23 });
+  };
+
+  /* streetLamp(ctx, [x, ground], opts) — a plain street lamp: a grey pole on a foot, a curved arm and a flat lamp head. opts.h its height; bend (rad) tips the pole above the dent at hitAt (a height on the pole, 0..1) where something struck it (a crimp is drawn there once bend is not 0); lit 1 lights the lamp yellow; flip -1 points its arm to the left. Returns the pole's point at hitAt height, before the bend. */
+  IB.streetLamp = (ctx, [x, y], o = {}) => {
+    const { h = 600, bend = 0, hitAt = 0.55, lit = 0, lw = 3, seed = 2800, flip = 1 } = o, F = flip, hy = y - h * hitAt, P = (p) => (bend ? add([x, hy], rot([p[0] - x, p[1] - hy], bend)) : p);
+    IB.box(ctx, x - 22, y - 36, 44, 36, { fill: GREY, w: lw, seed: seed + 1 });
+    IB.tube(ctx, [[x, y - 34], [x, hy]], { w: 18, edge: lw, fill: GREY, seed: seed + 2 });
+    const top = y - h, arm = [[x, hy], [x, top + 30], [x + F * 10, top], [x + F * 50, top - 8], [x + F * 110, top - 4]].map(P);
+    IB.tube(ctx, arm, { w: 14, edge: lw, fill: GREY, seed: seed + 3, smooth: true });
+    const head = [[x + F * 84, top - 12], [x + F * 168, top - 4], [x + F * 160, top + 14], [x + F * 92, top + 12]].map(P);
+    IB.ink(ctx, head, { closed: true, smooth: false, fill: GREY, w: lw, seed: seed + 4 });
+    IB.ink(ctx, [[x + F * 98, top + 12], [x + F * 156, top + 14], [x + F * 140, top + 26], [x + F * 108, top + 24]].map(P), { closed: true, smooth: false, fill: lit ? C.yellow : C.paper, w: lw * 0.8, seed: seed + 5 });
+    if (bend) { const cs = bend < 0 ? -1 : 1; IB.ink(ctx, [[x - 10 * cs, hy - 8], [x + 4 * cs, hy], [x - 8 * cs, hy + 8]], { w: lw * 0.8, seed: seed + 6 }); }   // the crimp, on the side the pole folds away from
+    return [x, hy];
+  };
+
+  /* brickWall(ctx, [x0, x1], [top, ground], opts) — a free-standing brick wall: white face, a coping along the top, brick courses drawn on part of the face only (opts.pattern: the fraction of the width, from the left). chip [x, y] knocks a dent into the face there (a grey hole with cracks), chipK (0..1) how far its cracks have run. */
+  IB.brickWall = (ctx, [x0, x1], [top, y], o = {}) => {
+    const { lw = 3, seed = 2900, pattern = 0.55, chip = null, chipK = 1 } = o;
+    IB.box(ctx, x0, top, x1 - x0, y - top, { fill: C.bg, w: lw, seed: seed + 1 });
+    IB.box(ctx, x0 - 10, top - 18, x1 - x0 + 20, 20, { fill: C.paper, w: lw, seed: seed + 2 });
+    const ch = 30, rows = Math.floor((y - top) / ch), xr = x0 + (x1 - x0) * pattern;
+    for (let i = 1; i < rows; i++) {
+      const yy = top + i * ch, span = xr - x0 - (i % 3) * 40;
+      if (span <= 0) continue;
+      IB.seg(ctx, x0 + 4, yy, x0 + span, yy, { w: lw * 0.45, seed: seed + 10 + i });
+      for (let bx = x0 + (i % 2 ? 40 : 80); bx < x0 + span - 20; bx += 80) IB.seg(ctx, bx, yy - ch + 2, bx, yy - 2, { w: lw * 0.4, seed: seed + 100 + i * 20 + bx % 17 });
+    }
+    IB.shade(ctx, x0, y - 30, x1 - x0, 30, { from: 'bottom', alpha: 0.4, seed: seed + 3 });
+    if (chip) {
+      const [cx, cy] = chip, r = MG.rng(seed + 5);
+      IB.ink(ctx, [[cx - 22, cy - 10], [cx - 6, cy - 24], [cx + 18, cy - 16], [cx + 24, cy + 6], [cx + 4, cy + 22], [cx - 18, cy + 14]], { closed: true, smooth: false, fill: GREY, w: lw, seed: seed + 6 });
+      IB.shade(ctx, cx - 22, cy - 24, 46, 24, { from: 'top', alpha: 0.6, seed: seed + 7 });
+      for (let i = 0; i < 6; i++) { const t = (i / 6) * 2 * PI + r() * 0.5, L = (40 + r() * 50) * chipK; if (L > 4) IB.ink(ctx, [[cx + Math.cos(t) * 22, cy + Math.sin(t) * 20], [cx + Math.cos(t + 0.2) * (22 + L * 0.5), cy + Math.sin(t + 0.2) * (20 + L * 0.5)], [cx + Math.cos(t) * (22 + L), cy + Math.sin(t) * (20 + L)]], { w: lw * 0.7, smooth: false, seed: seed + 20 + i }); }
+    }
+  };
+
+  /* launchPad(ctx, [x, floor], opts) — the flyer's pad: a low white slab w px wide seen side on with a charcoal lip, three charcoal chevrons pointing up along its face and graphite under its edge. Stand the figure on its top (floor - 22). */
+  IB.launchPad = (ctx, [x, y], o = {}) => {
+    const { w = 420, lw = 3, seed = 3200 } = o, top = y - 22;
+    IB.ink(ctx, [[x - w / 2, y], [x - w / 2 + 18, top], [x + w / 2 - 18, top], [x + w / 2, y]], { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    IB.seg(ctx, x - w / 2 + 18, top + 5, x + w / 2 - 18, top + 5, { w: lw * 1.6, color: C.charcoal, seed: seed + 1 });
+    for (const dx of [-0.28, 0, 0.28]) { const cx = x + dx * w; IB.ink(ctx, [[cx - 16, y - 3], [cx, top + 10], [cx + 16, y - 3]], { w: lw * 0.9, smooth: false, color: C.charcoal, seed: seed + 2 + dx * 10 }); }
+    IB.shade(ctx, x - w / 2, y - 10, w, 10, { from: 'bottom', alpha: 0.5, seed: seed + 5 });
+    return top;
+  };
+
+  /* suitGantry(ctx, [x, floor], opts) — the frame the flyer suits up in: two grey pipe posts h px tall either side of x (w apart) joined by a beam, a lamp hanging from the beam's middle and an empty clamp arm folded at each post's top. lit 1 lights the lamp. Draw it behind the figure. */
+  IB.suitGantry = (ctx, [x, y], o = {}) => {
+    const { h = 560, w = 640, lw = 3, lit = 1, seed = 3250 } = o, top = y - h, P = { w: 16, edge: lw * 0.85, fill: GREY };
+    for (const s of [-1, 1]) {
+      IB.box(ctx, x + s * w / 2 - 34, y - 26, 68, 26, { fill: GREY, w: lw, seed: seed + s });
+      IB.tube(ctx, [[x + s * w / 2, y - 24], [x + s * w / 2, top]], { ...P, seed: seed + 3 + s });
+      IB.tube(ctx, [[x + s * w / 2, top + 70], [x + s * (w / 2 - 70), top + 110], [x + s * (w / 2 - 92), top + 150]], { ...P, w: 12, seed: seed + 6 + s });   // a folded clamp arm
+      IB.ink(ctx, [[x + s * (w / 2 - 80), top + 146], [x + s * (w / 2 - 104), top + 156], [x + s * (w / 2 - 96), top + 172]], { w: lw, seed: seed + 9 + s });
+    }
+    IB.tube(ctx, [[x - w / 2 - 20, top], [x + w / 2 + 20, top]], { ...P, w: 22, seed: seed + 12 });
+    IB.seg(ctx, x, top + 10, x, top + 60, { w: lw * 0.8, seed: seed + 13 });
+    IB.ink(ctx, [[x - 34, top + 84], [x - 18, top + 58], [x + 18, top + 58], [x + 34, top + 84]], { closed: true, smooth: false, fill: GREY, w: lw, seed: seed + 14 });
+    IB.ink(ctx, IB.ellipse(x, top + 84, 26, 9, 10), { closed: true, fill: lit ? C.yellow : C.paper, w: lw * 0.8, seed: seed + 15 });
+  };
+
+  /* drone(ctx, at, opts) — a small camera drone side on: a white shell with a charcoal band, two arms and the blur of two rotors (they alternate between two drawings with k), a camera ball under it with a yellow lens. rot tips it (rad); hit 1 breaks it: the near rotor gone, the shell cracked and its lens dark. s scales it (1: 150 px across). */
+  IB.drone = (ctx, at, o = {}) => {
+    const { rot: R = 0, k = 0, hit = 0, s = 1, lw = 2.8, seed = 3000 } = o, P = (x, y) => add(at, rot([x * s, y * s], R));
+    for (const sd of [-1, 1]) {
+      IB.ink(ctx, [P(sd * 26, -4), P(sd * 70, -12), P(sd * 70, -4), P(sd * 26, 6)], { closed: true, smooth: false, fill: C.charcoal, w: lw * 0.8, seed: seed + sd });   // arm
+      IB.seg(ctx, ...P(sd * 70, -12), ...P(sd * 70, -24), { w: lw, seed: seed + 3 + sd });
+      if (hit && sd > 0) continue;
+      const c = P(sd * 70, -26), rr = (48 + (k % 2) * 6) * s;
+      IB.ink(ctx, IB.ellipse(c[0], c[1], rr, rr * 0.13, 12).map((p) => add(c, rot([p[0] - c[0], p[1] - c[1]], R))), { closed: true, fill: 'rgba(253, 253, 253, 0.7)', w: lw * 0.6, seed: seed + 5 + sd + (k % 2) * 7 });
+      IB.seg(ctx, ...P(sd * 70 - (k % 2 ? 40 : -40), -26), ...P(sd * 70 + (k % 2 ? 40 : -40), -27), { w: lw * 0.6, seed: seed + 9 + sd + k });
+    }
+    IB.ink(ctx, [P(-34, -16), P(30, -18), P(40, -2), P(34, 14), P(-30, 14), P(-40, 0)], { closed: true, fill: C.paper, w: lw, seed: seed + 20 });
+    IB.ink(ctx, [P(-38, 0), P(40, -2), P(37, 6), P(-36, 8)], { closed: true, fill: C.charcoal, w: 0, seed: seed + 21 });
+    IB.oval(ctx, ...P(18, 22), 13 * s, 12 * s, { fill: C.bg, w: lw * 0.9, seed: seed + 22, n: 10 });
+    IB.oval(ctx, ...P(23, 23), 5.5 * s, 5.5 * s, { fill: hit ? C.ink : C.yellow, w: lw * 0.6, seed: seed + 23, n: 8 });
+    if (hit) { IB.ink(ctx, [P(-6, -17), P(2, -6), P(-4, 2), P(6, 12)], { w: lw * 0.8, smooth: false, seed: seed + 24 }); IB.burst(ctx, P(70, -20), { n: 3, a0: -1.8, da: 0.6, r0: 8 * s, r1: 24 * s, w: lw * 0.8, seed: seed + 25 }); }
+  };
+
+  /* overpass(ctx, [x0, x1], deck, opts) — a concrete road bridge seen side on: a deck slab from x0 to x1 whose road surface is at y `deck` (opts.thick deep), a guard rail of posts and two rails along its top, square piers at opts.piers (x list) down to opts.ground, graphite under the slab. opts.broken: the end at x1 is snapped (a jagged face with bent rebar, the rail torn and hanging down over the edge). */
+  IB.overpass = (ctx, [x0, x1], deck, o = {}) => {
+    const { thick = 70, piers = [], ground = 900, broken = true, lw = 3, seed = 3100 } = o;
+    piers.forEach((px, i) => { IB.box(ctx, px - 45, deck + thick, 90, ground - deck - thick, { fill: C.bg, w: lw, seed: seed + 1 + i }); IB.shade(ctx, px - 45, deck + thick, 90, 50, { from: 'top', alpha: 0.5, seed: seed + 4 + i }); });
+    const end = broken ? [[x1, deck], [x1 + 14, deck + 18], [x1 - 6, deck + 32], [x1 + 10, deck + 50], [x1 - 4, deck + thick]] : [[x1, deck], [x1, deck + thick]];
+    IB.ink(ctx, [[x0, deck], ...end, [x0, deck + thick]], { closed: true, smooth: false, fill: C.bg, w: lw, seed: seed + 10 });
+    IB.seg(ctx, x0, deck + 16, broken ? x1 + 4 : x1, deck + 16, { w: lw * 0.6, seed: seed + 11 });
+    IB.shade(ctx, x0, deck + thick - 22, x1 - x0, 22, { from: 'bottom', alpha: 0.45, seed: seed + 12 });
+    if (broken) for (let i = 0; i < 3; i++) IB.ink(ctx, [[x1 + 4, deck + 20 + i * 16], [x1 + 30 + i * 6, deck + 26 + i * 18], [x1 + 44 + i * 4, deck + 50 + i * 20]], { w: lw * 0.8, seed: seed + 13 + i });   // rebar
+    const railEnd = broken ? x1 - 60 : x1;
+    for (let px = x0 + 30; px < railEnd; px += 110) IB.seg(ctx, px, deck, px, deck - 64, { w: lw * 1.2, seed: seed + 20 + px % 13 });
+    for (const ry of [deck - 60, deck - 34]) IB.tube(ctx, [[x0, ry], [railEnd, ry]], { w: 12, edge: lw * 0.8, fill: GREY, seed: seed + 30 + ry % 7 });
+    if (broken) IB.tube(ctx, [[railEnd, deck - 60], [railEnd + 46, deck - 20], [railEnd + 66, deck + 40], [railEnd + 60, deck + 110]], { w: 12, edge: lw * 0.8, fill: GREY, smooth: true, seed: seed + 40 });   // the torn rail hanging over the break
+  };
+
+  /* busPoint(c, ang, [u, v], opts) — the stage point of a bus drawn by IB.tippedBus at centre c turned by ang: u px along the body from its centre (+ toward the nose), v px from its centre line (+ toward the wheels), both at the bus's own size (IB.BUS, times opts.s), mirrored by opts.dir. */
+  IB.busPoint = (c, ang, [u, v], o = {}) => { const { s = 1, dir = 1 } = o; return add(c, rot([u * s * dir, v * s], ang)); };
+
+  /* tippedBus(ctx, c, ang, opts) — the city bus of props/traffic.js (IB.bus, opts.fill its colour, yellow by default) with its body's centre at c, turned by ang about it (+ tips the nose down for a bus heading right), mirrored by opts.dir -1 and scaled by opts.s. state spin turns the wheels. Returns { nose, tail, noseTop, tailTop, under }: the bottom and top corners of its two ends and the middle of its underside, in stage px. */
+  IB.tippedBus = (ctx, c, ang, o = {}) => {
+    const { s = 1, dir = 1, fill = C.yellow, spin = 0, seed = 980 } = o, B = IB.BUS, mid = B.r - 6 + B.ht / 2;
+    ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(ang); ctx.scale(dir, 1);
+    IB.bus(ctx, [0, mid * s], { spin }, { fill, s, seed });
+    ctx.restore();
+    const P = (u, v) => IB.busPoint(c, ang, [u, v], { s, dir });
+    return { nose: P(B.len / 2, B.ht / 2), tail: P(-B.len / 2, B.ht / 2), noseTop: P(B.len / 2, -B.ht / 2), tailTop: P(-B.len / 2, -B.ht / 2), under: P(0, B.ht / 2 + B.r) };
+  };
+})(window);

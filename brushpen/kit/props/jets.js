@@ -40,9 +40,11 @@
     H.forEach((h, i) => h.length > 2 && IB.ink(ctx, h, { ...opt, fill: null, w: o.lw * 2, color: o.line || C.ink, seed: o.seed + i, smooth: o.smooth !== false }));
     if (o.fill) H.forEach((h, i) => h.length > 2 && IB.ink(ctx, h, { ...opt, fill: o.fill, w: 0, seed: o.seed + i, smooth: o.smooth !== false }));
   };
+  // the near plane of a lens: 1.2 m in front of it (depth is in px at the lens's target, U px a metre there); anything nearer is cut or dropped
+  const nearZ = (map) => -(map.f || 1500) + 1.2 * (map.U || 140);
   // a flat polygon (world points) cut where it passes behind the lens (Sutherland-Hodgman on the depth the lens gives, which is affine in the world), projected: { pts, front (clockwise on screen as authored), z }
   const nearCast = (map, pts) => {
-    const L = -0.8 * (map.f || 1500), D = pts.map(map), out = [];
+    const L = nearZ(map), D = pts.map(map), out = [];
     for (let i = 0; i < pts.length; i++) {
       const j = (i + 1) % pts.length, A = D[i], B = D[j], ina = A[2] > L, inb = B[2] > L;
       if (ina) out.push(A);
@@ -96,7 +98,7 @@
     const cg = map([0, 0, 0]), U = (lens.U * f) / (f + cg[2]);
     const lw = o.lw || Math.min(8, Math.max(1.4, 1.6 + (17.5 * U) / 500));
     const color = o.color || BODY, accent = o.accent || C.navy, k = o.k || 0;
-    const ok = (q) => q.every((p) => p[2] > -f * 0.85);
+    const NZ0 = nearZ(lens), ok = (q) => q.every((p) => p[2] > NZ0);
     const facing = (a, n) => { const p = map(a), q = map([a[0] + n[0] * 0.5, a[1] + n[1] * 0.5, a[2] + n[2] * 0.5]); return p[2] - q[2]; };   // > 0: the normal n at a points toward the lens
     const back = [], front = [];
     const part = (anchor, n, draw, bias = 0, z) => { (facing(anchor, n) > bias ? front : back).push({ z: z == null ? map(anchor)[2] : z, draw }); };
@@ -123,6 +125,7 @@
       const fin = FIN.map(sideP), fv = (u, a, b) => [MG.lerp(FIN[a][0], FIN[b][0], u), MG.lerp(FIN[a][1], FIN[b][1], u), MG.lerp(FIN[a][2], FIN[b][2], u) * sd];
       part([-6.2, -1.8, 1.4 * sd], [0, -0.34, 0.94 * sd], () => {
         plate(fin, color, seed + 30 + sd);
+        line([FIN[0], FIN[1], FIN[2], FIN[3]].map((p) => [p[0], p[1], p[2] * sd]), seed + 37 + sd, lw * 1.25);   // the fin's edges again, thicker: it has a thickness, so it never vanishes into a hairline seen from behind
         plate([fv(0.56, 0, 1), FIN[1].map((v, i) => (i === 2 ? v * sd : v)), FIN[2].map((v, i) => (i === 2 ? v * sd : v)), fv(0.56, 3, 2)], accent, seed + 32 + sd, lw * 0.7);   // the top of the fin in the accent
         plate([fv(0.36, 0, 1), fv(0.46, 0, 1), fv(0.46, 3, 2), fv(0.36, 3, 2)], accent, seed + 34 + sd, lw * 0.5);                                                                    // and a band under it
         line([fv(0.08, 3, 2).map((v, i) => (i === 0 ? v + 0.25 : v)), fv(0.52, 3, 2).map((v, i) => (i === 0 ? v + 0.25 : v))], seed + 36 + sd, lw * 0.45);                             // the rudder's hinge
@@ -291,7 +294,7 @@
       if (!(fl.t > 0)) return;
       const sd = fl.seed || 5700 + n * 31, pts = [];
       for (let i = 0; i <= 14; i++) { const tt = (fl.t * i) / 14, p = IB.flarePath(fl.p0, fl.v0, tt, o); pts.push(map(p)); }
-      if (!pts.every((p) => p[2] > -f * 0.85)) return;
+      if (!pts.every((p) => p[2] > nearZ(map))) return;
       const head = pts[pts.length - 1], U = (map.U * f) / (f + head[2]);
       const smoke = pts.slice(0, -1).filter((_, i) => fl.t * (1 - i / 14) < 3);
       if (smoke.length > 1) IB.ink(ctx, smoke, { w: MG.clamp(0.9 * U, 1.2, 26), color: '#b9b9b9', seed: sd, taper: true, wob: 1.4 });
@@ -308,7 +311,7 @@
   IB.jetTrail = (ctx, map, pts, o = {}) => {
     const f = map.f || 1500, q = pts.map(map), seed = o.seed || 5800, segs = [];
     let cur = [];
-    q.forEach((p, i) => { if (p[2] > -f * 0.85) cur.push([p, i]); else { if (cur.length > 1) segs.push(cur); cur = []; } });
+    q.forEach((p, i) => { if (p[2] > nearZ(map)) cur.push([p, i]); else { if (cur.length > 1) segs.push(cur); cur = []; } });
     if (cur.length > 1) segs.push(cur);
     segs.forEach((sg, si) => {
       const P = sg.map(([p]) => p), U = (map.U * f) / (f + P[P.length - 1][2]);
@@ -327,13 +330,13 @@
         const r = MG.rng(pf.seed || 5900 + i * 13), a = pf.age, pts = [];
         const ph = r() * 6;
         for (let j = 0; j <= 5; j++) { const v = j / 5; pts.push(map([pf.p[0] + wind[0] * a * 0.15 * v + Math.sin(ph + v * 2.6 + a * 3) * 0.14 * v, pf.p[1] - (0.2 + 1.4 * a) * v - 0.1, pf.p[2]])); }
-        if (pts.every((q) => q[2] > -f * 0.85)) IB.ink(ctx, pts, { w: Math.max(1, (0.07 * map.U * f) / (f + pts[0][2])), color: '#b4b4b4', seed: (pf.seed || 5900) + 1, taper: true });
+        if (pts.every((q) => q[2] > nearZ(map))) IB.ink(ctx, pts, { w: Math.max(1, (0.07 * map.U * f) / (f + pts[0][2])), color: '#b4b4b4', seed: (pf.seed || 5900) + 1, taper: true });
         return;
       }
       if (pf.age < 0 || pf.age >= life) return;
       const r = MG.rng(pf.seed || 5900 + i * 13), a = pf.age, sz = pf.s || 1, rad = (0.5 + 2.5 * (1 - Math.exp(-a / 0.35))) * (0.8 + r() * 0.4) * sz, up = (0.3 + 1.4 * a) * Math.sqrt(sz);
       const w = map([pf.p[0] + wind[0] * a + (r() - 0.5) * 0.8, pf.p[1] - up - rad * 0.5, pf.p[2] + wind[1] * a + (r() - 0.5) * 0.8]);
-      if (w[2] < -f * 0.85) return;
+      if (w[2] < nearZ(map) + rad * map.U) return;
       P.push({ x: w[0], y: w[1], r: (rad * map.U * f) / (f + w[2]), age: a / life });
     });
     IB.billow(ctx, P.sort((a, b) => b.age - a.age), { lw: o.lw || 2.4, seed: o.seed || 5950 });
@@ -345,7 +348,7 @@
     for (let i = 0; i < 11; i++) {
       const u = (i / 10 - 0.5) * 2, rad = size * (0.16 + 0.12 * (1 - u * u)) * (0.8 + r() * 0.4);
       const p = map([at[0] + u * size * 0.42 + (r() - 0.5) * size * 0.08, at[1] - rad * (0.6 + (1 - u * u) * 0.9) + (i % 3) * size * 0.04, at[2] + (r() - 0.5) * size * 0.4]);
-      if (p[2] < -f * 0.6) continue;
+      if ((p[2] + f) / map.U < rad * 1.15) continue;   // the lens is inside this puff
       P.push({ x: p[0], y: p[1], r: (rad * map.U * f) / (f + p[2]), age: 0.12 });
     }
     IB.billow(ctx, P, { lw: o.lw || 3, seed, fill: o.fill });
@@ -373,13 +376,13 @@
   const landAt = (s, off = 0) => [LAND.x + s * Math.cos(LAND.a) - off * Math.sin(LAND.a), 0, LAND.z + s * Math.sin(LAND.a) + off * Math.cos(LAND.a)];
   IB.carrierLand = landAt;
   IB.carrier = (ctx, map, o = {}) => {
-    const f = map.f || 1500, lw = o.lw || 3, seed = o.seed || 6200, ok = (q) => q.every((p) => p[2] > -f * 0.85);
+    const f = map.f || 1500, lw = o.lw || 3, seed = o.seed || 6200, NZ0 = nearZ(map), ok = (q) => q.every((p) => p[2] > NZ0);
     const seg = (a, b, w, color, sd) => {   // a line in the world, clipped at the lens
       const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2], b[1] - a[1]) / 6)), pts = [];
       for (let i = 0; i <= n; i++) pts.push(map([MG.lerp(a[0], b[0], i / n), MG.lerp(a[1], b[1], i / n), MG.lerp(a[2], b[2], i / n)]));
       let cur = [];
       const flush = () => { if (cur.length > 1) IB.ink(ctx, cur, { w, color, seed: sd + cur.length, taper: false, smooth: false, wob: 0.4 }); cur = []; };
-      pts.forEach((p) => (p[2] > -f * 0.85 ? cur.push(p) : flush()));
+      pts.forEach((p) => (p[2] > NZ0 ? cur.push(p) : flush()));
       flush();
     };
     const dash = (a, b, len, gap, w, color, sd) => { const L = Math.hypot(b[0] - a[0], b[2] - a[2]); for (let s0 = 0, i = 0; s0 < L; s0 += len + gap, i++) { const u0 = s0 / L, u1 = Math.min(1, (s0 + len) / L); seg([MG.lerp(a[0], b[0], u0), a[1], MG.lerp(a[2], b[2], u0)], [MG.lerp(a[0], b[0], u1), a[1], MG.lerp(a[2], b[2], u1)], w, color, sd + i); } };
@@ -443,24 +446,24 @@
     return { land: landAt, wire: (i) => { const s = (o.wires || [42, 54, 66, 78])[i]; return [landAt(s, -15), landAt(s, 15)]; } };
   };
 
-  /* canyon(ctx, map, opts) — a canyon running along +x in world metres, its floor y = 0: two rock walls at z = ±half(x) rising to height(x), each a paper face with a ragged rim, a few strata lines and cracks, graphite at its foot, and stones scattered on the floor so the ground rushes past a low jet. from..to is the stretch to draw (start it just ahead of the lens); half and height are functions of x (m: 60 and 140 by default); walls: [-1, 1] picks the sides. */
+  /* canyon(ctx, map, opts) — a canyon running along +x in world metres, its floor y = 0: two rock walls at z = ±half(x) rising to height(x), each a paper face with a ragged rim, a few strata lines and cracks, graphite at its foot, and stones scattered on the floor so the ground rushes past a low jet. from..to is the stretch to draw (start it just ahead of the lens); half, height and mid (the centre line's z, for a canyon that winds) are functions of x (m: 60, 140 and 0 by default); walls: [-1, 1] picks the sides. */
   IB.canyon = (ctx, map, o = {}) => {
     const f = map.f || 1500, seed = o.seed || 6300, from = o.from == null ? 0 : o.from, to = o.to == null ? 1500 : o.to;
-    const half = o.half || (() => 60), height = o.height || (() => 140), lw = o.lw || 3;
+    const half = o.half || (() => 60), height = o.height || (() => 140), mid = o.mid || (() => 0), lw = o.lw || 3;
     const N = (s, x) => MG.hash(s, Math.floor(x)) * (1 - (x % 1)) + MG.hash(s, Math.floor(x) + 1) * (x % 1);   // smooth value noise in [0, 1]
     const rim = (x, sd) => -height(x) * (0.86 + 0.14 * N(seed + sd, x / 22)) - 10 * N(seed + sd + 3, x / 5);
     const xs = [];
     for (let x = from; x <= to; x += Math.max(2, (x - from) * 0.06 + 2)) xs.push(x);
-    const okP = (p) => p[2] > -f * 0.85;
+    const NZ0 = nearZ(map), okP = (p) => p[2] > NZ0;
     // stones on the floor first
     const r0 = Math.floor(from / 9);
     for (let i = r0; i * 9 < to; i++) {
-      const x = i * 9 + MG.hash(seed + 7, i) * 9, z = (MG.hash(seed + 8, i) - 0.5) * 1.7 * half(x), p = map([x, 0, z]), q = map([x + 2.5, 0, z]);
+      const x = i * 9 + MG.hash(seed + 7, i) * 9, z = mid(x) + (MG.hash(seed + 8, i) - 0.5) * 1.7 * half(x), p = map([x, 0, z]), q = map([x + 2.5, 0, z]);
       if (!okP(p) || !okP(q)) continue;
       IB.seg(ctx, p[0], p[1], q[0], q[1], { w: Math.max(1, lw * 0.5), color: '#9a9a9a', seed: seed + 900 + i, wob: 0 });
     }
     (o.walls || [-1, 1]).forEach((sd) => {
-      const z = (x) => sd * half(x), foot = xs.map((x) => map([x, 0, z(x)])), top = xs.map((x) => map([x, rim(x, sd * 11), z(x)]));
+      const z = (x) => mid(x) + sd * half(x), foot = xs.map((x) => map([x, 0, z(x)])), top = xs.map((x) => map([x, rim(x, sd * 11), z(x)]));
       const keep = xs.map((_, i) => okP(foot[i]) && okP(top[i]));
       const F = foot.filter((_, i) => keep[i]), T = top.filter((_, i) => keep[i]), X = xs.filter((_, i) => keep[i]);
       if (F.length < 2) return;
@@ -471,13 +474,13 @@
       [0.22, 0.4, 0.55, 0.72].forEach((v, j) => {
         let cur = [];
         const flush = () => { if (cur.length > 1) IB.ink(ctx, cur, { w: Math.max(1, lw * 0.45), color: '#8a8a8a', seed: seed + 50 + j * 7 + sd, taper: true, wob: 0.6 }); cur = []; };
-        X.forEach((x, i) => { const on = N(seed + 60 + j, x / 30) > 0.35, y = rim(x, sd * 11) * (v + 0.04 * (N(seed + 70 + j, x / 9) - 0.5)); if (on) cur.push(map([x, y, z(x) - sd * 0.5])); else flush(); void i; });
+        X.forEach((x, i) => { const on = N(seed + 60 + j, x / 30) > 0.35 && Math.abs(T[i][1] - F[i][1]) > 60, y = rim(x, sd * 11) * (v + 0.04 * (N(seed + 70 + j, x / 9) - 0.5)); if (on) cur.push(map([x, y, z(x) - sd * 0.5])); else flush(); void i; });
         flush();
       });
       // cracks
       for (let i = Math.floor(from / 53); i * 53 < to; i++) {
-        const x = i * 53 + MG.hash(seed + 80 + sd, i) * 40, h0 = rim(x, sd * 11), a = map([x, h0 * 0.96, z(x) - sd * 0.5]), b = map([x + 4, h0 * 0.72, z(x) - sd * 0.5]);
-        if (okP(a) && okP(b)) IB.ink(ctx, [a, b], { w: Math.max(1, lw * 0.5), color: '#7a7a7a', seed: seed + 100 + i, smooth: false });
+        const x = i * 53 + MG.hash(seed + 80 + sd, i) * 40, h0 = rim(x, sd * 11), a = map([x, h0 * 0.96, z(x) - sd * 0.5]), b = map([x + 2, h0 * 0.8, z(x) - sd * 0.5]);
+        if (okP(a) && okP(b) && Math.abs(b[1] - a[1]) > 25) IB.ink(ctx, [a, b], { w: Math.max(1, lw * 0.5), color: '#7a7a7a', seed: seed + 100 + i, smooth: false });
       }
       IB.ink(ctx, T, { w: lw, seed: seed + 20 + sd, taper: false, smooth: false, wob: 0.5 });
       IB.ink(ctx, F, { w: lw * 0.7, seed: seed + 22 + sd, taper: false, smooth: false, wob: 0.5 });

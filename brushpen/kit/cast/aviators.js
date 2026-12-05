@@ -53,6 +53,12 @@
        touch         the hand touches the deck
        point         the lunge: the far arm thrust out low and flat toward the bow (look.dir), the body down behind it
        brace0/1      crouched with the back to the blast, a hand on the deck and the other over the cranial; two drawings shaken by the blast
+       hear          the head cocked up and back toward a sound behind (look.dir is the way he faces), arms down
+       lookup        head tipped well back after something high in front, arms down
+       pointup       head back, the near arm thrust up and forward at it, the finger pointing
+       reachup       the in-between of pointup: the arm forward and a little up, the hand open
+       overhead      leaning back, chin up to the zenith, after something passing over him; a hand going to the ear defender
+       ears          both hands pressed over the ear defenders, shoulders up, head still back, eyes shut against the roar
      opts.goggles pulls the goggles down. The feet stay where `stand` puts them unless the name moves them (crouch, touch, point step the near foot forward). */
   IB.deckSignal = (look, x, floor, name, o = {}) => {
     const h = look.h, PI = Math.PI, st = IB.stand(x, floor, look), ay = floor - IB.FIG.ankle * h, d = look.dir || 1;
@@ -79,15 +85,22 @@
         const j = name === 'brace1' ? 1 : 0;
         return P({ hip: [x, floor - 0.3 * h], lean: 1.0 + j * 0.03, nod: 0.45, feet: [[x + 0.16 * h * d, ay, 0], [x - 0.13 * h * d, ay - IB.footLift(0.9, h), 0.9]], hands: [{ a: 1.15, l: 0.285 }, { a: -0.55 - j * 0.05, l: 0.13 }], hand: ['open', 'open'], elbow: [1, -1], face: { eye: 'closed', mouth: 'flat' } });
       }
+      case 'hear': return P({ ...st, lean: -0.02, nod: -0.22, hands: [{ a: 1.5, l: 0.27 }, { a: 1.6, l: 0.27 }] });
+      case 'lookup': return P({ ...st, lean: -0.07, nod: -0.5, hands: [{ a: 1.55, l: 0.27 }, { a: 1.68, l: 0.27 }] });
+      case 'reachup': return stance({ lean: -0.05, nod: -0.42, hands: [{ a: 1.6, l: 0.27 }, { a: -0.45, l: 0.27 }], hand: ['relax', 'open'] });   // the arm on its way up to point (or down from it), forward at shoulder height: the in-between that keeps the hand off the chest
+      case 'pointup': return stance({ lean: -0.07, nod: -0.48, hands: [{ a: 1.6, l: 0.27 }, { a: -1.05, l: 0.285 }], hand: ['relax', 'point'] });
+      case 'overhead': return P({ ...st, hip: [hip[0] + 0.012 * h * d, hip[1]], lean: -0.17, nod: -0.62, hands: [{ a: 1.85, l: 0.25 }, { a: -2.4, l: 0.125 }], hand: ['relax', 'open'], elbow: [1, -1] });
+      case 'ears': return stance({ lean: -0.12, nod: -0.45, hands: [{ a: -2.3, l: 0.125 }, { a: -2.5, l: 0.125 }], hand: ['open', 'open'], elbow: [-1, -1], face: { eye: 'closed' } });
       default: return P({ ...st, hands: [{ a: 1.47, l: 0.27 }, { a: 1.62, l: 0.27 }] });
     }
   };
-  /* The signals as drawing lists from their first drawing (IB.play into a scene's table): beckon (the come-ahead, a swing every 4 frames), circle (the run-up, two turns), launch (the shooter's crouch, touch and point, then held), brace (crouch and shake). */
+  /* The signals as drawing lists from their first drawing (IB.play into a scene's table): beckon (the come-ahead, a swing every 4 frames), circle (the run-up, two turns), launch (the shooter's crouch, touch and point, then held), brace (crouch and shake), flyover (hear, look up, point). */
   IB.deckSignal.MOVE = {
     beckon: [[0, 'beckon0'], [4, 'beckon1'], [8, 'beckon0'], [12, 'beckon1'], [16, 'beckon0'], [20, 'beckon1']],
     circle: [[0, 'circle0'], [2, 'circle1'], [4, 'circle2'], [6, 'circle3'], [8, 'circle0'], [10, 'circle1'], [12, 'circle2'], [14, 'circle3']],
     launch: [[0, 'crouch'], [6, 'touch'], [14, 'point']],
     brace: [[0, 'crouch'], [2, 'brace0'], [4, 'brace1'], [6, 'brace0'], [8, 'brace1'], [10, 'brace0']],
+    flyover: [[0, 'stand'], [4, 'hear'], [10, 'lookup'], [14, 'reachup'], [16, 'pointup']],   // hearing jets behind, finding them, pointing them out
   };
 
   /* PILOTS — pilot designs to spread into pilotFace / pilotProfile opts (and helmet into IB.fighter), so the people in the cockpits are different people, not one face told apart by a stripe. All new designs, no real person or service:

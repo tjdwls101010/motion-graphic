@@ -99,16 +99,16 @@
   };
 
   /* ---------- the kite ---------- */
-  /* kite(ctx, at, opts) — a diamond kite seen flat, centred on the crossing of its spars `at`, turned by rot (0 = nose up): the sail in one colour, two spars, and when opts.torn a ragged split from the middle to the right edge with a corner folding forward (torn 1: the flap hangs open; 0.4: pinched shut), and when opts.taped two paper strips across the split. Its bowed tail hangs from the bottom point and streams along `trail` (rad, the direction the tail leaves in, world), waving with drawing k. opts { s (1: 150 px nose to tail point), rot, sail (C.yellow), torn, taped, trail (PI / 2: straight down), k (the drawing), slack (0..1, how much the tail waves: 1 limp, 0.3 streaming), tail (true), lw (2.6), seed }. Returns { nose, tail (the bottom point), tow (where the line ties on, the spars' crossing), end (the last point of the tail) }. */
+  /* kite(ctx, at, opts) — a diamond kite seen flat, centred on the crossing of its spars `at`, turned by rot (0 = nose up): the sail in one colour, two spars, and when opts.torn a ragged split from the middle to the right edge with a corner folding forward (torn 1: the flap hangs open; 0.4: pinched shut), and when opts.taped paper strips across the split (true or 2: both; 1: the first). Its bowed tail hangs from the bottom point and streams along `trail` (rad, the direction the tail leaves in, world), waving with drawing k. opts { s (1: 150 px nose to tail point), rot, sail (C.yellow), torn, taped, trail (PI / 2: straight down), k (the drawing), slack (0..1, how much the tail waves: 1 limp, 0.3 streaming), tail (true), len (230: the tail's length at s 1), lw (2.6), seed }. Returns { nose, tail (the bottom point), tow (where the line ties on, the spars' crossing), end (the last point of the tail) }. */
   IB.kite = (ctx, [x, y], o = {}) => {
-    const { s = 1, rot = 0, sail = C.yellow, torn = 0, taped = false, trail = PI / 2, k = 0, slack = 0.6, tail = true, lw = 2.6, seed = 3300 } = o;
+    const { s = 1, rot = 0, sail = C.yellow, torn = 0, taped = false, trail = PI / 2, k = 0, slack = 0.6, tail = true, len = 230, lw = 2.6, seed = 3300 } = o, strips = taped === true ? 2 : taped || 0;
     const P = ([px, py]) => { const c = Math.cos(rot), n = Math.sin(rot); return [x + (px * c - py * n) * s, y + (px * n + py * c) * s]; };
     const nose = [0, -52], right = [44, 0], bottom = [0, 98], left = [-44, 0];
     // the tail first: it is behind the sail
     const bp = P(bottom);
     let tailEnd = bp;
     if (tail) {
-      const n = 14, L = 230 * s, pts = [];
+      const n = 14, L = len * s, pts = [];
       for (let i = 0; i <= n; i++) {
         const u = i / n, wave = Math.sin(u * 7 - k * 1.7) * (8 + 22 * u) * s * (0.35 + slack), a = trail + Math.sin(u * 3 - k * 0.9) * 0.12 * slack;
         pts.push([bp[0] + Math.cos(trail) * L * u - Math.sin(a) * wave, bp[1] + Math.sin(trail) * L * u + Math.cos(a) * wave]);
@@ -132,7 +132,7 @@
     // spars: the spine and the cross spar, a little bowed
     IB.ink(ctx, [nose, [0, 0], bottom].map(P), { w: lw * 0.9, seed: seed + 23 });
     IB.ink(ctx, [left, [0, -6], right].map(P), { w: lw * 0.9, seed: seed + 24 });
-    if (taped) [[[6, -8], [8, 20]], [[26, -6], [30, 22]]].forEach(([a, b], i) => {   // two strips of tape across the split
+    [[[26, -6], [30, 22]], [[6, -8], [8, 20]]].slice(0, strips).forEach(([a, b], i) => {   // strips of tape across the split, the outer one first
       const w = 7;
       IB.ink(ctx, [[a[0] - w, a[1]], [a[0] + w, a[1]], [b[0] + w, b[1]], [b[0] - w, b[1]]].map(P), { closed: true, smooth: false, fill: C.paper, w: lw * 0.6, seed: seed + 30 + i });
       IB.ink(ctx, [[a[0] - w + 3, a[1] + 8], [b[0] - w + 3, b[1] - 8]].map(P), { w: lw * 0.35, color: GREY, seed: seed + 34 + i });

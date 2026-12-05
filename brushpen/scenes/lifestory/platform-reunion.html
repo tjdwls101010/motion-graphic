@@ -1,0 +1,144 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lifestory / platform-reunion</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/lifeprops.js"></script>
+<script src="../../kit/cast/lifefolk.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 작은 시골 역의 대합 지붕 아래서 기다리던 노인이 열차에서 내린 옛 친구를 한 번 보고 지나쳤다가 고개를 번쩍 들어 알아보고, 두 사람이 한 걸음 멈칫하며 다가가 끌어안는 동안 열차가 등 뒤로 떠난다. 원본에 없는 창작 장면이다. 전달하는 생각: 수십 년은 한 번의 두 번 보기와 멈칫한 한 걸음이면 건너진다.
+   Motion notes: 13 s, 312 frames, seven shots (IB.shot, on ones). The friend who waits (IB.FOLK.waiter, h 340) under the shelter (IB.shelter, with IB.platformClock under its eave), the friend who arrives (IB.FOLK.traveller, h 350, dir -1) on the railcar (IB.railcar at s 2.1, its doorway 538 px tall, lines 3 px on the stage; its floor 36 px over the platform, its bogies hidden behind IB.platformEdge). The railcar is a machine, on ones: it runs in from the right over 56 frames slowing as (1 - f / 56)² from 2600 px out, its doors slide open over frames 60-68, shut over 232-240, and it pulls away from 240 at 1.25 px/frame² (gone by about 300), the wheels turning with the distance. The clock's minute hand clicks on ones at 40 and 290. 0-2.33 s a wide (w 2100): him under the roof looking down at his watch, up at the clock as it clicks, at the train. 2.33 s a medium on the door (w 1000): the leaves part, the traveller stands in the doorway with his suitcase (IB.suitcase in the near hand), looks down at the step (nod 0.25), steps down in four drawings (the far foot still on the sill and the near reaching down; the near foot planted and the far one off the sill; landing 0.05 h low; standing), the case swinging a drawing behind. 4.33 s a close-up on the one who waits (w 520): IB.folk.MOVE.recognize from frame 104, a slow double-take: eyes down, a glance up and back down with nothing (10-20), the head thrown up past where it settles (30, nod -0.16), dead still 1 s, the mouth opens (56), a smile with the eyes shut (60). 6.92 s the reverse on the traveller (w 520): he freezes, eyes wide for a drawing past (172), holds, sets his case down without taking his eyes off him (176-180), smiles (182), leans in to peer (186) and nods twice on fours with his eyes shut (190-196). 8.17 s a wide two-shot (w 1500): the waiting one walks one step (IB.walk, stride 0.18, six drawings from phase 1/3 to 5/6, the lifted foot put down), stops half a second with a hand at his chest, walks the second; the traveller walks his one step to meet him with his arms already opening. 9.25 s a medium on the two (w 900) with the railcar behind them: IB.hug reach (226), wrap (228), squeeze one drawing past (230), hold (232); the traveller pats his back three times on threes (244-262), eyes shut, while the doors close and the train pulls away behind them. 11.92 s the wide again: the two of them holding on, the track empty, the clock clicks, dead still from frame 292. Colours: the railcar's mint band, the platform's yellow strip, the traveller's lavender coat; the one who waits is in charcoal. */
+const C = IB.C, FLOOR = 900, PI = Math.PI;
+const B = { ...IB.FOLK.waiter, dir: 1 }, A = { ...IB.FOLK.traveller, dir: -1 };
+const TS = 2.1, SILL = FLOOR - 36, RAIL = SILL + 70 * TS, DOOR_X = 1060, XSTOP = DOOR_X - 260 * TS, EDGE = FLOOR - 30;
+const ARR = 56, DEP = 240;
+const trainX = (f) => (f < ARR ? XSTOP + 2600 * Math.pow(1 - f / ARR, 2) : f < DEP ? XSTOP : XSTOP - 0.625 * (f - DEP) * (f - DEP));
+const doorOf = (f) => (f < 60 ? 0 : f < 68 ? (f - 60) / 8 : f < 232 ? 1 : f < 240 ? 1 - (f - 232) / 8 : 0);
+const clockOf = (f) => 7 + (44 + (f >= 40 ? 1 : 0) + (f >= 290 ? 1 : 0)) / 60;
+
+/* ---------- where they meet ---------- */
+const XM = 743.6;
+const PB = IB.walkLen(B, 0.18) / 12, PA = IB.walkLen(A, 0.18) / 12;
+const B0 = 440, A0 = 928;   // he waits under the roof; the traveller lands from the step here, one step (six drawings) short of the embrace
+const W1 = 198, W2 = 214, WA = 206, HUG = 226;
+const CARRY = [0.03, 0.34];   // the near hand low, carrying the case
+
+/* ---------- the one who waits ---------- */
+const sP = (spec) => IB.folkPose(B, [B0, FLOOR], spec), STAND = IB.folk.POSE.stand;
+const watch = { ...STAND, nod: 0.42, hands: [[0.05, 0.6], [0.08, 0.62]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat' } };
+const B_ACT = [
+  [0, sP(watch)], [36, sP({ ...watch, nod: 0.2 })], [38, sP({ ...STAND, nod: -0.18, face: { eye: 'dot', mouth: 'flat' } })], [40, sP({ ...STAND, nod: -0.26, face: { eye: 'dot', mouth: 'flat' } })],
+  [54, sP({ ...STAND, nod: 0.05, face: { eye: 'dot', mouth: 'flat' } })],
+  [98, sP(watch)],
+  ...IB.play(IB.folk.MOVE.recognize, 104).map(([fr, sp]) => [fr, sP(sp.nod > 0.3 ? { ...sp, hands: watch.hands } : sp)]),
+];
+const bWalk = (x0, n, ph0) => { const p = IB.walk(x0 + n * PB, FLOOR, B, (ph0 + n / 12) % 1, { stride: 0.18, lean: 0.12 }); return p; };
+const stopAt = (x, ph, look, pace) => { const w = IB.walk(x, FLOOR, look, ph, { stride: 0.18 }); return { ...IB.stand(x, FLOOR, look), feet: w.feet.map((ft) => [ft[0], FLOOR - IB.FIG.ankle * look.h, 0]), lean: 0.08 }; };
+function bOn(f) {
+  const g = f - (f % 2), smile = { eye: 'dot', mouth: 'smile', brow: 0.6 };
+  if (g < W1) return IB.held(B_ACT, g);
+  if (g < W1 + 12) return { ...bWalk(B0, (g - W1) / 2, 1 / 3), face: smile };
+  const xs = B0 + 6 * PB;
+  if (g < W2) return { ...stopAt(xs, 5 / 6, B), hands: [[xs + 0.08 * B.h, FLOOR - 0.6 * B.h], [xs + 0.06 * B.h, FLOOR - 0.62 * B.h]], face: { eye: 'dot', mouth: 'flat', brow: 1 } };   // half a second: a hand at his chest
+  if (g < HUG) { const p = bWalk(xs, (g - W2) / 2, 5 / 6); const j = IB.joints(p, B); p.hands = [IB.polar(j.sh, 0.5, 0.22 * B.h), IB.polar(j.sh, 0.3, 0.22 * B.h)]; p.hand = ['open', 'open']; return { ...p, face: smile }; }
+  return hugPose(g, 0);
+}
+
+/* ---------- the traveller ---------- */
+const aP = (x, spec, floor = FLOOR) => IB.folkPose(A, [x, floor], spec);
+const A_ACT = [
+  [66, aP(DOOR_X, { ...STAND, nod: 0.05, hands: [[0.03, 0.5], CARRY] }, SILL)],
+  [70, aP(DOOR_X, { ...STAND, nod: 0.25, lean: 0.05, hands: [[0.03, 0.5], CARRY] }, SILL)],
+  [74, aP(1018, { hip: [0, -0.06], lean: 0.12, nod: 0.25, feet: [[0.16, 0.05, -0.3], [-0.13, 36 / 350, 0.1]], hands: [[0.06, 0.48], [0.0, 0.3]] })],
+  [76, aP(975, { hip: [0, 0.02], lean: 0.15, nod: 0.18, feet: [[0.04, 0], [-0.17, 0.08, 0.6]], hands: [[0.08, 0.47], [-0.02, 0.32]] })],
+  [78, aP(942, { hip: [0, 0.05], lean: 0.1, nod: 0.1, feet: [[0.05, 0], [-0.07, 0]], hands: [[0.06, 0.45], [0.02, 0.31]] })],
+  [80, aP(A0, { ...STAND, hip: [0, 0.008], lean: 0.02, feet: [[0.05, 0], [-0.06, 0]], hands: [[0.03, 0.5], CARRY] })],
+  [92, aP(A0, { ...STAND, nod: -0.08, feet: [[0.05, 0], [-0.06, 0]], hands: [[0.03, 0.5], CARRY] })],
+  [172, { ...aP(A0, { ...STAND, nod: -0.2, lean: -0.06, feet: [[0.05, 0], [-0.06, 0]], hands: [[0.03, 0.5], CARRY] }), face: { eye: 'wide', mouth: 'flat', brow: 1 } }],
+  [174, { ...aP(A0, { ...STAND, nod: -0.14, lean: -0.04, feet: [[0.05, 0], [-0.06, 0]], hands: [[0.03, 0.5], CARRY] }), face: { eye: 'wide', mouth: 'flat', brow: 1 } }],
+  [176, { ...aP(A0, { hip: [0.02, 0.04], lean: 0.3, nod: 0.12, feet: [[0.07, 0], [-0.06, 0]], hands: [[0.08, 0.42], [0.06, 0.26]] }), face: { eye: 'wide', mouth: 'flat', brow: 1 } }],   // the case down without taking his eyes off him
+  [178, { ...aP(A0, { hip: [0.03, 0.06], lean: 0.36, nod: -0.05, feet: [[0.07, 0], [-0.06, 0]], hands: [[0.1, 0.4], [0.08, 0.27]], hand: ['relax', 'open'] }), face: { eye: 'wide', mouth: 'flat', brow: 1 } }],
+  [180, { ...aP(A0, { hip: [0.01, 0.02], lean: 0.1, nod: -0.04, feet: [[0.07, 0], [-0.06, 0]], hands: [[0.05, 0.47], { a: 0.9, l: 0.25 }], hand: ['relax', 'open'] }), face: { eye: 'dot', mouth: 'flat', brow: 0.8 } }],
+  [182, { ...aP(A0, { ...STAND, nod: 0.02, feet: [[0.05, 0], [-0.06, 0]] }), face: { eye: 'closed', mouth: 'smile', brow: 0.4 } }],
+  [186, { ...aP(A0, { ...STAND, hip: [0.005, 0.004], lean: 0.1, nod: 0.06, feet: [[0.05, 0], [-0.06, 0]] }), face: { eye: 'dot', mouth: 'smile', brow: 0.9 } }],   // he peers, to be sure
+  [190, { ...aP(A0, { ...STAND, lean: 0.06, nod: 0.28, feet: [[0.05, 0], [-0.06, 0]] }), face: { eye: 'closed', mouth: 'smile', brow: 0.4 } }],   // and nods: it is you
+  [192, { ...aP(A0, { ...STAND, lean: 0.04, nod: -0.04, feet: [[0.05, 0], [-0.06, 0]] }), face: { eye: 'closed', mouth: 'smile', brow: 0.4 } }],
+  [196, { ...aP(A0, { ...STAND, lean: 0.05, nod: 0.24, feet: [[0.05, 0], [-0.06, 0]] }), face: { eye: 'closed', mouth: 'smile', brow: 0.4 } }],
+  [198, { ...aP(A0, { ...STAND, lean: 0.02, nod: 0, feet: [[0.05, 0], [-0.06, 0]] }), face: { eye: 'dot', mouth: 'open', brow: 0.4 } }],
+  [202, { ...aP(A0, { ...IB.folk.POSE.armsOpen, feet: [[0.06, 0], [-0.06, 0]], hands: [{ a: -0.1, l: 0.22 }, { a: 0.15, l: 0.22 }] }), face: { eye: 'dot', mouth: 'open', brow: 0.5 } }],
+];
+const CASE_DOWN = 178, CASE_AT = [A0 - 0.08 * A.h * -1, FLOOR];   // where the case is set down
+function aOn(f) {
+  const g = f - (f % 2);
+  if (g < WA) return IB.held(A_ACT, g);
+  if (g < WA + 12) { const p = IB.walk(A0 - ((g - WA) / 2) * PA, FLOOR, A, (1 / 3 + (g - WA) / 24) % 1, { stride: 0.18, lean: 0.1 }); const j = IB.joints(p, A); p.hands = [IB.polar(j.sh, PI - 0.5, 0.24 * A.h), IB.polar(j.sh, PI - 0.3, 0.24 * A.h)]; p.hand = ['open', 'open']; return { ...p, face: { eye: 'dot', mouth: 'smile', brow: 0.4 } }; }
+  if (g < HUG) { const xs = A0 - 6 * PA, p = stopAt(xs, 5 / 6, A); const j = IB.joints(p, A); p.hands = [IB.polar(j.sh, PI - 0.55, 0.22 * A.h), IB.polar(j.sh, PI - 0.35, 0.22 * A.h)]; p.hand = ['open', 'open']; return { ...p, face: { eye: 'dot', mouth: 'open', brow: 0.5 } }; }
+  return hugPose(g, 1);
+}
+
+/* ---------- the embrace ---------- */
+const PAT0 = 244;
+function hugPose(g, who) {
+  const k = g < HUG + 2 ? 'reach' : g < HUG + 4 ? 'wrap' : g < HUG + 6 ? 'squeeze' : 'hold', ps = IB.hug(B, A, [XM, FLOOR], k), p = { ...ps[who] };
+  p.face = k === 'reach' ? { eye: 'dot', mouth: 'open', brow: 0.6 } : { eye: 'closed', mouth: 'smile', brow: 0.5 };
+  if (who === 1 && g >= PAT0 && g < PAT0 + 18 && Math.floor((g - PAT0) / 3) % 2 === 0) p.hands = [p.hands[0], [p.hands[1][0] + 4, p.hands[1][1] - 14]];   // three pats on his back, on threes
+  return p;
+}
+const withPrev = (fn, f, cutAt) => { const p = fn(f); return f >= 2 && !cutAt(f) ? { ...p, prev: fn(f - 2) } : p; };
+const bAt = (t) => withPrev(bOn, IB.frame(IB.twos(t)), (f) => f === W1 || f === HUG);
+const aAt = (t) => withPrev(aOn, IB.frame(IB.twos(t)), (f) => f === 66 || f === HUG || (f >= PAT0 && f < PAT0 + 18));
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { waiter: bAt(t), traveller: f >= 66 ? aAt(t) : null }; };
+
+/* ---------- the camera ---------- */
+const HEAD_B = IB.folkHeadAt(IB.held(B_ACT, 140), B), HEAD_A = IB.folkHeadAt(IB.held(A_ACT, 182), A);
+const SHOTS = [
+  [0, { at: [560, 650], w: 1300 }],
+  [8, { at: [600, 640], w: 1240 }, 'push', 48],
+  [56, { at: [DOOR_X - 60, FLOOR - 240], w: 1000 }, 'cut'],
+  [104, { at: [HEAD_B[0] + 80, HEAD_B[1] + 70], w: 520 }, 'cut'],
+  [166, { at: [HEAD_A[0] - 70, HEAD_A[1] + 80], w: 560 }, 'cut'],
+  [196, { at: [XM + 100, 640], w: 1500 }, 'cut'],
+  [222, { at: [XM + 10, FLOOR - 250], w: 900 }, 'cut'],
+  [288, { at: [XM - 60, 610], w: 1600 }, 'cut'],
+];
+
+MG.scene({
+  title: 'lifestory / platform-reunion',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const fr = Math.floor(t * 24), f = IB.frame(IB.twos(t)), pb = bAt(t);
+    IB.film(ctx, IB.shot(SHOTS, fr), (ctx) => {
+      // the railcar (a machine: on ones), behind the platform's edge
+      const tx = trainX(fr);
+      if (tx > -1400 && tx < 3400) IB.railcar(ctx, [tx, RAIL], { s: TS, lw: 3, door: doorOf(fr), spin: -(tx - XSTOP) / (22 * TS), seed: 3600 });
+      // the traveller in the doorway, before he steps down past the edge
+      const inDoor = f >= 66 && f < 74;
+      if (inDoor) drawA(ctx, t);
+      IB.platformEdge(ctx, -800, 2800, EDGE);
+      IB.smear(ctx, 900, FLOOR - 12, 2600, { h: 16, seed: 5, alpha: 0.6 });
+      const sh = IB.shelter(ctx, [200, FLOOR], { w: 420, h: 360 });
+      IB.platformClock(ctx, [sh.posts[0] + 58, sh.eave[1] + 66], { time: clockOf(fr), r: 32 });
+      // the case once it is set down
+      if (f >= CASE_DOWN + 2) IB.suitcase(ctx, [CASE_AT[0], FLOOR - 92 * 0.9], { s: 0.9 });
+      IB.folk(ctx, pb, B);
+      if (f >= 74 && f < HUG) drawA(ctx, t);
+      if (f >= HUG) { const pa = aAt(t); IB.hugDraw(ctx, pb, B, pa, A); }
+    });
+  },
+});
+// the traveller with his case in the near hand, swinging a drawing behind his move
+function drawA(ctx, t) {
+  const f = IB.frame(IB.twos(t)), p = aAt(t), j = IB.folk(ctx, p, A, 'far');
+  if (f < CASE_DOWN + 2) { const sw = p.prev ? MG.clamp((p.prev.hip[0] - p.hip[0]) * -0.006, -0.25, 0.25) : 0; IB.suitcase(ctx, [j.hands[1][0], j.hands[1][1] + 4], { s: 0.9, rot: f >= CASE_DOWN ? 0 : sw }); }
+  IB.folk(ctx, p, A, 'near');
+}
+</script>

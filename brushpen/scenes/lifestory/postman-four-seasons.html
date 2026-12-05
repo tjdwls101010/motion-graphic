@@ -1,0 +1,137 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lifestory / postman-four-seasons</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/dog.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/lifeprops.js"></script>
+<script src="../../kit/cast/lifefolk.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 집배원이 같은 길을 한 번도 끊기지 않는 걸음으로 걷는 동안 컷마다 계절이 가을, 겨울, 봄, 여름으로 바뀌고, 대문 앞의 같은 개가 강아지에서 늙은 개가 되도록 매번 그를 맞으며, 마지막 여름에 그는 처음으로 걸음을 멈추고 그늘에 누운 개 앞에 무릎을 꿇는다. 원본에 없는 창작 장면이다. 전달하는 생각: 매일 같은 걸음 사이로 한 해가, 한 생이 지나간다.
+   Motion notes: 13 s, 312 frames, seven shots (IB.shot, on ones). The postman (IB.FOLK.postman through IB.postmanLook per season, h 360) walks IB.walk on twos at IB.walkLen / 12 = 25.2 px a drawing, and the walk's phase runs on through every cut (drawing n of the scene, n mod 12), so each cut is a match cut on his stride: only the world changes. Every season is the same set: a picket fence with a gate (IB.picketFence, its base 40 px behind the path), a mailbox on a post (IB.mailbox at s 1.15, its door facing him), the one tree (IB.seasonTree) behind the fence; the camera rides his hip on ones (w 1300, 160 px ahead of him). Seasons of 66 frames (2.75 s) each: autumn 0 (mustard leaves falling through the shot and lying on the path, the puppy at s 0.55), winter 66 (snowfall, a drift over his shoes, a charcoal coat and yellow scarf, puffs of breath every 12 frames from him and the dog, the young dog at 0.8), spring 132 (petals, the grown dog at 1), summer 198 (heat shimmer over the path, short sleeves, a sweat drop sliding on twos, the old dog with grey ears lying in the shade). In each walking season he posts a letter without breaking stride: drawing 14 of the season the near hand dips to the satchel, 15 it comes up with the letter, 16 it is at the box's door (open 0.7), 17 the letter is in (door 1), 18 the hand swings again and the door drops shut over two drawings; spring cuts to an insert of the box (w 620) for those drawings. The dog waits at the gate, freezes and pricks its ears when he comes into view (drawing 8 of the season, one drawing thrown past), wags on twos, and when he reaches it runs alongside 0.3 h ahead of his hip at his pace (a trot: the puppy's cycle 3 drawings with a 10 px hop on every other drawing, the young dog's 4; the grown dog walks a 4-drawing cycle), stops at drawing 28 and sits as he walks on. Summer: the old dog lifts its head at drawing 10 and thumps its tail on threes; he stops on a stride at frame 248 (walk phase 1/3, the lifted foot put down where it is), holds two drawings, kneels in two in-betweens (0.45, 1.06 then 1) and lays his hand on the dog's head at 262, scratching it on threes (two drawings) to 290; the dog's eyes close at 268; dead still from frame 292. Colours per shot: autumn sky shirt, mustard satchel and leaves; winter yellow scarf and mustard satchel; spring sky, mustard, lavender petals; summer sky, mustard, the mint tree. */
+const C = IB.C, FLOOR = 900, PI = Math.PI;
+const SEASONS = ['autumn', 'winter', 'spring', 'summer'], SEG = 66, AGE = ['puppy', 'young', 'adult', 'old'];
+const LOOKS = SEASONS.map((s, i) => ({ ...IB.postmanLook(s), dir: 1, seed: 105 }));
+const H = 360, PACE = IB.walkLen(LOOKS[0]) / 12, XS = 600;
+const seasonOf = (f) => Math.min(3, Math.floor(f / SEG)), segStart = (i) => i * SEG;
+const MX = 1117, GATE = [1160, 1260], TREE = 1540, FENCE_FLOOR = FLOOR - 40;
+
+/* ---------- the postman ---------- */
+const N_STOP = 124, STOPF = N_STOP * 2;   // summer: he stops on drawing 124 (phase 4/12 = 1/3), frame 248
+const hipX = (f) => { const i = seasonOf(f), n = Math.min(f, STOPF) / 2 - segStart(i) / 2; return XS + n * PACE; };   // smooth for the camera; his drawings floor it to twos
+const MOUTH = [MX - 50 * 1.15, FENCE_FLOOR - 172 * 1.15];
+const kneelSpec = { ...IB.folk.POSE.kneel, hip: [0.04, 0.25], lean: 0.56, nod: 0.25, feet: [[-0.24, 0.035, -2.9], [0.14, 0]], hands: [[0.1, 0.3], [0.3, 0.2]], hand: ['relax', 'open'] };
+function postOn(f) {
+  const i = seasonOf(f), L = LOOKS[i], g = f - (f % 2), n = g / 2, d = n - segStart(i) / 2;
+  if (i === 3 && g >= STOPF) {
+    const x = XS + (N_STOP - segStart(3) / 2) * PACE, base = IB.walk(x, FLOOR, L, (N_STOP % 12) / 12), stopped = { ...IB.stand(x, FLOOR, L), feet: base.feet.map((ft) => [ft[0], FLOOR - IB.FIG.ankle * H, 0]), hands: base.hands };
+    const kn = IB.folkPose(L, [x, FLOOR], kneelSpec), face = { eye: 'dot', mouth: 'smile', brow: 0.3 };
+    if (g < 252) return { ...stopped, face: { eye: 'dot', mouth: 'open', brow: 0.6 } };
+    if (g < 254) return { ...IB.poseMix(stopped, kn, 0.45), face };
+    if (g < 256) return { ...IB.poseMix(stopped, kn, 1.06), face };
+    const scratch = g >= 262 && g < 290 && Math.floor((g - 262) / 3) % 2 ? 1 : 0, pet = g >= 262;
+    const p = { ...kn, face: g >= 268 ? { eye: 'closed', mouth: 'smile', brow: 0.2 } : face };
+    if (pet) { p.hands = [kn.hands[0], [PET[0] + scratch * 7, PET[1] + scratch * 3]]; p.hand = ['relax', 'open']; }
+    return p;
+  }
+  const x = XS + d * PACE, p = IB.walk(x, FLOOR, L, (n % 12) / 12);
+  p.face = [{ eye: 'dot', mouth: 'smile' }, { eye: 'dot', mouth: 'flat', brow: 0.7 }, { eye: 'dot', mouth: 'smile', brow: -0.2 }, { eye: 'dot', mouth: 'open', brow: 0.8 }][i];
+  if (i === 2 && d >= 20 && d < 28) { p.nod = 0.18; p.face = { eye: 'dot', mouth: 'smile' }; }   // spring: he looks down at the dog beside him
+  // posting the letter without breaking stride
+  const sh = IB.joints(p, L).sh;
+  if (d === 14) { p.hands[1] = [x + 0.02 * H, FLOOR - 0.47 * H]; p.hand = ['relax', 'grip']; }
+  if (d === 15) { p.hands[1] = IB.polar(sh, -0.25, 0.25 * H); p.hand = ['relax', 'grip']; }
+  if (d === 16 || d === 17) { const dx = MOUTH[0] - sh[0], dy = MOUTH[1] + 4 - sh[1], l = Math.min(0.28 * H, Math.hypot(dx, dy)); p.hands[1] = IB.polar(sh, Math.atan2(dy, dx), l); p.hand = ['relax', d === 16 ? 'grip' : 'open']; }
+  return p;
+}
+const letterOf = (f) => { const i = seasonOf(f), d = (f - (f % 2)) / 2 - segStart(i) / 2; return i === 3 && f >= STOPF ? null : d === 15 || d === 16 ? d : null; };
+const doorOf = (f) => { const i = seasonOf(f), d = (f - (f % 2)) / 2 - segStart(i) / 2; return d === 16 ? 0.7 : d === 17 ? 1 : d === 18 ? 0.5 : d === 19 ? 0.15 : 0; };
+const postAt = (t) => { const f = IB.frame(IB.twos(t)), p = postOn(f); return f >= 2 && seasonOf(f) === seasonOf(f - 2) && !(f >= 262 && f < 292) ? { ...p, prev: postOn(f - 2) } : p; };   // no prev across a cut (a new season) or through the scratch (it flips between two drawings)
+
+/* ---------- the dog ---------- */
+const D = IB.folk.DOG, DP = IB.dog.POSE, WAIT = GATE[0] + 40;
+const DOGS = AGE.map((a) => ({ ...D.AGES[a], dir: 1 }));
+const CYCLE = [3, 4, 4, null];
+const JOIN = Math.ceil((WAIT - 0.45 * H - XS) / PACE), LEAVE = 28;   // the drawing of the season it falls in beside him, and the one it stops at
+const strideOf = (i) => { const s = DOGS[i].s, gait = i === 2 ? 'walk' : 'trot', duty = gait === 'walk' ? 0.62 : 0.5; return { gait, stride: (PACE * CYCLE[i] * duty) / 2 / s, s }; };
+const PET0 = XS + (N_STOP - segStart(3) / 2) * PACE, OLD_AT = PET0 + 0.64 * H;
+function dogOn(f) {
+  const i = seasonOf(f), g = f - (f % 2), d = g / 2 - segStart(i) / 2;
+  if (i === 3) {   // the old dog in the shade
+    const up = d >= 10, wag = up && g < 296 ? (Math.floor(g / 3) % 2) : null;
+    if (g >= 268) return { x: OLD_AT, pose: { ...D.POSE.lieUp, neck: 0.75, head: 0.3, eye: 'closed', mouth: 0, ear: 0.1, wag: g < 296 ? wag : null } };
+    if (!up) return { x: OLD_AT, pose: D.POSE.lie };
+    if (d === 10) return { x: OLD_AT, pose: IB.dogMix(D.POSE.lie, D.POSE.lieUp, 0.55) };
+    return { x: OLD_AT, pose: { ...D.POSE.lieUp, wag } };
+  }
+  const st = strideOf(i), len = IB.dogWalkLen(st);
+  if (d < 8) return { x: WAIT, pose: i === 0 ? { ...DP.sit, ear: 0.6 } : { ...DP.stand, neck: 0.85 } };
+  if (d === 8) return { x: WAIT, pose: IB.dogMix(DP.stand, DP.point, 1.12) };
+  if (d < JOIN) { const hop = i === 0 && d % 2; return { x: WAIT, pose: hop ? D.POSE.hop : { ...DP.stand, ear: 1, neck: 1.2, mouth: 0.5, wag: d % 2, tail: 1 } }; }   // the puppy bounces on the spot, the others wag
+  if (d < LEAVE) {
+    const k = d - JOIN, x = WAIT + k * PACE, ph = (k / CYCLE[i]) % 1, w = IB.dogWalk(ph, st);
+    const pose = { ...w, neck: 1.15, mouth: i < 2 ? 0.55 : 0.2, ear: i === 0 ? 1 : 0.3, wag: k % 2, tail: 0.9 };
+    if (i === 0 && k % 2) pose.body = [w.body[0], w.body[1] - 10];
+    return { x, pose };
+  }
+  const x = WAIT + (LEAVE - JOIN) * PACE;
+  return { x, pose: d === LEAVE ? IB.dogMix(DP.stand, DP.sit, 0.6) : { ...DP.sit, neck: 1.1, wag: d % 2, mouth: 0.3 } };
+}
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { postman: postAt(t), dog: dogOn(f) }; };
+
+/* ---------- the camera ---------- */
+const PET = [OLD_AT - 82, FLOOR - 110];   // the top of the old dog's head (lieUp with its eyes shut: the head 88 px ahead of the body, 85 px up), where his hand lies
+const riding = (f) => ({ at: [hipX(f) + 150, 700], w: 1150 });
+const SHOTS = [
+  [0, riding],
+  [SEG, riding, 'cut'],
+  [2 * SEG, riding, 'cut'],
+  [2 * SEG + 28, { at: [MOUTH[0] - 40, MOUTH[1] + 30], w: 620 }, 'cut'],   // spring: the insert of the letter going in
+  [2 * SEG + 40, riding, 'cut'],
+  [3 * SEG, riding, 'cut'],
+  [258, { at: [PET0 + 0.36 * H, FLOOR - 0.27 * H], w: 760 }, 'cut'],
+];
+
+MG.scene({
+  title: 'lifestory / postman-four-seasons',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(IB.twos(t)), k = f >> 1, i = seasonOf(f), season = SEASONS[i], L = LOOKS[i], p = postAt(t), dg = dogOn(f), dk = k - segStart(i) / 2;
+    IB.film(ctx, IB.shot(SHOTS, Math.floor(t * 24)), (ctx) => {
+      // the set, dressed for the season
+      IB.seasonTree(ctx, [TREE, FENCE_FLOOR - 20], { season, h: 470, lw: 3, seed: 3700 });
+      IB.picketFence(ctx, 760, 1960, FENCE_FLOOR, { gate: GATE, h: 96, gap: 44, snow: season === 'winter' });
+      if (season !== 'winter') IB.smear(ctx, 1200, FLOOR - 12, 3400, { h: 16, seed: 5 + i, alpha: 0.7 });
+      if (season === 'autumn') IB.groundCover(ctx, -200, 2600, FLOOR, { kind: 'leaves', n: 60, seed: 3981 });
+      if (season === 'spring') IB.groundCover(ctx, -200, 2600, FLOOR, { kind: 'petals', n: 50, seed: 3982 });
+      IB.mailbox(ctx, [MX, FENCE_FLOOR], { s: 1.15, dir: -1, door: doorOf(f), snow: season === 'winter', flag: null });
+      if (season === 'summer') IB.heatHaze(ctx, [hipX(f) - 700, hipX(f) + 900, FLOOR - 10], { d: k, n: 11, h: 90, lw: 2.2 });
+      // the dog, the postman
+      const DL = DOGS[i];
+      if (season !== 'winter') IB.smear(ctx, dg.x, FLOOR - 10, 130 * DL.s, { h: 10, seed: 30 });
+      IB.dog(ctx, [dg.x, FLOOR], dg.pose, { ...DL, dir: i === 3 ? -1 : 1 });
+      const j = IB.folk(ctx, p, L);
+      const lt = letterOf(f);
+      if (lt != null) IB.letter(ctx, [j.hands[1][0] + 14, j.hands[1][1] - 6], { rot: lt === 15 ? -0.5 : -0.15, back: false, stamp: C.sky, s: 0.9 });
+      if (season === 'winter') {
+        IB.groundCover(ctx, -200, 2600, FLOOR, { kind: 'snow', depth: 20, seed: 3983 });
+        if (f % 24 < 8) IB.coldBreath(ctx, [j.headAt[0] + 0.07 * H, j.headAt[1] + 0.02 * H], { k: (f % 24) >> 1 });
+        if ((f + 12) % 24 < 8 && dg.pose) IB.coldBreath(ctx, [dg.x + 70 * DL.s, FLOOR - 130 * DL.s], { k: ((f + 12) % 24) >> 1, s: 0.7 });
+        IB.snowfall(ctx, [hipX(f) - 800, 150, hipX(f) + 1000, FLOOR + 40], { d: k, n: 90, s: 1.5, lw: 2 });
+      }
+      if (season === 'autumn') IB.leafFall(ctx, [TREE - 600, 260, TREE + 500, FLOOR + 20], { d: k, n: 12 });
+      if (season === 'spring') IB.blossomFall(ctx, [TREE - 700, 200, TREE + 500, FLOOR + 20], { d: k, n: 18 });
+      if (season === 'summer' && f < 262) IB.sweatDrop(ctx, [j.headAt[0] - 0.02 * H, j.headAt[1] - 0.03 * H], { k: dk });
+    });
+  },
+});
+</script>

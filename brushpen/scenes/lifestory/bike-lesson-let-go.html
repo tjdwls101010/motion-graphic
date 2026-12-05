@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lifestory / bike-lesson-let-go</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/nature.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/lifeprops.js"></script>
+<script src="../../kit/cast/lifefolk.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 보조 바퀴를 떼어 낸 공원 길에서 할아버지가 손녀의 자전거 뒤 손잡이를 잡고 같이 뛰다가, 손녀 모르게 손을 놓고 멈춰 서서 무릎을 짚은 채 웃고, 손녀는 혼자 비틀거리다 곧게 달려 나간다. 원본에 없는 창작 장면이다. 전달하는 생각: 놓아 주는 순간은 놓아 준 사람만 안다.
+   Motion notes: 12 s, 288 frames, six shots (IB.shot, on ones). The girl (IB.FOLK.girl, h 240) rides IB.kidBike at s 1 (16-inch wheels of radius 50; IB.kidRide puts her hip on the saddle, hands on the two bar ends, feet on the pedals); the grandfather (IB.FOLK.grandpa, h 360, the far side of the bicycle, drawn first so the push handle's grip lies over his hand). 0-1.83 s a wide (1400 pushing to 1240): the two training wheels and the spanner on the grass behind; she looks down at the pedals with her brows up, he leans in and nods at 20, she looks up at 22, crouches over the bar at 36 (lean 0.34), the push at 44. 1.83 s a cut to a tracking medium (w 1150, a view on the bicycle's smooth path, 40 px behind it): the bicycle runs up over four drawings (2.75 n² px) to 22 px a drawing (264 px/s), the cranks one turn per 502 px; he jogs bent at the push handle (IB.run with step 0.13, stance 0.42, lean 0.4: IB.runLen / 8 = 22.3 px a drawing, its phase read from the distance so his planted foot never slides), the steer swinging ±0.1 rad. 4.0 s (frame 96) the let-go: the hand opens on the handle (grip, open), stays out a drawing as the handle leaves it, he runs two more drawings and brakes in three (hip +14, +6, 0 px; the front foot planted), the arm coming down, while she goes on at 24 px a drawing and the camera keeps riding with her, so he slides out of the left edge. From the let-go the wobble she had while held grows over six drawings to ±0.42 rad of steer, the bicycle swerving ±14 px in depth with it (a period of 4.8 drawings) and shake arcs at the bar, then decays with a 18-drawing time constant and is cut to zero at frame 214. 5.17 s a close-up riding with her (w 640): brows down, mouth flat; a bubble (IB.bubble, on twos) from frame 134 to 160 asks whether he is still holding on. 6.92 s a cut back to him (w 900, still): bent with both hands on his knees (in at 108-114 with an overshoot drawing), panting on threes (two chest drawings and IB.breath lines k 0-2 looping), the head comes up smiling at 188 (one drawing past, nod -0.7, then -0.62). 8.75 s a still wide (w 2400): him small on the left on his knees, her far on the right, the wobble dying to nothing; she smiles from 222. 10.5 s a close-up on his face (w 700): eyes close in a smile at 260, a slow nod down at 262-266 and up again; dead still from frame 270 to the end. Colours: the bicycle's sky, her yellow helmet and tee, his mint cardigan and the summer trees' mint. */
+const C = IB.C, FLOOR = 900, PI = Math.PI;
+const G = { ...IB.FOLK.grandpa, dir: 1 }, K = { ...IB.FOLK.girl, dir: 1 };
+const X0 = 520, START = 44, RELEASE = 96, NR = (RELEASE - START) / 2, V1 = 22, V2 = 27, CRANK_LEN = 502;
+
+/* ---------- the bicycle: distance by drawing n since START (fractional n for the camera), the wobble ---------- */
+const DR = 44 + V1 * (NR - 4);
+const dist = (n) => (n <= 0 ? 0 : n < 4 ? 2.75 * n * n : n <= NR ? 44 + V1 * (n - 4) : DR + V2 * (n - NR));
+const amp = (n) => (n < NR ? 0.1 : n < NR + 6 ? MG.lerp(0.1, 0.42, (n - NR) / 6) : n > NR + 59 ? 0 : 0.42 * Math.exp(-(n - NR - 6) / 18));
+const bikeAt = (f) => {
+  const g = f - (f % 2), n = Math.max(0, (g - START) / 2), a = f < START ? 0 : amp(n), w = n * 1.31;
+  return { x: X0 + dist(n), y: FLOOR - (a / 0.42) * 14 * Math.sin(w - 1.2), steer: a * Math.sin(w), crank: 0.4 + (dist(n) / CRANK_LEN) * 2 * PI, alt: (n | 0) % 2, flutter: f < START ? null : (n | 0) % 3, a };
+};
+const bikeXs = (f) => X0 + dist(Math.max(0, (f - START) / 2));   // smooth, for the camera
+const fitOf = (b) => IB.kidBikeFit([b.x, b.y], b.crank, { steer: b.steer });
+
+/* ---------- the girl ---------- */
+const girlFace = (f) => (f < 22 ? { eye: 'dot', mouth: 'frown', brow: 1 } : f < 210 ? { eye: 'dot', mouth: 'flat', brow: f < 120 ? 0.6 : 0.9 } : f < 222 ? { eye: 'dot', mouth: 'flat', brow: 0.3 } : { eye: 'dot', mouth: 'smile' });
+function girlPose(f) {
+  const g = f - (f % 2), b = bikeAt(g), fit = fitOf(b);
+  const nod = g < 22 ? 0.32 : g < 36 ? -0.04 : g < START ? 0.05 : 0.04 + b.steer * 0.25, lean = g < 36 ? 0.2 : g < START + 6 ? 0.34 : 0.24 + Math.abs(b.steer) * 0.2;
+  const p = IB.kidRide(fit, K, { lean, nod });
+  p.face = girlFace(g);
+  return p;
+}
+
+/* ---------- the grandfather ---------- */
+const RL = IB.runLen(G, 0.13, 0.42);
+const handleAt = (f) => fitOf(bikeAt(f)).handle;
+const rel = (x, [hx, hy]) => [(hx - x) / G.h, (FLOOR - hy) / G.h];   // a stage point as a folkPose hand
+const GX0 = handleAt(0)[0] - 0.24 * G.h;
+const STOP_X = handleAt(RELEASE)[0] - 0.24 * G.h + 22.3 + 16;   // where the drawing after the let-go and the two-drawing brake bring him
+const holdStill = (f, nod, face, lean = 0.24, drop = 0.03) => { const hd = handleAt(f); return { ...IB.folkPose(G, [GX0, FLOOR], { hip: [0, drop], lean, nod, feet: [[0.08, 0], [-0.07, 0]], hands: [[0.06, 0.44], rel(GX0, hd)], hand: ['relax', 'grip'] }), face }; };
+function jog(f) {
+  const g = f - (f % 2), hd = handleAt(Math.min(g, RELEASE)), x = (g <= RELEASE ? hd[0] : handleAt(RELEASE)[0] + (g - RELEASE) / 2 * 22.3) - 0.24 * G.h;
+  const p = IB.run(x, FLOOR, G, (((x - GX0) / RL) % 1 + 1) % 1, { step: 0.13, stance: 0.42, lean: 0.4 });
+  p.nod = -0.12; p.face = { eye: 'dot', mouth: 'smile', brow: 0.4 };
+  if (g < RELEASE) { p.hands[1] = hd; p.hand = ['grip', 'grip']; }
+  else { p.hands[1] = [x + HAND_OFF[0], HAND_OFF[1]]; p.hand = ['grip', 'open']; }   // the open hand stays out at the height the handle was, carried along with him while the handle leaves it
+  return p;
+}
+const HAND_OFF = [handleAt(RELEASE)[0] - (handleAt(RELEASE)[0] - 0.24 * G.h), handleAt(RELEASE)[1]];
+const HK = (more = {}) => IB.folkPose(G, [STOP_X, FLOOR], { ...IB.folk.POSE.handsKnees, ...more });
+const pant = { eye: 'dot', mouth: 'open', brow: 0.8 }, beam = { eye: 'closed', mouth: 'smile', brow: 0.2 };
+const G_ACT = [
+  [100, { ...IB.folkPose(G, [STOP_X - 6, FLOOR], { hip: [0, 0.03], lean: 0.08, nod: -0.18, feet: [[0.16, 0, -0.2], [-0.12, 0.02, 0.4]], hands: [[-0.05, 0.47], [HAND_OFF[0] / G.h - 0.02, (FLOOR - HAND_OFF[1]) / G.h - 0.01]], hand: ['grip', 'open'] }), face: { eye: 'wide', mouth: 'open', brow: 0.6 } }],
+  [102, { ...IB.folkPose(G, [STOP_X - 2, FLOOR], { hip: [0, 0.02], lean: 0.02, nod: -0.2, feet: [[0.14, 0, -0.1], [-0.06, 0, 0.1]], hands: [[0.0, 0.45], [HAND_OFF[0] / G.h - 0.06, (FLOOR - HAND_OFF[1]) / G.h - 0.07]], hand: ['relax', 'open'] }), face: { eye: 'wide', mouth: 'open', brow: 0.6 } }],
+  [104, { ...IB.folkPose(G, [STOP_X, FLOOR], { hip: [0, 0.01], lean: 0.0, nod: -0.16, feet: [[0.1, 0], [-0.06, 0]], hands: [[0.03, 0.47], { a: 1.1, l: 0.26 }], hand: ['relax', 'relax'] }), face: pant }],
+  [108, { ...HK({ hip: [-0.04, 0.04], lean: 0.4, nod: -0.25, hands: [[0.1, 0.38], [0.09, 0.37]] }), face: pant }],
+  [110, { ...HK({ hip: [-0.08, 0.08], lean: 0.8, nod: -0.3 }), face: { ...pant, eye: 'closed' } }],
+  [112, { ...HK(), face: { ...pant, eye: 'closed' } }],
+];
+const PANT0 = 116, LOOK = 188;
+function grandpaOn(f) {
+  if (f < START) return f >= 20 && f < 24 ? holdStill(f, 0.16, beam) : f >= 24 && f < 26 ? holdStill(f, 0.1, beam) : f >= 38 ? holdStill(f, -0.12, { eye: 'dot', mouth: 'flat', brow: 0.5 }, 0.36, 0.06) : holdStill(f, -0.08, { eye: 'dot', mouth: 'smile' });   // a nod and a smile at her, then down and set before the push
+  if (f < 100) return jog(f);
+  if (f < PANT0) return IB.held(G_ACT, f);
+  const up = f >= LOOK, heave = f < 250 && Math.floor(f / 6) % 2 ? 0.006 : 0;   // the chest heaves on threes while he gets his breath back
+  if (f < LOOK) return { ...HK({ hip: [-0.07, 0.07 + heave], nod: -0.08 }), face: { ...pant, eye: Math.floor(f / 12) % 3 === 2 ? 'closed' : 'dot' } };
+  if (f < LOOK + 2) return { ...HK({ hip: [-0.06, 0.05], lean: 0.58, nod: -0.8 }), face: { eye: 'wide', mouth: 'open', brow: 0.2 } };
+  if (f < 260) return { ...HK({ hip: [-0.065, 0.06 + heave], lean: 0.64, nod: -0.66 }), face: { eye: 'dot', mouth: 'smile', brow: 0.4 } };
+  if (f < 262) return { ...HK({ hip: [-0.065, 0.06], lean: 0.64, nod: -0.66 }), face: beam };
+  if (f < 264) return { ...HK({ hip: [-0.065, 0.062], lean: 0.66, nod: -0.4 }), face: beam };
+  if (f < 266) return { ...HK({ hip: [-0.065, 0.062], lean: 0.66, nod: -0.34 }), face: beam };
+  return { ...HK({ hip: [-0.065, 0.06], lean: 0.64, nod: -0.58 }), face: beam };
+}
+const grandpaAt = (t) => { const f = IB.frame(IB.twos(t)), p = grandpaOn(f); return f >= 2 && !(f >= PANT0 && f < LOOK) ? { ...p, prev: grandpaOn(f - 2) } : p; };   // no prev through the panting: it flips between two drawings
+const girlAt = (t) => { const f = IB.frame(IB.twos(t)); return f >= 2 ? { ...girlPose(f), prev: girlPose(f - 2) } : girlPose(f); };
+IB.actors = (t) => ({ grandpa: grandpaAt(t), girl: girlAt(t), bike: bikeAt(IB.frame(IB.twos(t))) });
+
+/* ---------- the camera ---------- */
+const FAR0 = 196, FAR1 = 250, FORE = { at: [430, 1050], s: 2 };   // the over-the-shoulder wide: him in the foreground at 1.7 times, her on the far path at 0.5
+const HEAD_END = IB.folkHeadAt(grandpaOn(270), G), HEAD_KNEES = IB.folkHeadAt(grandpaOn(190), G);
+const SHOTS = [
+  [0, { at: [X0 - 120, 680], w: 1400 }],
+  [2, { at: [X0 - 110, 685], w: 1320 }, 'push', 40],
+  [18, { at: [X0 - 70, 700], w: 820 }, 'cut'],   // the two of them for the nod and her look
+  [START, (f) => ({ at: [bikeXs(f) - 40, 690], w: 1150 }), 'cut'],
+  [124, (f) => ({ at: [bikeXs(f) + 30, 660], w: 640 }), 'cut'],
+  [166, { at: [STOP_X + 40, HEAD_KNEES[1] + 90], w: 900 }, 'cut'],
+  [FAR0, { at: [1920, 580], w: 3840 }, 'cut'],   // the far world at half size: she rides away on it; he is drawn over it in the foreground
+  [FAR1, { at: [HEAD_END[0] + 60, HEAD_END[1] + 50], w: 480 }, 'cut'],
+];
+const TREES = [[-80, 0.9], [760, 1.05], [1300, 0.95], [2300, 1.1], [3050, 0.9], [3700, 1]];
+
+MG.scene({
+  title: 'lifestory / bike-lesson-let-go',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = IB.frame(IB.twos(t)), k = f >> 1, b = bikeAt(f), pg = grandpaAt(t), pk = girlAt(t), fr = Math.floor(t * 24), far = fr >= FAR0 && fr < FAR1;
+    const breathe = (jg) => { const bk = Math.floor((f - PANT0) / 3) % 4; if (f >= PANT0 && f < FAR1 && bk < 3) IB.breath(ctx, jg.headAt, { k: bk, big: f < LOOK ? 0.42 : 0.3, seed: 500 + (Math.floor((f - PANT0) / 12) % 2) * 9 }); };
+    IB.film(ctx, IB.shot(SHOTS, Math.floor(t * 24)), (ctx) => {
+      IB.hillLine(ctx, -900, 4600, FLOOR - 340, { rise: 60, waves: 3.2, w: 2.2, seed: 21 });
+      TREES.forEach(([x, s], i) => IB.seasonTree(ctx, [x, FLOOR - 70], { season: 'summer', h: 460 * s, lw: 2.8, seed: 3700 + i * 40 }));
+      IB.smear(ctx, 1800, FLOOR - 12, 5200, { h: 16, seed: 5, alpha: 0.7 });
+      // the training wheels taken off, and the spanner
+      IB.trainingWheel(ctx, [X0 - 420, FLOOR + 30], { rot: 1.05, s: 1.3, seed: 3201 });
+      IB.trainingWheel(ctx, [X0 - 320, FLOOR + 38], { rot: 1.2, s: 1.3, seed: 3205 });
+      IB.spanner(ctx, [X0 - 520, FLOOR + 44], { rot: 0.2, s: 1.3 });
+      // him, on the far side of the bicycle
+      if (!far) breathe(IB.folk(ctx, pg, G));
+      // the bicycle and her
+      IB.kidBike(ctx, [b.x, b.y], b, { tassel: C.sky, training: false });
+      const jk = IB.folk(ctx, pk, K);
+      if (b.a > 0.2 && k % 2 === 0) IB.shake(ctx, b.x + 70, b.y - 190, 26, { a: -0.9, n: 2, seed: 700 + k, w: 2.2 });
+      IB.bubble(ctx, ['할아버지, 잡고 있지?'], IB.twos(t), 134 / 24, { tip: [jk.headAt[0] + 34, jk.headAt[1] - 30], x: jk.headAt[0] + 150, y: jk.headAt[1] - 108, until: 160 / 24, px: 30, seed: 41 });
+    });
+    if (far) { ctx.save(); IB.place(ctx, [STOP_X, FLOOR], FORE); IB.smear(ctx, STOP_X, FLOOR - 10, 0.75 * G.h, { h: 14, seed: 6 }); breathe(IB.folk(ctx, pg, G)); ctx.restore(); }
+  },
+});
+</script>

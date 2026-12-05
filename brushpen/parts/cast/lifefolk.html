@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / lifefolk</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/dog.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/lifeprops.js"></script>
+<script src="../../kit/cast/lifefolk.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 인생 드라마 출연진 견본(kit/cast/lifefolk.js): 새로 만든 일곱 사람 IB.FOLK(납작모자와 안경과 흰 콧수염의 할아버지, 자전거 헬멧 아래 양 갈래 머리의 여섯 살 손녀, 챙 모자와 가방의 집배원, 오랜만에 만나는 두 친구, 수염 난 아빠와 곱슬머리 아들)를 IB.folk로 세우고, 계절마다 옷을 바꾼 집배원 IB.postmanLook(가을, 겨울의 코트와 목도리, 봄, 여름의 반소매)이 걷는다. 가운데 줄은 이름 붙은 포즈 IB.folk.POSE(무릎 짚기, 무릎 꿇기, 풀밭에 기대앉기, 들어 올리기, 손차양)이고, 아랫줄은 동작 IB.folk.MOVE.letGo(손잡이에서 손을 놓기)·waveBye(손 흔들어 배웅)·recognize(천천히 알아보는 두 번 보기)·embraceIn을 되풀이해 돌리며, 두 사람의 포옹 IB.hug와 IB.hugDraw(뻗기, 감싸기, 꽉 안기, 안고 있기)와 연줄 쥔 손을 든 달리기 IB.kiteRun, 클로즈업을 잡는 머리 위치 IB.folkHeadAt을 보인다. */
+const C = IB.C, FLOOR = 900;
+const who = (name, x, more = {}) => ({ ...IB.FOLK[name], dir: 1, seed: (IB.FOLK[name].seed || 1) + x / 10, ...more });
+const prevOf = (move, f) => (f >= 2 ? IB.held(move, f - 2) : null);
+MG.scene({
+  title: 'cast / lifefolk',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.FOLK on IB.folk: a life in small moments (cast/lifefolk.js)');
+    const f = Math.floor(IB.twos(t) * 24 + 1e-6), c = SAMPLE.grid(18, 6), view = (r, cx, cy, w) => { const h = (w * r[3]) / r[2]; return [cx - w / 2, cy - h / 2, w, h]; };
+    // the cast, and the postman through the year
+    const r0 = SAMPLE.span(c, 0, 5);
+    SAMPLE.cell(ctx, r0, view(r0, 1700, 730, 3300), () => {
+      ['grandpa', 'girl', 'postman', 'traveller', 'waiter', 'father', 'son'].forEach((n, i) => { const x = 220 + i * 280, lk = who(n, x); IB.smear(ctx, x, FLOOR - 8, 130, { h: 12, seed: 3 + i }); IB.folk(ctx, IB.folkPose(lk, [x, FLOOR], IB.folk.POSE.stand), lk); });
+      ['autumn', 'winter', 'spring', 'summer'].forEach((s, i) => {
+        const lk = { ...IB.postmanLook(s), dir: 1, seed: 300 + i }, ph = (((f >> 1) + i * 3) % 12) / 12, x = 2300 + i * 300, p = IB.walk(x, FLOOR, lk, ph), q = IB.walk(x, FLOOR, lk, (((f >> 1) + i * 3 + 11) % 12) / 12);
+        IB.smear(ctx, x, FLOOR - 8, 170, { h: 12, seed: 20 + i }); IB.folk(ctx, { ...p, prev: q }, lk);
+      });
+    }, 'IB.FOLK: grandpa, girl, postman, traveller, waiter, father, son;  IB.postmanLook autumn, winter, spring, summer');
+    // the named poses
+    [['handsKnees', 'grandpa'], ['kneel', 'father'], ['sitBack', 'father'], ['holdUp', 'father'], ['watch', 'waiter']].forEach(([name, n], i) => SAMPLE.cell(ctx, c[6 + i], view(c[6 + i], 960, 740, 600), () => {
+      const lk = who(n, 960); IB.smear(ctx, 960, FLOOR - 8, name === 'sitBack' ? 280 : 180, { h: 12, seed: 9 + i });
+      IB.folk(ctx, IB.folkPose(lk, [960, FLOOR], IB.folk.POSE[name]), lk);
+    }, 'POSE.' + name));
+    // the moves, looped, and a hug
+    [['letGo', 'grandpa'], ['waveBye', 'waiter'], ['recognize', 'traveller']].forEach(([name, n], i) => SAMPLE.cell(ctx, c[12 + i], view(c[12 + i], 960, 740, 600), () => {
+      const mv = IB.folk.MOVE[name], len = mv[mv.length - 1][0] + 16, ff = f % len, lk = who(n, 960), spec = IB.held(mv, ff), pv = prevOf(mv, ff);
+      IB.smear(ctx, 960, FLOOR - 8, 200, { h: 12, seed: 14 + i });
+      const pose = { ...IB.folkPose(lk, [960, FLOOR], spec), prev: pv ? IB.folkPose(lk, [960, FLOOR], pv) : null };
+      if (name === 'letGo') { const bx = 1090 + Math.max(0, ff - 2) * 6, fit = IB.kidBikeFit([bx, FLOOR], (ff >> 1) * 0.5, {}), girl = who('girl', 1090); IB.kidBike(ctx, [bx, FLOOR], { crank: (ff >> 1) * 0.5, alt: (ff >> 1) % 2 }, { training: false }); IB.folk(ctx, { ...IB.kidRide(fit, girl), face: { mouth: 'flat', brow: 0.8 } }, girl); if (ff < 2) pose.hands[1] = IB.kidBikeFit([1090, FLOOR], 0, {}).handle; }   // the girl on IB.kidBike (IB.kidRide) leaving his hand; IB.KIDBIKE.R is its wheel
+      if (name === 'recognize' && (ff >> 1) % 30 === 0) { const hd = IB.folkHeadAt(pose, lk); IB.shake(ctx, hd[0], hd[1], 50, { a: -0.6, n: 2, seed: 7 }); }   // where IB.folkHeadAt says the head is
+      IB.folk(ctx, pose, lk);
+    }, 'MOVE.' + name + (name === 'recognize' ? ', IB.folkHeadAt' : name === 'letGo' ? ' + kidBike, kidRide' : '')));
+    SAMPLE.cell(ctx, c[15], view(c[15], 960, 740, 600), () => {
+      const ks = ['reach', 'wrap', 'squeeze', 'hold', 'hold', 'hold'], k = ks[(f >> 2) % ks.length], A = who('traveller', 900), B = who('waiter', 1020);
+      if ((f >> 2) % ks.length === 0) { const mv = IB.folk.MOVE.embraceIn, ff = (f % 8) * 2; IB.folk(ctx, IB.folkPose(A, [860, FLOOR], IB.held(mv, ff)), A); return; }
+      const [pa, pb] = IB.hug(A, B, [960, FLOOR], k);
+      IB.smear(ctx, 960, FLOOR - 8, 240, { h: 12, seed: 18 });
+      IB.hugDraw(ctx, { ...pa, face: { eye: 'closed', mouth: 'smile' } }, A, { ...pb, face: { eye: 'closed', mouth: 'smile' } }, B);
+    }, 'MOVE.embraceIn, IB.hug + IB.hugDraw');
+    SAMPLE.cell(ctx, c[16], view(c[16], 960, 740, 600), () => {
+      const lk = who('son', 960), ph = ((f >> 1) % 8) / 8, p = IB.kiteRun(lk, 900, FLOOR, ph), q = IB.kiteRun(lk, 900, FLOOR, (((f >> 1) + 7) % 8) / 8);
+      IB.smear(ctx, 900, FLOOR - 8, 200, { h: 12, seed: 19 });
+      const j = IB.folk(ctx, { ...p, prev: q }, lk);
+      IB.kiteLine(ctx, j.hands[1], [700, 450], { sag: 20 });
+    }, 'IB.kiteRun');
+    // the same dog at four ages, and the poses IB.dog lacks; a bead of sweat
+    SAMPLE.cell(ctx, c[11], view(c[11], 960, 800, 600), () => {
+      ['puppy', 'young', 'adult', 'old'].forEach((a, i) => { const o = IB.folk.DOG.AGES[a], x = 720 + i * 150 + (i ? 40 : 0); IB.smear(ctx, x, FLOOR - 8, 120 * o.s, { h: 10, seed: 30 + i }); IB.dog(ctx, [x, FLOOR], i === 3 ? IB.folk.DOG.POSE.lie : IB.dog.POSE.stand, { ...o, s: o.s * 0.8 }); });
+    }, 'IB.folk.DOG.AGES');
+    SAMPLE.cell(ctx, c[17], view(c[17], 960, 800, 600), () => {
+      const o = IB.folk.DOG.AGES.old, n = (f >> 1) % 8, pose = n < 3 ? IB.folk.DOG.POSE.lie : { ...IB.folk.DOG.POSE.lieUp, wag: n % 2 };
+      IB.smear(ctx, 820, FLOOR - 8, 150, { h: 10, seed: 41 }); IB.dog(ctx, [820, FLOOR], pose, { ...o, dir: -1 });
+      const pp = IB.folk.DOG.AGES.puppy; IB.smear(ctx, 1110, FLOOR - 8, 80, { h: 10, seed: 42 }); IB.dog(ctx, [1110, FLOOR], n % 2 ? IB.folk.DOG.POSE.hop : IB.dog.POSE.stand, pp);
+      IB.sweatDrop(ctx, [980, 620], { k: n });
+    }, 'DOG.POSE lie, lieUp, hop; IB.sweatDrop');
+  },
+});
+</script>

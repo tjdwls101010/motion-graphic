@@ -13,11 +13,11 @@
 <script src="../../kit/camera.js"></script>
 <script>
 /* 가로등 아래의 대치: 비 오는 밤 고가 역, 깜빡이는 가로등 아래의 형사와 선로 건너편 승강장의 복면 도둑이 마주 선다. 열차가 둘 사이를 굉음과 함께 지나가는 동안 형사는 모자를 붙잡고 버티고, 열차가 지나가자 건너편엔 도둑 대신 떨어진 장갑 한 짝만 빗속에 남아 있다. 원본에 없는 창작 장면이다. 전달하는 생각: 눈을 떼지 않아도 사이를 가로막는 것이 지나가면 상대는 사라진다.
-   Motion notes: 12 s at 24 fps, actors on twos, the train, the camera and the lamp's flicker on ones. Depth in three layers drawn far to near: the far platform at 0.5 (its top at screen y 600; the thief h 350 stands 175 px tall), the track and the train at 0.85 (the train's roof at screen y 400, above the thief's head, so it hides him whole), the near platform at 1 (y 940; the detective h 360). The near lamp fails on IB.lampFlicker (a two-to-five frame stutter every 40 frames on average), the far one stays lit. Shots: (1) 0-60 the wide, pushing from w 1640 to 1520 (the detective 0.4 of the frame's height, the thief 0.2); (2) 60-100 the detective (w 760) setting his feet (IB.noir.MOVE.standoff from 70), his near hand opened; (3) 100-130 the thief across the tracks (w 600), crouched, glancing down the line for 8 frames; (4) 130-156 the wide: the train's lamp glowing off the right edge, yellow glints running along the rails; (5) 156-216 five cars (60 px apart) roar past at 110 px a frame (94 on screen) with speed lines and the windows smeared yellow, a 6 px rumble every 12 frames; the detective's far hand on his hat and his coat blown back on two alternating drawings; the thief, hidden from 164, drops a glove as he turns and is off the right edge by 192, glimpsed in the gaps between cars; the tail uncovers his spot at 201, empty but for the glove; (6) 216-252 the detective walks half a cycle (151 px over 12 frames) to the platform's edge and stops; (7) 252-288 the glove close (w 420) in the far lamp's pool, rain falling on it, held. */
+   Motion notes: 12 s at 24 fps, actors on twos, the train, the camera and the lamp's flicker on ones. Depth in three layers drawn far to near: the far platform at 0.62 (its top at screen y 600; the thief h 350 stands 217 px tall, 0.28 of the wide's height), the track and the train at 0.85 (the train's roof at screen y 368, above the thief's head at 383, so it hides him whole), the near platform at 1 (y 940; the detective h 360). The near lamp fails on IB.lampFlicker (a two-to-five frame stutter every 40 frames on average), the far one stays lit. Shots: (1) 0-60 the wide, pushing from w 1500 to 1400 (the detective 0.46 of the frame's height, the thief 0.28); (2) 60-100 the detective (w 760) setting his feet (IB.noir.MOVE.standoff from 70), his near hand opened; (3) 100-130 the thief across the tracks (w 760), crouched, glancing down the line for 8 frames; (4) 130-156 the wide: the train's lamp glowing off the right edge, yellow glints running along the rails; (5) 156-216 five cars (60 px apart) roar past at 110 px a frame (94 on screen) with speed lines and the windows smeared yellow, a 6 px rumble every 12 frames; the detective's far hand on his hat and his coat blown back on two alternating drawings; the thief, hidden from 164, drops a glove as he turns and is off the right edge by 192, glimpsed in the gaps between cars; the tail uncovers his spot at 201, empty but for the glove; (6) 216-252 the detective walks half a cycle (151 px over 12 frames) to the platform's edge and stops; (7) 252-288 the glove close (w 500) in the far lamp's pool, rain falling on it, held. */
 const C = IB.C, PI = Math.PI, N = IB.NOIR, MV = IB.noir.MOVE, lerp = MG.lerp, clamp = MG.clamp;
-const FS = 0.5, FT = 280, MS = 0.85, MT = 105;   // the far layer and the middle layer: screen = layer x scale (+ offset y)
+const FS = 0.62, FT = 203, MS = 0.85, MT = 70;   // the far layer and the middle layer: screen = layer x scale (+ offset y)
 const NEAR = 940, FARY = 640, TRAINY = 700, TRACKY = 760;
-const DT = N.detective, TH = { ...N.thief, dir: -1 }, DX = 520, TX = 2800, LAMPN = 300, LAMPF = 2500;
+const DT = N.detective, TH = { ...N.thief, dir: -1 }, DX = 520, TX = 2300, LAMPN = 370, LAMPF = 2050;
 const pose = (L, at, sp) => IB.noirPose(L, at, sp);
 
 /* ---------- the train ---------- */
@@ -51,13 +51,13 @@ function thief(f) {
 const GLOVE = [TX - 40, FARY - 2];
 
 const CAM = [
-  [0, { at: [960, 610], w: 1640 }],
-  [2, { at: [940, 620], w: 1520 }, 'push', 58],
+  [0, { at: [950, 610], w: 1500 }],
+  [2, { at: [940, 620], w: 1400 }, 'push', 58],
   [60, { at: [540, 720], w: 760 }, 'cut'],
-  [100, { at: [TX * FS, FT + FARY * FS - 90], w: 600 }, 'cut'],
-  [130, { at: [930, 620], w: 1520 }, 'cut'],
-  [216, { at: [960, 620], w: 1460 }, 'push', 36],
-  [252, { at: [GLOVE[0] * FS + 10, FT + GLOVE[1] * FS - 40], w: 420 }, 'cut'],
+  [100, { at: [TX * FS, FT + FARY * FS - 110], w: 760 }, 'cut'],
+  [130, { at: [930, 620], w: 1400 }, 'cut'],
+  [216, { at: [950, 620], w: 1340 }, 'push', 36],
+  [252, { at: [GLOVE[0] * FS + 10, FT + GLOVE[1] * FS - 50], w: 500 }, 'cut'],
 ];
 const JOLT = [[160, 6], [172, 6], [184, 6], [196, 6], [208, 5]];
 

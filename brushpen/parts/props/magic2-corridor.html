@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / magic2-corridor</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/props/magic2.js"></script>
+<script src="../../kit/cast/cat.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 마법 학교 소품 견본: 책의 복도. 바닥에 쌓인 책 더미 IB.bookStack(less로 맨 위 책을 빼고, 돌려받은 자리에서 그 책이 굴러떨어진다)과 높은 벽 선반 IB.wallShelf(왼쪽 끝에 세운 책 셋, 오른쪽 끝에 단지), 그 위에 올라앉은 고양이(IB.sideCat)를 깃발(IB.banner) 아래에 보인다.
+   Motion notes: 4 s loop. The top book of the pile is knocked off on twos (four drawings) and lies flat; the cat on the shelf is held still. */
+const C = IB.C;
+MG.scene({
+  title: 'props / magic2-corridor',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'the corridor of books: a pile, a high shelf (props/magic2.js)');
+    const g = SAMPLE.grid(2, 2), f = Math.floor(IB.twos(t) * 24 + 1e-6);
+    SAMPLE.cell(ctx, g[0], [520, 1020 - 880 * g[0][3] / g[0][2], 880, 880 * g[0][3] / g[0][2]], () => {
+      const knocked = (f % 48) >= 12, books = IB.bookStack(ctx, [960, 980], { n: 7, seed: 3511, less: knocked ? 1 : 0 });
+      if (knocked) { const b = books[6], u = Math.min(4, ((f % 48) - 12) >> 1) / 4; IB.closedBook(ctx, [b.at[0] + 120 * u, MG.lerp(b.at[1], 980 - b.thick / 2, u * u) - 60 * Math.sin(Math.PI * u)], { len: b.len, thick: b.thick, fill: b.fill, rot: u < 1 ? u * 2.6 : Math.PI }); }
+    }, 'IB.bookStack (less) + the knocked top book');
+    SAMPLE.cell(ctx, g[1], [600, 200, 880, 880 * g[1][3] / g[1][2]], () => {
+      IB.banner(ctx, [700, 220], { w: 110, h: 290 });
+      const y = IB.wallShelf(ctx, 820, 1400, 430);
+      IB.sideCat(ctx, [1190, y], 'lie', { dir: -1, s: 1.05, collar: C.yellow });
+    }, 'IB.wallShelf + IB.banner + IB.sideCat lie');
+  },
+});
+</script>

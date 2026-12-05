@@ -1,0 +1,204 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wizard / enchanted-snowball-fight</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/props/magic2.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/lifeprops.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 눈 쌓인 안뜰의 마법 눈싸움: 아이들이 지팡이로 눈뭉치를 띄워 던지고, 주인공도 커다란 눈뭉치를 날리는데 그 눈뭉치가 상대 앞에서 멈칫 돌아서더니 던진 사람을 쫓아온다. 주인공은 안뜰을 한 바퀴 내달리고 눈뭉치는 모두를 스치며 공중제비를 돌다가, 주인공이 선생님 발치에 엎드리는 순간 선생님 모자에 철퍽 맞는다. 잠깐의 정적 뒤, 선생님은 모자챙을 밀어 올리고 지팡이를 들어 눈뭉치 백 개를 띄워 돌려보낸다. 원본에 없는 창작 장면이다. 전달하는 생각: 장난은 받아 줄 줄 아는 사람에게 돌아가면 더 크게 돌아온다.
+   Motion notes: 14 s, 336 frames, twelve shots (IB.shot, on ones). The courtyard under snow: a wall along the back with snow on its coping (IB.lowWall h 150, IB.snowCap), the well with snow on both slopes of its roof (IB.well's roof), drifts (IB.snowDrift) and flakes falling on twos (IB.snowfall, 46 of them). Pupils h 320: beanie x 330 and crop x 600 face right, the hero x 1180 faces left; the second teacher (warden, h 440 x 1.05) at x 1660 faces left. Charmed snow trails sky sparkles (IB.sparkTrail); the colours are mint (the teacher, beanie's trim), sky (the charm, crop's trim) and the hero's yellow. 0-2.3 s the wide (1640 pushing to 1560): beanie flicks at 6 and crop at 18; each snowball lifts out of the snow in four drawings and flies in an arc on twos (7 and 6 drawings) to burst at the hero's feet (34: she hops back) and on the wall; she raises her own big one (r 24) out of the drift (48-56). 2.3 s her flick (w 760, MOVE.flick from 56): it leaves at 68. 3.3 s the other two (w 1100): it slows from 120 px a drawing to a stop in front of them at 88 (they flinch at 82, 84), hangs wobbling 4-6 px for four drawings, squashes (96) and goes back. 4.3 s the hero and the teacher (w 1100): she sees it (104), ducks (106, 108) and it skims over her and loops round the teacher's hat (110-126, his head following). 5.2 s the chase (the camera follows 260 px ahead of her, clamped to the yard): she runs IB.run with a 0.26 h step (34.6 px a frame) to the left past crop and beanie, who duck in two drawings as she and the ball pass (140, 148) and come up again (160, 166); the ball rides 4 frames behind her head with speed lines. 6.75 s the well (w 1240): she is off the stage at 154, turns, and is back running right at about 176; the ball comes back round in a loop-the-loop over the well (90 px radius, 14 frames) and both pass the two again, who duck again (190, 198). 8.3 s to the teacher (w 1200): she drops into a crouch at his feet at 218; the ball rises off her back in three drawings into his hat at 232 (16 px jolt, IB.snowBurst five drawings). 9.75 s the hat (w 520): knocked down over his eyes (hatTip 0.42) under a lump of snow (IB.snowLump on the hatTop IB.wizard returns), and from 242 to 262 nothing moves, not even the snow; his far hand pushes the brim up in two drawings (262-266, hatTip 0.3, 0.14): a flat look. 11.3 s the teacher (w 1200): his wand up (276) and a hundred snowballs (r 13-19) rise out of the drift and off the wall behind him in four drawings each, staggered over 18 frames, into a cloud over his head (from 278). 12.3 s the hero (w 760) looks up at them, crouched. 12.75 s the wide: he flicks (304-308) and they arc over in 5-7 drawings each onto the three pupils, bursting (three drawings) and piling snow over them (the drift grows with every hit; lumps on their heads). 13.6 s the hero buried to the shoulders at his feet (w 960) and his closed-eyed smile (324); held to the end. */
+const F = IB.FIG, FLOOR = 990, HK = 320, HT = 440, PI = Math.PI, C = IB.C;
+const BX = 330, CX = 600, HX = 1180, WX = 1660, WELL = 150;
+const BE = IB.wizardLook('beanie', HK, { dir: 1, seed: 21 }), CR = IB.wizardLook('crop', HK, { dir: 1, seed: 31 }), H = { ...IB.WIZARDS.hero, h: HK, dir: -1, seed: 51 };
+const T = IB.wizardLook('warden', HT, { dir: -1, seed: 81 });
+const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
+const face = (spec, f) => ({ ...spec, face: { ...(spec.face || {}), ...f } });
+const tw = (f) => f - (f % 2);
+
+/* ---------- the hero's run: x of her body on every frame (smooth, for the camera), drawn on twos ---------- */
+const RUN = IB.runLen(H, 0.26) / 16;   // px a frame
+const GO = 120, TURN = 162, BACK = 168, STOP = 218;   // off left at about 154, round and back in at about 176, at the teacher's feet by STOP
+const OUTX = HX - RUN * (TURN - GO), DUCKX = 1470;
+const heroX = (f) => (f < GO ? HX : f < TURN ? HX - RUN * (f - GO) : f < BACK ? OUTX : Math.min(DUCKX, OUTX + RUN * (f - BACK)));
+const heroDir = (f) => (f >= TURN + 2 ? 1 : -1);
+const LOOK = (f) => ({ ...H, dir: heroDir(f) });
+
+/* ---------- the chasing snowball: a table on twos before the chase, then the hero's head 9 frames late, with a loop over the well ---------- */
+const BALL = [[0, null], [48, [1080, 960]], [50, [1084, 900]], [52, [1088, 820]], [54, [1090, 760]], [56, [1090, 738]], [58, [1088, 730]], [62, [1090, 734]], [66, [1086, 724]], [68, [1000, 700]], [70, [880, 694]], [72, [770, 692]], [74, [680, 694]], [76, [610, 698]], [78, [560, 700]], [80, [525, 702]], [82, [502, 703]], [84, [488, 702]], [86, [480, 701]], [88, [476, 700]],
+  [90, [470, 694]], [92, [478, 698]], [94, [474, 701]], [96, [484, 702]], [98, [560, 700]], [100, [680, 697]], [102, [800, 694]], [104, [920, 690]], [106, [1030, 686]], [108, [1150, 662]], [110, [1290, 630]], [112, [1430, 570]], [114, [1560, 480]], [116, [1650, 410]], [118, [1720, 430]], [120, [1730, 520]], [122, [1680, 590]], [124, [1580, 640]], [126, [1400, 700]]];
+const LAG = 4, HEAD = 0.8 * HK;   // the ball rides 4 frames behind her head: 140 px at a run
+const loopAt = (f) => { const u = (f - 186) / 14; return u > 0 && u < 1 ? [90 * Math.sin(u * 2 * PI), -90 * (1 - Math.cos(u * 2 * PI))] : [0, 0]; };   // a loop-the-loop over the well
+function ballAt(f) {
+  const g = tw(f);
+  if (g < 128) return IB.held(BALL, g);
+  if (g >= 226) return g < 232 ? [[1560, 640], [1610, 560], [1640, 500]][(g - 226) >> 1] : null;   // up off her ducked back into the hat
+  const hx = heroX(g - LAG), lp = loopAt(g), bob = Math.sin(g * 0.9) * 6;
+  return [hx + lp[0] + heroDir(g - LAG) * -10, FLOOR - HEAD + lp[1] + bob];
+}
+const HIT = 232;
+
+/* ---------- the opening volleys and the hundred snowballs ---------- */
+const fly = (g, f0, n, from, to, arc) => { const k = Math.min(n, Math.max(0, (g - f0) >> 1)), u = k / n; return { at: [MG.lerp(from[0], to[0], u), MG.lerp(from[1], to[1], u) - arc * Math.sin(PI * u)], k, u, on: g >= f0, done: k >= n }; };
+const VOLLEY = [{ f0: 20, n: 7, from: [430, 760], to: [1110, 975], arc: 170, burst: 34 }, { f0: 30, n: 6, from: [700, 760], to: [1300, 838], arc: 140, burst: 42 }];
+const RISE = 278, LAUNCH = 308;
+const ARMY = Array.from({ length: 100 }, (_, i) => {
+  const r = MG.rng(4100 + i * 7), col = i % 10, row = Math.floor(i / 10);
+  const home = [1440 + col * 62 + (row % 2) * 31 + (r() - 0.5) * 26, 170 + row * 40 + (r() - 0.5) * 20];
+  const from = [1780 + r() * 520, r() < 0.4 ? FLOOR - 150 - 18 : FLOOR - 10];   // out of the drift and off the wall behind him
+  const who = i % 3, tx = [BX, CX, DUCKX][who] + (r() - 0.5) * 150, to = [tx, FLOOR - 40 - r() * 160];
+  return { home, from, to, rise: RISE + 2 * Math.floor(r() * 9), go: LAUNCH + 2 * Math.floor(r() * 6), n: 5 + Math.floor(r() * 3), r: 13 + r() * 6, who };
+});
+function armyAt(b, g) {
+  if (g < b.rise) return null;
+  if (g < b.go) { const k = Math.min(4, (g - b.rise) >> 1), u = k / 4; return { at: [MG.lerp(b.from[0], b.home[0], 1 - (1 - u) * (1 - u)), MG.lerp(b.from[1], b.home[1], 1 - (1 - u) * (1 - u)) + (k >= 4 ? Math.sin(g * 0.5 + b.home[0]) * 0 : 0)], rising: k < 4 }; }
+  const q = fly(g, b.go, b.n, b.home, b.to, 120);
+  return q.done ? { landed: (g - b.go - b.n * 2) >> 1 } : { at: q.at, flying: true, ang: Math.atan2(b.to[1] - b.home[1], b.to[0] - b.home[0]) };
+}
+const buried = (who, g) => ARMY.filter((b) => b.who === who && g >= b.go + b.n * 2).length;   // snowballs landed on this pupil so far
+
+/* ---------- acting ---------- */
+const ready = face(P.ready, { mouth: 'smile', brow: -0.2 });
+const flinch = face({ ...P.ready, hip: [-0.02, 0.01], lean: -0.14, nod: -0.1, hands: [{ a: -0.4, l: 0.2 }, { a: 0.6, l: 0.22 }], hand: ['open', 'grip'], wand: { i: 1, a: -0.3 } }, { eye: 'wide', mouth: 'open', brow: -1 });
+const duck = face(P.duck, { eye: 'closed', mouth: 'flat', brow: 1 });
+const ducking = (f0) => [[f0, face({ ...P.duck, hip: [0, 0.05], lean: 0.3, nod: 0.15 }, { eye: 'wide', mouth: 'open', brow: -1 })], [f0 + 2, duck]];
+const rising = (f0) => [[f0, face({ ...P.duck, hip: [0, 0.03], lean: 0.18, nod: 0.05 }, { eye: 'wide', mouth: 'flat', brow: -0.8 })], [f0 + 2, face(P.stand, { eye: 'wide', mouth: 'flat', brow: -0.8 })]];
+const covered = face({ ...P.stand, hands: [{ a: 1.5, l: 0.25 }, { a: 1.3, l: 0.25 }] }, { eye: 'wide', mouth: 'flat', brow: -1 });
+const B_ACT = [[0, ready], ...IB.play(MV.flick, 6).slice(1), [24, face(P.point, { mouth: 'smile' })], [82, flinch], [98, face(P.point, { eye: 'wide', mouth: 'open', brow: -1 })], ...ducking(148), ...rising(166), ...ducking(190), ...rising(206), [300, face(P.stand, { eye: 'wide', mouth: 'open', brow: -1 })], [320, covered]];
+const C_ACT = [[0, face(P.stand, { mouth: 'smile' })], [14, ready], ...IB.play(MV.flick, 18).slice(1), [36, face(P.point, { mouth: 'smile' })], [84, flinch], [100, face(P.point, { eye: 'wide', mouth: 'open', brow: -1 })], ...ducking(140), ...rising(160), ...ducking(198), ...rising(214), [300, face(P.stand, { eye: 'wide', mouth: 'open', brow: -1 })], [320, covered]];
+// the hero: hop back from the snowball at her feet, raise her own, the flick, the duck, the run, the duck at his feet
+const hop = face({ ...P.ready, hip: [-0.03, -0.03], lean: -0.1, feet: [[0.03, 0.06, 0.4], [-0.08, 0.03, 0]] }, { eye: 'wide', mouth: 'open', brow: -1 });
+const raise = (a) => face({ ...P.ready, hands: [P.ready.hands[0], { a: 0.1, l: 0.22 }], wand: { i: 1, a } }, { mouth: 'flat', brow: 0.6 });
+const H_ACT = [[0, face(P.stand, { mouth: 'smile' })], [10, ready], [34, hop], [36, face(P.ready, { eye: 'wide', mouth: 'open', brow: -0.6 })], [40, face(P.ready, { mouth: 'smile', brow: 0.4 })], [46, raise(0.6)], [48, raise(-0.2)], [52, raise(-0.5)],
+  ...IB.play(MV.flick, 56).slice(1).map(([k, s]) => [k, face(s, { mouth: 'smile', brow: 0.4 })]), [74, face(P.point, { mouth: 'smile', brow: -0.5 })], [96, face(P.point, { eye: 'wide', mouth: 'flat', brow: -0.6 })], [104, face(P.point, { eye: 'wide', mouth: 'open', brow: -1 })], ...ducking(106), [114, face({ ...P.duck, hip: [0, 0.04], lean: 0.24, nod: -0.1 }, { eye: 'wide', mouth: 'flat', brow: -1 })], [118, face({ ...P.stand, lean: 0.12 }, { eye: 'wide', mouth: 'open', brow: -1 })]];
+const runFace = { eye: 'wide', mouth: 'open', brow: -1 };
+function heroPose(f) {
+  const g = tw(f), x = heroX(g), L = LOOK(g);
+  if (g >= GO && g < STOP) {
+    if (g >= TURN && g < BACK) return null;   // off the stage, turning round
+    const ph = (((g - GO) >> 1) % 8) / 8, p = IB.run(x, FLOOR, L, ph, { step: 0.26 });
+    return { ...p, face: runFace, hand: ['grip', 'grip'], wand: { i: 1, a: 2.3 } };
+  }
+  const act = g >= STOP ? [[STOP, face({ ...P.duck, hip: [0, 0.05], lean: 0.3, nod: 0.15 }, runFace)], [STOP + 2, duck], [HIT + 2, face(duck, { eye: 'wide' })], [296, face({ ...P.duck, hip: [0, 0.13], lean: 0.24, nod: -0.62, hands: [{ a: 1.2, l: 0.2 }, { a: 1.0, l: 0.2 }], hand: ['relax', 'grip'], wand: { i: 1, a: 1.3 } }, { eye: 'wide', mouth: 'open', brow: -1 })], [300, face({ ...P.duck, hip: [0, 0.13], lean: 0.22, nod: -0.68, hands: [{ a: 1.2, l: 0.2 }, { a: 1.0, l: 0.2 }], hand: ['relax', 'grip'], wand: { i: 1, a: 1.3 } }, { eye: 'wide', mouth: 'flat', brow: -1 })], [308, duck], [320, face({ ...P.duck, nod: -0.05 }, { eye: 'closed', mouth: 'flat', brow: 1 })]] : H_ACT;
+  const i = act.reduce((n, r, j) => (r[0] <= g ? j : n), 0), p = IB.wizardPose(act[i][1], [g >= STOP ? DUCKX : HX, FLOOR], L);
+  p.prev = i > 0 && g - act[i][0] < 2 ? IB.wizardPose(act[i - 1][1], [g >= STOP ? DUCKX : HX, FLOOR], L) : null;
+  return p;
+}
+// the teacher: wand in hand, watching; he follows the ball looping over him; the hit; still; the brim pushed up; the wand raised; the flick
+const tStand = face({ ...P.stand, hands: [{ a: 1.5, l: 0.25 }, { a: 1.25, l: 0.26 }] }, { mouth: 'smile', brow: 0 });
+const knocked = { ...tStand, nod: 0.08, hatTip: 0.42, face: { eye: 'closed', mouth: 'flat', brow: 1 } };
+const T_ACT = [[0, tStand], [112, face({ ...tStand, lean: -0.06, nod: -0.25 }, { eye: 'wide', mouth: 'open', brow: -1 })], [124, face({ ...tStand, nod: -0.05 }, { eye: 'dot', mouth: 'flat', brow: 0.4 })], [134, tStand],
+  [HIT, { ...knocked, nod: 0.14, hatTip: 0.5 }], [HIT + 2, knocked],
+  [262, { ...knocked, hands: ['BRIM', tStand.hands[1]], hand: ['open', 'grip'] }], [264, { ...knocked, nod: 0.06, hatTip: 0.3, hands: ['BRIM', tStand.hands[1]], hand: ['open', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.9 } }], [266, { ...tStand, nod: 0.03, hatTip: 0.14, hands: ['BRIM', tStand.hands[1]], hand: ['open', 'grip'], face: { eye: 'dot', mouth: 'flat', brow: 0.9 } }], [270, { ...tStand, nod: 0.03, hatTip: 0.14, face: { eye: 'dot', mouth: 'flat', brow: 0.9 } }],
+  [276, { ...tStand, hatTip: 0.14, lean: -0.04, hands: [tStand.hands[0], { a: -1.75, l: 0.27 }], wand: { i: 1, a: -1.75 }, face: { eye: 'dot', mouth: 'flat', brow: 0.9 } }],
+  [304, { ...tStand, hatTip: 0.14, lean: -0.08, nod: -0.06, hands: [tStand.hands[0], { a: -2.1, l: 0.27 }], wand: { i: 1, a: -2.3 }, face: { eye: 'dot', mouth: 'flat', brow: 0.9 } }],
+  [306, { ...tStand, hatTip: 0.14, lean: 0.1, nod: 0.04, hands: [tStand.hands[0], { a: -0.3, l: 0.28 }], wand: { i: 1, a: -0.5 }, face: { eye: 'dot', mouth: 'flat', brow: 0.9 } }],
+  [308, { ...tStand, hatTip: 0.14, lean: 0.12, nod: 0.05, hands: [tStand.hands[0], { a: -0.15, l: 0.285 }], wand: { i: 1, a: -0.3 }, face: { eye: 'dot', mouth: 'smile', brow: 0.4 } }],
+  [324, { ...tStand, hatTip: 0.14, face: { eye: 'closed', mouth: 'smile', brow: -0.3 } }]];
+
+const BRIM = (() => { const p = IB.wizardPose(tStand, [WX, FLOOR], T), hd = IB.headAt(p, T); return [hd[0] - 0.075 * HT, hd[1] - 0.045 * HT]; })();   // the front of his brim, where the far hand pushes it up
+const build = (spec, x, look) => { const p = IB.wizardPose(spec.hands && spec.hands[0] === 'BRIM' ? { ...spec, hands: [BRIM, spec.hands[1]] } : spec, [x, FLOOR], look); if (spec.hatTip) p.hatTip = spec.hatTip; return p; };
+function pose(act, f, x, look) {
+  const g = tw(f), i = act.reduce((n, r, j) => (r[0] <= g ? j : n), 0), p = build(act[i][1], x, look);
+  p.prev = i > 0 && g - act[i][0] < 2 ? build(act[i - 1][1], x, look) : null;
+  return p;
+}
+function state(t) {
+  const f = IB.frame(t);
+  return { f, g: tw(f), beanie: pose(B_ACT, f, BX, BE), crop: pose(C_ACT, f, CX, CR), hero: heroPose(f), teacher: pose(T_ACT, f, WX, T), ball: ballAt(f) };
+}
+IB.actors = (t) => { const s = state(t); return { beanie: s.beanie, crop: s.crop, hero: s.hero, teacher: s.teacher, ball: s.ball, army: buried(0, s.g) + buried(1, s.g) + buried(2, s.g) }; };
+
+/* ---------- camera ---------- */
+const TH = IB.headAt(IB.wizardPose(tStand, [WX, FLOOR], T), T), HH = IB.headAt(IB.wizardPose(P.point, [HX, FLOOR], H), H);
+const follow = (f) => ({ at: [MG.clamp(heroX(f) + heroDir(f) * 260, 640, 1280), 720], w: 1280 });
+const SHOTS = [
+  [0, { at: [1000, 640], w: 1640 }],
+  [8, { at: [1000, 660], w: 1560 }, 'push', 48],
+  [56, { at: [HX - 120, 780], w: 760 }, 'cut'],               // her flick
+  [80, { at: [560, 720], w: 1100 }, 'cut'],                   // it stops in front of the other two, and turns
+  [104, { at: [1360, 700], w: 1100 }, 'cut'],                 // back at her, over her, round the teacher
+  [124, follow, 'cut'],                                       // the chase
+  [162, { at: [560, 700], w: 1240 }, 'cut'],                  // the well: out, round, back, the loop
+  [200, { at: [1320, 700], w: 1200 }, 'cut'],                 // to the teacher's feet
+  [234, { at: [TH[0] - 20, TH[1] - 10], w: 520 }, 'cut'],     // the hat
+  [272, { at: [1720, 520], w: 1200 }, 'cut'],                 // the wand up, the hundred rising
+  [296, { at: [DUCKX + 60, 700], w: 760 }, 'cut'],            // her, looking up at them
+  [306, { at: [1100, 560], w: 1920 }, 'cut'],                 // the hundred go
+  [326, { at: [DUCKX + 120, 720], w: 960 }, 'cut'],           // under the snow, and his smile
+];
+
+MG.scene({
+  title: 'wizard / enchanted-snowball-fight',
+  duration: 14, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const s = state(t), f = s.f, g = s.g, k = f >> 1;
+    IB.film(ctx, IB.shot(SHOTS, f, { jolt: [[HIT, 16], [LAUNCH + 12, 10]] }), (ctx) => {
+      // the yard: a wall along the back under snow, the well, drifts
+      const top = IB.lowWall(ctx, -400, 2400, FLOOR, { h: 150, seed: 2870 });
+      IB.snowCap(ctx, [[-410, top], [2410, top]], { h: 20, seed: 3481 });
+      const w = IB.well(ctx, [WELL, FLOOR], { w: 200, seed: 2810 });
+      IB.snowCap(ctx, [w.roof[0], w.roof[1]], { h: 16, seed: 3482 }); IB.snowCap(ctx, [w.roof[1], w.roof[2]], { h: 16, seed: 3483 });
+      IB.snowDrift(ctx, 900, 1130, FLOOR, { h: 46, seed: 3461 });
+      IB.snowDrift(ctx, 1820, 2400, FLOOR, { h: 80, seed: 3462 });
+      IB.snowDrift(ctx, -400, 40, FLOOR, { h: 64, seed: 3463 });
+      IB.snowfall(ctx, [-300, -100, 2300, FLOOR], { d: g >= HIT + 10 && g < 262 ? (HIT + 10) >> 1 : k, n: 46, speed: 6, wind: 1.5, s: 1.1, seed: 3851 });
+      // the people, far to near
+      const lit = (j, a, b, col = C.sky) => { if (j.tip && g >= a && g < b) IB.spark(ctx, j.tip, { k, r: 10, color: col }); };
+      [[BX, s.beanie, BE, 0, [[12, 26]]], [CX, s.crop, CR, 1, [[24, 36]]]].forEach(([x, p, L, who, spans]) => {
+        IB.smear(ctx, x, FLOOR - 9, 0.5 * HK, { h: 13, seed: 20 + who });
+        const j = IB.wizard(ctx, p, L);
+        spans.forEach(([a, b]) => lit(j, a, b));
+        const n = buried(who, g);
+        if (n) { IB.snowDrift(ctx, x - 110, x + 110, FLOOR, { h: Math.min(0.62, 0.05 + n * 0.02) * HK, seed: 3470 + who }); if (n > 8) IB.snowLump(ctx, IB.headAt(p, L).map((v, i) => v - [0, 0.07 * HK][i]), { w: 0.2 * HK, h: 0.08 * HK, seed: 3445 + who }); }
+      });
+      IB.smear(ctx, WX, FLOOR - 10, 0.42 * HT, { h: 14, seed: 4 });
+      const jt = IB.wizard(ctx, s.teacher, T);
+      if (g >= HIT + 2 && jt.hatTop) IB.snowLump(ctx, jt.hatTop, { w: 0.17 * HT, h: 0.065 * HT, rot: -(s.teacher.lean || 0) * 0.5, seed: 3447 });
+      lit(jt, 276, 312);
+      if (s.hero) {
+        IB.smear(ctx, heroX(g), FLOOR - 9, 0.5 * HK, { h: 13, seed: 23 });
+        const jh = IB.wizard(ctx, s.hero, LOOK(g));
+        lit(jh, 46, 72, C.yellow);
+        const n = buried(2, g);
+        if (n) { IB.snowDrift(ctx, DUCKX - 150, DUCKX + 130, FLOOR, { h: Math.min(0.56, 0.05 + n * 0.02) * HK, seed: 3473 }); if (n > 8) { const hd = IB.headAt(s.hero, LOOK(g)); IB.snowLump(ctx, [hd[0] - 0.02 * HK, hd[1] - 0.075 * HK], { w: 0.22 * HK, h: 0.09 * HK, seed: 3448 }); IB.snowLump(ctx, [hd[0] - 0.14 * HK, hd[1] + 0.06 * HK], { w: 0.2 * HK, h: 0.07 * HK, rot: -0.3, seed: 3449 }); } }
+      }
+      // the opening volleys
+      VOLLEY.forEach((v, i) => {
+        if (g >= v.f0 - 8 && g < v.f0) IB.snowball(ctx, [v.from[0], MG.lerp(FLOOR - 10, v.from[1], ((g - v.f0 + 8) >> 1) / 4)], { r: 17, seed: 3401 + i });
+        const q = fly(g, v.f0, v.n, v.from, v.to, v.arc);
+        if (q.on && !q.done) { IB.sparkTrail(ctx, [1, 2, 3].filter((j) => q.k - j >= 0).map((j) => fly(g - j * 2, v.f0, v.n, v.from, v.to, v.arc).at), { k, r: 8, color: C.sky }); IB.snowball(ctx, q.at, { r: 17, seed: 3401 + i }); }
+        if (g >= v.burst) IB.snowBurst(ctx, v.to, { k: (g - v.burst) >> 1, r: 26, seed: 3421 + i });
+      });
+      // the chasing snowball, with its trail
+      if (s.ball) {
+        const prev = [2, 4, 6, 8].map((d) => (f - d >= 48 ? ballAt(f - d) : null)).filter(Boolean), moving = prev.length && Math.hypot(prev[0][0] - s.ball[0], prev[0][1] - s.ball[1]) > 30;
+        if (prev.length && g >= 66) IB.sparkTrail(ctx, prev, { k, r: 10, color: C.sky });
+        const ang = prev.length ? Math.atan2(s.ball[1] - prev[0][1], s.ball[0] - prev[0][0]) : 0;
+        if (moving) IB.zipLines(ctx, s.ball, ang, { k, len: 70, width: 26, seed: 2911 });
+        IB.snowball(ctx, s.ball, { r: 24, stretch: moving ? 1.35 : g === 96 ? 0.8 : 1, ang, seed: 3410 });
+      }
+      if (g >= HIT && g < HIT + 10 && jt.hatTop) IB.snowBurst(ctx, jt.hatTop, { k: (g - HIT) >> 1, r: 40, dir: 1, seed: 3430 });
+      // the hundred
+      ARMY.forEach((b, i) => {
+        const q = armyAt(b, g);
+        if (!q) return;
+        if (q.landed != null) { if (q.landed < 3) IB.snowBurst(ctx, b.to, { k: q.landed, r: 18, seed: 3500 + i }); return; }
+        if (q.rising || q.flying) IB.sparkTrail(ctx, [[q.at[0] + (q.flying ? -30 : 0), q.at[1] + (q.flying ? -10 : 22)]], { k: k + i, r: 6, color: C.sky, seed: 940 + i });
+        IB.snowball(ctx, q.at, { r: b.r, stretch: q.flying ? 1.3 : 1, ang: q.flying ? PI * 0.85 : 0, seed: 3600 + i });
+      });
+    });
+  },
+});
+</script>

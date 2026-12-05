@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>wizard / exam-day-flower-bloom</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/props/magic2.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 실기 시험 날: 선생님 셋이 긴 탁자에 앉아 모래시계를 뒤집고, 주인공은 받침대 위 화분의 닫힌 꽃봉오리 앞에 선다. 지팡이 끝이 떨리고, 첫 시도는 불꽃이 피식 꺼져 연기 한 줌만 남고 봉오리는 고개를 떨군다. 엄한 선생님은 꿈쩍도 않는다. 주인공이 눈을 감고 숨을 한 번 고른 뒤 다시 휘두르자 봉오리가 고개를 들고 꽃잎이 한 장씩 펼쳐진다. 엄한 선생님이 아주 작게 고개를 끄덕인다. 원본에 없는 창작 장면이다. 전달하는 생각: 떨리는 손을 멈추는 것은 다시 하는 용기보다 한 번의 숨이다.
+   Motion notes: 13 s, 312 frames, nine shots (IB.shot, on ones). The exam room: the three teachers (h 440 x their own tall) seated facing right behind a long table under a cloth (IB.examTable, top 0.34 h up) with a sheet in front of each, an inkwell and quill (IB.inkwell) and a sand glass (IB.hourglass, charcoal sand so the panel shot keeps to the teachers' three colours); the hero (h 330) at x 1520 facing left; a plinth (IB.plinth, h 200) between them with the pot (IB.flowerPot r 60, stem 150) and its closed bud. Shots are cut so a frame never carries the three teachers and her yellow together: the panel shot has lavender, sky and mint; hers yellow and mint. 0-2 s the panel (w 1000 pushing to 940): the sky teacher writes three strokes and a dot on fours, then looks up (28-40); the stern one (warden) turns the glass over in two drawings (10: on its side, lifted; 12: upright), and its sand drops a step a second. 2 s her (w 860): the wand aimed at the bud shakes between two drawings on twos (40 px apart at the bud, no prev, shake marks either side of the tip). 3.5 s close on the bud (w 560): MOVE.flick from 86 ending aimed at the bud, past it at 98; the fizzle (IB.fizzle: a spark, smaller, a speck, then a grey puff rising, 98-114); the bud droops 0.25 then 0.5 (104, 106); her wand shakes again, lower. 4.8 s the stern one (w 440): nothing moves. 5.4 s her face (w 520): eyes shut (134), a breath in over two drawings (hips 0.012 h up, leaning back 0.07, head up 0.16), held 12 frames, out with the mouth open (152, 154), eyes open and the wand back on the bud, steady (160). 7 s the two (w 720): MOVE.flick from 172 onto the bud; a spark and a trail of sparkles from the tip to the bud (184-192); the bud lifts (190) and opens petal by petal on twos from 192, each new petal half out on its first drawing, from the top round clockwise, a glint where it opens: eight in 18 frames; her eyes go wide (198), a smile (212). 9.8 s the stern one (w 440): still until 248, then the smallest nod in three drawings (0.12, 0.07, 0.02 rad, eyes shut on the first two). 11 s her (w 800): she sees it (270), a small fist in front of her chest (276, 278 past it, 282) and a closed-eyed smile, held to the end. */
+const F = IB.FIG, FLOOR = 990, HT = 440, HK = 330, PI = Math.PI, C = IB.C;
+const TX = 300, MX = 560, WX = 830, HX = 1520, PX = 1290, TOP = FLOOR - 0.34 * HT;
+const T = IB.wizardLook('teacher', HT, { dir: 1, seed: 11 }), M = IB.wizardLook('master', HT, { dir: 1, seed: 21 }), W = IB.wizardLook('warden', HT, { dir: 1, seed: 31 });
+const H = { ...IB.WIZARDS.hero, h: HK, dir: -1, seed: 51 };
+const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
+const face = (spec, f) => ({ ...spec, face: { ...(spec.face || {}), ...f } });
+const tw = (f) => f - (f % 2);
+const PTOP = FLOOR - 200, POT = [PX, PTOP];
+const BUD = [PX, PTOP - 0.95 * 60 - 150];   // where the bud sits on its stem (IB.flowerPot r 60, stem 150)
+
+/* ---------- the panel, seated behind the table: hands given as points on its top ---------- */
+const seat = (x, look, o = {}) => ({ hip: [0.03, 0.3], lean: 0.06, nod: 0.02, feet: [[0.26, 0, 0], [0.22, 0, 0]], hands: [[x + 0.16 * look.h, TOP - 8], [x + 0.2 * look.h, TOP - 8]], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0 }, ...o });
+const T_ACT = [[0, face(seat(TX, T), { mouth: 'smile', brow: -0.2 })], [140, face(seat(TX, T, { nod: 0.06 }), { mouth: 'flat', brow: 0.4 })], [220, face(seat(TX, T, { nod: -0.04 }), { eye: 'wide', mouth: 'smile', brow: -0.6 })]];
+const writing = (dx, dy) => seat(MX, M, { nod: 0.16, lean: 0.12, hands: [[MX + 0.15 * HT, TOP - 8], [MX + 0.21 * HT + dx, TOP - 10 + dy]], hand: ['relax', 'grip'] });
+const M_ACT = [[0, writing(0, 0)], [4, writing(10, -3)], [8, writing(20, 0)], [12, writing(28, -4)], [16, writing(0, -2)], [20, writing(12, 0)], [24, writing(24, -3)], [28, face(writing(24, -3), { eye: 'dot', mouth: 'flat' })], [40, face(seat(MX, M, { nod: 0, hands: [[MX + 0.15 * HT, TOP - 8], [MX + 0.25 * HT, TOP - 12]], hand: ['relax', 'grip'] }), { mouth: 'flat', brow: 0.2 })]];
+const fold = (o = {}) => seat(WX, W, { lean: 0.02, nod: 0, hands: [{ a: 1.05, l: 0.12 }, { a: 0.85, l: 0.13 }], hand: ['relax', 'relax'], face: { eye: 'dot', mouth: 'flat', brow: 0.9 }, ...o });   // arms folded, stern
+const W_ACT = [[0, fold()], [6, fold({ hands: [{ a: 1.05, l: 0.12 }, [WX + 0.3 * HT, TOP - 40]], hand: ['relax', 'open'] })], [10, fold({ hands: [{ a: 1.05, l: 0.12 }, [WX + 0.3 * HT, TOP - 46]], hand: ['relax', 'grip'] })], [14, fold({ hands: [{ a: 1.05, l: 0.12 }, [WX + 0.3 * HT, TOP - 40]], hand: ['relax', 'grip'] })], [16, fold()],
+  [248, fold({ nod: 0.12, face: { eye: 'closed', mouth: 'flat', brow: 0.6 } })], [250, fold({ nod: 0.07, face: { eye: 'closed', mouth: 'flat', brow: 0.6 } })], [252, fold({ nod: 0.02, face: { eye: 'dot', mouth: 'flat', brow: 0.5 } })]];   // the hourglass turned over; much later, the smallest nod
+const GLASS = [WX + 0.3 * HT, TOP - 4];
+const glassAt = (g) => (g < 10 ? { rot: 0, sand: 0 } : g < 12 ? { rot: 1.6, sand: 0.5, lift: 30 } : { rot: 0, sand: Math.max(0, 1 - 0.06 * Math.floor((g - 12) / 24)) });   // flipped in two drawings; the sand then falls a step a second
+
+/* ---------- the hero ---------- */
+const aimAt = (spec, tgt) => IB.wizardAim(spec, [HX, FLOOR], H, tgt, 0.27, 1);
+const nervy = (k) => face(aimAt({ ...P.ready, hip: [0.004, 0.006], lean: 0.03 }, [BUD[0] + 20, BUD[1] + (k ? 52 : 12)]), { eye: 'dot', mouth: 'flat', brow: 0.8 });   // the two drawings of a trembling wand
+const flickAt = (f0, fc) => [...IB.play(MV.flick, f0).slice(0, 6).map(([k, s]) => [k, face(s, fc)]), [f0 + 12, face(aimAt({ ...P.flick, wand: undefined }, [BUD[0] - 30, BUD[1] - 30]), fc)], [f0 + 14, face(aimAt(P.point, BUD), fc)]];
+const H_ROWS = [[0, face(P.stand, { mouth: 'flat', brow: 0.6 })], [40, nervy(0)],
+  ...flickAt(86, { eye: 'dot', mouth: 'flat', brow: 0.9 }), [104, face(aimAt(P.point, [BUD[0], BUD[1] + 60]), { eye: 'wide', mouth: 'flat', brow: -0.8 })], [112, face(aimAt({ ...P.ready, nod: 0.1 }, [BUD[0], BUD[1] + 120]), { eye: 'dot', mouth: 'frown', brow: 0.9 })],
+  [134, face(P.ready, { eye: 'closed', mouth: 'flat', brow: 0.4 })], [138, face({ ...P.ready, hip: [0.004, -0.008], lean: -0.05, nod: -0.12 }, { eye: 'closed', mouth: 'flat', brow: 0.2 })], [140, face({ ...P.ready, hip: [0.004, -0.012], lean: -0.07, nod: -0.16 }, { eye: 'closed', mouth: 'flat', brow: 0 })],
+  [152, face({ ...P.ready, hip: [0.006, 0.006], lean: 0.05, nod: 0.06 }, { eye: 'closed', mouth: 'open', brow: 0 })], [154, face({ ...P.ready, hip: [0.006, 0.008], lean: 0.06, nod: 0.08 }, { eye: 'closed', mouth: 'flat', brow: 0 })], [160, face(aimAt(P.ready, [BUD[0] + 20, BUD[1] + 26]), { eye: 'dot', mouth: 'flat', brow: 0.2 })],
+  ...flickAt(172, { eye: 'dot', mouth: 'flat', brow: 0.3 }), [198, face(aimAt(P.point, BUD), { eye: 'wide', mouth: 'open', brow: -1 })], [212, face(aimAt({ ...P.point, lean: 0.04 }, [BUD[0], BUD[1] + 30]), { eye: 'dot', mouth: 'smile', brow: -0.6 })],
+  [258, face(aimAt({ ...P.ready, nod: -0.04 }, [BUD[0], BUD[1] + 80]), { eye: 'dot', mouth: 'flat', brow: -0.2 })], [270, face(aimAt({ ...P.ready, nod: -0.06 }, [BUD[0], BUD[1] + 80]), { eye: 'wide', mouth: 'open', brow: -1 })],
+  [276, face({ ...P.ready, lean: -0.04, hands: [{ a: -0.15, l: 0.15 }, { a: 0.9, l: 0.24 }], hand: ['grip', 'grip'], wand: { i: 1, a: 1.0 } }, { eye: 'closed', mouth: 'smile', brow: -1 })], [278, face({ ...P.ready, lean: -0.07, hip: [0, -0.01], hands: [{ a: -0.6, l: 0.2 }, { a: 0.9, l: 0.24 }], hand: ['grip', 'grip'], wand: { i: 1, a: 1.0 } }, { eye: 'closed', mouth: 'smile', brow: -1 })],
+  [282, face({ ...P.ready, lean: -0.05, hands: [{ a: -0.42, l: 0.18 }, { a: 0.9, l: 0.24 }], hand: ['grip', 'grip'], wand: { i: 1, a: 1.0 } }, { eye: 'closed', mouth: 'smile', brow: -1 })]];   // a small fist, up, past it, held
+const TREMBLE = [[40, 84], [112, 132]];   // spans where the wand shakes between the two nervy drawings
+function heroPose(f) {
+  const g = tw(f);
+  for (const [a, b] of TREMBLE) if (g >= a + 2 && g < b) { const k = (g >> 1) % 2; return IB.wizardPose(g >= 112 ? face(aimAt({ ...P.ready, nod: 0.1 }, [BUD[0], BUD[1] + (k ? 140 : 104)]), { eye: 'dot', mouth: 'frown', brow: 0.9 }) : nervy(k), [HX, FLOOR], H); }   // no prev: a lag would average the tremble away
+  const i = H_ROWS.reduce((n, r, j) => (r[0] <= g ? j : n), 0), p = IB.wizardPose(H_ROWS[i][1], [HX, FLOOR], H);
+  p.prev = i > 0 && g - H_ROWS[i][0] < 2 ? IB.wizardPose(H_ROWS[i - 1][1], [HX, FLOOR], H) : null;
+  return p;
+}
+function pose(act, f, x, look) {
+  const g = tw(f), i = act.reduce((n, r, j) => (r[0] <= g ? j : n), 0), p = IB.wizardPose(act[i][1], [x, FLOOR], look);
+  p.prev = i > 0 && g - act[i][0] < 2 ? IB.wizardPose(act[i - 1][1], [x, FLOOR], look) : null;
+  return p;
+}
+
+/* ---------- the flower ---------- */
+const FIZZ = 98, CAST = 186, BLOOM = 192;
+const flowerAt = (g) => ({ droop: g >= FIZZ + 6 && g < CAST + 4 ? (g < FIZZ + 8 ? 0.25 : 0.5) : g >= CAST + 4 && g < BLOOM ? 0.1 : 0, open: g < BLOOM ? 0 : Math.min(8, ((g - BLOOM) >> 1) + 0.5 + ((g - BLOOM) >> 1 >= 7 ? 0.5 : 0)) });   // petals on twos: each new one half out, then whole with the next
+
+function state(t) {
+  const f = IB.frame(t), g = tw(f);
+  return { f, g, teacher: pose(T_ACT, f, TX, T), master: pose(M_ACT, f, MX, M), warden: pose(W_ACT, f, WX, W), hero: heroPose(f), flower: flowerAt(g), glass: glassAt(g) };
+}
+IB.actors = (t) => { const s = state(t); return { teacher: s.teacher, master: s.master, warden: s.warden, hero: s.hero, flower: s.flower, glass: s.glass }; };
+
+/* ---------- camera ---------- */
+const WH = IB.headAt(IB.wizardPose(fold(), [WX, FLOOR], W), W), HH = IB.headAt(IB.wizardPose(P.ready, [HX, FLOOR], H), H);
+const SHOTS = [
+  [0, { at: [600, 720], w: 1000 }],
+  [10, { at: [610, 730], w: 940 }, 'push', 38],
+  [48, { at: [1420, 730], w: 860 }, 'cut'],                     // her, the pot, the shaking wand
+  [84, { at: [PX + 90, BUD[1] + 60], w: 560 }, 'cut'],          // the first try, close on the bud
+  [116, { at: [WH[0] + 30, WH[1] + 30], w: 440 }, 'cut'],       // the stern one: nothing
+  [130, { at: [HH[0] + 20, HH[1] + 40], w: 520 }, 'cut'],       // a breath
+  [168, { at: [1410, 700], w: 720 }, 'cut'],                    // the second try, and the bloom
+  [236, { at: [WH[0] + 30, WH[1] + 30], w: 440 }, 'cut'],       // the nod
+  [264, { at: [1420, 720], w: 800 }, 'cut'],                    // her
+];
+
+MG.scene({
+  title: 'wizard / exam-day-flower-bloom',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const s = state(t), f = s.f, g = s.g, k = f >> 1;
+    IB.film(ctx, IB.shot(SHOTS, f), (ctx) => {
+      // the panel behind their table
+      IB.wizard(ctx, s.teacher, T);
+      IB.wizard(ctx, s.master, M, (j) => IB.feather(ctx, [j.hands[1][0] + 8, j.hands[1][1] - 26], { rot: -1.2, s: 0.6, seed: 1203 }));
+      IB.wizard(ctx, s.warden, W);
+      IB.examTable(ctx, 170, 1000, TOP, FLOOR, { papers: [TX + 0.2 * HT, MX + 0.22 * HT, WX + 0.12 * HT] });
+      IB.inkwell(ctx, [MX + 0.33 * HT, TOP - 2]);
+      const gl = s.glass;
+      IB.hourglass(ctx, [GLASS[0], GLASS[1] - (gl.lift || 0)], { h: 84, sand: gl.sand, rot: gl.rot, fill: C.charcoal });
+      // the plinth, the pot, the hero
+      IB.plinth(ctx, [PX, FLOOR], { h: 200, w: 86 });
+      const bud = IB.flowerPot(ctx, POT, { r: 60, stem: 150, open: s.flower.open, droop: s.flower.droop });
+      IB.smear(ctx, HX, FLOOR - 9, 0.5 * HK, { h: 13, seed: 23 });
+      const j = IB.wizard(ctx, s.hero, H);
+      if (j.tip && TREMBLE.some(([a, b]) => g >= a + 2 && g < b)) for (const sg of [-1, 1]) IB.shake(ctx, j.tip[0], j.tip[1], 16, { a: sg > 0 ? 0 : PI, n: 2, w: 2.2, gap: 7, seed: 2400 + k * 3 + sg });   // shake marks either side of the tip
+      if (j.tip && g >= FIZZ && g < FIZZ + 16) IB.fizzle(ctx, j.tip, { k: (g - FIZZ) >> 1, r: 13 });
+      if (j.tip && g >= CAST - 2 && g < CAST + 6) { IB.spark(ctx, j.tip, { k, r: 16 }); IB.sparkTrail(ctx, [0.8, 0.6, 0.4, 0.2].map((u) => [MG.lerp(j.tip[0], bud[0], u), MG.lerp(j.tip[1], bud[1], u) - Math.sin(u * PI) * 20]), { k, r: 10 }); }
+      if (g >= BLOOM && g < BLOOM + 18) { const n = (g - BLOOM) >> 1, a = -PI / 2 + (n / 8) * PI * 2 + 0.2; IB.spark(ctx, [bud[0] + Math.cos(a) * 56, bud[1] + Math.sin(a) * 46], { k: k + 2, r: 9, specks: 1 }); }   // a glint where each petal opens
+    });
+  },
+});
+</script>

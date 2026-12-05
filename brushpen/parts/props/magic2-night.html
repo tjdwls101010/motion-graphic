@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / magic2-night</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/props/magic2.js"></script>
+<script src="../../kit/props/liner.js"></script>
+<script src="../../kit/cast/wizards.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 마법 학교 소품 견본: 밤 지붕의 별자리 수업. 선을 이을 밝은 별 IB.skyStar(깜빡이는 눈), 별에서 별로 긋는 지팡이 빛의 선 IB.lightLine과 그 펜 끝 IB.lightAt, 아이의 비뚤어진 선이 선생님의 세 획으로 용이 되는 IB.starDragon(IB.STARDRAGON), 삼각대 망원경 IB.telescope, 굴뚝 IB.chimneyStack, 밤의 옷 IB.wizardNight와 별을 겨누는 팔 IB.wizardAim을 보인다. 밤은 어두운 채움 없이 선과 흑연, 옅은 노랑으로만 그린다.
+   Motion notes: 4 s loop. The wandering line draws on over 40 frames on twos (live: re-seeded each drawing), then the three strokes six drawings each, then the eye blinks (open, half, shut, half, open on twos). */
+const C = IB.C, ctxRef = { c: null };
+const DOTS = [[620, 760], [760, 640], [920, 700], [1080, 560], [1260, 620]];
+const CELLS = [
+  ['starDragon (wander, strokes, blink)', (f) => { const c = ctxRef.c, ff = f % 96, u = Math.min(1, (ff >> 1) / 20), s = [0, 1, 2].map((i) => MG.clamp(((ff >> 1) - 20 - i * 6) / 6)), live = u < 1 ? 'wander' : s.findIndex((v) => v > 0 && v < 1); IB.starField(c, { x0: 0, y0: 0, x1: 1920, y1: 1080, n: 120 }); const r = IB.starDragon(c, [960, 610], { wander: u, strokes: s, k: ff >> 1, live: live === -1 ? null : live, blink: ff >= 84 ? [0, 1, 2, 1, 0, 0][(ff - 84) >> 1] : 0 }, { s: 0.95 }); if (r.pen) IB.spark(c, r.pen, { k: ff >> 1, r: 16 }); }],
+  ['lightLine (to, live) + lightAt, skyStar (blink), a STARDRAGON stroke', (f) => { const c = ctxRef.c, u = Math.min(1, (f % 60) / 40); DOTS.forEach((p, i) => IB.skyStar(c, p, { r: 12, seed: 3100 + i })); IB.lightLine(c, DOTS, { to: u, k: f >> 1, live: u < 1, w: 14, lw: 3.4 }); IB.spark(c, IB.lightAt(DOTS, u, false), { k: f >> 1, r: 20 }); IB.skyStar(c, [1500, 760], { r: 16, blink: (f >> 2) % 3 }); IB.lightLine(c, IB.STARDRAGON.strokes[2].map(([x, y]) => [1500 + x, 560 + y]), { color: C.lavender, w: 12, lw: 3 }); }],
+  ['telescope, chimneyStack, wizardNight + wizardAim', (f) => { const c = ctxRef.c, fl = 980, lk = IB.wizardNight({ ...IB.WIZARDS.hero, h: 420, dir: 1, seed: 5 }), tgt = [1300 + Math.sin(f / 10) * 200, 240], p = IB.wizardPose(IB.wizardAim(IB.wizard.POSE.stand, [760, fl], lk, tgt), [760, fl], lk); IB.chimneyStack(c, [300, fl], { w: 220, h: 300 }); IB.telescope(c, [1560, fl], { h: 320, len: 420, ang: -0.55, dir: -1 }); IB.smear(c, 760, fl - 9, 200, { h: 12 }); const j = IB.wizard(c, p, lk); IB.spark(c, j.tip, { k: f >> 1, r: 14 }); IB.skyStar(c, tgt, { r: 14 }); }],
+];
+MG.scene({
+  title: 'props / magic2-night',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'the night roof: stars joined up in wand light (props/magic2.js)');
+    const g = SAMPLE.grid(4, 2), c = [SAMPLE.span(g, 0, 1), g[2], g[3]], f = Math.floor(IB.twos(t) * 24 + 1e-6);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], i ? [0, 0, 1920, 1080] : [60, 560 - 0.5 * 1800 * c[0][3] / c[0][2], 1800, 1800 * c[0][3] / c[0][2]], () => draw(f), label));
+  },
+});
+</script>

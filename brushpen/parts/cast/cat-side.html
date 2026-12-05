@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / cat-side</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/props/magic.js"></script>
+<script src="../../kit/cast/cat.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 출연진 견본: 옆에서 본 흰 고양이 IB.sideCat의 그림들(IB.sideCat.POSE: 서기, 앉기, 살금살금 두 장, 뛰기 전 엉덩이 흔들기 두 장, 도약, 착지, 네 장 달리기, 엎드리기, 하품)과 두 그림 사이 IB.mixCat, 노란 목걸이와 방울, 입에 문 지팡이(돌려주는 mouth와 ang).
+   Motion notes: 4 s loop. The gallop run1-run4 on twos, the wiggle crouch/crouch2 on twos, the sneak on fours, the yawn: lie, a half drawing (IB.mixCat), lieYawn held, back. */
+const C = IB.C, ctxRef = { c: null }, PO = IB.sideCat.POSE, FL = 760;
+const still = ['stand', 'sit', 'leap', 'land', 'lie', 'lieYawn'];
+const CELLS = [
+  ...still.map((n) => [n, () => { IB.smear(ctxRef.c, 960, FL - 8, 220, { h: 10 }); IB.sideCat(ctxRef.c, [960, FL], n, { s: 2, collar: C.yellow }); }]),
+  ['run1-run4 (twos)', (f) => { IB.smear(ctxRef.c, 960, FL - 8, 220, { h: 10 }); IB.sideCat(ctxRef.c, [960, FL], ['run1', 'run2', 'run3', 'run4'][(f >> 1) % 4], { s: 2, collar: C.yellow }); }],
+  ['crouch / crouch2, sneak / sneak2', (f) => { IB.smear(ctxRef.c, 960, FL - 8, 220, { h: 10 }); IB.sideCat(ctxRef.c, [960, FL], (f % 48) < 24 ? ['crouch', 'crouch2'][(f >> 1) % 2] : ['sneak', 'sneak2'][(f >> 2) % 2], { s: 2, dir: -1 }); }],
+  ['IB.mixCat (sit to stand) + a wand in its teeth', (f) => { const u = ((f >> 1) % 6) / 5, m = IB.sideCat(ctxRef.c, [960, FL], IB.mixCat('sit', 'stand', u), { s: 2, collar: C.yellow }); IB.wand(ctxRef.c, m.mouth, m.ang + 0.15, { len: 120, w: 7 }); }],
+];
+MG.scene({
+  title: 'cast / cat-side',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'IB.sideCat: a cat from the side, sitting to a gallop (cast/cat.js)');
+    const c = SAMPLE.grid(CELLS.length, 3), f = Math.floor(IB.twos(t) * 24 + 1e-6);
+    CELLS.forEach(([label, draw], i) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, FL], 700, (700 * c[i][3]) / c[i][2], 40), () => draw(f), label));
+  },
+});
+</script>

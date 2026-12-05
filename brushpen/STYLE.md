@@ -383,9 +383,16 @@ establish, insert 계열의 문법을 원본과 다른 장소와 대상에 적�
 - **샷:**
   - 조종사 샷은 박자마다 다르게 잡는다: 눈만 잡은 긴장, 플레어 버튼을 누르는 엄지, 무릎까지 당겨지는 조종간, 중력에 눌린 옆모습의 고개, 걸림에 앞으로 쏠리는 몸. 처음에는 거의 같은 정면 얼굴이 다섯 번 나왔다.
   - 착함의 핵심은 후크 7 m 옆 갑판 높이에서 함께 달리는 렌즈다. 끌리는 후크의 불꽃, 걸림의 흔들림, V로 벌어지는 와이어를 잡는다.
+- **둘째 묶음 (`formation-flyby`, `tanker-refuel-night`):**
+  - 편대는 긴 렌즈로 본 정면과 바로 위에서 본 평면도로 간격을 보인다. 브레이크는 0.45 s 간격으로 0.35 s에 70° 굴러 반지름 520 m로 돈다.
+  - 급유기는 새로 디자인한 쌍발 수송기다. 바스켓(`IB.drogue`)은 호스 곡선(`IB.hoseCurve`) 끝에서 출렁인다. 한 번은 테두리를 쳐서 튕겨 나가고, 다음에 결합한다. 결합하면 포드 신호등이 겨자색에서 민트로 바뀐다.
+  - 밤은 어두운 채움 없이 그린다: 무한히 먼 별(점과 십자), 윤곽만의 초승달, 위로 갈수록 짙어지는 흑연 띠, 빛살을 단 겨자·민트 불빛(`IB.nightSky`).
+  - 표적을 키울 때는 렌즈를 물리고 F를 키워 앞뒤 기체의 크기 비를 0.66–0.75로 둔다(선회전 앞뒤 샷).
+  - 조종사는 다섯 사람이다(`IB.PILOTS`). 헬멧 색과 줄, 피부, 눈, 눈썹, 마스크가 다르다. 콧수염 조종사는 마스크를 풀어 끈에 매달았고, 적기 조종사는 각진 마스크에 바이저를 올려 얼굴로 구별된다. 승무원도 수염과 눈썹, 조끼 색이 다르다.
+  - 재생 검토에서 찾은 것: 컷 경계에 걸려 어느 샷에도 보이지 않던 접지, 한 프레임에 통째로 나타나던 구름, 정지 구간에서 움직이던 비행운.
 - **키트:**
-  - `kit/props/jets.js`: `IB.fighter`, `IB.FIGHTER`, `IB.jetFrame`, `IB.flares`, `IB.flarePath`, `IB.contrail`, `IB.steam`, `IB.carrier`, `IB.carrierLand`, `IB.glideLight`, `IB.cloudBank`, `IB.skyFloor`, `IB.airWisps`, `IB.canyon`
-  - `kit/cast/aviators.js`: `IB.AVIATORS`, `IB.crew`, `IB.deckSignal`과 MOVE, `IB.pilotFace`, `IB.pilotProfile`, `IB.cockpitHands`
+  - `kit/props/jets.js`: `IB.fighter`, `IB.FIGHTER`, `IB.jetFrame`, `IB.flares`, `IB.flarePath`, `IB.contrail`, `IB.steam`, `IB.carrier`, `IB.carrierLand`, `IB.glideLight`, `IB.cloudBank`, `IB.skyFloor`, `IB.airWisps`, `IB.canyon`, `IB.tanker`, `IB.TANKER`, `IB.drogue`, `IB.hoseCurve`, `IB.nightSky`
+  - `kit/cast/aviators.js`: `IB.AVIATORS`, `IB.PILOTS`, `IB.crew`, `IB.deckSignal`과 MOVE, `IB.pilotFace`, `IB.pilotProfile`, `IB.cockpitHands`
   - 겨누는 렌즈는 `IB.lens3d`(`props/pitch3d.js`)를 쓴다.
 - **장면:** `scenes/jets/`
 

@@ -451,7 +451,7 @@
   };
   /* boardSeat(at, i, opts) — where board member i (0 nearest) sits at IB.paroleTable `at`, without drawing: [x, floor] for IB.inmatePose with a seated hip, facing left (dir -1) across the table's width; each seat is `gap` (170) further back in depth. opts.wd as the table's. */
   IB.boardSeat = ([x, floor], i, o = {}) => { const { wd = 150, gap = 170 } = o, z = 80 + i * gap; return [x + wd + 50 + z * GZ[0], floor + z * GZ[1]]; };
-  /* paroleTable(ctx, at, opts) — the hearing room's long table seen end-on in the oblique view: its length runs away in depth (up and to the right), `at` = [the near end's left foot, the floor]. layer 'back' draws the board's high-backed chairs (a padded charcoal back seen side-on behind each IB.boardSeat, far to near); layer 'front' the table: a paper top `ht` (150) up, wd (150) wide and len (620) deep with its thickness, a charcoal skirt on the near end and steel legs, and on the top a closed folder and a water jug with a glass. Draw the board between the two layers; a hand that rests on the top is drawn again after it (IB.figure's only: 'near'). */
+  /* paroleTable(ctx, at, opts) — the hearing room's long table seen end-on in the oblique view: its length runs away in depth (up and to the right), `at` = [the near end's left foot, the floor]. layer 'back' draws the board's high-backed chairs (a padded charcoal back seen side-on behind each IB.boardSeat, far to near); layer 'front' the table: a paper top `ht` (150) up, wd (150) wide and len (620) deep with its thickness, a charcoal skirt on the near end and steel legs, and on the top a closed folder and a water jug with a glass; opts.sheet [z, dx] lays the form flat on the top at depth z, dx across. Draw the board between the two layers; a hand that rests on the top is drawn again after it (IB.figure's only: 'near'). */
   IB.paroleTable = (ctx, [x, floor], o = {}) => {
     const { len = 620, wd = 150, ht = 150, seats = 3, gap = 170, layer = null, lw = 3, seed = 3700 } = o;
     const P = (z, dx, up) => [x + dx + z * GZ[0], floor - up + z * GZ[1]];
@@ -471,6 +471,7 @@
       IB.box(ctx, x + 6, floor - ht + 16, wd - 12, ht - 70, { fill: C.charcoal, w: lw * 0.8, seed: seed + 25 });   // the skirt on the near end
       for (const dx of [14, wd - 14]) IB.tube(ctx, [P(0, dx, 56), P(0, dx, 0)], { w: 12, edge: lw * 0.6, fill: STEEL, seed: seed + 26 + dx });
       IB.shade(ctx, x - 10, floor - 6, wd + 40, 10, { from: 'bottom', seed: seed + 28, alpha: 0.35 });
+      if (o.sheet != null) { const [sz, sdx] = o.sheet; IB.ink(ctx, [P(sz - 40, sdx - 34, ht), P(sz + 40, sdx - 34, ht), P(sz + 40, sdx + 34, ht), P(sz - 40, sdx + 34, ht)], { closed: true, smooth: false, fill: C.paper, w: lw * 0.6, seed: seed + 33 }); }   // the form, laid in front of a member
       const f = P(len * 0.6, 26, ht); IB.ink(ctx, [[f[0], f[1]], [f[0] + 62, f[1] - 2], [f[0] + 92, f[1] - 14], [f[0] + 30, f[1] - 16]], { closed: true, smooth: false, fill: C.paper, w: lw * 0.6, seed: seed + 29 });
       const j = P(len * 0.88, 40, ht); IB.ink(ctx, [[j[0] - 14, j[1]], [j[0] - 16, j[1] - 52], [j[0] - 6, j[1] - 60], [j[0] + 12, j[1] - 58], [j[0] + 16, j[1]]], { closed: true, fill: INSIDE, w: lw * 0.7, seed: seed + 30 });
       IB.ink(ctx, [[j[0] + 14, j[1] - 46], [j[0] + 26, j[1] - 40], [j[0] + 24, j[1] - 18], [j[0] + 15, j[1] - 14]], { w: lw * 0.6, seed: seed + 31 });

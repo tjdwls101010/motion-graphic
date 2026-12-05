@@ -104,11 +104,11 @@
     return { grip: [wrist[0] + ((wrist[0] - elbow[0]) / L) * 0.026 * h, wrist[1] + ((wrist[1] - elbow[1]) / L) * 0.026 * h], ang: Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]) };
   };
 
-  /* inmate(ctx, pose, look) — one of IB.INMATES drawn by IB.figure with its tag, cap, glasses, beard, belt, and with pose.hold in the near hand, drawn between the rig's far and near passes so the near fist closes over it. pose.hold: 'cup' (a tin cup by its handle, tipped holdA rad forward from upright; pour 0..1 and k for the water: IB.tinCup), 'pole' (a long pole through the fist along holdA, rad as the figure faces: 0 forward, PI / 2 down; IB.probePole), 'stamp' (a rubber stamp, handle up through the fist; stampInk), 'bag' (a paper bag hanging from the fist; IB.paperBag). pose.puff blows out a cheek (a held breath), pose.sweat hangs a bead at the temple. Returns what IB.figure returns. */
-  IB.inmate = (ctx, pose, look) => {
+  /* inmate(ctx, pose, look) — one of IB.INMATES drawn by IB.figure with its tag, cap, glasses, beard, belt, and with pose.hold in the near hand, drawn between the rig's far and near passes so the near fist closes over it. pose.hold: 'cup' (a tin cup by its handle, tipped holdA rad forward from upright; pour 0..1 and k for the water: IB.tinCup), 'pole' (a long pole through the fist along holdA, rad as the figure faces: 0 forward, PI / 2 down; IB.probePole), 'stamp' (a rubber stamp, handle up through the fist; stampInk), 'bag' (a paper bag hanging from the fist; IB.paperBag). pose.puff blows out a cheek (a held breath), pose.sweat hangs a bead at the temple. Pass only 'far' or 'near' to draw one of the rig's two passes (a hand resting on a table drawn over the person). Returns what IB.figure returns. */
+  IB.inmate = (ctx, pose, look, only) => {
     const L = { ...look, wear };
-    if (!pose.hold) return IB.figure(ctx, pose, L);
-    IB.figure(ctx, pose, L, 'far');
+    if (!pose.hold || only === 'far') return IB.figure(ctx, pose, L, only);
+    if (only !== 'near') IB.figure(ctx, pose, L, 'far');
     const { grip } = IB.holdAt(pose, look), d = look.dir || 1, h = look.h, lw = look.lw || IB.figLine(h), a = pose.holdA || 0, sd = (look.seed || 1) + 800;
     if (pose.hold === 'cup') IB.tinCup(ctx, grip, { tip: a, dir: d, s: h / 340, lw, pour: pose.pour || 0, to: pose.pourTo, k: pose.k || 0, seed: sd });
     if (pose.hold === 'pole') IB.probePole(ctx, grip, d === 1 ? a : PI - a, { len: (pose.poleLen || 1.1) * h, back: 0.22 * h, lw, seed: sd });
@@ -147,38 +147,39 @@
     return { pose: st, x: st.hip[0], walking: false, planted: last.feet[i][0] };
   };
 
-  /* foldedHands(ctx, at, opts) — the insert of two hands clasped between the knees while their owner waits: the far forearm in from the left, the near one from the right, each in its sleeve (opts.sleeve, the uniform's sky), the near hand's four fingers laced down over the far hand's knuckles, the two thumbs on top. opts.rub (0..1) swings the near thumb over the far one (alternate it on twos for the fidget; hold it still for the wait), opts.squeeze (0..1) presses the fingers white at the knuckles (the moment of the stamp), opts.s scales the insert about `at` (the middle of the clasp; 1 fills a 1920 x 1080 frame), lw the outline in stage px (7). */
+  /* foldedHands(ctx, at, opts) — the insert of two hands clasped between the knees while their owner waits, seen from the front: the forearms in their sleeves (opts.sleeve, the uniform's sky) come up from the lower corners over the two knees, the backs of the hands face out to either side, and the fingers lace across the middle (the right hand's four over the left's, the left's tips showing between them), the two thumbs standing on top. opts.rub (0..1) slides the right thumb over the left one (alternate it on twos for the fidget; hold it for the wait), opts.squeeze (0..1) presses the clasp tighter, the knuckles pale, opts.s scales the insert about `at` (the middle of the clasp; 1 fills a 1920 x 1080 frame), lw the outline in stage px (7). */
   IB.foldedHands = (ctx, [cx, cy], o = {}) => {
-    const { s = 1, rub = 0, squeeze = 0, sleeve = UNI, skin = C.skin[2], lw = 7, seed = 860 } = o, w = lw / s;
+    const { s = 1, rub = 0, squeeze = 0, sleeve = UNI, skin = C.skin[2], lw = 7, seed = 860 } = o, w = lw / s, q = squeeze * 14, pale = squeeze > 0.5 ? '#f3e2d2' : skin;
     ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
-    // the trouser knees behind, a soft fold between them
-    IB.ink(ctx, [[-980, 330], [-520, 250], [-180, 300], [-60, 560], [-980, 560]], { closed: true, fill: sleeve, w, seed: seed + 1 });
-    IB.ink(ctx, [[980, 300], [520, 240], [200, 300], [80, 560], [980, 560]], { closed: true, fill: sleeve, w, seed: seed + 2 });
-    IB.shade(ctx, -200, 300, 400, 260, { from: 'top', seed: seed + 3, alpha: 0.5 });
-    // the far forearm and its cuff, in from the left
-    IB.ink(ctx, [[-1000, 160], [-430, 10], [-330, 190], [-1000, 420]], { closed: true, fill: sleeve, w, seed: seed + 4 });
-    IB.ink(ctx, [[-430, 10], [-250, -40], [-180, 150], [-330, 190]], { closed: true, fill: skin, w, seed: seed + 5 });
-    IB.ink(ctx, [[-432, 6], [-328, 196]], { w: w * 0.8, seed: seed + 6 });   // the cuff's edge
-    // the far hand: a fist seen from its knuckle side, the knuckles a row of four bumps along its top
-    IB.ink(ctx, [[-280, -60], [-200, -150], [-80, -190], [40, -186], [130, -150], [170, -60], [150, 60], [40, 150], [-120, 170], [-240, 130]], { closed: true, fill: skin, w, seed: seed + 7 });
-    [[-150, -168], [-50, -190], [50, -184], [128, -148]].forEach(([x, y], i) => IB.ink(ctx, [[x - 34, y + 10], [x, y - 6], [x + 34, y + 10]], { w: w * 0.6, seed: seed + 10 + i }));
-    // the near forearm, in from the right, and its hand: the back of the hand facing us, four fingers laced down over the far fist
-    IB.ink(ctx, [[1000, 140], [460, -20], [360, 170], [1000, 420]], { closed: true, fill: sleeve, w, seed: seed + 20 });
-    IB.ink(ctx, [[470, -24], [354, 176]], { w: w * 0.8, seed: seed + 21 });
-    const pale = squeeze > 0.5 ? '#f1e0cf' : skin;
-    IB.ink(ctx, [[462, -22], [300, -80], [130, -100], [-20, -70], [-60, 40], [40, 150], [200, 190], [356, 176]], { closed: true, fill: skin, w, seed: seed + 22 });
-    for (let i = 0; i < 4; i++) {   // the fingers, from the knuckle line down and left over the far fist, each a rounded band with its tip tucked
-      const x0 = 110 - i * 62 + squeeze * 6, y0 = -92 + i * 26, x1 = x0 - 120 - i * 10, y1 = y0 + 150 - i * 4 + squeeze * 8;
-      IB.ink(ctx, [[x0 + 34, y0 - 8], [x0 - 30, y0 - 18], [x1 - 34, y1 - 52], [x1 - 40, y1 - 8], [x1 + 4, y1 + 14], [x0 + 44, y0 + 46]], { closed: true, fill: i === 0 ? pale : skin, w: w * 0.9, seed: seed + 30 + i });
-      IB.ink(ctx, [[x0 + 6, y0 + 4], [x0 - 4, y0 - 10]], { w: w * 0.5, seed: seed + 40 + i });   // a knuckle crease
+    // the knees, low in the corners, and the sleeves of the forearms over them
+    IB.ink(ctx, IB.ellipse(-760, 640, 430, 300, 18), { closed: true, fill: sleeve, w, seed: seed + 1 });
+    IB.ink(ctx, IB.ellipse(760, 640, 430, 300, 18), { closed: true, fill: sleeve, w, seed: seed + 2 });
+    IB.ink(ctx, [[-1000, 380], [-380, 40], [-250, 240], [-1000, 620]], { closed: true, fill: sleeve, w, seed: seed + 3 });
+    IB.ink(ctx, [[1000, 380], [380, 40], [250, 240], [1000, 620]], { closed: true, fill: sleeve, w, seed: seed + 4 });
+    // the backs of the hands, wrist out of the cuff to the knuckle line
+    IB.ink(ctx, [[-390, 36], [-300, -60], [-150, -96 + q], [-60, -60 + q], [-50, 150], [-170, 230], [-262, 244]], { closed: true, fill: skin, w, seed: seed + 5 });
+    IB.ink(ctx, [[390, 36], [300, -60], [150, -96 + q], [60, -60 + q], [50, 150], [170, 230], [262, 244]], { closed: true, fill: skin, w, seed: seed + 6 });
+    IB.ink(ctx, [[-392, 30], [-256, 248]], { w: w * 0.9, seed: seed + 7 });   // the cuffs' edges
+    IB.ink(ctx, [[392, 30], [256, 248]], { w: w * 0.9, seed: seed + 8 });
+    IB.ink(ctx, [[-250, 40], [-190, 110], [-200, 170]], { w: w * 0.45, seed: seed + 9 });   // a tendon on each
+    IB.ink(ctx, [[250, 40], [190, 110], [200, 170]], { w: w * 0.45, seed: seed + 10 });
+    // the fingers: the left hand's four reach right, under; the right hand's four reach left, over, so the left's tips show between them
+    const finger = (x0, y0, x1, y1, wd, fill, sd, nail) => {
+      const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a) * wd / 2, ny = Math.cos(a) * wd / 2, pts = [[x0 + nx, y0 + ny]];
+      for (let i = 0; i <= 6; i++) { const t = a + PI / 2 - (i / 6) * PI; pts.push([x1 + Math.cos(t) * wd / 2, y1 + Math.sin(t) * wd / 2]); }
+      pts.push([x0 - nx, y0 - ny]);
+      IB.ink(ctx, pts, { closed: true, fill, w: w * 0.9, seed: sd });
+      if (nail) IB.ink(ctx, [[x1 - Math.cos(a) * wd * 0.5 + nx * 0.5, y1 - Math.sin(a) * wd * 0.5 + ny * 0.5], [x1 - Math.cos(a) * wd * 0.5 - nx * 0.5, y1 - Math.sin(a) * wd * 0.5 - ny * 0.5]], { w: w * 0.5, seed: sd + 1 });
+    };
+    for (let i = 0; i < 4; i++) finger(-90, -40 + i * 58 + q * 0.5, 150 - i * 6 - q, -30 + i * 60, 66 - i * 4, skin, seed + 20 + i * 2, true);
+    for (let i = 0; i < 4; i++) {
+      finger(90, -66 + i * 58 + q * 0.5, -130 + i * 8 + q, -38 + i * 60, 70 - i * 4, i === 0 ? pale : skin, seed + 40 + i * 2, false);
+      IB.ink(ctx, [[30 - i * 4, -60 + i * 56], [18 - i * 4, -32 + i * 56]], { w: w * 0.45, seed: seed + 50 + i });   // a knuckle crease
     }
-    IB.shade(ctx, -260, 100, 300, 70, { from: 'bottom', seed: seed + 45, alpha: 0.45 });
-    // the thumbs on top: the far one lying along the top of the near hand, the near one rubbing over it
-    IB.ink(ctx, [[-120, -150], [0, -200], [150, -214], [214, -194], [196, -160], [60, -146], [-60, -110]], { closed: true, fill: skin, w, seed: seed + 50 });
-    IB.ink(ctx, [[180, -200], [196, -172]], { w: w * 0.5, seed: seed + 51 });   // its nail
-    const a = -0.25 - rub * 0.45, base = [300, -86], tip = [base[0] + Math.cos(PI + a) * 250, base[1] + Math.sin(PI + a) * 250], n = [Math.sin(a) * 46, -Math.cos(a) * 46];
-    IB.ink(ctx, [[base[0] + n[0] * 1.3, base[1] + n[1] * 1.3], [tip[0] + n[0] * 0.8, tip[1] + n[1] * 0.8], [tip[0] - Math.cos(PI + a) * -30, tip[1] - Math.sin(PI + a) * -30], [tip[0] - n[0] * 0.8, tip[1] - n[1] * 0.8], [base[0] - n[0], base[1] - n[1]]], { closed: true, fill: skin, w, seed: seed + 52 });
-    IB.ink(ctx, [[tip[0] + n[0] * 0.5 - Math.cos(PI + a) * 40, tip[1] + n[1] * 0.5 - Math.sin(PI + a) * 40], [tip[0] - n[0] * 0.1 - Math.cos(PI + a) * 18, tip[1] - n[1] * 0.1 - Math.sin(PI + a) * 18]], { w: w * 0.5, seed: seed + 53 });   // its nail
+    // the thumbs on top: the left one standing, the right one rubbing across it
+    finger(-66, -60, -44, -196, 68, skin, seed + 60, true);
+    const tx = 4 - rub * 56, ty = -190 + rub * 8;
+    finger(74, -70, tx, ty, 68, skin, seed + 62, true);
     ctx.restore();
   };
 

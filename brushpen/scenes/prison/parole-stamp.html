@@ -1,0 +1,133 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prison / parole-stamp</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/office.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 가석방 도장: 중년의 수감자가 심사실 앞 복도 벤치에 혼자 앉아 기다린다. 시계를 올려다보고, 무릎 사이에 맞잡은 손의 엄지를 비비다 멈춘다. 문이 열려 들어가면 긴 탁자 너머의 심사위원 셋이 서류를 넘기고 안경 너머로 보고, 가운데 위원이 도장을 들어 올린 채 멈춘다. 숨도 쉬지 않는 그의 얼굴과 공중에 멈춘 도장이 오가다가 도장이 내려찍히고, 서류에 민트색 승인 자국이 남는다. 그는 움직이지 않다가 어깨를 떨어뜨리며 숨을 내쉰다. 원본에 없는 창작 장면이다. 전달하는 생각: 긴 기다림의 끝은 소리가 아니라 내쉬는 숨이다.
+   Motion notes: 12 s, 8 shots, people on twos (IB.inmate, h 330-352), the clock, the door and the camera on ones. (1) 0-2.75 s the corridor (w 1300): he sits on the bench leaning on his elbows (POSE.sitWait); at 0.67 s MOVE.wait lifts his head to the wall clock (IB.wallClock) in two drawings, the minute hand clicks on at 1.42 s (on ones), his head drops back a drawing past; the guard stands by the hearing door (IB.hearingDoor) with her hands behind her. (2) 2.75-4 s the insert of his hands (IB.foldedHands, full frame): the right thumb rubs across the left one on twos for 16 frames, then the hands hold dead still. (3) 4-5.25 s the corridor: the door swings open over 12 frames (smoothstep, on ones), the guard turns her head to him and lifts an open hand; he leans forward onto his feet and stands in three drawings, a drawing past upright. (4) 5.25-7.75 s the hearing room (w 1500, easing in to w 1000 over 30 frames): him on a chair at the left, the long table seen end-on in the oblique view (IB.paroleTable, its length running away up and to the right) with the board of three in a row behind it; the far one looks up from the file, the bald one looks over his glasses, and the chair takes the stamp up over her shoulder (MOVE.stampUp) and holds it there. (5) 7.75-9.25 s his face (w 520, line 2.2): eyes wide, one swallow (a nod of 0.05), then dead still for 18 frames. (6) 9.25-10.75 s the stamp (w 560): held still for 22 frames, then MOVE.stampDown: one smear drawing, the contact pressed past its mark with a punch-in (snap to w 470) and an 18 px jolt and burst lines (two drawings), a rebound, pressed. (7) 10.75-11.17 s the form from above (IB.paroleForm): the mint ring and tick. (8) 11.17-12 s his face again (w 760): still for 8 frames, then his shoulders drop and his head goes down in two drawings with his eyes shut and the breath going out of him (breath marks, three drawings), then a small smile, held. Colours: his uniform's sky and the stamp's mint; the board in greys and white, the guard in charcoal. Poster (0.72, 8.64 s) is his face waiting. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES, PO = IB.inmate.POSE, MV = IB.inmate.MOVE;
+const L = (n, dir, more = {}) => ({ ...IN[n], dir, ...more });
+const HE = L('lean', 1), GD = L('guard2', -1), SEAT = PO.sit.hip[1];
+
+/* ---------- shots (raw frames) ---------- */
+const HANDS = 66, DOOR = 96, ROOM = 126, FACE = 186, STAMP = 222, MARK = 258, EXH = 268;
+const TLEN = 520, TBL = [880, FLOOR], S0 = IB.boardSeat(TBL, 0), S1 = IB.boardSeat(TBL, 1), S2 = IB.boardSeat(TBL, 2), CHX = 560;
+const SHOTS = [
+  [0, { at: [990, 680], w: 1150 }],
+  [HANDS, { at: [960, 540], w: 1920 }, 'cut'],
+  [DOOR, { at: [990, 680], w: 1150 }, 'cut'],
+  [ROOM, { at: [990, 640], w: 1350 }, 'cut'],
+  [150, { at: [1180, 620], w: 900 }, 'ease', 30],
+  [FACE, { at: [596, 676], w: 520 }, 'cut'],
+  [STAMP, { at: [1080, 660], w: 560 }, 'cut'],
+  [STAMP + 26, { at: [1060, 690], w: 470 }, 'snap'],
+  [MARK, { at: [960, 540], w: 1920 }, 'cut'],
+  [EXH, { at: [600, 700], w: 600 }, 'cut'],
+];
+const JOLT = [[STAMP + 26, 18]];
+
+/* ---------- him ---------- */
+const BX = 760;   // the bench in the corridor
+const WAIT = IB.play(MV.wait, 16);
+const heCorr = (f) => {
+  if (f < DOOR + 14) return IB.inmatePose(HE, [BX, FLOOR], { ...IB.held(WAIT, f), face: { eye: 'dot', mouth: 'flat' } });
+  const rows = [
+    [DOOR + 14, { ...PO.sitWait, nod: -0.1, face: { eye: 'wide', mouth: 'flat' } }],   // looks up at the door
+    [DOOR + 18, { hip: [0.03, SEAT - 0.02], lean: 0.55, nod: 0.1, feet: [[0.22, 0, 0], [0.16, 0, 0.2]], hands: [[0.24, 0.32], [0.25, 0.32]], hand: ['relax', 'relax'] }],   // onto his feet
+    [DOOR + 20, { hip: [0.12, 0.12], lean: 0.35, nod: 0.05, feet: [[0.22, 0, 0], [0.16, 0, 0]], hands: [[0.2, 0.42], [0.21, 0.42]], hand: ['relax', 'relax'] }],
+    [DOOR + 22, { hip: [0.19, 0.0], lean: -0.04, nod: -0.04, feet: [[0.22, 0, 0], [0.16, 0, 0]], hands: [[0.22, 0.5], [0.16, 0.5]], hand: ['relax', 'relax'] }],   // a drawing past upright
+    [DOOR + 24, { hip: [0.19, 0.004], lean: 0.02, nod: 0.04, feet: [[0.22, 0, 0], [0.16, 0, 0]], hands: [[0.27, 0.5], [0.28, 0.5]], hand: ['grip', 'relax'], face: { eye: 'dot', mouth: 'flat' } }],
+  ];
+  return IB.inmatePose(HE, [BX, FLOOR], IB.held(rows, f));
+};
+const SIT = { hip: [0, SEAT], lean: 0.02, nod: 0.02, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.22, 0.34], [0.2, 0.35]], hand: ['relax', 'relax'] };
+const heRoom = (f) => {
+  if (f < FACE) return IB.inmatePose(HE, [CHX, FLOOR], { ...SIT, face: { eye: 'dot', mouth: 'flat' } });
+  if (f < EXH) {
+    const sw = f >= FACE + 12 && f < FACE + 16;   // a swallow
+    return IB.inmatePose(HE, [CHX, FLOOR], { ...SIT, nod: sw ? 0.07 : 0.02, face: { eye: f >= FACE + 12 && f < FACE + 14 ? 'closed' : 'wide', mouth: 'flat' } });
+  }
+  return IB.inmatePose(HE, [CHX, FLOOR], IB.held([
+    [EXH, { ...SIT, face: { eye: 'wide', mouth: 'flat' } }],
+    [EXH + 8, { ...SIT, hip: [0, SEAT + 0.01], lean: 0.14, nod: 0.14, face: { eye: 'closed', mouth: 'open' } }],   // the breath goes
+    [EXH + 10, { ...SIT, hip: [0, SEAT + 0.015], lean: 0.24, nod: 0.24, hands: [[0.24, 0.32], [0.22, 0.33]], face: { eye: 'closed', mouth: 'open' } }],
+    [EXH + 12, { ...SIT, hip: [0, SEAT + 0.012], lean: 0.2, nod: 0.2, hands: [[0.24, 0.32], [0.22, 0.33]], face: { eye: 'closed', mouth: 'open' } }],
+    [EXH + 16, { ...SIT, hip: [0, SEAT + 0.012], lean: 0.2, nod: 0.18, hands: [[0.24, 0.32], [0.22, 0.33]], face: { eye: 'closed', mouth: 'smile' } }],
+  ], f));
+};
+
+/* ---------- the guard at the door ---------- */
+const GX = 1520;
+const guardAt = (f) => {
+  if (f < DOOR + 10) return IB.inmatePose(GD, [GX, FLOOR], PO.behind);
+  if (f < DOOR + 12) return IB.inmatePose(GD, [GX, FLOOR], { ...PO.behind, nod: 0.05, lean: 0.03 });
+  return IB.inmatePose(GD, [GX, FLOOR], { ...PO.stand, lean: 0.04, nod: 0.08, hands: [[-0.02, 0.5], { a: 0.35, l: 0.24 }], hand: ['relax', 'open'], face: { eye: 'dot', mouth: 'flat' } });   // turns to him: your turn
+};
+const doorAt = (raw) => (raw < DOOR + 2 ? 0 : raw < DOOR + 14 ? ((u) => u * u * (3 - 2 * u))((raw - DOOR - 2) / 12) : 1);
+
+/* ---------- the board ---------- */
+const BOARD = { hip: [0, SEAT], lean: 0.16, nod: 0.12, feet: [[0.27, 0, 0], [0.21, 0, 0]], hands: [[0.3, 0.47], [0.32, 0.47]], hand: ['relax', 'relax'] };
+const CH = L('chair', -1), JU = L('judge', -1), ME = L('member', -1);
+const UP = IB.play(MV.stampUp, 168), DOWN = IB.play(MV.stampDown, STAMP + 22);
+const chairAt = (f) => IB.inmatePose(CH, S0, f < STAMP + 22 ? (f < 168 ? { ...BOARD, face: { eye: 'dot', mouth: 'flat' } } : { ...IB.held(UP, f), face: { eye: 'dot', mouth: 'flat' } }) : { ...IB.held(DOWN, f), face: { eye: 'dot', mouth: 'flat' } });
+const judgeAt = (f) => IB.inmatePose(JU, S1, f < 152 ? BOARD : f < 154 ? { ...BOARD, nod: 0.02 } : { ...BOARD, nod: -0.06, face: { eye: 'dot', mouth: 'flat', brow: 0.6 } });   // looks up over his glasses
+const memberAt = (f) => IB.inmatePose(ME, S2, f < 158 ? { ...BOARD, nod: 0.3 } : { ...BOARD, nod: 0.02, face: { eye: 'dot', mouth: 'frown' } });   // up from the file
+
+const withPrev = (fn, f) => { const p = fn(f), q = fn(f - 2); return p && q && !p.prev ? { ...p, prev: { ...q, prev: undefined } } : p; };
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { him: f < ROOM ? heCorr(f) : heRoom(f), guard: guardAt(f), chair: chairAt(f), judge: judgeAt(f), member: memberAt(f) }; };
+
+MG.scene({
+  title: 'prison / parole-stamp',
+  duration: 12, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6), k = Math.floor(f / 2);
+    const cam = IB.shot(SHOTS, raw, { jolt: JOLT });
+    const thin = (look) => ({ ...look, lw: Math.min(IB.figLine(look.h), 8 / cam.s) }), plw = Math.min(3, 8 / cam.s);
+    IB.film(ctx, cam, (ctx) => {
+      if (raw >= HANDS && raw < DOOR) {   // the insert of his hands
+        const n = f - HANDS;
+        IB.foldedHands(ctx, [960, 520], { rub: n < 16 ? k % 2 : 0.4, skin: HE.skin });
+        return;
+      }
+      if (raw >= MARK && raw < EXH) { IB.paroleForm(ctx, [940, 600], { w: 780, mark: 1, rot: -0.04 }); return; }   // the form from above
+      if (raw < ROOM) {   // the corridor
+        IB.smear(ctx, 960, FLOOR - 9, 2200, { h: 14, seed: 21 });
+        const m = raw < 34 ? -PI / 2 - 0.21 : -PI / 2 - 0.105;   // the minute hand clicks on
+        IB.wallClock(ctx, [BX + 20, 420], { r: 44, hands: [[Math.cos(m) * 34, Math.sin(m) * 34], [Math.cos(-PI / 2 - 0.05) * 22, Math.sin(-PI / 2 - 0.05) * 22]], lw: plw });
+        IB.hearingDoor(ctx, [1180, FLOOR], { open: doorAt(raw), lw: plw });
+        IB.prisonBench(ctx, [BX + 20, FLOOR], { w: 420, lw: plw });
+        IB.inmate(ctx, withPrev(guardAt, f), thin(GD));
+        IB.inmate(ctx, withPrev(heCorr, f), thin(HE));
+        return;
+      }
+      // the hearing room
+      IB.smear(ctx, 960, FLOOR - 9, 2200, { h: 14, seed: 22 });
+      IB.prisonBench(ctx, [CHX, FLOOR], { w: 130, back: true, dir: 1, lw: plw });
+      IB.inmate(ctx, withPrev(heRoom, f), thin(HE));
+      if (raw >= EXH + 10 && raw < EXH + 16) { const j = IB.joints(heRoom(f), HE); IB.breath(ctx, [j.sh[0] + 0.02 * HE.h, j.sh[1] - 0.09 * HE.h], { k: (f - EXH - 10) / 2, big: 0.4, seed: 90 + k }); }
+      // the table first: the board sit beside it on its far side, so they (and their hands on its top) are drawn over it
+      IB.paroleTable(ctx, TBL, { layer: 'back', len: TLEN, lw: plw });
+      IB.paroleTable(ctx, TBL, { layer: 'front', len: TLEN, sheet: [80, 92], lw: plw });
+      IB.inmate(ctx, withPrev(memberAt, f), thin(ME));
+      IB.inmate(ctx, withPrev(judgeAt, f), thin(JU));
+      const cj = IB.inmate(ctx, withPrev(chairAt, f), thin(CH));
+      const hit = IB.drawn(tt, (STAMP + 26) / 24);
+      if (hit >= 0 && hit < 2) IB.burst(ctx, [cj.hands[1][0] - 4, cj.hands[1][1] + 26], { n: 6, a0: PI + 0.25, da: 0.5, r0: 40 + hit * 14, r1: 64 + hit * 20, sy: 0.5, w: 2.4, seed: 300 + hit });
+    });
+  },
+});
+</script>

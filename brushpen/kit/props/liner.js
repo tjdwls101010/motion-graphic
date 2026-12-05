@@ -367,7 +367,7 @@
   IB.iceberg = (ctx, [x, y], o = {}) => {
     const { w = 600, ghost = 0, haze = false, under = false, flip = false, seed = 8500 } = o, lw = o.lw || 3, P = (p) => [x + p[0] * w * (flip ? -1 : 1), y + p[1] * w];
     const pts = BERG.map(P);
-    if (haze) IB.shade(ctx, x - w * 0.9, y - w * 0.95, w * 1.8, w * 0.95, { from: 'bottom', alpha: 0.22, reach: 1.1, seed: seed + 1 });
+    if (haze) [1.15, 0.85, 0.6].forEach((k, i) => { ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, w * k, w * k * 0.55, 0, PI, 2 * PI); ctx.closePath(); ctx.clip(); IB.shade(ctx, x - w * k, y - w * k * 0.55, 2 * w * k, w * k * 0.55, { from: 'bottom', alpha: 0.1, reach: 1.3, seed: seed + 1 + i }); ctx.restore(); });   // three nested half-ovals of stipple, so the haze thickens toward the berg and has no edge
     IB.ink(ctx, pts, { closed: true, fill: C.paper, w: 0, seed: seed + 2, smooth: false });
     const col = ghost > 0.6 ? PALE : ghost > 0.3 ? GREY : C.ink;
     IB.ink(ctx, pts, { w: lw * (1 - 0.4 * ghost), color: col, seed: seed + 3, smooth: false, taper: false });

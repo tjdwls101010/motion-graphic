@@ -1,4 +1,4 @@
-/* cast/voyagers.js — the people of an ocean voyage in the early twentieth century, made up for this repository and drawn on the side-view rig (IB.figure): passengers in the clothes of the period (long skirts and wide hats, suits with bowlers and boaters, a child in a sailor collar) and the crew in uniform (an officer in a double-breasted coat and a white-topped cap, a lookout in a pea coat and knitted cap, a deckhand in a navy jersey and flat cap, a waiter in a white jacket). They are told apart by hat, hair and clothes. Nobody here is from any film. Also here: a hat off the head (IB.voyagerHat), a suitcase, a sketchbook, a hand at insert size for the close-ups of hands that reach and catch (IB.handInsert), the poses as numbers (IB.voyagerPose, which also stands a person plumb on a tilted floor) and the named moves (IB.voyager.MOVE: waving a hat, carrying a tray on a rolling floor, ringing a bell, hauling a rope, reaching across a gap, sketching, catching a plate). Needs ink.js and figure.js; adds to the global IB. */
+/* cast/voyagers.js — the people of an ocean voyage in the early twentieth century, made up for this repository and drawn on the side-view rig (IB.figure): passengers in the clothes of the period (long skirts and wide hats, suits with bowlers and boaters, a child in a sailor collar) and the crew in uniform (an officer in a double-breasted coat and a white-topped cap, a lookout in a pea coat and knitted cap, a deckhand in a navy jersey and flat cap, a waiter in a white jacket). They are told apart by hat, hair and clothes. Nobody here is from any film. Also here: a hat off the head (IB.voyagerHat), a suitcase, a sketchbook, a hand at insert size for the close-ups of hands that reach and catch (IB.handInsert), the poses as numbers (IB.voyagerPose, which also stands a person plumb on a tilted floor) and the named moves (IB.voyager.MOVE: waving a hat, carrying a tray on a rolling floor, ringing a bell, hauling a rope, reaching across a gap, sketching, catching a plate), the same people drawn for a night shot (IB.nightLook) and a cold night's breath (IB.coldBreath). Needs ink.js, marks.js and figure.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const GREYC = '#bdbdbd', GREY = '#8a8a8a';
@@ -30,6 +30,16 @@
     elder: { skin: C.skin[1], top: C.charcoal, topKind: 'long', bottom: C.charcoal, skirt: C.charcoal, shoe: C.ink, hair: 'bun', hairColor: C.paper, hat: 'lady', hatColor: C.charcoal, ribbon: GREY, neck: 'high', tall: 0.9, stoop: 0.1, hatK: 0.7 },
     porter: { skin: C.skin[4], top: GREYC, topKind: 'long', bottom: C.charcoal, shoe: C.ink, hair: 'short', hat: 'flat', hatColor: GREYC, jacket: 'single', tall: 0.98 },
   };
+  /* nightLook(look) — the same person drawn for a night shot, where nothing is filled dark (STYLE.md: the night is line-work, graphite and a few pale lights): every garment, hat, ribbon, scarf and shoe becomes the stage grey inside its ink outline, skin paper-white, buttons and cuff rings plain; the hair, beard and moustache keep their colour, so the person still reads by them. */
+  IB.nightLook = (look) => ({ ...look, night: true, top: C.bg, bottom: C.bg, skirt: look.skirt ? C.bg : undefined, hatColor: C.bg, ribbon: C.bg, neckColor: C.bg, socks: look.socks ? C.bg : undefined, shoe: C.bg, skin: C.paper, cuffs: look.cuffs ? C.bg : undefined, buttons: C.bg });
+  /* coldBreath(ctx, mouth, opts) — a breath on a cold night, out of a mouth at `mouth`: two or three small puffs leaving forward (dir) and swelling as they go, for drawings k 0-3 (on twos), then gone. s scales it; lw, seed. */
+  IB.coldBreath = (ctx, [x, y], o = {}) => {
+    const { k = 0, dir = 1, s = 1, seed = 9960 } = o, lw = o.lw || 2.4;
+    if (k < 0 || k > 3) return;
+    const P = [0, 1, 2].filter((i) => i <= k).map((i) => { const n = k - i; return { x: x + dir * (10 + n * 22 + i * 6) * s, y: y + (4 - n * 7) * s, r: (6 + n * 5) * s, age: Math.min(0.95, 0.35 + n * 0.2) }; });
+    IB.billow(ctx, P, { lw, seed: seed + k * 3 });
+  };
+
   /* voyagerLook(name, h, more) — a look from IB.VOYAGERS at the scene's adult height h, scaled by that person's `tall`, with `more` (dir, seed, ...) on top. */
   IB.voyagerLook = (name, h, more = {}) => { const v = IB.VOYAGERS[name]; return { ...v, h: h * (v.tall || 1), ...more }; };
 
@@ -71,9 +81,9 @@
     },
     officer: (ctx, L, w, sd) => {
       IB.ink(ctx, [[-21, -18], [-25, -30], [-6, -35], [19, -30], [17, -18]], { closed: true, fill: C.paper, w, seed: sd });
-      IB.ink(ctx, [[-21, -11], [-21, -19], [17, -19], [17, -11]], { closed: true, smooth: false, fill: C.navy, w: w * 0.9, seed: sd + 1 });
-      IB.oval(ctx, 11, -15, 3.5, 3, { fill: C.mustard, w: w * 0.6, n: 7, seed: sd + 2 });
-      IB.ink(ctx, [[13, -12], [31, -7], [28, -4], [11, -8]], { closed: true, fill: C.ink, w: w * 0.8, seed: sd + 3 });
+      IB.ink(ctx, [[-21, -11], [-21, -19], [17, -19], [17, -11]], { closed: true, smooth: false, fill: L.night ? C.bg : C.navy, w: w * 0.9, seed: sd + 1 });
+      IB.oval(ctx, 11, -15, 3.5, 3, { fill: L.night ? C.bg : C.mustard, w: w * 0.6, n: 7, seed: sd + 2 });
+      IB.ink(ctx, [[13, -12], [31, -7], [28, -4], [11, -8]], { closed: true, fill: L.night ? C.bg : C.ink, w: w * 0.8, seed: sd + 3 });
     },
     knit: (ctx, L, w, sd) => {
       const f = L.hatColor || GREY;

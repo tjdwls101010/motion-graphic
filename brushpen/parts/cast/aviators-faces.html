@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>cast / aviators-faces</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/cast/aviators.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 인물 견본: 조종사와 갑판 승무원의 서로 다른 얼굴. 위 줄은 IB.PILOTS의 다섯 조종사를 정면으로(흰 헬멧에 남색 호의 주인공, 짙은 헬멧에 라벤더 두 줄과 각진 마스크의 적기 조종사, 하늘색 헬멧에 띠를 두른 윙맨, 마스크를 풀어 콧수염이 보이는 겨자색 헬멧, 주근깨의 라벤더 헬멧), 가운데 줄은 같은 다섯을 옆모습으로, 아래는 조끼 색과 얼굴(콧수염, 턱수염, 눈썹, 눈)이 저마다 다른 갑판 승무원 여덟. 모두 새로 디자인한 얼굴이다.
+   Motion notes: 3 s loop on twos. Each pilot glances left and right and blinks once (calm, tense, wide over the loop); the stache pilot breathes from his bare mouth. The crew stand at ease. */
+const C = IB.C, A = IB.AVIATORS, P = IB.PILOTS, ctxRef = { c: null };
+const NAMES = ['lead', 'bandit', 'wingman', 'stache', 'quiet'];
+const mood = (f) => { const u = f % 72; return { eyes: u < 24 ? 'calm' : u < 30 ? 'shut' : u < 52 ? 'tense' : 'wide', look: [Math.sin((f / 72) * Math.PI * 2) * 0.7, 0] }; };
+const CREW = ['director', 'director2', 'shooter', 'hookup', 'captain', 'fuel', 'chocks', 'safety'];
+MG.scene({
+  title: 'cast / aviators-faces',
+  duration: 3, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx); ctxRef.c = ctx;
+    SAMPLE.title(ctx, 'pilot and deck crew faces (cast/aviators.js IB.PILOTS, IB.AVIATORS)');
+    const c = SAMPLE.grid(15, 5), f = IB.frame(IB.twos(t)), k = Math.floor(f / 2);
+    NAMES.forEach((n, i) => SAMPLE.cell(ctx, c[i], SAMPLE.window([960, 470], (c[i][2] * 1250) / c[i][3], 1250, 1250 / 2), () => IB.pilotFace(ctx, [960, 470], { ...P[n], ...mood(f + i * 9), breath: n === 'stache' ? k : null, k }), `pilot: ${n}`));
+    NAMES.forEach((n, i) => SAMPLE.cell(ctx, c[5 + i], SAMPLE.window([880, 420], (c[5 + i][2] * 1250) / c[5 + i][3], 1250, 1250 / 2), () => IB.pilotProfile(ctx, [880, 420], { ...P[n], ...mood(f + i * 9), k, visor: false }), `${n}: side on`));
+    const wide = SAMPLE.span(c, 10, 14), H = 900, FLOOR = 1300;   // tall figures, the window on their heads and shoulders
+    SAMPLE.cell(ctx, wide, [0, FLOOR - H - 40, 1920, (wide[3] * 1920) / wide[2]], () => CREW.forEach((who, i) => {
+      const look = { ...A[who], h: H, dir: i % 2 ? -1 : 1, seed: 40 + i * 11 }, x = 130 + i * 237;
+      IB.crew(ctx, IB.deckSignal(look, x, FLOOR, 'stand'), look);
+    }), 'deck crew: ' + CREW.join(', '));
+  },
+});
+</script>

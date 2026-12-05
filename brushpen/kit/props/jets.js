@@ -382,14 +382,15 @@
     W.sort((x, y) => y.z - x.z).forEach((w) => { const U = (map.U * f) / (f + w.z); IB.ink(ctx, [w.a, w.b], { w: MG.clamp(0.25 * U, 1, 9), color: '#c6c6c6', seed: w.sd, smooth: false, taper: true }); });
   };
 
-  /* cloudBank(ctx, map, opts) — a cumulus in the world: a flat grey-shaded base and a heap of puffs above it, drawn with IB.billow as one outline. at [x, y, z] is the middle of its base (m), size its width (m, 120), seed. Puffs nearer than the lens are left out, so a jet climbing through it sees the cloud open round it. */
+  /* cloudBank(ctx, map, opts) — a cumulus in the world: a flat grey-shaded base and a heap of puffs above it, drawn with IB.billow as one outline, the graphite under a puff paler the larger it is on screen. at [x, y, z] is the middle of its base (m), size its width (m, 120), seed. Puffs nearer than the lens are left out, so a jet climbing through it sees the cloud open round it. */
   IB.cloudBank = (ctx, map, o = {}) => {
     const at = o.at || [0, -800, 0], size = o.size || 120, seed = o.seed || 6000, r = MG.rng(seed), f = map.f || 1500, P = [];
     for (let i = 0; i < 11; i++) {
       const u = (i / 10 - 0.5) * 2, rad = size * (0.16 + 0.12 * (1 - u * u)) * (0.8 + r() * 0.4);
       const p = map([at[0] + u * size * 0.42 + (r() - 0.5) * size * 0.08, at[1] - rad * (0.6 + (1 - u * u) * 0.9) + (i % 3) * size * 0.04, at[2] + (r() - 0.5) * size * 0.4]);
       if ((p[2] + f) / map.U < rad * 1.15) continue;   // the lens is inside this puff
-      P.push({ x: p[0], y: p[1], r: (rad * map.U * f) / (f + p[2]), age: 0.12 });
+      const pr = (rad * map.U * f) / (f + p[2]);
+      P.push({ x: p[0], y: p[1], r: pr, age: 0.12 + 0.24 * MG.clamp((pr - 50) / 250, 0, 1) });   // a near puff's graphite underside is a broad band: it is paled (billow's tone falls with age) so a near cloud does not go dark
     }
     IB.billow(ctx, P, { lw: o.lw || 3, seed, fill: o.fill });
   };

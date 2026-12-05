@@ -1,4 +1,4 @@
-/* cast/wizards.js — the pupils and teachers of a school for young witches and wizards, drawn on the side-view rig (IB.figure) in a newly designed uniform: a plain robe over trousers, its hood and the band down its front and round its hem in the wearer's own palette colour (the only colour a pupil carries), and for a teacher a long robe of one colour and a soft pointed hat that flops back. Nothing here is from any book or film: no house colours, crests, scars or glasses. Also here: how a wand sits in a fist, a face blackened by a spell gone off in it, the poses of wand work as numbers (IB.wizardPose), a rider on a broom (IB.rideOn), and their named moves (IB.wizard.MOVE). Needs ink.js, marks.js, figure.js and props/magic.js; adds to the global IB. */
+/* cast/wizards.js — the pupils and teachers of a school for young witches and wizards, drawn on the side-view rig (IB.figure) in a newly designed uniform: a plain robe over trousers, its hood and the band down its front and round its hem in the wearer's own palette colour (the only colour a pupil carries), and for a teacher a long robe of one colour and a soft pointed hat that flops back. Nothing here is from any book or film: no house colours, crests, scars or glasses. Also here: classmates of their own heights with hair the rig does not have (a knitted cap, puffs, a ginger bob, a plait, spiky and cropped hair), a bearded second teacher in a brimmed hat, a hat off its head (IB.wizardHat), how a wand sits in a fist, a face blackened by a spell gone off in it, the poses of wand work as numbers (IB.wizardPose), a rider on a broom (IB.rideOn), and their named moves (IB.wizard.MOVE). Needs ink.js, marks.js, figure.js and props/magic.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
 
@@ -10,7 +10,18 @@
     friend: { skin: C.skin[4], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'curly', headK: 1.25, robe: C.charcoal, trim: C.mint },
     swot: { skin: C.skin[2], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'bun', headK: 1.25, robe: C.charcoal, trim: C.sky },
     rival: { skin: C.skin[3], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'short', headK: 1.25, robe: C.charcoal, trim: C.lavender },
+    /* classmates, each with a hairdo (IB.wizard draws it over the rig's own hair: see HAIRDO below) and a height of their own (tall: x the pupil height a scene uses; IB.wizardLook applies it) */
+    beanie: { skin: C.skin[2], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'bald', hairdo: 'knit', headK: 1.25, robe: C.charcoal, trim: C.mint, tall: 1.05 },
+    puffs: { skin: C.skin[4], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'short', hairdo: 'puffs', headK: 1.27, robe: C.charcoal, trim: C.lavender, tall: 0.93 },
+    bob: { skin: C.skin[0], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'bald', hairdo: 'bob', hairColor: C.mustard, freckles: true, headK: 1.25, robe: C.charcoal, trim: C.sky, tall: 0.97 },
+    plait: { skin: C.skin[3], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'short', hairdo: 'plait', headK: 1.24, robe: C.charcoal, trim: C.mustard, tall: 1.0 },
+    spiky: { skin: C.skin[1], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'bald', hairdo: 'spiky', hairColor: C.charcoal, headK: 1.2, robe: C.charcoal, trim: C.lavender, tall: 1.09 },
+    crop: { skin: C.skin[4], top: C.charcoal, topKind: 'long', bottom: C.ink, shoe: C.paper, hair: 'bald', hairdo: 'crop', headK: 1.32, robe: C.charcoal, trim: C.sky, tall: 0.9 },
+    /* a second teacher who looks nothing like the first: a tall, bald, bearded man in a mint robe and a soft wide-brimmed hat with a dent in its crown */
+    warden: { skin: C.skin[4], top: C.mint, topKind: 'long', bottom: C.ink, shoe: C.ink, hair: 'bald', beard: '#8a8a8a', robe: C.mint, trim: C.paper, lining: C.charcoal, robeLen: 1, hat: 'brim', hatFill: C.mint, tall: 1.05 },
   };
+  /* wizardLook(name, h, more) — a look from IB.WIZARDS at the scene's height h for its kind (a pupil's or a teacher's), scaled by that person's own `tall`, with `more` (dir, seed, ...) on top. */
+  IB.wizardLook = (name, h, more = {}) => { const w = IB.WIZARDS[name]; return { ...w, h: h * (w.tall || 1), ...more }; };
 
   /* the body frame of a pose: the point u x h up the spine and f x h forward of the hip */
   const frame = (pose, look) => {
@@ -79,6 +90,76 @@
     IB.ink(ctx, edge(0.027), { w: lw * 0.6, taper: false, seed: sd + 1 });
   };
 
+  /* HAIRDO — hair the rig does not have, drawn in head units (profile radius 21, facing +x, the eye at (12, -4), the ear at (-10, 2), the nape at (-16, 12)) through the rig's wear hook: the part behind the head (back, drawn after the torso and before the head) and the part over it (front, after the head). look.hairdo picks one; the rig's own hair (look.hair) stays under it, 'bald' where the hairdo is the whole of it. look.beard (a colour) and look.freckles add those. A hairdo that hangs (a plait, puffs) trails the move by one drawing with pose.prev, as the rig's ponytail does.
+       knit   a knitted cap in the trim colour pulled down to the brows: a ribbed cuff, a slouched crown, a pom-pom, a tuft at the nape
+       puffs  two round puffs of hair high on the back of the head, tied with a band of the trim colour
+       bob    a chin-length bob with a straight fringe over the brow, the ear hidden
+       plait  one long plait hanging from the nape to between the shoulder blades, tied with the trim colour
+       spiky  short hair standing up in tufts
+       crop   hair cropped close to the skull */
+  const HAIRDO = {
+    knit: {
+      front: (ctx, look, w, sd) => {
+        const col = look.hairColor || C.ink, fill = look.trim || C.mint;
+        IB.ink(ctx, [[-25, -4], [-24, 9], [-15, 7], [-13, -2]], { closed: true, fill: col, w: w * 0.8, seed: sd });   // a tuft at the nape
+        IB.ink(ctx, [[17, -18], [14, -29], [2, -37], [-12, -39], [-24, -32], [-29, -20], [-25, -11]], { closed: true, fill, w, seed: sd + 1 });   // the crown, slouching back
+        IB.ink(ctx, [[18, -9], [19, -19], [-25, -13], [-27, -3]], { closed: true, fill, w, seed: sd + 2 });   // the cuff, pulled down to the brows
+        for (let i = 0; i < 5; i++) { const x = 13 - i * 9; IB.ink(ctx, [[x + 0.5, -10 + i * 1.3], [x, -18 + i * 1.2]], { w: w * 0.6, seed: sd + 3 + i, smooth: false }); }   // ribs
+        IB.ink(ctx, IB.ellipse(-20, -40, 7, 6.5, 10), { closed: true, fill, w, seed: sd + 9 });   // the pom-pom
+      },
+    },
+    puffs: {
+      back: (ctx, look, w, sd) => {
+        const col = look.hairColor || C.ink;
+        IB.ink(ctx, IB.ellipse(0, -36, 12, 11, 14), { closed: true, fill: col, w, seed: sd });
+        IB.ink(ctx, IB.ellipse(-25, -26, 14, 13, 14), { closed: true, fill: col, w, seed: sd + 1 });
+        IB.ink(ctx, [[-14, -19], [-11, -24], [-21, -15], [-24, -12]], { closed: true, fill: look.trim || C.lavender, w: w * 0.8, seed: sd + 2 });   // the band at the root of the near puff
+      },
+      pivot: [-14, -18],
+    },
+    bob: {
+      front: (ctx, look, w, sd) => IB.ink(ctx, [[17, -9], [16, -19], [6, -28], [-8, -30], [-21, -23], [-27, -9], [-27, 8], [-24, 20], [-12, 21], [-11, 8], [-5, -4], [3, -9]], { closed: true, fill: look.hairColor || C.ink, w, seed: sd }),
+    },
+    plait: {
+      back: (ctx, look, w, sd) => {
+        const col = look.hairColor || C.ink;
+        for (let i = 0; i < 6; i++) IB.ink(ctx, IB.ellipse(-20 + (i % 2 ? 2 : -2) - i * 0.6, 6 + i * 9, 6.5, 6, 10), { closed: true, fill: col, w: w * 0.85, seed: sd + i });
+        IB.ink(ctx, [[-26, 57], [-18, 56], [-17, 61], [-25, 62]], { closed: true, smooth: false, fill: look.trim || C.mustard, w: w * 0.8, seed: sd + 8 });   // the tie
+        IB.ink(ctx, [[-25, 62], [-27, 72], [-22, 68], [-19, 73], [-18, 62]], { closed: true, fill: col, w: w * 0.8, seed: sd + 9 });   // the tail end
+      },
+      pivot: [-18, 0],
+    },
+    spiky: {
+      front: (ctx, look, w, sd) => IB.ink(ctx, [[14, -14], [18, -23], [8, -24], [8, -33], [-2, -28], [-5, -38], [-12, -29], [-21, -33], [-21, -23], [-30, -18], [-23, -10], [-24, 8], [-12, 3], [-6, -10]], { closed: true, smooth: false, fill: look.hairColor || C.ink, w, seed: sd }),
+    },
+    crop: {
+      front: (ctx, look, w, sd) => IB.ink(ctx, [[11, -16], [1, -23], [-13, -22], [-21, -11], [-21, 6], [-13, 1], [-9, -9], [-1, -13]], { closed: true, fill: look.hairColor || C.ink, w, seed: sd }),
+    },
+  };
+  /* a beard round the jaw and a moustache over the lip, in head units */
+  const beard = (ctx, col, w, sd) => {
+    IB.ink(ctx, [[-8, 2], [-2, 9], [8, 15], [16, 13], [22, 16], [19, 27], [9, 35], [-3, 31], [-10, 18]], { closed: true, fill: col, w, seed: sd });
+    IB.ink(ctx, [[14, 7], [23, 6], [26, 10], [19, 11], [15, 10]], { closed: true, fill: col, w: w * 0.85, seed: sd + 1 });
+  };
+  /* the wear hook IB.wizard hands the rig for a hairdo, a beard or freckles: J is what the rig passes (headAt, headAng, headS, d, lw, pose, vel) */
+  const hairWear = (look) => (ctx, part, i, J) => {
+    const hd = HAIRDO[look.hairdo], sd = (look.seed || 1) + 360;
+    if (part !== 'torso' && part !== 'head') return;
+    ctx.save(); ctx.translate(J.headAt[0], J.headAt[1]); ctx.rotate(J.headAng); ctx.scale(J.headS * J.d, J.headS);
+    const w = J.lw / J.headS;
+    if (part === 'torso' && hd && hd.back) {
+      const prev = J.pose.prev, swing = prev ? MG.clamp((2.5 * J.vel[0] * J.d) / J.h - 0.8 * ((J.pose.lean || 0) - (prev.lean || 0)), -0.5, 0.5) : 0;
+      if (swing) { ctx.translate(hd.pivot[0], hd.pivot[1]); ctx.rotate(swing * 0.7); ctx.translate(-hd.pivot[0], -hd.pivot[1]); }
+      hd.back(ctx, look, w, sd);
+    }
+    if (part === 'head') {
+      if (hd && hd.front) hd.front(ctx, look, w, sd + 20);
+      if (look.beard) beard(ctx, look.beard, w, sd + 40);
+      if (look.freckles) [[6, 4], [9, 6.5], [4, 7], [8, 2]].forEach(([x, y], k) => IB.oval(ctx, x, y, 0.9, 0.9, { fill: C.ink, w: 0, seed: sd + 50 + k, n: 5 }));
+    }
+    ctx.restore();
+  };
+
   /* a soft pointed hat on the head, in head units: a wide brim tipped back and a cone whose tip flops back; flop (px of head units) swings the tip a little, from pose.prev's trail */
   const hat = (ctx, look, lw, flop, lift = 0) => {
     const fill = look.hatFill || C.lavender, w = lw, sd = (look.seed || 1) + 330;
@@ -89,10 +170,29 @@
     IB.ink(ctx, [[-20, -24], [12, -26], [11, -32], [-18, -31]], { closed: true, smooth: false, fill: look.trim || C.paper, w: w * 0.8, seed: sd + 2 });
     ctx.restore();
   };
+  /* a soft wide-brimmed hat (look.hat 'brim'), in head units: a round crown with a dent down its middle, a band of the trim colour, a brim that droops at both ends */
+  const brimHat = (ctx, look, lw, flop, lift = 0) => {
+    const fill = look.hatFill || C.mint, w = lw, sd = (look.seed || 1) + 335;
+    ctx.save(); ctx.translate(0, -9);
+    if (lift) { ctx.translate(-22, -16); ctx.rotate(-lift); ctx.translate(22, 16); }
+    IB.ink(ctx, [[-19, -14], [-21, -30], [-14, -40], [-4, -41], [0, -36], [5, -41], [14, -38], [18, -28], [17, -14]], { closed: true, fill, w, seed: sd });
+    IB.ink(ctx, [[-1, -36], [0, -27]], { w: w * 0.7, seed: sd + 1 });   // the dent
+    IB.ink(ctx, [[-20, -14], [17, -14], [18, -21], [-20, -21]], { closed: true, smooth: false, fill: look.trim || C.paper, w: w * 0.8, seed: sd + 2 });
+    IB.ink(ctx, [[-44 - flop, -6], [-30, -15], [-2, -18], [26, -16], [42, -10], [38, -6], [20, -9], [-2, -10], [-28, -8]], { closed: true, fill, w, seed: sd + 3 });   // the brim, its back end swinging with flop
+    ctx.restore();
+  };
+  const HATS = { point: hat, brim: brimHat };
+  /* wizardHat(ctx, at, look, opts) — a teacher's hat (look.hat 'point' or 'brim') on its own, off the head: summoned, blown away, held out. at is where the middle of its brim sits, rot turns it, s scales it (1 = the size it is on a figure of look.h). opts: rot, s, lw, flop. */
+  IB.wizardHat = (ctx, [x, y], look, o = {}) => {
+    const { rot = 0, s = 1, flop = 0 } = o, hs = ((IB.FIG.head * look.h * (look.headK || 1)) / 21) * s, lw = o.lw || look.lw || IB.figLine(look.h);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(hs, hs); ctx.translate(0, look.hat === 'brim' ? 22 : 27);
+    (HATS[look.hat] || hat)(ctx, look, lw / hs, flop);
+    ctx.restore();
+  };
 
   /* wizard(ctx, pose, look) — draw one robed pupil or teacher: hood, the far arm, legs, body and head (IB.figure's far pass), the robe's skirt over the legs, the front band, the hat, then the wand and the near arm, so the near fist closes over the wand. pose is a rig pose (IB.wizardPose or IB.rideOn build one); its face may also say arch (true or 0..1), one brow arched up off the forehead into the air in front of it, tipping a pointed hat back from the nape (leave the rig's brow out). It may carry wand: { i (hand, 1 near), a (angle as the figure faces), len }, broom: { at, ang, len, flutter } (drawn behind everything: the rider's legs and robe cover it), blow (px the hem trails in a wind). between(j), if given, is called with the far pass's joints just before the near arm is drawn: draw there whatever the near fist holds (a ladle, a vial), so the fist closes over it. Returns IB.figure's joints plus tip (the wand's tip, or null) and broom (what IB.broom returned). */
   IB.wizard = (ctx, pose, look, between) => {
-    const h = look.h, lw = look.lw || IB.figLine(h), lk = { ...look, face: pose.face || look.face }, out = { tip: null, broom: null };
+    const h = look.h, lw = look.lw || IB.figLine(h), lk = { ...look, face: pose.face || look.face, wear: look.hairdo || look.beard || look.freckles ? hairWear(look) : look.wear }, out = { tip: null, broom: null };
     if (pose.broom) out.broom = IB.broom(ctx, pose.broom.at, { ang: pose.broom.ang, len: pose.broom.len || 0.78 * h, bristle: 0.3 * h, spread: h / 300, flutter: pose.broom.flutter || 0, lw: lw * 0.9, seed: (look.seed || 1) + 400 });
     const wg = pose.wand ? IB.wandGrip(pose, look) : null, wl = pose.wand && pose.wand.len ? pose.wand.len : 0.26 * h;
     const drawWand = () => { out.tip = IB.wand(ctx, wg.grip, wg.ang, { len: wl, w: Math.max(3.5, 0.02 * h), lw: lw * 0.75, seed: (look.seed || 1) + 340 }); };
@@ -101,7 +201,7 @@
     const j = IB.figure(ctx, pose, lk, 'far');
     band(ctx, pose, look, robe(ctx, pose, look, j));
     const arch = lk.face && lk.face.arch ? (lk.face.arch === true ? 1 : lk.face.arch) : 0;
-    if (look.hat === 'point') inHead(ctx, j, pose, look, (s) => hat(ctx, look, lw / s, pose.prev ? MG.clamp(((pose.prev.lean || 0) - (pose.lean || 0)) * 40, -8, 8) : 0, arch * 0.26));
+    if (HATS[look.hat]) inHead(ctx, j, pose, look, (s) => HATS[look.hat](ctx, look, lw / s, pose.prev ? MG.clamp(((pose.prev.lean || 0) - (pose.lean || 0)) * 40, -8, 8) : 0, arch * 0.26));
     if (arch) {   // one brow arched high over the eye, up off the forehead as a cartoon brow goes: a teacher's doubt. arch 0..1 (true = 1) so it can go up in two drawings. It needs a plain background behind the head to read
       const a = arch, flat = [[7, -9.5], [10.5, -10.5], [14, -10.5], [17, -10]], high = [[9, -13], [13.5, -20.5], [19, -21.5], [24, -16.5]];   // at full height it rises clear of the forehead into the air in front of it, under the brim the brow has tipped back
       inHead(ctx, j, pose, look, (s) => IB.ink(ctx, flat.map((p, i) => [MG.lerp(p[0], high[i][0], a), MG.lerp(p[1], high[i][1], a)]), { w: (lw / s) * (1 + 0.6 * a), seed: (look.seed || 1) + 350 }));

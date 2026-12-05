@@ -19,7 +19,7 @@
 const F = IB.FIG, FLOOR = 980, HT = 440, HK = 326, PI = Math.PI;
 const TX = 300, SX = 960, HX = 1560, DESK = FLOOR - 0.42 * HK;
 const T = { ...IB.WIZARDS.teacher, h: HT, dir: 1, seed: 11 };
-const S = { ...IB.WIZARDS.swot, h: HK, dir: -1, seed: 31 };
+const S = IB.wizardLook('bob', HK, { dir: -1, seed: 31 });   // the classmate in front: a freckled girl with a ginger bob
 const H = { ...IB.WIZARDS.hero, h: HK, dir: -1, seed: 51 };
 const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
 const deskOf = (x) => [x - 0.62 * HK, x - 0.2 * HK];   // a desk in front of a pupil facing left

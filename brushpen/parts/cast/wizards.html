@@ -12,9 +12,9 @@
 <script src="../../kit/cast/wizards.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 마법 학교 출연진 견본(kit/cast/wizards.js): 새로 디자인한 교복(무채색 로브에 자기 색 하나로 두른 후드 안감, 앞 여밈 띠, 밑단 띠)을 입은 학생 넷 IB.WIZARDS.hero·friend·swot·rival과 한 색 긴 로브에 끝이 뒤로 접히는 뾰족 모자를 쓴 선생님 teacher·master를 IB.wizard로 그린다. 윗줄은 이름 붙은 포즈 IB.wizard.POSE(IB.wizardPose로 세운다), 가운데 줄은 지팡이 동작 IB.wizard.MOVE.flick·cast·recoil을 되풀이해 돌리고 그 끝의 빛(IB.spark)을 붙였으며, IB.headAt은 그리지 않고 머리 위치를 알려 클로즈업을 잡고, IB.wandGrip은 지팡이를 쥔 주먹 위치라 손에서 날아가는 지팡이가 거기서 떠난다. 아랫줄은 빗자루에 올라타기 MOVE.mount, 빗자루 위의 IB.rideOn과 흔들림 MOVE.wobble, 주문이 얼굴 앞에서 터진 뒤의 그을린 얼굴 IB.soot다. 학생은 선생님 키의 0.74에 headK 1.25다. */
+/* 마법 학교 출연진 견본(kit/cast/wizards.js): 새로 디자인한 교복(무채색 로브에 자기 색 하나로 두른 후드 안감, 앞 여밈 띠, 밑단 띠)을 입은 학생 넷 IB.WIZARDS.hero·friend·swot·rival과 한 색 긴 로브에 끝이 뒤로 접히는 뾰족 모자를 쓴 선생님 teacher·master를 IB.wizard로 그린다. 윗줄은 이름 붙은 포즈 IB.wizard.POSE(IB.wizardPose로 세운다), 가운데 줄은 지팡이 동작 IB.wizard.MOVE.flick·cast·recoil을 되풀이해 돌리고 그 끝의 빛(IB.spark)을 붙였으며, IB.headAt은 그리지 않고 머리 위치를 알려 클로즈업을 잡고, IB.wandGrip은 지팡이를 쥔 주먹 위치라 손에서 날아가는 지팡이가 거기서 떠난다. 셋째 줄은 빗자루에 올라타기 MOVE.mount, 빗자루 위의 IB.rideOn과 흔들림 MOVE.wobble, 주문이 얼굴 앞에서 터진 뒤의 그을린 얼굴 IB.soot다. 맨 아랫줄은 반 친구 여섯(뜨개 모자, 두 갈래 퐁퐁 머리, 단발과 주근깨, 땋은 머리, 삐죽 머리, 짧게 깎은 머리)과 수염 난 두 번째 선생님 warden을 IB.wizardLook으로 각자의 키(tall)에 세웠고, 머리에서 벗겨진 모자 IB.wizardHat이 돈다. 학생은 선생님 키의 0.74에 headK 1.25다. */
 const C = IB.C, FLOOR = 900, HT = 380, HK = Math.round(HT * 0.74);
-const who = (name, x, more = {}) => ({ ...IB.WIZARDS[name], h: name === 'teacher' || name === 'master' ? HT : HK, dir: 1, seed: 20 + x / 10, ...more });
+const who = (name, x, more = {}) => ({ ...IB.WIZARDS[name], h: name === 'teacher' || name === 'master' || name === 'warden' ? HT : HK, dir: 1, seed: 20 + x / 10, ...more });
 const prevOf = (move, f) => (f >= 2 ? IB.held(move, f - 2) : null);
 MG.scene({
   title: 'cast / wizards',
@@ -23,7 +23,7 @@ MG.scene({
   render(t, ctx) {
     IB.bg(ctx);
     SAMPLE.title(ctx, 'IB.WIZARDS on IB.wizard: poses, wand moves, a broom (cast/wizards.js)');
-    const f = Math.floor(IB.twos(t) * 24 + 1e-6), c = SAMPLE.grid(12, 6), win = (i) => SAMPLE.window([960, FLOOR], 560, (560 * c[i][3]) / c[i][2], 30);
+    const f = Math.floor(IB.twos(t) * 24 + 1e-6), c = SAMPLE.grid(18, 6), win = (i) => SAMPLE.window([960, FLOOR], 560, (560 * c[i][3]) / c[i][2], 30);
     // the cast
     const sr = SAMPLE.span(c, 0, 2);
     SAMPLE.cell(ctx, sr, SAMPLE.window([1370, FLOOR], 1900, (1900 * sr[3]) / sr[2], 30), () => {
@@ -56,6 +56,16 @@ MG.scene({
       const st = IB.held(wb, (ff - 24) % 16), pose = IB.rideOn(lk, [900, FLOOR - 300], -0.05 + (st.tilt || 0), { ...st, flutter: (ff >> 1) % 3 });
       IB.wizard(ctx, pose, lk);
     }, 'MOVE.mount, IB.rideOn + MOVE.wobble');
+    // the classmates and the second teacher, each at their own height, and a hat off a head
+    const cr = SAMPLE.span(c, 12, 16);
+    SAMPLE.cell(ctx, cr, SAMPLE.window([1560, FLOOR], 2900, (2900 * cr[3]) / cr[2], 30), () => {
+      ['beanie', 'puffs', 'bob', 'plait', 'spiky', 'crop', 'warden'].forEach((n, i) => { const x = 360 + i * 400, lk = IB.wizardLook(n, n === 'warden' ? HT : HK, { dir: 1, seed: 40 + i * 7 }), mv = IB.wizard.MOVE.flick, ff = (f + i * 6) % 40, spec = n === 'warden' ? IB.wizard.POSE.stand : IB.held(mv, ff), pv = n === 'warden' ? null : prevOf(mv, ff); IB.smear(ctx, x, FLOOR - 8, 130, { h: 12, seed: 5 + i }); IB.wizard(ctx, { ...IB.wizardPose(spec, [x, FLOOR], lk), prev: pv ? IB.wizardPose(pv, [x, FLOOR], lk) : null }, lk); });
+    }, 'IB.wizardLook: beanie, puffs, bob, plait, spiky, crop, warden');
+    SAMPLE.cell(ctx, c[17], win(17), () => {
+      const n = (f >> 1) % 12;
+      IB.wizardHat(ctx, [840, 700], who('warden', 860), { s: 2.2, rot: Math.sin(n * 0.52) * 0.5, flop: (n % 2) * 6 });
+      IB.wizardHat(ctx, [1090, 860], who('teacher', 1080), { s: 2.2, rot: -0.3 + Math.cos(n * 0.52) * 0.4 });
+    }, 'IB.wizardHat');
   },
 });
 </script>

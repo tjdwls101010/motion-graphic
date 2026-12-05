@@ -18,8 +18,8 @@
 const F = IB.FIG, FLOOR = 960, HT = 440, HK = 330, PI = Math.PI;
 const MX = 280, AX = 560, BX = 900, HX = 1400, TREE = 2120, LAND = TREE + 560;
 const M = { ...IB.WIZARDS.master, h: HT, dir: 1, seed: 13 };
-const A = { ...IB.WIZARDS.friend, h: HK, dir: 1, seed: 33 };
-const B = { ...IB.WIZARDS.swot, h: HK, dir: 1, seed: 53 };
+const A = IB.wizardLook('beanie', HK, { dir: 1, seed: 33 });   // two classmates of their own heights: a tall one in a knitted cap, a small one with cropped hair
+const B = IB.wizardLook('crop', HK, { dir: 1, seed: 53 });
 const H = { ...IB.WIZARDS.hero, h: HK, dir: 1, seed: 73 };
 const P = IB.wizard.POSE, MV = IB.wizard.MOVE;
 const noWand = (s) => ({ ...s, wand: undefined, hand: ['relax', 'relax'] });

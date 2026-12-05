@@ -1,0 +1,88 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>jets / tanker-refuel-night</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../../kit/props/jets.js"></script>
+<script src="../../kit/cast/aviators.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 야간 공중급유: 별과 초승달 아래 급유기가 호스 끝에 바구니를 늘어뜨리고, 전투기가 기수 옆의 급유 막대로 흔들리는 바구니를 쫓는다. 첫 번째는 막대가 바구니 테두리를 쳐서 바구니가 튕겨 나가고, 조종사가 숨을 고른 뒤 두 번째에 막대가 바구니 가운데에 물려 호스가 늘어졌다가 감겨 들어가고 급유 표시등이 민트색으로 바뀐다. 원본에 없는 창작 장면이다. 전달하는 생각: 시속 470킬로미터에서 한 뼘을 맞추는 것은 손이 아니라 숨이다.
+   Motion notes: 13 s, seven shots on hard cuts; every lens an IB.lens3d in world metres moving with the pair at 130 m/s (the tanker level along +x), so the stars stay put and shreds of air stream past. Night is line and graphite only: stars at infinity, a crescent in outline, a faint horizon far below, a stipple vignette (IB.nightSky); the only colours are the lights (mustard left, mint right, the pod's mustard ready and mint go, mint dots on the basket's rim) and the fighter's navy. Machines and lenses on ones; the pilot, the basket's flutter on twos. The basket hangs on 30 m of hose 28 m behind and 6.5 m under the pod (sag 1.6 m) and bobs 0.25 / 0.35 / 0.45 m (x, y, z; periods 3.7, 2.7, 4.8 s plus a 1.5 s ripple). The probe closes from 6 m behind at 3.5-5.0 s to a point 0.6 m low and right of the coupling: it strikes the rim at 5.0 s, the basket is knocked 1.6 m up and out (a 0.9 s swing damped in 0.5 s) and the fighter drops back 5 m; at 7.0-8.25 s it closes again, its last 0.4 s tracking the bobbing basket, and locks in at 8.25 s, pushes 1.8 m on (the hose bows 2.2 m more), and the drum reels the slack in over 9.0-10.0 s; the pod's light goes from mustard to mint at 9.4 s. 0-2.75 s wide from below and out to the left: the tanker big across the top, the hose and basket, the fighter small behind it. 2.75 s the pilot head-on (IB.PILOTS.quiet): eyes up on the basket, breathing into the mask. 4 s over his right shoulder along the probe (F 900): the approach, the strike (a 12 px jolt, a white burst on the rim), the basket thrown off, the drop back. 6.5 s the pilot again: one long breath out, the brows knit, the eyes back up. 7.25 s close from the right, level with the basket (F 1500): the probe chases it in and seats, the basket's ribs bunch (an 8 px jolt). 9.25 s from under the tanker's tail behind the pod: the hose's loop reeled in, the light changes. 10.75 s wide from above and out to the right: the two joined under the stars, the moon. Colours: navy, mint, mustard. */
+const C = IB.C, PL = IB.PILOTS, F = IB.FIGHTER, PI = Math.PI;
+const V = 130, B0 = [-38, 10, 0], T_MISS = 5.0, T_CON = 8.25, PUSH = 1.8;
+const ss = (u) => { const v = MG.clamp(u, 0, 1); return v * v * (3 - 2 * v); };
+const SHOT = [[0, 'wide'], [66, 'face'], [96, 'probe1'], [156, 'face2'], [174, 'probe2'], [222, 'pod'], [258, 'end']];
+const at = (t, p) => [p[0] + V * t, p[1], p[2]];   // the tanker's frame (it sits at the origin, flying +x) to the world
+
+/* ---------- the basket and the probe, in the tanker's frame (machines: on ones) ---------- */
+const settle = (t) => 1 - 0.75 * ss((t - T_CON) / 1.5);   // once the probe holds it, the basket's wandering dies to a quarter
+const bob = (t) => [0.25 * Math.sin(1.7 * t), 0.35 * Math.sin(2.3 * t + 1) + 0.15 * Math.sin(4.1 * t), 0.45 * Math.sin(1.3 * t + 2)];
+const kick = (t) => { const u = t - T_MISS; if (u <= 0) return [0, 0, 0]; const a = 1.6 * Math.exp(-u / 0.5) * Math.sin((2 * PI * u) / 0.9 + 0.35) / Math.sin(0.35 + PI / 2); return [0.3 * a, -0.6 * a, 0.8 * a]; };   // knocked up and out by the strike, swinging back
+const freeBasket = (t) => { const b = bob(t), kk = kick(t), s = settle(t); return [B0[0] + b[0] * s + kk[0], B0[1] + b[1] * s + kk[1], B0[2] + b[2] * s + kk[2]]; };
+const ownBob = (t) => [0, 0.12 * Math.sin(1.1 * t + 0.4), 0.15 * Math.sin(0.9 * t + 1.3)];   // the fighter's own small wander
+const lerp3 = (a, b, u) => a.map((v, i) => MG.lerp(v, b[i], u));
+const add = (a, b) => a.map((v, i) => v + b[i]);
+const MISS_AT = add(freeBasket(T_MISS), [0, 0.45, 0.4]);   // where the probe meets the rim: low and to the right of the coupling
+const probeAt = (t) => {
+  const hold = add(B0, add([-6, 0.4, 0], ownBob(t))), back = add(B0, add([-5, 0.5, 0.2], ownBob(t)));
+  if (t < 3.5) return hold;
+  if (t < T_MISS) return lerp3(hold, MISS_AT, ss((t - 3.5) / 1.5));
+  if (t < 6.5) { const u = ss((t - T_MISS - 0.1) / 1.2); return lerp3(add(MISS_AT, [-0.25 * ss((t - T_MISS) / 0.15), 0, 0]), back, u); }   // the jolt stops it dead, then it drops back
+  if (t < 7.0) return back;
+  if (t < T_CON) { const u = ss((t - 7.0) / (T_CON - 7.0)), lock = ss((t - (T_CON - 0.4)) / 0.4), aim = lerp3(add(B0, [0, 0.2, 0.1]), freeBasket(t), lock); return lerp3(back, [freeBasket(t)[0], aim[1], aim[2]], u); }   // closing, the last 0.4 s tracking the bobbing basket
+  const pushed = PUSH * ss((t - T_CON) / 0.5), bk = freeBasket(t);
+  return add(bk, [pushed, 0, 0]);
+};
+const basketAt = (t) => (t < T_CON ? freeBasket(t) : probeAt(t));
+const sagAt = (t) => 1.6 + (t > T_CON ? 2.2 * ss((t - T_CON) / 0.5) * (1 - ss((t - 9.0) / 1.0)) : 0);   // the hose bows when the probe pushes in, then the drum reels it back
+const fighterAtt = (t) => ({ yaw: 0, pitch: 0.045 + 0.01 * Math.sin(1.3 * t), bank: 0.025 * Math.sin(0.9 * t + 1.3) });
+const fighterPos = (t) => { const tip = probeAt(t), off = IB.jetFrame([0, 0, 0], fighterAtt(t))(F.probe); return [tip[0] - off[0], tip[1] - off[1], tip[2] - off[2]]; };
+
+/* ---------- lenses (tanker frame; moved to the world with the pair) ---------- */
+const fb = (t, p) => { const c = fighterPos(t); return add(IB.jetFrame(c, fighterAtt(t))(p), [0, 0, 0]); };
+const L = (t, from, to, F2, xy = [960, 540]) => IB.lens3d({ from: at(t, from), to: at(t, to), F: F2, at: xy });
+const LENS = {
+  wide: (t) => L(t, [-30, 30, -70], [-24, 5, 0], 1500, [960, 540]),
+  probe1: (t) => L(t, fb(t, [1.2, -2.4, 2.6]), fb(t, [40, -1.2, 0.2]), 900, [960, 560]),
+  probe2: (t) => { const b = basketAt(T_CON); return L(t, [b[0] - 1.8, b[1] - 0.8, b[2] + 9], [b[0] - 1.4, b[1] + 0.1, b[2]], 1500, [960, 540]); },
+  pod: (t) => L(t, [-5.5, 8.6, 11], [-12, 5.6, 0], 1000, [780, 420]),
+  end: (t) => L(t, [-10, -26, 68], [-17, 5, 0], 1450, [960, 560]),
+};
+const FACE = [[66, { eyes: 'calm', look: [0.1, -0.7], breath: 0 }], [72, { eyes: 'calm', look: [0.15, -0.75], breath: 1 }], [78, { eyes: 'tense', look: [0.1, -0.75], breath: 2 }], [84, { eyes: 'tense', look: [0.05, -0.8] }], [92, { eyes: 'tense', look: [0.05, -0.8], g: 0.1 }]];
+const FACE2 = [[156, { eyes: 'shut', look: [0, -0.2], breath: 0 }], [160, { eyes: 'shut', look: [0, -0.2], breath: 1 }], [164, { eyes: 'calm', look: [0, -0.4], breath: 2 }], [166, { eyes: 'tense', look: [0.05, -0.7] }], [170, { eyes: 'tense', look: [0.05, -0.8], g: 0.15 }]];   // a long breath out with the eyes shut, then the eyes back up on the basket, the brows knit
+const JOLT = [[Math.round(T_MISS * 24), 12], [Math.round(T_CON * 24), 8]];
+
+IB.actors = (t) => { const d = IB.frame(IB.twos(t)), sh = IB.held(SHOT, d); return { pilot: sh === 'face' ? IB.held(FACE, d) : sh === 'face2' ? IB.held(FACE2, d) : null, pod: IB.twos(t) >= 9.4 ? 'go' : 'ready' }; };
+
+MG.scene({
+  title: 'jets / tanker-refuel-night',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = Math.floor(t * 24 + 1e-6), tc = f / 24, tt = IB.twos(t), d = IB.frame(tt), k = Math.floor(d / 2), shot = IB.held(SHOT, f);
+    IB.film(ctx, IB.shot([[0, { at: [960, 540], w: 1920 }]], f, { jolt: JOLT }), (ctx) => {
+      if (shot === 'face' || shot === 'face2') { IB.pilotFace(ctx, [960, 600], { s: 1.18, frame: true, ...PL.quiet, k, ...IB.held(shot === 'face' ? FACE : FACE2, d) }); return; }
+      const map = LENS[shot](tc);
+      IB.nightSky(ctx, map, { moon: [-0.35, -0.42, 0.8] });
+      IB.airWisps(ctx, map, { at: map.eye, dir: [1, 0, 0], cell: 40, reach: 2, len: 10 });
+      const tanker = { pos: at(tc, [0, 0, 0]), att: {}, lights: true, pod: tt >= 9.4 ? 'go' : 'ready' }, jet = { pos: at(tc, fighterPos(tc)), att: fighterAtt(tc), probe: true, lights: true, color: '#cfd3d7', accent: C.navy, num: '27', helmet: PL.quiet.helmet, burner: 0.35, k };
+      const hdu = at(tc, IB.TANKER.hdu), bask = at(tc, basketAt(tc));
+      const zT = map(at(tc, [0, 0, 0]))[2], zJ = map(jet.pos)[2], zB = map(bask)[2];
+      const items = [{ z: zT, draw: () => IB.tanker(ctx, { map, ...tanker }) }, { z: zB, draw: () => IB.drogue(ctx, map, { from: hdu, at: bask, sag: sagAt(tc), k, lit: true, flutter: tc > T_CON ? 0.2 : 0.6 }) }, { z: zJ, draw: () => IB.fighter(ctx, { map, ...jet }) }];
+      if (shot === 'probe1' || shot === 'probe2') items.sort((a, b) => b.z - a.z); else items.sort((a, b) => b.z - a.z);
+      items.forEach((e) => e.draw());
+      if (shot === 'probe1' && tt >= T_MISS && tt < T_MISS + 0.25) { const q = map(at(T_MISS, MISS_AT).map((v, i) => (i ? v : v + V * (tc - T_MISS)))), sp = Math.floor((tt - T_MISS) * 12 + 1e-6); IB.burst(ctx, [q[0], q[1]], { n: 9, r0: 14 + sp * 18, r1: 60 + sp * 40, w: 4, color: '#a8a8a8', seed: 970 + sp }); }   // the clank on the rim, two drawings
+    });
+  },
+});
+</script>

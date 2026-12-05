@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>jets / formation-flyby</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/solid.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/sports.js"></script>
+<script src="../../kit/props/pitch3d.js"></script>
+<script src="../../kit/props/jets.js"></script>
+<script src="../../kit/cast/aviators.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 편대 저공 통과: 흐린 회색 하늘 아래 갑판의 두 승무원이 뒤에서 오는 소리에 고개를 들고, 다이아몬드 대형의 네 대가 고물 위로 낮게 들어오며 간격을 좁힌다. 편대가 머리 위를 지나 뱃머리 너머로 빠져나가면 선두부터 한 대씩 차례로 왼쪽으로 몸을 뒤집어 떨어져 나간다. 원본에 없는 창작 장면이다. 전달하는 생각: 네 대가 한 몸처럼 보이는 것은 저마다 옆 기체만 보고 버티는 네 사람의 집중이다.
+   Motion notes: 13 s, seven shots on hard cuts, every lens an IB.lens3d in carrier metres (deck y = 0, bow +x). The four fly one straight line along the ship, 150 m/s, 55 m over the deck and 14 m to port of the centre line, the lead over the stern at 5.6 s and over the bow at 7.8 s; machines and lenses on ones, people on twos. The diamond (wingmen 24 m back and 22 m out, the slot 48 m back and 5 m low) closes up over 4.4-6.0 s to 12.5 m back, 11 m out, 2.6 m low (smoothstep), so the wingtips overlap by a metre. The break: from 9.6 s each jet in turn, 0.5 s apart from the lead, rolls 70° left in 0.35 s and turns left on a 520 m circle (4.4 g) climbing 12 m/s, vapour over its wings for the first second; no smoke. Pilots are four people (IB.PILOTS lead, wingman, stache, quiet), their helmets the only colour on each jet. 0-2.5 s on deck forward of the island: the lavender fuel man and the sky chocks man (h 520 px) hear it (hear, lookup, pointup), the diamond specks low over the wake behind them. 2.5 s from the bow down the ship on a long lens (F 9000): the diamond head-on coming up the wake over the stern ramp, growing. 4.5 s straight down from 70 m over the formation, riding with it: the diamond tightening over the stern ramp, the landing lines and wires running under it. 6.25 s the wingman head-on in his cockpit (IB.PILOTS.wingman): head turned to the lead off his right wing, eyes locked, the tiny corrections on twos. 7.5 s from the deck at the bow, tilted up past the two crewmen (h 640 px): the formation flashes over on ones, the two lean back after it, one with a hand to his ear defender (overhead, ears), a 14 px jolt with the roar. 9.25 s wide from the bow on the port side, looking ahead: the diamond pulling away and breaking left one by one, the line of four turning jets fanning out. 11.75 s the two crewmen again: the pointer lowers his hand and turns to the other; held. Colours: the jets' navy, the helmets' sky, mustard and lavender; on deck the jerseys' lavender and sky. */
+const C = IB.C, A = IB.AVIATORS, PL = IB.PILOTS, PI = Math.PI;
+const V = 150, ALT = 55, Z0 = -14, CX = 122, CZ = 3, T_PASS = 7.46, T0 = T_PASS - CX / V, T_BRK = 9.2, GAPB = 0.45, R = 520;   // CX, CZ: the two crewmen's spot on deck; T_PASS: the lead over them; T0: the lead over x = 0
+const ss = (u) => { const v = MG.clamp(u, 0, 1); return v * v * (3 - 2 * v); };
+const SHOT = [[0, 'deck'], [60, 'headon'], [108, 'plan'], [150, 'wing'], [168, 'over'], [192, 'break'], [276, 'end']];
+const JETS = [{ num: '11', who: 'lead' }, { num: '12', who: 'wingman' }, { num: '13', who: 'stache' }, { num: '14', who: 'quiet' }];
+
+/* ---------- the four (machines: on ones) ---------- */
+const tight = (t) => ss((t - 4.4) / 1.6);
+const slotOf = (i, t) => { const u = tight(t), d = MG.lerp(24, 12.5, u), w = MG.lerp(22, 11, u), s = MG.lerp(5, 2.6, u); return [[0, 0, 0], [-d, 1, -w], [-d, 1, w], [-2 * d, s, 0]][i]; };
+// the heading turned after the break began tau s ago: the turn rate grows with the roll-in (0.35 s), then holds V / R
+const turned = (tau) => { if (tau <= 0) return 0; const T = 0.35; if (tau < T) { const u = tau / T; return (V / R) * T * (u * u * u - (u * u * u * u) / 2); } return (V / R) * (T * 0.5 + tau - T); };
+const jetPos = (i, t) => {
+  const tb = T_BRK + i * GAPB, tt = Math.min(t, tb), o = slotOf(i, tt), base = [V * (tt - T0) + o[0], -ALT + o[1], Z0 + o[2]];
+  if (t <= tb) return base;
+  let x = base[0], z = base[2], tau = 0;
+  const end = t - tb;
+  while (tau < end - 1e-9) { const h = Math.min(0.02, end - tau), th = turned(tau + h / 2); x += V * Math.cos(th) * h; z -= V * Math.sin(th) * h; tau += h; }   // fixed steps from the break, so a frame never depends on the one before
+  return [x, base[1] - 12 * Math.max(0, end - 0.2), z];
+};
+const jetAtt = (i, t) => {
+  const tau = t - (T_BRK + i * GAPB), hold = 0.012 * Math.sin(t * 3.1 + i * 1.7) * (i ? 1 : 0.3);   // the wingmen's tiny corrections
+  if (tau <= 0) return { yaw: 0, pitch: 0.03, bank: hold };
+  return { yaw: -turned(tau), pitch: 0.03 + 0.08 * ss(tau / 0.5), bank: -1.22 * ss(tau / 0.35) };
+};
+const jetLook = (i, t, k) => { const tau = t - (T_BRK + i * GAPB); return { pos: jetPos(i, t), att: jetAtt(i, t), num: JETS[i].num, helmet: PL[JETS[i].who].helmet || C.paper, color: '#cfd3d7', accent: C.navy, burner: 0.35, gear: 0, vapour: tau > 0 && tau < 1.1 ? 0.7 : 0, stab: tau > 0 && tau < 1.5 ? 0.3 : 0.04, trails: 0.25, k, seed: 5100 + i * 40 }; };
+
+/* ---------- the two on deck (on twos) ---------- */
+// the deck lens looks 25° off dead astern toward starboard (DH), so the two stand in profile and the formation comes up the wake on the left of the frame
+const DH = [-0.906, 0, 0.423], RT = [0.423, 0, 0.906], LP = [CX + 5.4, CZ - 2.5];
+const onDeck = (D, X) => [LP[0] + DH[0] * D + RT[0] * X, LP[1] + DH[2] * D + RT[2] * X];
+const FUEL = [0, 'fuel', onDeck(7, 0.5)], CHOCK = [1, 'chocks', onDeck(5.6, 2.3)];   // on the bow, forward of the island
+const FUEL_DIR = [[0, -1], [292, 1]], CHOCK_DIR = [[0, -1]];   // facing aft; at the end the fuel man turns to the other
+// 'a>b' is the in-between of two drawings, 'a>b:1.12' one past b (the overshoot before it settles)
+const FUEL_T = [[0, 'stand'], [14, 'stand>hear'], [16, 'hear'], [22, 'hear>lookup'], [24, 'lookup>hear:-0.1'], [26, 'lookup'], [178, 'overhead'], [282, 'overhead>lookup'], [284, 'lookup'], [288, 'lookup>hear'], [290, 'hear'], [292, 'stand']];   // still leaning back after the pass when we come back to them, then down, then turning to the other
+const CHOCK_T = [[0, 'stand'], [18, 'stand>hear'], [20, 'hear'], [24, 'hear>lookup'], [26, 'lookup'], [30, 'reachup'], [32, 'reachup>pointup:1.12'], [34, 'pointup'], [176, 'lookup'], [180, 'ears'], [282, 'ears'], [284, 'ears>lookup'], [286, 'reachup'], [288, 'reachup>pointup:1.1'], [290, 'pointup'], [298, 'reachup'], [300, 'lookup'], [302, 'lookup>stand'], [304, 'stand']];   // hands off the ears to point after them, then down
+const scaleAt = (map, p) => (map.U * map.f) / (map.f + p[2]);
+const person = (ctx, map, [i, who, at], table, d, dir) => {
+  const foot = map([at[0], 0, at[1]]), look = { ...A[who], h: 1.8 * scaleAt(map, foot), dir, seed: 40 + i * 30 };
+  IB.puddle(ctx, [foot[0], foot[1]], { w: 0.5 * look.h, ry: 0.012 * look.h, h: 0.02 * look.h, rise: 0.02 * look.h, seed: look.seed + 3 });
+  const name = IB.held(table, d), pose = (n) => IB.deckSignal(look, foot[0], foot[1], n), mix = name.split(/[>:]/);
+  IB.crew(ctx, mix.length > 1 ? IB.poseMix(pose(mix[0]), pose(mix[1]), mix[2] ? +mix[2] : 0.5) : pose(name), look);
+};
+
+/* ---------- lenses ---------- */
+const mid = (t) => { const a = jetPos(0, t), b = jetPos(3, t); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; };
+const LENS = {
+  deck: () => IB.lens3d({ from: [LP[0], -1.4, LP[1]], to: [LP[0] + DH[0] * 60, -1.4, LP[1] + DH[2] * 60], F: 1400, at: [960, 600] }),
+  headon: (t) => { const m = mid(t); return IB.lens3d({ from: [170, -9, Z0], to: [m[0], m[1] + 22, m[2]], F: 7000, at: [960, 560] }); },   // a long lens off the bow on the formation's own line, tilting down a little as it comes, the stern ramp and wires along the bottom
+  plan: (t) => { const m = mid(t); return IB.lens3d({ from: [m[0] - 10, m[1] - 95, m[2]], to: [m[0] - 2, m[1], m[2]], F: 1500, at: [960, 540] }); },
+  over: () => IB.lens3d({ from: [CX + 6, -1.2, CZ + 8], to: [CX - 4, -50, Z0 + 4], F: 1000, at: [960, 540] }),   // from the deck straight up at the pass, a little to starboard of it: the bellies go over on ones
+  break: (t) => { const x = V * (t - T0); return IB.lens3d({ from: [x - 85, -ALT - 22, Z0 + 30], to: [x + 20, -ALT, Z0 - 30], F: 1900, at: [960, 560] }); },   // a camera ship behind, above and to the right, flying the old line: each jet in turn snaps into its bank and slides away left
+  end: () => IB.lens3d({ from: [LP[0], -1.5, LP[1]], to: [LP[0] + DH[0] * 60 + RT[0] * 14, -2.2, LP[1] + DH[2] * 60 + RT[2] * 14], F: 1650, at: [960, 560] }),
+};
+const WING = [[150, { turn: -0.55, look: [-0.9, 0], eyes: 'tense' }], [156, { turn: -0.58, look: [-1, 0.05], eyes: 'tense' }], [158, { turn: -0.55, look: [-1, 0], eyes: 'shut' }], [160, { turn: -0.55, look: [-1, 0], eyes: 'tense' }], [164, { turn: -0.6, look: [-1, -0.05], eyes: 'tense' }]];   // locked on the lead off his right wing; one blink
+const JOLT = [[180, 14]];   // the roar as the lead goes over
+
+IB.actors = (t) => { const d = IB.frame(IB.twos(t)); return { fuel: IB.held(FUEL_T, d), chocks: IB.held(CHOCK_T, d), wingman: IB.held(SHOT, d) === 'wing' ? IB.held(WING, d) : null }; };
+
+MG.scene({
+  title: 'jets / formation-flyby',
+  duration: 13, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const f = Math.floor(t * 24 + 1e-6), tc = f / 24, d = IB.frame(IB.twos(t)), k = Math.floor(d / 2), shot = IB.held(SHOT, f);
+    IB.film(ctx, IB.shot([[0, { at: [960, 540], w: 1920 }]], f, { jolt: JOLT }), (ctx) => {
+      if (shot === 'wing') { IB.pilotFace(ctx, [960, 600], { s: 1.18, frame: true, ...PL.wingman, k, ...IB.held(WING, d) }); return; }
+      const map = LENS[shot](tc);
+      if (shot === 'break') { IB.skyFloor(ctx, map, { at: map.eye, sea: 18, deck: false }); IB.airWisps(ctx, map, { at: map.eye, dir: [1, 0, 0], cell: 60, reach: 2 }); }   // past the bow: only the horizon and shreds of air streaming by
+      else IB.carrier(ctx, map, { lw: shot === 'headon' ? 1.6 : 2.6, k, wires: shot === 'plan' ? [] : undefined });
+      const jets = [0, 1, 2, 3].map((i) => ({ i, o: jetLook(i, tc, k), z: map(jetPos(i, tc))[2] })).sort((a, b) => b.z - a.z);
+      jets.forEach((j) => IB.fighter(ctx, { map, ...j.o }));
+      if (shot === 'deck' || shot === 'end') { person(ctx, map, FUEL, FUEL_T, d, IB.held(FUEL_DIR, d)); person(ctx, map, CHOCK, CHOCK_T, d, IB.held(CHOCK_DIR, d)); }
+    });
+  },
+});
+</script>

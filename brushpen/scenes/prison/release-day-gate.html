@@ -1,0 +1,154 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>prison / release-day-gate</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/marks.js"></script>
+<script src="../../kit/figure.js"></script>
+<script src="../../kit/props/vehicles.js"></script>
+<script src="../../kit/props/traffic.js"></script>
+<script src="../../kit/props/prison.js"></script>
+<script src="../../kit/cast/inmates.js"></script>
+<script src="../../kit/camera.js"></script>
+<script>
+/* 출소하는 날의 정문: 자기 옷을 입고 소지품 종이 봉투를 든 중년이 정문 앞에 서고, 철망 정문이 굴러 열린다. 문턱의 레일 앞에서 발을 들었다가 내려놓고, 다시 들어 첫걸음을 내딛고, 천천히 걸어 나가다 닫히는 문을 한 번 돌아본다. 길가의 연석에 이르자 지나가는 차들의 소리와 경적에 멈춰 봉투를 가슴에 끌어안고 굳는다. 천천히 지나가는 노란 버스의 창에서 아이가 그에게 손을 흔들고, 그도 손을 반쯤 들어 흔들어 준 뒤 연석 아래로 다음 걸음을 내딛는다. 원본에 없는 창작 장면이다. 전달하는 생각: 바깥으로 나가는 걸음은 한 번이 아니라 두 번이다.
+   Motion notes: 13 s, 7 shots, people on twos (IB.inmate, h 344), the gate, vehicles and camera on ones. (1) 0-2.5 s the gate (IB.rollingGate, oblique; his lane 220 px deep, w 1400): he stands inside with the bag in his near hand (IB.paperBag), the gateman behind him; the gate rolls open over 36 frames (smoothstep) and he lifts his head after it. (2) 2.5-4.17 s his feet at the track (w 560): MOVE.stepOut: the weight back, the foot lifted and hovering over the rail 0.16 h ahead for 6 frames, put back down where it was, held 16 frames, then lifted again and set down 0.3 h out beyond the rail, the body following onto it. (3) 4.17-6.5 s outside (w 1500): twelve slow drawings (stride 0.16, 18 px a drawing) away from the gate; it rolls shut behind him (30 frames) and he turns to look back at it for 12 frames, then faces the street again. (4) 6.5-8.17 s the street (a second stage, w 1500): he walks up to the kerb (IB.kerb) while taxis (IB.cab) cross behind him at 1500 px/s with noise marks (IB.streetNoise, new every drawing) and a brisk walker passes; at the kerb a horn: he flinches in one drawing (a drawing past it: shoulders up, leaning back, the bag hugged to his chest with both hands, eyes wide) and holds. (5) 8.17-9.17 s his face (w 480, line 2.2): frozen, the noise jittering round him, shake arcs. (6) 9.17-11.5 s the street: a yellow bus (IB.bus, s 0.8) slows past behind him (12 px a frame at its slowest, on ones); in its second window a child (IB.busPassenger) looks at him and waves on twos; he looks up, lifts his far hand halfway and waves twice, a smile. (7) 11.5-13 s the street gone quiet (w 1250): he steps off the kerb onto the crossing (IB.crosswalk), the near foot down 22 px first, the body over it, the back foot after; held 0.6 s. Colours: his lavender jacket, the vehicles' yellow, the child's sky; the gateman in charcoal. Poster (0.72, 9.36 s) is the bus coming past with the child at the window. */
+const C = IB.C, PI = Math.PI, FLOOR = 900, IN = IB.INMATES, PO = IB.inmate.POSE, MV = IB.inmate.MOVE;
+const HE = { ...IN.released, dir: 1 }, HB = { ...IN.released, dir: -1 }, GMN = { ...IN.gateman, dir: 1 };
+const G = [900, FLOOR], LANE = IB.gateLaneAt(G, 220), LY = LANE[1];
+const X0 = 4000, KERB = X0 + 1230, ROADY = FLOOR + 22, BACKY = 770;
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+const bag = (p) => ({ ...p, hold: 'bag' });
+
+/* ---------- shots (raw frames) ---------- */
+const FEET = 70, OUT = 110, STREET = 166, FACE = 206, BUS = 230, STEP = 286, HORN = 194;
+const SHOTS = [
+  [0, { at: [980, 600], w: 1400 }],
+  [FEET, { at: [1040, 760], w: 560 }, 'cut'],
+  [OUT, { at: [1250, 600], w: 1500 }, 'cut'],
+  [STREET, { at: [X0 + 1060, 620], w: 1500 }, 'cut'],
+  [FACE, { at: [X0 + 1120, 640], w: 480 }, 'cut'],
+  [BUS, { at: [X0 + 1060, 600], w: 1500 }, 'cut'],
+  [STEP, { at: [KERB + 40, 680], w: 1250 }, 'cut'],
+  [STEP + 18, { at: [KERB + 80, 660], w: 1060 }, 'push', 32],   // a slow push in on the held step
+];
+const JOLT = [[HORN + 2, 10]];
+const gateAt = (f) => (f < 12 ? 0 : f < 48 ? ease((f - 12) / 36) : f < OUT + 20 ? 1 : 1 - ease((f - OUT - 20) / 30));
+
+/* ---------- him at the gate ---------- */
+const GX0 = 760, GWN = 10, AX = GX0 + GWN * IB.walkLen(IB.INMATES.released) / 12;   // the stepOut anchor: his toes just short of the rail where his lane crosses it
+const STEPO = IB.play(MV.stepOut, FEET);
+const heGate = (f) => {
+  if (f < 50) return IB.inmatePose(HE, [GX0, LY], bag({ ...PO.stand, nod: f < 20 ? 0.12 : f < 40 ? 0.04 : -0.06, face: { eye: 'dot', mouth: 'flat' } }));
+  if (f < FEET) { const s = IB.stroll(HE, [GX0, LY], 50, GWN, f); return bag({ ...s.pose, hands: [s.pose.hands[0], [s.pose.hip[0] + 0.04 * HE.h, s.pose.hip[1] + 0.06 * HE.h]] }); }   // up to the rail
+  if (f < OUT) return IB.inmatePose(HE, [AX, LY], bag({ ...IB.held(STEPO, f), face: { eye: 'dot', mouth: 'flat' } }));
+  const x1 = AX + 0.31 * HE.h, s = IB.stroll(HE, [x1, LY], OUT + 2, 12, f, { stride: 0.16 });
+  if (s.walking || f < OUT + 26) return bag({ ...s.pose, hands: [s.pose.hands[0], [s.pose.hip[0] + 0.04 * HE.h, s.pose.hip[1] + 0.06 * HE.h]] });
+  const x = s.x;
+  if (f >= OUT + 30 && f < OUT + 44) return IB.inmatePose(HB, [x, LY], bag({ ...PO.stand, nod: f < OUT + 32 ? 0 : 0.05, face: { eye: 'dot', mouth: 'flat' } }));   // looks back at the gate closing
+  return IB.inmatePose(HE, [x, LY], bag({ ...PO.stand, nod: 0.06, face: { eye: 'dot', mouth: 'flat' } }));
+};
+const gmAt = (f) => IB.inmatePose(GMN, [640, LY - 6], { ...PO.behind, nod: f >= 50 && f < 60 ? 0.12 : 0 });
+
+/* ---------- him in the street ---------- */
+const SX0 = X0 + 900, SN = 12, SST = 0.18;
+const sx = () => IB.stroll(HE, [SX0, FLOOR], STREET - 2, SN, 999, { stride: SST }).x;
+const CLUTCH = { hip: [-0.01, -0.006], lean: -0.1, nod: -0.12, feet: [[0.05, 0, 0], [-0.05, 0, 0]], hands: [{ a: 0.95, l: 0.12 }, { a: 0.75, l: 0.13 }], hand: ['grip', 'grip'], face: { eye: 'wide', mouth: 'flat' } };
+const heStreet = (f) => {
+  if (f < HORN) { const s = IB.stroll(HE, [SX0, FLOOR], STREET - 2, SN, f, { stride: SST }); return bag({ ...s.pose, hands: [s.pose.hands[0], [s.pose.hip[0] + 0.04 * HE.h, s.pose.hip[1] + 0.06 * HE.h]] }); }
+  const x = sx();
+  if (f < HORN + 2) return IB.inmatePose(HE, [x, FLOOR], bag({ ...PO.stand, nod: 0.02 }));
+  if (f < HORN + 4) return IB.inmatePose(HE, [x, FLOOR], bag({ ...CLUTCH, hip: [-0.02, -0.012], lean: -0.16, nod: -0.18 }));   // the flinch, a drawing past
+  if (f < BUS + 16) return IB.inmatePose(HE, [x, FLOOR], bag(CLUTCH));
+  if (f < BUS + 34) return IB.inmatePose(HE, [x, FLOOR], bag({ ...CLUTCH, lean: -0.05, nod: -0.22, face: { eye: 'dot', mouth: 'flat' } }));   // looks up at the window
+  if (f < BUS + 44) { const w = Math.floor((f - BUS - 34) / 4) % 2; return IB.inmatePose(HE, [x, FLOOR], bag({ ...CLUTCH, lean: -0.04, nod: -0.2, hands: [{ a: -1.25 + (w ? 0.25 : 0), l: 0.22 }, { a: 0.75, l: 0.13 }], hand: ['open', 'grip'], face: { eye: 'dot', mouth: 'smile' } })); }   // waves back, halfway
+  if (f < STEP + 4) return IB.inmatePose(HE, [x, FLOOR], bag({ ...PO.stand, nod: -0.06, hands: [[0.03, 0.5], [0.06, 0.5]], face: { eye: 'dot', mouth: 'smile' } }));
+  // the next step: off the kerb and 22 px down onto the crossing, the hip lowered enough that the stepping leg reaches the road (its reach is 0.52 h)
+  const h = HE.h, HY = FLOOR - 0.562 * h, AY = FLOOR - IB.FIG.ankle * h, RAY = ROADY - IB.FIG.ankle * h, RHY = ROADY - 0.562 * h;
+  const P = (hip, lean, nod, feet, face = { eye: 'dot', mouth: 'smile' }) => IB.posed(HE, bag({ hip, lean, nod, feet, hands: [[hip[0] + 0.03 * h, hip[1] + 0.064 * h], [hip[0] + 0.05 * h, hip[1] + 0.062 * h]], hand: ['relax', 'relax'], face }));
+  return IB.held([
+    [STEP + 4, P([x - 6, HY + 2], -0.02, 0.14, [[x - 14, AY, 0], [x + 6, AY, 0]])],   // the weight back, a look down at the kerb
+    [STEP + 8, P([x + 2, HY + 6], 0.04, 0.16, [[x - 14, AY, 0], [x + 44, AY - 30, -0.25]])],   // the near foot up
+    [STEP + 10, P([x + 52, HY + 40], 0.1, 0.12, [[x - 14, AY, 0.35], [KERB + 28, RAY, 0]])],   // down onto the road
+    [STEP + 12, P([KERB + 6, RHY + 14], 0.06, 0.04, [[x + 30, AY - 22, 0.6], [KERB + 28, RAY, 0]])],   // over it, the back foot leaving the kerb
+    [STEP + 14, P([KERB + 14, RHY + 4], 0, -0.04, [[KERB - 2, RAY, 0], [KERB + 30, RAY, 0]])],
+    [STEP + 16, P([KERB + 14, RHY], -0.01, -0.07, [[KERB - 2, RAY, 0], [KERB + 30, RAY, 0]])],   // looks up, ahead
+  ], f);
+};
+
+/* ---------- the street's traffic and people (on ones) ---------- */
+const cabs = (raw) => {   // [x, dir] of each taxi crossing behind him
+  const out = [];
+  if (raw >= STREET && raw < STREET + 26) out.push([X0 - 300 + (raw - STREET) * 62, 1]);
+  if (raw >= HORN - 8 && raw < HORN + 16) out.push([X0 + 2300 - (raw - HORN + 8) * 66, -1]);
+  if (raw >= BUS + 30 && raw < BUS + 52) out.push([X0 - 400 + (raw - BUS - 30) * 70, 1]);
+  return out;
+};
+const busX = (raw) => { const d = raw - (BUS + 32); return X0 + 1347 + d * 12 + Math.sign(d) * d * d * 0.9; };
+const WALKER = { ...IN.member, dir: 1 };
+const walkerAt = (f) => (f >= STREET && f < FACE ? IB.stroll(WALKER, [X0 + 250, BACKY + 96], STREET, 18, f, { stride: 0.24 }).pose : null);
+const WALKER2 = { ...IN.chair, dir: -1 };
+const walker2At = (f) => (f >= STREET && f < FACE ? IB.stroll(WALKER2, [X0 + 1900, BACKY + 80], STREET + 4, 18, f, { stride: 0.22 }).pose : null);
+
+const withPrev = (fn, f) => { const p = fn(f), q = fn(f - 2); return p && q && !p.prev ? { ...p, prev: { ...q, prev: undefined } } : p; };
+IB.actors = (t) => { const f = IB.frame(IB.twos(t)); return { him: f < STREET ? heGate(f) : heStreet(f), gateman: f < STREET ? gmAt(f) : null, walker: walkerAt(f), walker2: walker2At(f) }; };
+
+MG.scene({
+  title: 'prison / release-day-gate',
+  duration: 14, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const tt = IB.twos(t), f = IB.frame(tt), raw = Math.floor(t * 24 + 1e-6), k = Math.floor(f / 2);
+    const cam = IB.shot(SHOTS, raw, { jolt: JOLT });
+    const thin = (look) => ({ ...look, lw: Math.min(IB.figLine(look.h), 8 / cam.s) }), plw = Math.min(3, 8 / cam.s);
+    IB.film(ctx, cam, (ctx) => {
+      if (raw < STREET) {   // the gate
+        IB.smear(ctx, 900, LY - 9, 2600, { h: 14, seed: 31 });
+        IB.guardTower(ctx, [300, LY - 70], { ht: 700, lw: plw });
+        IB.gateBooth(ctx, [470, LY - 30], { lw: plw });
+        IB.rollingGate(ctx, G, { open: gateAt(raw), layer: 'back', lw: plw, fenceFar: 1100 });
+        IB.inmate(ctx, gmAt(f), thin(GMN));
+        const p = withPrev(heGate, f);
+        IB.inmate(ctx, p, thin(f >= OUT + 30 && f < OUT + 44 ? HB : HE));
+        IB.rollingGate(ctx, G, { open: gateAt(raw), layer: 'front', fenceNear: 120, lw: plw });
+        return;
+      }
+      // the street
+      IB.smear(ctx, X0 + 600, FLOOR - 9, 1300, { h: 14, seed: 32 });
+      IB.smear(ctx, X0 + 1500, ROADY - 9, 500, { h: 12, seed: 33 });
+      IB.kerb(ctx, [X0 - 900, X0 + 3200, BACKY + 10], { drop: 0, road: 0, lw: Math.max(1.4, plw * 0.6) });   // the far side of the road behind
+      IB.busStop(ctx, [X0 + 2060, FLOOR], { lw: plw });
+      // the road behind him: traffic crosses it
+      const quiet = raw >= STEP;
+      if (!quiet) {
+        for (const [cx, d] of cabs(raw)) {
+          ctx.save(); if (d < 0) { ctx.translate(2 * cx, 0); ctx.scale(-1, 1); }
+          IB.ripples(ctx, [cx - 118, BACKY], { alt: raw % 2 }); IB.ripples(ctx, [cx + 116, BACKY], { alt: raw % 2 });
+          IB.cab(ctx, [cx, BACKY], { spin: cx / 34 });
+          IB.streetNoise(ctx, [cx + 200, BACKY - 120], { k: raw >> 1, n: 4, a0: -0.7, da: 0.35, r0: 30, r1: 80, seed: 500 });
+          ctx.restore();
+        }
+        if (raw >= BUS - 4 && raw < STEP) {
+          const bx = busX(raw);
+          IB.ripples(ctx, [bx - 330 * 0.8, BACKY], { alt: k % 2 }); IB.ripples(ctx, [bx + 290 * 0.8, BACKY], { alt: k % 2 });
+          IB.bus(ctx, [bx, BACKY], { spin: bx / 40 }, { fill: C.yellow, s: 0.8 });
+          const me = sx(), win = bx - 200, waving = raw >= BUS + 12 && raw < BUS + 46;
+          IB.busPassenger(ctx, [bx, BACKY], { i: 1, s: 0.8, dir: me >= win ? 1 : -1, wave: waving ? k % 2 : null, look: { top: C.sky } });
+        }
+      }
+      const w2 = walker2At(f); if (w2) IB.inmate(ctx, withPrev(walker2At, f), thin(WALKER2));
+      const w = walkerAt(f); if (w) IB.inmate(ctx, withPrev(walkerAt, f), thin(WALKER));
+      IB.kerb(ctx, [X0 - 400, KERB, FLOOR], { drop: 22, road: 560, lw: plw });
+      ctx.save(); ctx.translate(2 * (KERB + 600), 0); ctx.scale(-1, 1); IB.kerb(ctx, [KERB + 600 - 700, KERB + 600 - 2, FLOOR], { drop: 22, road: 4, lw: plw }); ctx.restore();   // the far kerb, mirrored
+      IB.crosswalk(ctx, [KERB + 40, KERB + 560, ROADY + 4], { vx: KERB + 300, lw: plw });
+      const p = withPrev(heStreet, f), j = IB.inmate(ctx, p, thin(HE));
+      if (raw >= HORN && raw < FACE || raw >= FACE && raw < BUS) IB.streetNoise(ctx, [j.headAt[0] + 10, j.headAt[1]], { k, n: 6, a0: -PI * 0.95, da: 0.42, r0: 70, r1: 130, seed: 520 });
+      if (raw >= HORN + 2 && raw < HORN + 10 || raw >= FACE + 4 && raw < FACE + 12) IB.shake(ctx, j.headAt[0] - 40, j.headAt[1] - 10, 50, { a: PI, n: 3, seed: 540 + k });
+    });
+  },
+});
+</script>

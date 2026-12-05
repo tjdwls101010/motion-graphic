@@ -319,8 +319,15 @@ establish, insert 계열의 문법을 원본과 다른 장소와 대상에 적�
   - 피어오르는 연기 기둥은 매 장 태어나는 덩어리가 56프레임에 260 px 오르며 느려진다. 90 px 흘러가고, 14에서 64 px로 커진다.
   - 잔상은 `IB.heroGhost`의 fade 1–3(채움이 무대색으로 옅어지고 선이 가늘어짐) 두세 장에 속도선을 더한다. 지나치는 사람 뒤에 그린다.
 - **끝:** 장면은 오래 멈춘 와이드 대신 더 가까운 한 박자(끄덕임, 건틀릿의 먼지 털기)로 끝난다.
+- **둘째 묶음 (`giant-robot-combo`, `training-room-rivalry`):**
+  - 거대 로봇은 이 저장소에서 새로 디자인한 흰 상자 몸에 둥근 관절이다. 기계라 1프레임 단위로 움직인다. 한 걸음은 18프레임에 280 px이고, 엉덩이가 24 px 올랐다 내리찍는다.
+  - 로봇을 걸어 들어오게 하면 넘어질 자리의 매점을 지나쳐 버려서, 하늘에서 떨어지는 등장으로 바꿨다.
+  - 팔씨름의 점수는 쥔 손의 각도다(반지름 62 px). 밀기는 0.6 rad까지 느려지고, 되밀기는 1.0 rad까지 빨라진다. 탁자는 M자로 부서진다.
+  - 도시 사람은 `IB.CIVILIANS`의 다섯 체격이다: 지팡이 짚은 노인, 아이, 가방 멘 직장인, 키 큰 대머리, 헤드폰 낀 십대. 피부는 다섯 톤을 하나씩 쓰고, 옷은 무채색이라 영웅 색을 빼앗지 않는다.
+  - 확대 샷(헬멧이 닫히는 w 200)에서는 줌만큼 선이 23 px로 굵어진다. 인물 선을 줄여 화면에서 7–9 px로 맞춘다.
+  - 정지 구간에서 망토 자락이 끓지 않게 멈춘다. 재생 검토에서 두 장면이 끓었다.
 - **리그:** 망토, 갑옷 판, 마스크는 `look.wear(ctx, part, i, J)`로 옆모습 리그의 층 사이(먼 팔, 다리, 몸통, 머리 뒤)에 입힌다(`figure.js`). wear가 없는 인물은 바뀌지 않는다.
-- **키트:** `kit/cast/heroes.js` (`IB.HEROES`, `IB.hero`, `IB.heroPose`, `IB.heroGhost`, `IB.armourPlate`, `IB.punchSmear`, POSE와 MOVE 일곱), `kit/props/heroics.js` (불꽃과 궤적, 연꼴 방패와 튕김, 금·파편·먼지·충격 고리·스키드, 속도선, 옥상·물탱크·안테나, 가로등·벽돌 벽·드론, 발사대와 갠트리, 무너진 고가, 기우는 버스)
+- **키트:** `kit/cast/heroes.js` (`IB.CIVILIANS`, `IB.civilian`, `IB.civilianPose`, `IB.HEROES`, `IB.hero`, `IB.heroPose`, `IB.heroGhost`, `IB.armourPlate`, `IB.punchSmear`, POSE와 MOVE 일곱), `kit/props/heroics.js` (불꽃과 궤적, 연꼴 방패와 튕김, 금·파편·먼지·충격 고리·스키드, 속도선, 옥상·물탱크·안테나, 가로등·벽돌 벽·드론, 발사대와 갠트리, 무너진 고가, 기우는 버스, 거대 로봇 `IB.giantRobot`·`IB.robotPoints`·`IB.robotWalk`, 매점, 회오리 궤적, 팔씨름 탁자, 샌드백, 지팡이, 가방)
 - **장면:** `scenes/heroes/`
 
 ### wizard: 마법 학교

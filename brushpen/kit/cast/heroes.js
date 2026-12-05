@@ -4,7 +4,7 @@
      dash    mint suit and hood with a small white fin over the ear, dark goggles, white sneakers, two ink slashes on a white patch.
      anvil   yellow suit, charcoal gauntlets, belt and boots, a white cape, a ponytail, a white anvil on the chest.
    A team shot carries four colours (navy, lavender, mint, yellow), one more than the look's usual three; the costumes keep everything else white and ink so the four still read. New, not measured: proportions are the rig's (IB.FIG), sizes are set for h 340.
-   IB.hero draws one; IB.heroPose builds a pose from a spec in units of h; IB.heroGhost draws an after-image; IB.armourPlate draws one plate in flight (the suit-up); IB.punchSmear the smear of a punch. POSE and MOVE hold the team's acting as specs (see IB.heroPose). Needs ink.js, time.js, figure.js, marks.js and props/heroics.js; adds to the global IB. */
+   IB.hero draws one; IB.heroPose builds a pose from a spec in units of h; IB.heroGhost draws an after-image; IB.armourPlate draws one plate in flight (the suit-up); IB.punchSmear the smear of a punch. IB.CIVILIANS, IB.civilian and IB.civilianPose are the city's people the team saves, five builds with what they carry. POSE and MOVE hold the team's acting as specs (see IB.heroPose). Needs ink.js, time.js, figure.js, marks.js and props/heroics.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
@@ -199,6 +199,37 @@
     const foot = (f) => (Array.isArray(f) ? [x + f[0] * h * d, AY - f[1] * h, f[2] || 0] : f), hand = (w) => (Array.isArray(w) ? [x + w[0] * h * d, floor - w[1] * h] : w);
     return IB.posed(look, { ...sp, hip: [x + hp[0] * h * d, HY + hp[1] * h], feet: (sp.feet || [[0.04, 0], [-0.036, 0]]).map(foot), hands: (sp.hands || [[0.03, 0.5], [-0.012, 0.5]]).map(hand) });
   };
+
+  /* ---------- the city's people ---------- */
+  /* CIVILIANS — the people the team saves and who watch it, made up here, each a different build so a crowd of them never repeats a face: skin from all five IB.C.skin tones, hair from the rig's kinds and greys, heights from a child's to a tall man's, and what they carry (IB.civilian draws it). Their clothes stay white, grey, charcoal and ink so the heroes' suit colours keep the shot: a civilian never wears a hero's colour.
+       elder     a short old man (h 296), white hair, a charcoal cardigan, grey trousers, a stoop (0.14 rad) and a cane
+       kid       a child (h 212, headK 1.3), curly hair, a white tee, charcoal shorts
+       commuter  a woman (h 332) with her hair in a bun, a white shirt, ink trousers and a shoulder bag
+       tall      a tall bald man (h 368), a grey jacket, charcoal trousers
+       teen      a teenager (h 318), a ponytail, headphones, a charcoal hoodie, grey trousers
+     Use one as { ...IB.CIVILIANS.elder, dir: 1 }: h, stoop and carry come with it. */
+  const GREYC = '#bdbdbd';
+  IB.CIVILIANS = {
+    elder: { h: 296, skin: C.skin[0], hair: 'short', hairColor: C.paper, top: C.charcoal, topKind: 'long', bottom: GREYC, shoe: C.ink, stoop: 0.14, carry: 'cane', seed: 81 },
+    kid: { h: 212, headK: 1.3, skin: C.skin[4], hair: 'curly', top: C.bg, bottom: C.charcoal, bottomKind: 'shorts', shoe: C.paper, seed: 83 },
+    commuter: { h: 332, skin: C.skin[2], hair: 'bun', top: C.bg, topKind: 'long', bottom: C.ink, shoe: C.paper, carry: 'tote', seed: 85 },
+    tall: { h: 368, skin: C.skin[3], hair: 'bald', top: GREYC, topKind: 'long', bottom: C.charcoal, shoe: C.ink, seed: 87 },
+    teen: { h: 318, skin: C.skin[1], hair: 'pony', phones: true, top: C.charcoal, topKind: 'long', bottom: GREYC, shoe: C.paper, seed: 89 },
+  };
+  // what they carry, through the rig's wear layers: the bag after the torso (under the near arm), the cane after the near arm
+  const civWear = (ctx, part, i, J) => {
+    const L = J.look, P = J.pose, h = J.h, d = J.d, lw = J.lw;
+    if (part === 'torso' && L.carry === 'tote') { const at = frame(J), hang = at(0.02, -0.05); IB.toteBag(ctx, at(T - 0.02, -0.02), [hang[0] - J.vel[0] * 0.6, hang[1] - J.vel[1] * 0.6], { h, lw, tip: clamp(-J.vel[0] / h * 4, -0.4, 0.4), seed: (L.seed || 1) + 700 }); }
+    if (part === 'arm' && i === 1 && L.carry === 'cane') {
+      const g = J.arms[1].e, floor = Math.max(J.legs[0].e[1], J.legs[1].e[1]) + IB.FIG.ankle * h;
+      const tip = P.cane == null ? [g[0] + d * 0.05 * h, floor] : [g[0] + Math.cos(P.cane) * d * 0.42 * h, g[1] + Math.sin(P.cane) * 0.42 * h];   // planted on the floor, or held out along pose.cane (rad, as the figure faces: 0 forward, -PI / 2 straight up)
+      IB.walkingCane(ctx, g, tip, { d, lw, seed: (L.seed || 1) + 720 });
+    }
+  };
+  /* civilian(ctx, pose, look) — one of IB.CIVILIANS drawn by IB.figure with what they carry: a cane in the near hand (planted ahead of the near foot, or along pose.cane, rad as the figure faces, when it is waved) and a shoulder bag that swings against the way the hips moved since pose.prev. Returns what IB.figure returns. */
+  IB.civilian = (ctx, pose, look) => IB.figure(ctx, pose, { ...look, wear: civWear });
+  /* civilianPose(look, at, spec) — IB.heroPose for a civilian: the same spec in units of h, with the look's stoop added to the lean (and half of it taken off the nod, so the old man's head comes up to look ahead). */
+  IB.civilianPose = (look, at, sp = {}) => { const st = look.stoop || 0, hp = sp.hip || [0, 0]; return IB.heroPose(look, at, { ...sp, lean: (sp.lean || 0) + st, nod: (sp.nod || 0) - st * 0.5, hip: [hp[0] - st * 0.05, hp[1] + st * 0.06] }); };
 
   /* POSE — held specs (IB.heroPose): stand (the team's power stance: feet apart, fists on the hips, chin up), standShield (the warden's: the far fist on the hip, the shield hanging on the near arm), ready (weight forward, fists up; with the shield on the near arm for the warden), crouch3 (the three-point landing held: near foot forward, far knee down, near fist on the floor, far arm back), hover (in the air, legs together and toes down, arms a little out, open hands: the flyer over his flames). */
   const STAND = { hip: [0, 0.008], lean: -0.03, nod: -0.04, feet: [[0.1, 0, 0], [-0.09, 0, 0]], hands: [[0.04, 0.61], [-0.01, 0.6]], hand: ['grip', 'grip'] };

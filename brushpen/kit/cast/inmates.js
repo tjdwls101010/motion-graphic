@@ -8,6 +8,7 @@
      guard, guard2, gateman   guards: a moustache; a woman with a bun; a bearded older man in glasses
      chair, judge, member     the parole board: a grey-haired woman in glasses and a grey jacket, a bald old man in glasses in charcoal, a man with a moustache in a white shirt and tie
      barber   the prison barber, an old man (h 336): bald with a silver fringe, a silver moustache, short sleeves
+     daughter, visitor   a parolee's visitors: a girl of about seven (h 220, a big head, a ponytail, a yellow top) and her mother (h 326, a bun, grey)
      fresh    a new arrival (h 334): long shaggy black hair over his brow and nape, dark stubble; look.shorn (0..1) is how much of it the clippers have taken, from the nape forward (1: a buzz cut, IB.INMATES.shorn)
    IB.inmate draws one (with what pose.hold says is in the near hand: a tin cup, a long pole, a rubber stamp, a paper bag); IB.inmatePose builds a pose from a spec in units of h (the look's stoop added); IB.shuffle is the short dragging step of a line; IB.stroll walks someone across a still stage and stops them cleanly; IB.holdAt is where the near fist is; IB.foldedHands is the insert of two hands clasped and waiting, thumbs rubbing. POSE and MOVE hold the acting. New, not measured: the rig's proportions (IB.FIG), sizes set for h 330-370 in a wide shot. Needs ink.js, time.js, figure.js and props/prison.js; adds to the global IB. */
 (function (g) {
@@ -31,6 +32,8 @@
     member: { h: 336, skin: C.skin[4], hair: 'short', stache: C.ink, top: C.bg, topKind: 'long', bottom: C.ink, shoe: C.ink, tie: C.charcoal, seed: 411 },
     barber: { h: 336, skin: C.skin[4], hair: 'bald', hairdo: 'fringe', hairColor: SILVER, stache: SILVER, lines: true, stoop: 0.06, top: UNI, topKind: 'tee', bottom: UNI, shoe: C.ink, num: '0088', seed: 421 },
     fresh: { h: 334, skin: C.skin[0], hair: 'bald', hairdo: 'shag', hairColor: C.ink, stubble: GREY, top: UNI, topKind: 'long', bottom: UNI, shoe: C.paper, num: '3471', seed: 431 },
+    daughter: { h: 220, headK: 1.32, skin: C.skin[2], hair: 'pony', hairColor: C.ink, top: C.yellow, topKind: 'tee', bottom: C.charcoal, shoe: C.paper, seed: 441 },
+    visitor: { h: 326, skin: C.skin[2], hair: 'bun', hairColor: C.charcoal, top: LGREY, topKind: 'long', bottom: C.charcoal, shoe: C.ink, seed: 451 },
     shorn: { h: 334, skin: C.skin[0], hair: 'bald', hairdo: 'shag', hairColor: C.ink, shorn: 1, top: UNI, topKind: 'long', bottom: UNI, shoe: C.paper, num: '3471', seed: 431 },
   };
 

@@ -1,4 +1,4 @@
-/* props/prison2.js — more of the prison drama's places and things (props/prison.js has the first set), designed for this repository with no prison, agency, film or insignia copied: mail call along a row of cells (a row whose people stand between the cell's inside and its bars, hands that come out through the bars, day marks scratched on a cell wall, numbers written by hand, envelopes, a guard's bundle of mail and the insert of one envelope in his fingers); the barber's corner (a barber chair, the cape over the man in it with the clippings that land on it, clippers on a cord, a straight razor, falling tufts of hair, a mirror on the side wall with a shelf and a jar of combs, and the mirror seen straight on for the reveal). Flat fills and ink outlines, as prison.js: steel grey, paper white, and one accent a shot (a yellow envelope, the mint of the comb jar). Needs ink.js, figure.js, props/prison.js and cast/inmates.js; adds to the global IB. */
+/* props/prison2.js — more of the prison drama's places and things (props/prison.js has the first set), designed for this repository with no prison, agency, film or insignia copied: mail call along a row of cells (a row whose people stand between the cell's inside and its bars, hands that come out through the bars, day marks scratched on a cell wall, numbers written by hand, envelopes, a guard's bundle of mail and the insert of one envelope in his fingers); the barber's corner (a barber chair, the cape over the man in it with the clippings that land on it, clippers on a cord, a straight razor, falling tufts of hair, a mirror on the side wall with a shelf and a jar of combs, and the mirror seen straight on for the reveal); the woodshop (a workbench with a vise and a stool, a board of tools, a whittling knife, curled shavings and their pile, a small wooden boat in four stages from block to rigged) and the visiting room (a counter with a glass partition in the oblique view and a slot under it). Flat fills and ink outlines, as prison.js: steel grey, paper white, and one accent a shot (a yellow envelope, the mint of the comb jar, the boat's yellow sail). Needs ink.js, figure.js, props/prison.js and cast/inmates.js; adds to the global IB. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C, PI = Math.PI;
   const { lerp, clamp } = MG;
@@ -240,5 +240,117 @@
     [[0.7, 0.08, 0.94, 0.42, 1.8], [0.78, 0.05, 0.99, 0.32, 0.8]].forEach(([a, b, c2, e, k], i) => IB.ink(ctx, [[x + w * a, y + h * b], [x + w * c2, y + h * e]], { w: lw * k, color: C.paper, seed: seed + 3 + i, grain: 0 }));
     ctx.restore();
     IB.ink(ctx, IB.rect(x, y, w, h), { closed: true, smooth: false, w: lw * 0.7, seed: seed + 1 });
+  };
+
+  /* ---------- the woodshop ---------- */
+  /* workbench(ctx, at, opts) — a woodshop bench seen side-on, `at` = [its left end, the floor]: a thick paper top `ht` px up (150: a seated man of h 344 works at it) and w long (420), two splayed paper legs with a stretcher and a shelf plank, a steel vise on the left end with its screw and tommy bar, graphite under the top. Returns { top: y of the top, x0, x1 }. */
+  IB.workbench = (ctx, [x, floor], o = {}) => {
+    const { w = 420, ht = 150, vise = true, lw = 3, seed = 4900 } = o, top = floor - ht, x1 = x + w;
+    IB.shade(ctx, x, floor - 8, w, 10, { from: 'bottom', seed: seed + 1, alpha: 0.35 });
+    [[x + 34, x + 24], [x1 - 34, x1 - 24]].forEach(([a, b], i) => IB.ink(ctx, [[a - 9, top + 20], [a + 9, top + 20], [b + (i ? 14 : -4), floor], [b + (i ? -4 : -22), floor]], { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 2 + i }));
+    IB.ink(ctx, IB.rect(x + 30, floor - 52, w - 60, 12), { closed: true, smooth: false, fill: C.paper, w: lw * 0.8, seed: seed + 4 });   // the shelf
+    IB.ink(ctx, IB.rect(x - 6, top, w + 12, 24), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 5 });
+    IB.ink(ctx, [[x + 20, top + 12], [x1 - 40, top + 13]], { w: lw * 0.4, color: LGREY, seed: seed + 6, grain: 0 });   // grain along the top's edge
+    IB.shade(ctx, x + 10, top + 24, w - 20, 22, { from: 'top', seed: seed + 7, alpha: 0.3 });
+    if (vise) {
+      IB.ink(ctx, IB.rect(x - 30, top - 6, 30, 52), { closed: true, smooth: false, fill: STEEL, w: lw, seed: seed + 8 });
+      IB.tube(ctx, [[x - 30, top + 26], [x - 64, top + 26]], { w: 9, edge: lw * 0.5, fill: STEEL, seed: seed + 9 });
+      IB.tube(ctx, [[x - 64, top + 8], [x - 64, top + 46]], { w: 7, edge: lw * 0.5, fill: STEEL, seed: seed + 10 });
+    }
+    return { top, x0: x, x1 };
+  };
+
+  /* toolBoard(ctx, at, opts) — the woodshop's tool board on the wall, `at` = its top left: a paper board w x h (360 x 200) with a ruled border, and hung on it the outlines of a handsaw, two chisels, a mallet and a coping saw (steel blades, paper handles); a tool taken off leaves its painted outline (opts.missing: the names gone: 'saw', 'chisel', 'mallet'). lw, seed. */
+  IB.toolBoard = (ctx, [x, y], o = {}) => {
+    const { w = 360, h = 200, missing = [], lw = 3, seed = 4930 } = o, gone = new Set(missing);
+    IB.ink(ctx, IB.rect(x, y, w, h), { closed: true, smooth: false, fill: C.paper, w: lw, seed });
+    for (let i = 0; i < 18; i++) IB.oval(ctx, x + 20 + (i % 6) * 64, y + 18 + Math.floor(i / 6) * 74, 1.6, 1.6, { fill: GREY, w: 0, n: 5, seed: seed + 1 + i });   // peg holes
+    const ghost = (pts, sd) => IB.ink(ctx, pts, { closed: true, smooth: false, w: lw * 0.4, color: LGREY, seed: sd, grain: 0 });
+    // the handsaw
+    const saw = [[x + 30, y + 40], [x + 150, y + 52], [x + 150, y + 90], [x + 34, y + 72]];
+    if (gone.has('saw')) ghost(saw, seed + 30); else { IB.ink(ctx, saw, { closed: true, smooth: false, fill: STEEL, w: lw * 0.8, seed: seed + 30 }); IB.ink(ctx, [[x + 150, y + 46], [x + 190, y + 44], [x + 194, y + 92], [x + 150, y + 96]], { closed: true, fill: C.paper, w: lw * 0.8, seed: seed + 31 }); for (let i = 0; i < 9; i++) IB.ink(ctx, [[x + 40 + i * 12, y + 74 + i * 1.6], [x + 44 + i * 12, y + 80 + i * 1.6]], { w: lw * 0.4, seed: seed + 32 + i, grain: 0 }); }
+    // two chisels
+    [0, 1].forEach((i) => { const cx = x + 222 + i * 30, pts = [[cx - 7, y + 26], [cx + 7, y + 26], [cx + 7, y + 86], [cx - 7, y + 86]]; if (gone.has('chisel') && i === 0) ghost(pts, seed + 50 + i); else { IB.ink(ctx, pts, { closed: true, smooth: false, fill: C.paper, w: lw * 0.8, seed: seed + 50 + i }); IB.ink(ctx, [[cx - 4, y + 86], [cx + 4, y + 86], [cx + 4, y + 140 - i * 16], [cx - 4, y + 144 - i * 16]], { closed: true, smooth: false, fill: STEEL, w: lw * 0.7, seed: seed + 52 + i }); } });
+    // the mallet
+    const mal = [[x + 296, y + 30], [x + 340, y + 30], [x + 340, y + 64], [x + 296, y + 64]];
+    if (gone.has('mallet')) ghost(mal, seed + 60); else { IB.ink(ctx, mal, { closed: true, smooth: false, fill: C.paper, w: lw * 0.8, seed: seed + 60 }); IB.tube(ctx, [[x + 318, y + 64], [x + 318, y + 150]], { w: 9, edge: lw * 0.5, fill: C.paper, seed: seed + 61 }); }
+    // the coping saw: a steel bow and a paper handle
+    IB.ink(ctx, [[x + 40, y + 130], [x + 40, y + 170], [x + 150, y + 170], [x + 150, y + 130]], { w: lw * 0.8, color: C.ink, seed: seed + 70 });
+    IB.ink(ctx, [[x + 40, y + 134], [x + 150, y + 134]], { w: lw * 0.4, seed: seed + 71, grain: 0 });
+    IB.ink(ctx, IB.rect(x + 150, y + 160, 40, 14), { closed: true, smooth: false, fill: C.paper, w: lw * 0.7, seed: seed + 72 });
+  };
+
+  /* whittleKnife(ctx, grip, ang, opts) — a small whittling knife in a fist at `grip`, its blade ang (rad on screen) ahead: a paper wooden handle through the fist and a short steel blade with its edge on the +y side of its direction. opts.s (h / 340), lw, seed. Returns { tip }. */
+  IB.whittleKnife = (ctx, [gx, gy], ang, o = {}) => {
+    const { s = 1, lw = 3, seed = 4980 } = o, w = lw / s;
+    ctx.save(); ctx.translate(gx, gy); ctx.rotate(ang); ctx.scale(s, s);
+    IB.ink(ctx, [[-14, -4], [6, -4.5], [8, 0], [6, 4.5], [-14, 4], [-16, 0]], { closed: true, fill: C.paper, w, seed });
+    IB.ink(ctx, [[7, -3], [24, -2], [30, 1.5], [7, 3]], { closed: true, smooth: false, fill: STEEL, w, seed: seed + 1 });
+    ctx.restore();
+    return { tip: [gx + Math.cos(ang) * 29 * s, gy + Math.sin(ang) * 29 * s] };
+  };
+
+  /* shaving(ctx, at, rot, opts) — one curled wood shaving about 16 px across (s 1), turned rot: a thin ribbon curling in on itself (a turn and a third), its outer edge in ink and its inner edge in grey. Throw one off the knife each stroke and let it fall on twos; IB.shavingPile heaps the ones that have landed. opts.s, lw, seed. */
+  IB.shaving = (ctx, [x, y], rot = 0, o = {}) => {
+    const { s = 1, lw = 2.4, seed = 5000 } = o, w = lw / s, pts = [];
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+    const inner = [];
+    for (let i = 0; i <= 14; i++) { const a = -0.6 + i * 0.6, r = 9 - i * 0.42; pts.push([Math.cos(a) * r - 4 + i * 0.6, Math.sin(a) * r * 0.62]); inner.push([Math.cos(a) * (r - 2.2) - 4 + i * 0.6, Math.sin(a) * (r - 2.2) * 0.62]); }
+    IB.ink(ctx, pts, { w: w * 0.75, color: C.ink, seed, grain: 0 });   // the ribbon's outer edge, curling in
+    IB.ink(ctx, inner.slice(0, 10), { w: w * 0.4, color: GREY, seed: seed + 1, grain: 0 });   // its inner edge
+    ctx.restore();
+  };
+
+  /* shavingPile(ctx, at, n, opts) — n shavings heaped on a surface, `at` = [the heap's middle, the surface's y]: they spread wider and stack higher as n grows (a heap of 30 is about 90 px wide), so cutting back and forth between days shows time passing. opts.s, lw, seed. */
+  IB.shavingPile = (ctx, [x, y], n, o = {}) => {
+    const { s = 1, lw = 2.4, seed = 5020 } = o, wd = 18 + Math.sqrt(n) * 14;
+    for (let i = 0; i < n; i++) {
+      const u = MG.hash(seed, i) * 2 - 1, v = MG.hash(seed + 1, i), px = x + u * wd * s, py = y - (1 - Math.abs(u)) * v * Math.sqrt(n) * 3.2 * s - 5 * s;
+      IB.shaving(ctx, [px, py], MG.hash(seed + 2, i) * 6, { s: s * (0.7 + 0.5 * MG.hash(seed + 3, i)), lw, seed: seed + 10 + i * 2 });
+    }
+  };
+
+  /* woodBoat(ctx, at, opts) — the small wooden boat a man carves over weeks, side-on, `at` = the middle of its keel, about 64 px long at s 1 (bow toward dir). stage 0..3: 0 a sawn block with pencil lines of the hull drawn on it; 1 the hull roughed out, knife facets on its side; 2 smooth, a deck line and a sheer; 3 rigged, a mast and a small sail (opts.sail, yellow) and a pennant. rot tips it; lw, seed. */
+  IB.woodBoat = (ctx, [x, y], o = {}) => {
+    const { s = 1, stage = 3, dir = 1, rot = 0, sail = C.yellow, lw = 2.4, seed = 5060 } = o, w = lw / s;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * dir, s);
+    if (stage < 1) {
+      IB.ink(ctx, IB.rect(-32, -22, 64, 22), { closed: true, smooth: false, fill: C.paper, w, seed });
+      IB.ink(ctx, [[-28, -18], [22, -18], [30, -14], [24, -4], [-24, -4], [-28, -12]], { w: w * 0.45, color: GREY, seed: seed + 1, grain: 0 });   // the hull pencilled on
+      [[-30, -10], [30, -12]].forEach(([gx, gy], i) => IB.ink(ctx, [[gx - 1, gy - 3], [gx + 1, gy + 3]], { w: w * 0.35, color: LGREY, seed: seed + 2 + i, grain: 0 }));
+    } else {
+      const hull = [[-31, -16], [24, -16], [33, -21], [28, -9], [18, 0], [-24, 0], [-31, -6]];
+      IB.ink(ctx, hull, { closed: true, smooth: stage >= 2, fill: C.paper, w, seed: seed + 3 });
+      if (stage === 1) [[-20, -15, -16, -1], [-6, -15, -4, -1], [8, -15, 10, -1], [20, -14, 18, -3]].forEach(([a, b, c, d], i) => IB.ink(ctx, [[a, b], [c, d]], { w: w * 0.4, color: GREY, seed: seed + 4 + i, grain: 0 }));   // knife facets
+      else IB.ink(ctx, [[-29, -12], [20, -12], [29, -17]], { w: w * 0.5, color: GREY, seed: seed + 8, grain: 0 });   // the sheer
+    }
+    if (stage >= 3) {
+      IB.tube(ctx, [[0, -16], [0, -62]], { w: 4, edge: w * 0.5, fill: C.paper, seed: seed + 9 });
+      IB.ink(ctx, [[2, -60], [2, -20], [24, -22]], { closed: true, fill: sail, w: w * 0.8, seed: seed + 10 });
+      IB.ink(ctx, [[-2, -58], [-12, -24], [-2, -22]], { closed: true, fill: sail, w: w * 0.8, seed: seed + 11 });
+      IB.ink(ctx, [[0, -62], [-10, -66], [0, -68]], { closed: true, smooth: false, fill: C.paper, w: w * 0.6, seed: seed + 12 });   // the pennant
+    }
+    ctx.restore();
+  };
+
+  /* ---------- the visiting room ---------- */
+  /* visitCounter(ctx, at, opts) — the visiting room's counter seen side-on with the glass partition across it, `at` = [the partition's foot on the counter's near edge, the floor]: a paper counter top `ht` px up (156) from x0 to x1 on a steel pedestal at each end (open underneath, so the knees of those sitting at it go in under the top), and (layer 'glass', drawn last, over the people) the partition in the oblique view: a steel-framed pane from depth z0 (-40) to z1 (+90) rising `glassH` (190) from the counter, its lower rail stepping up over the slot (depth -22..+22, slotH 56 px high: a small thing passes under the glass there, a hand does not) and pale glints across it. layer 'counter' (draw first) or 'glass'. Returns { top: the counter's y, slot: [x, y] the slot's middle }. */
+  IB.visitCounter = (ctx, [x, floor], o = {}) => {
+    const { x0 = x - 100, x1 = x + 100, ht = 156, glassH = 190, z0 = -40, z1 = 90, slotH = 56, layer = 'counter', lw = 3, seed = 5100 } = o, top = floor - ht, P = (z, up) => [x + z * GZ[0], top - up + z * GZ[1]];
+    if (layer === 'counter') {
+      [x0 + 22, x1 - 22].forEach((px, i) => { IB.tube(ctx, [[px, top + 14], [px, floor - 6]], { w: 14, edge: lw * 0.6, fill: STEEL, seed: seed + i }); IB.ink(ctx, IB.rect(px - 24, floor - 8, 48, 8), { closed: true, smooth: false, fill: STEEL, w: lw * 0.7, seed: seed + 3 + i }); });
+      IB.ink(ctx, IB.rect(x0, top, x1 - x0, 18), { closed: true, smooth: false, fill: C.paper, w: lw, seed: seed + 1 });
+      IB.shade(ctx, x0 + 6, top + 18, x1 - x0 - 12, 16, { from: 'top', seed: seed + 2, alpha: 0.3 });
+    } else {
+      const slot = [-22, 22];
+      IB.ink(ctx, [P(z0, 0), P(z1, 0), P(z1, glassH), P(z0, glassH)], { closed: true, smooth: false, w: lw * 0.5, color: LGREY, seed: seed + 3 });
+      [[0.25, 0.85, 0.55, 0.3], [0.38, 0.9, 0.62, 0.5]].forEach(([za, ua, zb, ub], i) => IB.ink(ctx, [P(lerp(z0, z1, za), glassH * ua), P(lerp(z0, z1, zb), glassH * ub)], { w: lw * (i ? 0.7 : 1.4), color: LGREY, seed: seed + 4 + i, grain: 0 }));
+      IB.tube(ctx, [P(z0, glassH), P(z1, glassH)], { w: 10, edge: lw * 0.5, fill: STEEL, seed: seed + 6 });   // the top rail
+      [z0, z1].forEach((z, i) => IB.tube(ctx, [P(z, 0), P(z, glassH)], { w: 10, edge: lw * 0.5, fill: STEEL, seed: seed + 7 + i }));   // the posts
+      IB.tube(ctx, [P(z0, 12), P(slot[0], 12)], { w: 9, edge: lw * 0.5, fill: STEEL, seed: seed + 9 });   // the lower rail, which steps up over the slot
+      IB.tube(ctx, [P(slot[1], 12), P(z1, 12)], { w: 9, edge: lw * 0.5, fill: STEEL, seed: seed + 10 });
+      IB.tube(ctx, [P(slot[0], 12), P(slot[0], slotH), P(slot[1], slotH), P(slot[1], 12)], { w: 7, edge: lw * 0.45, fill: STEEL, seed: seed + 11 });   // the slot's frame
+    }
+    return { top, slot: P(0, 0) };
   };
 })(window);

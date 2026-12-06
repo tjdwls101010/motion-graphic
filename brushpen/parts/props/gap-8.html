@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / gap-8</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-8.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「AI 기대 격차」 8장의 그림과 수치 견본: 다섯 입력 칸과 출력 눈금판이 달린 경제 모델 기계, 원문 그림에서 읽은 2030 GDP 성장률 분포(10–90분위 선, 25–75분위 띠, 중앙값)와 논문의 세 시나리오 점선, 두 분포가 겹치는 구간, 4년 반마다 두 배가 되는 GDP, 탐색기 브라우저 창과 시계. 5초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / gap-8',
+  duration: 5, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'gap-8.js — the model machine and the numbers of chapter 8 (2030 GDP growth)');
+    const c = SAMPLE.grid(6, 3), at = 0.2, G = IB.GAP_GDP, E = IB.GAP_EXPLORER, view = [0, 0, c[0][2], c[0][3]];
+    const cell = (rect, draw, label, v = view) => SAMPLE.cell(ctx, rect, v, () => IB.onPaper(ctx, null, t, draw), label);
+    // the model: five inputs in, a gauge out
+    cell(c[0], (pg) => {
+      const slots = IB.GAP_MODEL_INPUTS.map((_, i) => 90 + i * 62);
+      IB.gdpMachine(pg, [214, 60, 250, 330], { slots, pipe: 36, at, dur: 1.4 });
+      IB.GAP_MODEL_INPUTS.forEach(([name, q], i) => {
+        IB.write(pg, q, 176, slots[i] + 10, { px: 26, align: 'right', at: at + 1.5 + i * 0.25, rate: 20 });
+        IB.write(pg, name, 230, slots[i] + 10, { px: 26, at: at + 1.6 + i * 0.25, rate: 20 });
+      });
+      IB.gdpDial(pg, [530, 250, 46], { text: '?', at: at + 2.9, dur: 0.9 });
+    }, 'IB.gdpMachine, IB.gdpDial, IB.GAP_MODEL_INPUTS');
+    // the spreads read off the source figure, on the paper's three scenarios
+    const wide = SAMPLE.span(c, 1, 2);
+    cell(wide, (pg) => {
+      const sx = IB.chartScale([0, 30], [330, 1170]), rows = { adults: 120, visitors: 215, staff: 310 };
+      G.scenarios.forEach(([name, v], i) => IB.scenarioLine(pg, sx, [v, 64, 360], { label: `${name} ${v}%`, px: 30, align: i === 0 ? 'left' : 'right', at: at + i * 0.3, dur: 0.3, seed: 1700 + i * 4 }));
+      Object.entries(rows).forEach(([k, y], i) => {
+        const [p10, p25, p50, p75, p90] = G.groups[k].q;
+        IB.write(pg, `${IB.GROUPS[k].name} ${G.groups[k].n}명`, 306, y + 10, { px: 26, align: 'right', at: at + 1 + i * 0.9, rate: 20 });
+        IB.rangeBand(pg, sx, [y, p10, p90], { color: IB.groupColor(k), h: 30, band: [p25, p75], mid: p50, at: at + 1.2 + i * 0.9, dur: 0.6, seed: 400 + i * 20 });
+        IB.write(pg, `중앙값 ${p50}%`, sx(p50) + 10, y - 30, { px: 26, at: at + 1.8 + i * 0.9, rate: 20 });
+      });
+      IB.chartAxis(pg, sx, { cross: 368, ticks: [0, 5, 10, 15, 20, 25, 30], unit: '%', px: 28, at: at + 2.6, dur: 1.4 });
+    }, 'IB.GAP_GDP on IB.rangeBand (opts.band) and IB.scenarioLine', [0, 0, wide[2], wide[3]]);
+    // where two spreads overlap
+    cell(c[3], (pg) => {
+      const sx = IB.chartScale([0, 30], [40, 560]), a = G.groups.adults.q, s = G.groups.staff.q;
+      IB.rangeBand(pg, sx, [110, a[0], a[4]], { color: IB.groupColor('adults'), h: 30, band: [a[1], a[3]], mid: a[2], at, dur: 0.6 });
+      IB.rangeBand(pg, sx, [330, s[0], s[4]], { color: IB.groupColor('staff'), h: 30, band: [s[1], s[3]], mid: s[2], at: at + 0.7, dur: 0.6, seed: 880 });
+      IB.gapOverlap(pg, sx, [s[0], a[4], 140, 300, 220], { label: '겹치는 구간', px: 34, color: IB.SHEET.pencil.yellow, at: at + 1.5, dur: 1 });
+    }, 'IB.gapOverlap');
+    // what 17.1 % a year means
+    cell(c[4], (pg) => {
+      IB.doublingSketch(pg, [70, 280], { span: 220, over: '약 4년 반', at, dur: 1.4 });
+      IB.write(pg, `doublingYears(17.1) = ${IB.doublingYears(17.1).toFixed(2)}`, 60, 390, { px: 32, at: at + 1.6, rate: 20 });
+    }, 'IB.doublingSketch, IB.doublingYears');
+    // the explorer and its 48 hours
+    cell(c[5], (pg) => {
+      IB.explorerWindow(pg, [20, 40, 420, 300], { url: 'econ-scenarios', rows: 3, at, dur: 2.4 });
+      IB.gapClock(pg, [520, 130, 46], { at: at + 2.5, dur: 0.6 });
+      IB.write(pg, `${E.hours}시간`, 520, 230, { px: 34, align: 'center', at: at + 3.1 });
+      IB.write(pg, `${E.n}명 · ${E.median}%`, 20, 400, { px: 30, at: at + 3.3, rate: 20 });
+    }, 'IB.explorerWindow, IB.gapClock, IB.GAP_EXPLORER');
+  },
+});
+</script>

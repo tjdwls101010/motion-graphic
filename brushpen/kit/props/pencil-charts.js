@@ -180,14 +180,15 @@
     return IB.sketch(pg, items, { seed, ...o });
   };
 
-  /* rangeBand(pg, s, [lane, lo, hi], opts) — a range of answers (a 10-90 percentile span, '19-40 %') on scale s at lane px: a whisker from lo to hi with an end tick at each, a band opts.h (30) across hatched in opts.color (sky) with ragged ends like lecture-5's spread band, a mark at opts.mid (a median) when given, and opts.labels [lo text, hi text] (true: the values and opts.unit) written beyond its ends (opts.px 40). Running right (opts.dir 'h') or up (dir 'v'). opts.band false leaves the band out: a bare whisker, an error bar. */
+  /* rangeBand(pg, s, [lane, lo, hi], opts) — a range of answers (a 10-90 percentile span, '19-40 %') on scale s at lane px: a whisker from lo to hi with an end tick at each, a band opts.h (30) across hatched in opts.color (sky) with ragged ends like lecture-5's spread band, a mark at opts.mid (a median) when given, and opts.labels [lo text, hi text] (true: the values and opts.unit) written beyond its ends (opts.px 40). Running right (opts.dir 'h') or up (dir 'v'). opts.band [a, b] lays the band over a..b only (a 25-75 percentile box on a 10-90 whisker); opts.band false leaves the band out: a bare whisker, an error bar. */
   IB.rangeBand = (pg, s, [lane, lo, hi], o = {}) => {
     const { dir = 'h', h = 30, color = P().sky, mid = null, labels = false, unit = '', px = 40, band: withBand = true, seed = 860 } = o, q = along(dir, s, lane), t = h / 2, k = (s(hi) - s(lo)) >= 0 ? 1 : -1;
+    const [b0, b1] = Array.isArray(withBand) ? withBand : [lo, hi];
     const tick = (v, a, i) => ({ pts: [q(v, -a), q(v, a)], w: 3.2, smooth: false, seed: seed + 1 + i, cost: 24 });
     const off = (v, dv, d) => { const [x, y] = q(v, d); return dir === 'v' ? [x, y + dv] : [x + dv, y]; };   // dv px along the axis' own direction
-    const band = [off(lo, -10 * k, -t + 4), off(hi, 6 * k, -t), off(hi, 12 * k, t - 3), off(lo, -6 * k, t + 2)];
+    const band = [off(b0, -10 * k, -t + 4), off(b1, 6 * k, -t), off(b1, 12 * k, t - 3), off(b0, -6 * k, t + 2)];
     const items = [{ pts: [q(lo, 0), q(hi, 0)], w: 3, seed }, tick(lo, t + 8, 0), tick(hi, t + 8, 1)];
-    if (withBand) items.push({ hatch: band, color, gap: 6, w: 4.4, alpha: 0.8, over: 5, seed: seed + 5, cost: 60 });
+    if (withBand !== false) items.push({ hatch: band, color, gap: 6, w: 4.4, alpha: 0.8, over: 5, seed: seed + 5, cost: 60 });
     if (mid != null) items.push({ pts: [q(mid, -t - 12), q(mid, t + 12)], w: 5, smooth: false, seed: seed + 6, cost: 30 });
     if (labels) {
       const [a, b] = Array.isArray(labels) ? labels : [fmtNum(lo) + unit, fmtNum(hi) + unit];

@@ -9,6 +9,7 @@ require('../brushpen/kit/pencil.js');
 require('../brushpen/kit/props/lecture-5.js');
 require('../brushpen/kit/props/pencil-charts.js');
 require('../brushpen/kit/props/gap-3.js');
+require('../brushpen/kit/props/gap-8.js');
 const IB = global.IB;
 let failed = 0;
 const round = (v) => (Array.isArray(v) ? v.map(round) : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v);
@@ -116,6 +117,11 @@ check('waffleCells of 65 ends with half a row', IB.waffleCells(65).slice(-2), [[
 check('waffleCells rounds to whole cells', IB.waffleCells(37.6).slice(-1), [[3, 8]]);
 check('waffleCells of 0 and 100', [IB.waffleCells(0).length, IB.waffleCells(100).length], [0, 10]);
 check('waffleCells of a 5 x 5 waffle (a cell is 4 %)', IB.waffleCells(42, 5), [[0, 5], [1, 5], [2, 1]]);
+
+// doublingYears(rate): years for something growing rate % a year to double, ln 2 / ln(1 + rate / 100): 17.1 % -> 0.693147 / 0.157858 = 4.390951 (the source's 'roughly every four and a half years'); 100 % doubles in a year; 0 never doubles
+check('doublingYears at 17.1 %', IB.doublingYears(17.1), 4.390951);
+check('doublingYears at 100 % is one year', IB.doublingYears(100), 1);
+check('doublingYears at 0 % is never', IB.doublingYears(0), Infinity);
 
 console.log(failed ? `${failed} failed` : 'ok');
 process.exit(failed ? 1 : 0);

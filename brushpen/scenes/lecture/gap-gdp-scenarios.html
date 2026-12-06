@@ -1,0 +1,239 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-gdp-scenarios</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-2.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-8.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 여덟째 장(GDP 시나리오와 탐색기)을 종이 위 강의로 그린다: 전달하는 생각은 응답자 한 사람 한 사람의 다섯 답(능력, 도입, 자율성, 시간 절약, 재취업 문항)을 「변혁적 AI의 경제 시나리오」 모델의 다섯 입력(능력, 확산, 자동화, 생산성, 전환 마찰)에 넣어 2030년 GDP 성장률로 옮기면, 미국 성인(3,259명) 중앙값은 5.4%로 논문의 '상당' 시나리오에, 앤트로픽 직원(1,093명) 중앙값은 17.1%로 '극단'(15.4%)보다도 높은 곳(GDP가 약 4년 반마다 두 배)에 놓이지만 두 분포는 넓게 겹치고, 탐색기 방문자 23,075명의 중앙값 12.5%는 그 사이에 놓인다는 것이다. 끝은 다음 장의 물음, 직원들은 왜 더 빠르게 볼까?
+   Motion notes: 88.8 s on one sheet seen as three screens, A over B and C to the right of B; the camera eases one screen down from A to B (1.0 s), across to C and back to B (1.3 s each), on ones, and the next screen's first words start 0.75-0.9 s before each move ends, at the edge it comes in from, so no frame is bare paper. Every time is in the IB.timeline table below; the numbers are IB.GAP_GDP / GAP_MODEL_INPUTS / GAP_EXPLORER (kit/props/gap-8.js: the percentiles read off the source figure, whose caption says the thick bar spans the 25-75th percentile and the thin line the 10-90th), the charts kit/props/pencil-charts.js. Notes, names and labels are written at 12 characters a second, titles at 8-10; every note is held (characters / 7) s after it is written before it is rubbed or the camera moves. (1) 0.5-16.2 s view A, the model as a machine: title (IB.pressed 112 px) and mustard underline, the model's name (60 px), a cabinet with five funnel slots, two lavender gears and an output pipe (1.4 s: outline, slots, gears, pipe, then the hatching), headers 앞 장의 문항 / 모델 입력 (44 px), then each input in turn (about 0.9 s each): its survey question at the left (50 px, right-aligned), a short arrow into its slot, the model's input name in the slot; the output gauge with a '?' (yellow) and 2030 GDP 성장률; 한 사람의 답 → 성장률 하나. (2) 16.2-26.8 s view B, who went in: the chart's title (78 px), the rows' labels (doodle r 26, name 46 px, count 38 px), the 0-30 % axis (44.7 px a point) and a strip of notes under it (52 px, rubbed out between stages, eraser 40 px, keep 0.015): only those who answered all five; adults only the half asked about 2030 (a half-hatched sky disc). (3) 26.8-43.7 s view C, the third group: the online explorer's name, a browser window of three sliders with lavender knobs and a '?' gauge (2.5 s), 2026-09-09 공개, the shortened August questions, a clock 48시간, a globe 140여 개국 (lavender land), three lavender doodles 23,075명 끝까지 답함, and the caveat 스스로 찾아온 사람들 → AI 관심이 높을 듯 with the last words highlighted yellow; back to B, where the visitors' row label lands in the middle row. (4) 45.8-63.0 s the paper's three scenarios as dotted graphite lines (one coloured-pencil pass of level ticks, 0.7 s each) labelled 완만 2.4% / 상당 5.4% / 극단 15.4%, the first label set left of its line and the others right so the close lines' labels miss; adults' spread (sky: whisker 10-90 with end ticks, box 25-75, median tick; 1.2 s) with 중앙값 5.4% written beside the tick, a key of the marks top right; 성인 5.4%: 평소 성장률의 두 배 넘게 / '상당' 시나리오 자리, '상당' ringed in graphite; staff's spread (mustard) and 중앙값 17.1%, then 1.6 s of the two spreads alone, so the gallery poster at 0.72 (63.9 s) is the scenarios and both spreads, the notes strip empty. (5) 64.3-79.1 s 직원 17.1%: '극단'보다도 높다, '극단' ringed, 약 4년 반마다 GDP가 두 배 with a doubling sketch (one mustard block, an arrow 약 4년 반, two blocks stacked) drawn alongside; then the overlap: dotted lines at staff's 10th (6.4) and adults' 90th (16.8) percentiles between the rows, the space between hatched lightly yellow, a two-headed arrow 겹치는 구간, 편차가 커서, 두 분포가 넓게 겹친다 / 성인 10%는 16.8%↑, 직원 10%는 6.4%↓, and under the key the pointer to the source's appendix figure A1 (36 px). (6) 78.5-84.7 s the overlap marks rubbed out (the 15.4 line under them touched up), the visitors' spread (lavender) in the middle row with 중앙값 12.5% to the left of its tick, then a sky dot at 5.4 and a mustard dot at 17.1 under it, each with an arrow in to 12.5: 방문자 12.5%: 두 집단 사이. (7) 84.8 s the bridge to the next chapter, 직원들은 왜 더 빠르게 볼까? (88 px, IB.pressed), '더 빠르게' underlined mustard, 2.0 s hold. The longest still stretch is 2.0 s. Colours per screen: mustard + lavender + yellow (A), sky + mustard (+ yellow for the overlap, then lavender for the visitors) (B), lavender + yellow (C). */
+const W = IB.writeTime, R = IB.readTime, G = IB.GAP_GDP, E = IB.GAP_EXPLORER, IN = IB.GAP_MODEL_INPUTS;
+const F = (s) => Math.round(s * 24);
+const RATE = 12, WN = (s) => W(s, RATE);   // notes, names and labels go at 12 characters a second, titles at 8-10
+const hold = (row, text, d = 0) => { const g = R(text) + d; return `${row}${g < 0 ? '-' : '+'}${Math.abs(g).toFixed(2)}`; };   // a row that starts once `text`, written in `row`, has been read
+const B0 = 1080, CX = 1920;   // view B one screen down; view C one screen to the right of B
+const STAFF = IB.groupColor('staff'), ADULTS = IB.groupColor('adults'), VIS = IB.groupColor('visitors'), LEAD = IB.SHEET.lead;
+// view A: the machine
+const MX = 780, MY = 400, MW = 620, MH = 560, SLOT = (i) => MY + 64 + i * 108, DIAL = [1670, 720, 140];
+// view B: 0-30 % over 470-1810 px, three rows (adults, the visitors, staff), notes in a strip under the axis
+const SX = IB.chartScale([0, 30], [470, 1810]);
+const ROW = { adults: B0 + 390, visitors: B0 + 530, staff: B0 + 670 }, AXIS = B0 + 770, TOPL = B0 + 268;
+const NOTE = [B0 + 930, B0 + 1000], STRIP = [100, B0 + 875, 1780, 185];
+
+const TITLE = '기대를 GDP로 옮기면', L1 = '모델: 「변혁적 AI의 경제 시나리오」', HQ = '앞 장의 문항', HM = '모델 입력', DL = '2030 GDP 성장률', L2 = '한 사람의 답 → 성장률 하나';
+const BT = '응답이 함의하는 2030 성장률';
+const S0 = '다섯 문항에 다 답한 사람만', S0B = '성인은 2030 문항 받은 절반만';
+const C0 = '온라인 시나리오 탐색기', C1 = `${E.date} 공개`, C2 = '8월 문항을 짧게 줄여 물었다', C3 = `${E.hours}시간`, C4 = `${E.countries} 개국`, C5 = `${E.n}명`, C5B = '끝까지 답함';
+const C6 = '스스로 찾아온 사람들 → AI 관심이 높을 듯';
+const S1 = '논문의 세 시나리오';
+const KEY = ['가는 선 10–90분위', '굵은 띠 25–75분위'], A1 = '믿음별 분해: 원문 부록 그림 A1';
+const S2 = '성인 5.4%: 평소 성장률의 두 배 넘게', S2B = "'상당' 시나리오 자리";
+const S3 = "직원 17.1%: '극단'보다도 높다", S3B = '약 4년 반마다 GDP가 두 배';
+const S4 = '편차가 커서, 두 분포가 넓게 겹친다', S4B = '성인 10%는 16.8%↑, 직원 10%는 6.4%↓';
+const S5 = `방문자 ${E.median}%: 두 집단 사이`;
+const END = '직원들은 왜 더 빠르게 볼까?';
+const med = (k) => `중앙값 ${G.groups[k].q[2]}%`;
+
+const rows = [
+  // view A: the model as a machine
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['l1', '+0.1', WN(L1)],
+  ['mach', '+0.1', 1.4],
+  ['hq', '+0.1', WN(HQ)], ['hm', '+0.05', WN(HM)],
+];
+IN.forEach(([name, q], i) => rows.push([`q${i}`, '+0.05', WN(q)], [`ar${i}`, '+0', 0.3], [`in${i}`, '-0.1', WN(name)]));
+rows.push(
+  ['dial', '+0.15', 0.9],
+  ['dl', '-0.2', WN(DL)],
+  ['l2', '+0.3', WN(L2)],
+  ['pan', hold('l2', L2), 1.0],
+  // view B: who went in, as the chart's row labels
+  ['bt', '-0.75', WN(BT)],
+  ['dA', '-0.5', 0.6], ['nA', '-0.15', WN('미국 성인')], ['cA', '+0', WN(G.groups.adults.n + '명')],
+  ['dS', '+0.15', 0.7], ['nS', '-0.15', WN('앤트로픽 직원')], ['cS', '+0', WN(G.groups.staff.n + '명')],
+  ['axis', '+0.15', 0.9],
+  ['s0', '+0.2', WN(S0)],
+  ['disc', '+0.1', 0.5],
+  ['s0b', '+0.1', WN(S0B)],
+
+  ['pan2', hold('s0b', S0B), 1.3],
+  // view C: the online explorer
+  ['c0', '-1.0', W(C0)],
+  ['win', '-0.3', 2.5],
+  ['c1', '+0.15', WN(C1)],
+  ['c2', '+0.15', WN(C2)],
+  ['clock', '+0.3', 0.6], ['c3', '-0.15', WN(C3)],
+  ['globe', '+0.15', 1.5], ['c4', '-0.3', WN(C4)],
+  ['crowd', '+0.15', 1.0], ['c5', '-0.3', WN(C5)], ['c5b', '+0.05', WN(C5B)],
+  ['c6', '+0.3', WN(C6)],
+  ['hl6', '+0.1', 0.5],
+  ['pan3', hold('c6', C6), 1.3],
+  // back on B: the third row's label, then the chart's frame
+  ['dV', '-0.45', 0.6], ['nV', '-0.15', WN('탐색기 방문자')], ['cV', '+0', WN(E.n + '명')],
+  ['rub0', '+0.05', 0.8],
+  ['s1', '+0.1', WN(S1)],
+  ['sc0', '+0.15', 0.7], ['sc1', '+0.1', 0.7], ['sc2', '+0.1', 0.7],
+  ['rub1', 'sc2+0.2', 0.7],
+  // US adults
+  ['bandA', '+0.05', 1.2],
+  ['medA', '-0.2', WN(med('adults'))],
+  ['key', '+0.15', 0.6], ['keyt', '+0.05', W(KEY, 14)],
+  ['s2', '+0.2', WN(S2)],
+  ['s2b', '+0.15', WN(S2B)],
+  ['ringA', '+0.1', 0.6],
+  ['rub2', hold('s2b', S2 + S2B, -1.0), 0.8],
+  // Anthropic staff
+  ['bandS', '+0.05', 1.2],
+  ['medS', '-0.2', WN(med('staff'))],
+  ['s3', '+1.6', WN(S3)],
+  ['ringS', '+0.1', 0.6],
+  ['s3b', '+0.15', WN(S3B)],
+  ['dbl', '-0.9', 1.1],
+  ['rub3', hold('s3b', S3B), 0.6],
+  // the overlap
+  ['ov', '+0.05', 0.8],
+  ['s4', '+0.1', WN(S4)],
+  ['s4b', '+0.1', WN(S4B)],
+  ['a1', '+0.2', W(A1, 14)],
+  ['rub4', hold('s4b', S4B), 0.6],
+  ['touch', '-0.1', 0.3],
+  // the visitors land between
+  ['bandV', '+0.1', 0.8],
+  ['medV', '-0.2', WN(med('visitors'))],
+  ['s5', '+0.1', WN(S5)],
+  ['btw', '+0.1', 0.7],
+  ['rub5', hold('s5', S5), 0.6],
+  ['end', '+0.1', W(END)],
+  ['ulE', '+0.05', 0.5],
+);
+const T = IB.timeline(rows);
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  [F(T.pan.at), { at: [960, 540 + B0], w: 1920 }, 'ease', F(T.pan.dur)],
+  [F(T.pan2.at), { at: [960 + CX, 540 + B0], w: 1920 }, 'ease', F(T.pan2.dur)],
+  [F(T.pan3.at), { at: [960, 540 + B0], w: 1920 }, 'ease', F(T.pan3.dur)],
+];
+
+// one group's spread on the chart: whisker 10-90, box 25-75, median tick, and the median written over it
+// (the median written beside its tick, to the side `align`, so no dotted scenario line runs through it)
+function spread(pg, k, color, band, label, seed, align = 'left') {
+  const [p10, p25, p50, p75, p90] = G.groups[k].q;
+  IB.rangeBand(pg, SX, [ROW[k], p10, p90], { color, h: 40, band: [p25, p75], mid: p50, ...band, seed });
+  IB.write(pg, med(k), SX(p50) + (align === 'left' ? 12 : -12), ROW[k] - 40, { px: 38, align, rate: RATE, ...label, seed: seed + 9 });
+}
+// one row's label: the group's doodle, its name and how many answered
+function rowLabel(pg, k, name, n, d, nm, c, seed) {
+  IB.groupDoodle(pg, [96, ROW[k] - 22], k, { r: 26, ...d, seed });
+  IB.write(pg, name, 432, ROW[k] + 4, { px: 46, align: 'right', rate: RATE, ...nm, seed: seed + 1 });
+  IB.write(pg, n, 432, ROW[k] + 50, { px: 38, align: 'right', rate: RATE, ...c, seed: seed + 2 });
+}
+const note = (pg, text, line, win, seed) => IB.write(pg, text, 140, NOTE[line], { px: 52, rate: RATE, ...win, seed });
+const rub = (pg, win) => IB.erase(pg, STRIP, { size: 40, keep: 0.015, ...win });
+
+function sheet(pg) {
+  // view A: the economic model as a machine, five inputs in, one growth rate out
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, L1, 140, 310, { px: 60, rate: RATE, ...T.l1 });
+  IB.gdpMachine(pg, [MX, MY, MW, MH], { slots: IN.map((_, i) => SLOT(i)), pipe: DIAL[0] - DIAL[2] - MX - MW + 6, ...T.mach });
+  IB.write(pg, HQ, 650, MY - 14, { px: 44, align: 'right', rate: RATE, ...T.hq, seed: 90 });
+  IB.write(pg, HM, MX + 20, MY - 14, { px: 44, rate: RATE, ...T.hm, seed: 91 });
+  IN.forEach(([name, q], i) => {
+    IB.write(pg, q, 650, SLOT(i) + 16, { px: 50, align: 'right', rate: RATE, ...T[`q${i}`], seed: 100 + i });
+    IB.pencilArrow(pg, [668, SLOT(i)], [742, SLOT(i)], { head: 18, ...T[`ar${i}`], seed: 120 + i });
+    IB.write(pg, name, MX + 34, SLOT(i) + 17, { px: 50, rate: RATE, ...T[`in${i}`], seed: 140 + i });
+  });
+  IB.gdpDial(pg, DIAL, { text: '?', ...T.dial });
+  IB.write(pg, DL, DIAL[0], DIAL[1] + 76, { px: 48, align: 'center', rate: RATE, ...T.dl });
+  IB.write(pg, L2, 1060, 1036, { px: 56, align: 'center', rate: RATE, ...T.l2 });
+
+  // view B: the chart, its rows' labels first (who went into the model)
+  IB.write(pg, BT, 120, B0 + 120, { px: 78, ...T.bt });
+  rowLabel(pg, 'adults', '미국 성인', G.groups.adults.n + '명', T.dA, T.nA, T.cA, 200);
+  rowLabel(pg, 'staff', '앤트로픽 직원', G.groups.staff.n + '명', T.dS, T.nS, T.cS, 210);
+  note(pg, S0, 0, T.s0, 300);
+  IB.shareDisc(pg, [166, NOTE[1] - 16, 24], 0.5, { color: ADULTS, ...T.disc });
+  IB.write(pg, S0B, 210, NOTE[1], { px: 52, rate: RATE, ...T.s0b, seed: 301 });
+  rowLabel(pg, 'visitors', '탐색기 방문자', E.n + '명', T.dV, T.nV, T.cV, 220);
+  rub(pg, T.rub0);
+  IB.chartAxis(pg, SX, { cross: AXIS, ticks: [0, 5, 10, 15, 20, 25, 30], unit: '%', px: 40, ext: 24, ...T.axis });
+  // the paper's three scenarios: labels to alternate sides, so the close 2.4 and 5.4 lines' labels miss each other
+  note(pg, S1, 0, T.s1, 310);
+  G.scenarios.forEach(([name, v], i) => IB.scenarioLine(pg, SX, [v, TOPL, AXIS - 8], { label: `${name} ${v}%`, align: i === 0 ? 'left' : 'right', ...T[`sc${i}`], seed: 1700 + i * 4 }));
+  rub(pg, T.rub1);
+  // US adults, and the key to the marks
+  spread(pg, 'adults', ADULTS, T.bandA, T.medA, 400);
+  const kx = IB.chartScale([0, 10], [1460, 1700]);
+  IB.rangeBand(pg, kx, [B0 + 62, 1, 9], { color: ADULTS, h: 24, band: [3, 6.5], mid: 4.6, ...T.key, seed: 420 });
+  IB.write(pg, KEY, 1460, B0 + 136, { px: 38, pitch: 48, rate: 14, ...T.keyt, seed: 430 });
+  note(pg, S2, 0, T.s2, 320);
+  note(pg, S2B, 1, T.s2b, 321);
+  IB.ring(pg, SX(5.4) + 92, TOPL - 30, 100, 34, { color: LEAD, w: 3.6, ...T.ringA, seed: 22 });
+  rub(pg, T.rub2);
+  // Anthropic staff
+  spread(pg, 'staff', STAFF, T.bandS, T.medS, 440);
+  note(pg, S3, 0, T.s3, 330);
+  IB.ring(pg, SX(15.4) + 96, TOPL - 30, 104, 34, { color: LEAD, w: 3.6, ...T.ringS, seed: 24 });
+  note(pg, S3B, 1, T.s3b, 331);
+  IB.doublingSketch(pg, [1300, B0 + 1010], { s: 46, span: 210, over: '약 4년 반', ...T.dbl });
+  rub(pg, T.rub3);
+  // the overlap: from staff's 10th percentile to adults' 90th, both groups have answers
+  const [, , , , a90] = G.groups.adults.q, [s10] = G.groups.staff.q, ox0 = SX(s10) - 30, ox1 = SX(a90) + 10;
+  IB.gapOverlap(pg, SX, [s10, a90, ROW.adults + 40, ROW.staff - 40, ROW.visitors], { label: '겹치는 구간', color: IB.SHEET.pencil.yellow, ...T.ov });
+  note(pg, S4, 0, T.s4, 340);
+  note(pg, S4B, 1, T.s4b, 341);
+  IB.write(pg, A1, 1460, B0 + 226, { px: 36, rate: 14, ...T.a1, seed: 440 });
+  rub(pg, T.rub4);
+  IB.erase(pg, [ox0, ROW.adults + 46, ox1 - ox0, ROW.staff - ROW.adults - 92], { size: 24, keep: 0.015, ...T.rub4 });
+  G.scenarios.forEach(([, v], i) => { if (SX(v) > ox0 - 16 && SX(v) < ox1 + 16) IB.scenarioLine(pg, SX, [v, ROW.adults + 40, ROW.staff - 40], { ...T.touch, seed: 1700 + i * 4 }); });
+  // the visitors land in the middle row, between the two
+  spread(pg, 'visitors', VIS, T.bandV, T.medV, 460, 'right');
+  note(pg, S5, 0, T.s5, 350);
+  const mv = SX(E.median);
+  const ay = ROW.visitors + 50;   // under the visitors' row: from the adults' median and from the staff's, in to the visitors'
+  const ays = IB.chartScale([0, 1], [ay, ay - 1]);
+  IB.chartDots(pg, SX, ays, [[G.groups.adults.q[2], 0]], { color: ADULTS, r: 10, at: T.btw.at, dur: 0.12, seed: 70 });
+  IB.pencilArrow(pg, [SX(G.groups.adults.q[2]) + 14, ay], [mv - 14, ay], { head: 16, at: T.btw.at + 0.12, dur: T.btw.dur / 2 - 0.12, seed: 60 });
+  IB.chartDots(pg, SX, ays, [[G.groups.staff.q[2], 0]], { color: STAFF, r: 10, at: T.btw.at + T.btw.dur / 2, dur: 0.12, seed: 74 });
+  IB.pencilArrow(pg, [SX(G.groups.staff.q[2]) - 14, ay], [mv + 14, ay], { head: 16, at: T.btw.at + T.btw.dur / 2 + 0.12, dur: T.btw.dur / 2 - 0.12, seed: 64 });
+  rub(pg, T.rub5);
+  const e = IB.pressed(pg, END, 960, B0 + 1010, { px: 88, align: 'center', ...T.end });
+  const [u0, u1] = e.span(7, 12);
+  IB.underline(pg, u0, u1, e.y + 14, { ...T.ulE });
+
+  // view C: the online scenario explorer
+  IB.write(pg, C0, CX + 120, B0 + 130, { px: 78, ...T.c0 });
+  IB.write(pg, C1, CX + 130, B0 + 215, { px: 52, rate: RATE, ...T.c1 });
+  IB.explorerWindow(pg, [CX + 120, B0 + 260, 840, 560], { url: E.url, rows: 3, ...T.win });
+  IB.write(pg, C2, CX + 130, B0 + 900, { px: 52, rate: RATE, ...T.c2 });
+  IB.gapClock(pg, [CX + 1150, B0 + 296, 62], { ...T.clock });
+  IB.write(pg, C3, CX + 1260, B0 + 322, { px: 72, rate: RATE, ...T.c3 });
+  IB.globe(pg, [CX + 1150, B0 + 520], { r: 68, land: VIS, ...T.globe });
+  IB.write(pg, C4, CX + 1260, B0 + 546, { px: 72, rate: RATE, ...T.c4 });
+  [0, 1, 2].forEach((i) => IB.groupDoodle(pg, [CX + 1090 + i * 62, B0 + 740 + (i % 2) * 12], 'visitors', { r: 22, at: T.crowd.at + i * 0.2, dur: T.crowd.dur - 0.4, seed: 1900 + i * 20 }));
+  IB.write(pg, C5, CX + 1260, B0 + 786, { px: 72, rate: RATE, ...T.c5 });
+  IB.write(pg, C5B, CX + 1264, B0 + 850, { px: 48, rate: RATE, ...T.c5b });
+  const c6 = IB.write(pg, C6, CX + 130, B0 + 1010, { px: 56, rate: RATE, ...T.c6 });
+  const [h0, h1] = c6.span(14);
+  IB.highlight(pg, h0, h1, c6.y, { px: 56, ...T.hl6 });
+}
+
+MG.scene({
+  title: 'lecture / gap-gdp-scenarios',
+  duration: 88.8, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

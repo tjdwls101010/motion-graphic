@@ -7,7 +7,7 @@
 <script src="../../kit/ink.js"></script>
 <script src="../../kit/time.js"></script>
 <script src="../../kit/camera.js"></script>
-<script src="../../kit/paper.js"></script>
+<script src="../../kit/pencil.js"></script>
 <script src="../sample.js"></script>
 <script>
 /* 손글씨 견본: Gaegu를 흑연으로 한 글자씩 쓴다(IB.write). 초당 10자, 2프레임 단위로 쓰고, 쓰는 중인 글자는 왼쪽부터 비스듬한 경계로 닦이듯 드러난다. 제목은 112px 굵게(글자 높이 약 90px), 소제목 78px, 본문 68px(약 55px), 그림 속 이름 48px. 쓴 뒤에는 (글자 수 ÷ 7)초를 읽게 둔다(IB.readTime). */
@@ -18,7 +18,7 @@ MG.scene({
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
-    SAMPLE.title(ctx, 'IB.write — Korean handwriting in graphite, one character at a time (paper.js)');
+    SAMPLE.title(ctx, 'IB.write — Korean handwriting in graphite, one character at a time (pencil.js)');
     const c = SAMPLE.grid(6, 2), win = (i) => [0, 0, c[i][2], c[i][3]];
     const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], win(i), () => IB.onPaper(ctx, null, t, draw), label);
     cell(0, (pg) => { const b = IB.write(pg, '정답 없는 질문', 30, 130, { px: 112, weight: 700 }); IB.underline(pg, b.x0, b.x1, 160, { w: 7 }); IB.write(pg, '헌법은 큰 틀이다', 30, 250, { px: 78 }); }, 'px 112 weight 700 + IB.underline · px 78');

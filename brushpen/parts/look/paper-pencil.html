@@ -7,7 +7,7 @@
 <script src="../../kit/ink.js"></script>
 <script src="../../kit/time.js"></script>
 <script src="../../kit/camera.js"></script>
-<script src="../../kit/paper.js"></script>
+<script src="../../kit/pencil.js"></script>
 <script src="../sample.js"></script>
 <script>
 /* 연필 견본: 종이 위의 흑연 선(IB.lead)과 색연필 해칭(IB.hatch), 그리고 선이 그려지는 박자. 선은 경로를 따라 2프레임 단위로 드러나고(짧게 빨라졌다가 고르게 가다 끝에서 느려진다, IB.strokeEase), 한 그림의 획들은 길이대로 창을 나눠 가지며 사이에 2-6프레임 손을 뗀다(IB.strokeClock). 색연필은 비스듬한 줄이 하나씩 쌓인다. */
@@ -26,7 +26,7 @@ MG.scene({
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
-    SAMPLE.title(ctx, 'IB.lead · IB.hatch · IB.sketch — graphite and coloured pencil, drawn on (paper.js)');
+    SAMPLE.title(ctx, 'IB.lead · IB.hatch · IB.sketch — graphite and coloured pencil, drawn on (pencil.js)');
     const c = SAMPLE.grid(9, 3), win = (i) => [0, 0, c[i][2], c[i][3]];
     const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], win(i), () => IB.onPaper(ctx, null, t, draw), label);
     cell(0, (pg) => [2, 3.4, 5, 8].forEach((w, i) => IB.lead(pg, WAVE(40, 40 + i * 52, 500, 8), { w, seed: 3 + i })), 'IB.lead w: 2 · 3.4 · 5 · 8');

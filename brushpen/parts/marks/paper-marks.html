@@ -7,7 +7,7 @@
 <script src="../../kit/ink.js"></script>
 <script src="../../kit/time.js"></script>
 <script src="../../kit/camera.js"></script>
-<script src="../../kit/paper.js"></script>
+<script src="../../kit/pencil.js"></script>
 <script src="../sample.js"></script>
 <script>
 /* 연필 강조 표시 견본: 밑줄, 동그라미, 화살표, 중괄호, 지우는 줄, 형광 칠. 강조는 다 그린 화면 위에 새로 그려지는 유일한 움직임이라 짧게(0.4-0.6초) 2프레임 단위로 그어진다. 밑줄과 동그라미, 형광 칠은 색연필, 화살표와 중괄호, 지우는 줄은 흑연이 기본이다. */
@@ -18,7 +18,7 @@ MG.scene({
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
-    SAMPLE.title(ctx, 'emphasis marks in pencil — drawn on over the held page (paper.js)');
+    SAMPLE.title(ctx, 'emphasis marks in pencil — drawn on over the held page (pencil.js)');
     const c = SAMPLE.grid(9, 3), win = (i) => [0, 0, c[i][2], c[i][3]], m = { ...T.mark };
     const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], win(i), () => IB.onPaper(ctx, null, t, draw), label);
     const word = (pg, text = '판단력') => IB.write(pg, text, 180, 150, { px: 68 });

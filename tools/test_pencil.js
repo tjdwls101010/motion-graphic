@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-/* Contract of the timing and geometry of brushpen/kit/paper.js, the lecture family's pencil-on-paper look. Run: node tools/test_paper.js (exit 1 on failure).
+/* Contract of the timing and geometry of brushpen/kit/pencil.js, the lecture family's pencil-on-paper look. Run: node tools/test_pencil.js (exit 1 on failure).
    A lecture scene is a table of what is drawn when, so the numbers that turn that table into drawings must hold: a stroke speeds up briefly, runs evenly and slows at its end; a drawing's strokes share its time by length with a lift of a few frames between them and every boundary on the 2-frame grid; handwriting goes at a set number of characters a second on twos; a written line is given (characters / 7) s to be read. The expected values are worked by hand from those rules. */
 global.window = global;
 require('../core/motion.js');
 require('../brushpen/kit/ink.js');
 require('../brushpen/kit/time.js');
-require('../brushpen/kit/paper.js');
+require('../brushpen/kit/pencil.js');
 const IB = global.IB;
 let failed = 0;
 const round = (v) => (Array.isArray(v) ? v.map(round) : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v);

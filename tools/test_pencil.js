@@ -7,6 +7,7 @@ require('../brushpen/kit/ink.js');
 require('../brushpen/kit/time.js');
 require('../brushpen/kit/pencil.js');
 require('../brushpen/kit/props/lecture-5.js');
+require('../brushpen/kit/props/pencil-charts.js');
 const IB = global.IB;
 let failed = 0;
 const round = (v) => (Array.isArray(v) ? v.map(round) : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v);
@@ -79,6 +80,34 @@ check('hatchSpans in a concave shape', IB.hatchSpans([[0, 0], [3, 0], [3, 6], [7
 check('swarm stacks dots that would touch', IB.swarm([0, 5, 30, 2, 100], 10), [0, 1, 0, 2, 0]);
 // exactly d apart is clear; a dot finds the first free level even under a taller stack beside it
 check('swarm: d apart is clear, gaps fill', IB.swarm([0, 0, 0, 10, 4], 10), [0, 1, 2, 0, 3]);
+
+// chartScale([d0, d1], [p0, p1]): data to px along one axis, straight. 0..100 % onto 460..1360 px is 9 px a percent: 50 -> 910, 86 -> 1234; a y scale runs up the page (p0 > p1): 0..20 onto 900..500 is 20 px a unit, 5 -> 800; values past the domain are not clamped (a bar to 110 % still has a place)
+const sx = IB.chartScale([0, 100], [460, 1360]), sy = IB.chartScale([0, 20], [900, 500]);
+check('chartScale maps a value', [sx(0), sx(50), sx(86), sx(100)], [460, 910, 1234, 1360]);
+check('chartScale runs up the page', [sy(0), sy(5), sy(20)], [900, 800, 500]);
+check('chartScale does not clamp', sx(110), 1450);
+check('chartScale keeps its domain and range', [sx.d, sx.p], [[0, 100], [460, 1360]]);
+
+// niceTicks([lo, hi], n): about n steps of 1, 2 or 5 x 10^k from the first multiple at or above lo to hi. 0..100 in 4: raw step 25, 25 / 10 = 2.5 is nearer 2 than 5 on the log scale (2.5 < sqrt(10) = 3.16), so 20; 0..20 in 4: raw 5 -> 5; 0..17.1 in 5: raw 3.42 > 3.16 -> 5, so 0, 5, 10, 15; 2.4..15.4 in 4: raw 3.25 -> 5, from 5
+check('niceTicks 0..100', IB.niceTicks([0, 100], 4), [0, 20, 40, 60, 80, 100]);
+check('niceTicks 0..20', IB.niceTicks([0, 20], 4), [0, 5, 10, 15, 20]);
+check('niceTicks stops at hi', IB.niceTicks([0, 17.1], 5), [0, 5, 10, 15]);
+check('niceTicks starts at the first multiple', IB.niceTicks([2.4, 15.4], 4), [5, 10, 15]);
+// 0..1 in 4: raw 0.25 -> 10^-1 x 2.5 -> 0.2; steps are counted, not added, so 0.6 is 0.6 and not 0.6000000000000001
+check('niceTicks below 1', IB.niceTicks([0, 1], 4), [0, 0.2, 0.4, 0.6, 0.8, 1]);
+
+// stackSpans(values): each segment of a stacked bar from where the one before ends: 41, 37, 27 -> [0, 41], [41, 78], [78, 105]; a zero segment is empty, not dropped
+check('stackSpans', IB.stackSpans([41, 37, 27]), [[0, 41], [41, 78], [78, 105]]);
+check('stackSpans keeps a zero', IB.stackSpans([86, 14, 0]), [[0, 86], [86, 100], [100, 100]]);
+// shareSpans(values, total): the same, scaled so the whole bar is total (100): 1, 1, 2 -> 25, 25, 50; 30, 50, 20 already make 100
+check('shareSpans scales to 100', IB.shareSpans([1, 1, 2]), [[0, 25], [25, 50], [50, 100]]);
+check('shareSpans of a whole', IB.shareSpans([30, 50, 20]), [[0, 30], [30, 80], [80, 100]]);
+check('shareSpans to another total', IB.shareSpans([3, 1], 1), [[0, 0.75], [0.75, 1]]);
+
+// groupLanes(centre, n, thick, gap): the centres of n bars side by side about a category's centre, each thick px with gap px between: two 32 px bars 6 apart about 500 sit 38 apart, at 481 and 519; three about 0 at -38, 0, 38; one sits on the centre
+check('groupLanes of two', IB.groupLanes(500, 2, 32, 6), [481, 519]);
+check('groupLanes of three', IB.groupLanes(0, 3, 32, 6), [-38, 0, 38]);
+check('groupLanes of one', IB.groupLanes(200, 1, 40, 10), [200]);
 
 console.log(failed ? `${failed} failed` : 'ok');
 process.exit(failed ? 1 : 0);

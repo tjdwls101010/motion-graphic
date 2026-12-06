@@ -1,0 +1,155 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-ai-builds-ai</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-9.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 아홉째 장(AI를 만드는 일에서 AI의 몫)을 종이 위 강의로 그린다: 전달하는 생각은 직원이 AI를 더 빠르게 보는 까닭 하나가 개발 과정을 가까이서 보기 때문일 수 있고(모델이 다음 모델을 그리는 재귀적 자기 개선), 직원들은 2026년 초 수준의 모델을 만드는 일 중 AI의 몫을 지금 51%, 2027년 말 80%, 2030년 말 95%로 보며(10–90분위 28–80, 51–95, 80–100), 갈림은 팀 사이(연구팀 60% 대 나머지 53%)보다 팀 안에서 크고, 이것은 측정값도 회사 전망도 아닌 개인 견해라는 것이다. 끝은 다음 장의 물음, 가까이서 겪으면 기대가 달라질까?
+   Motion notes: 85.2 s on one tall sheet seen as three screens, A over B over C, the camera easing one screen down between them (1.0 s on ones; the next screen's first words start 0.45 s before the move ends); every time is in the IB.timeline table below, the numbers in IB.GAP_AI_SHARE / GAP_TEAMS (kit/props/gap-9.js, read off the source figure and text), the charts kit/props/pencil-charts.js. (1) 0.5-23.4 s view A, why staff might see it faster: title (IB.pressed 112 px, 8 chars/s) and mustard underline, the question (68 px) and one answer, seeing how it is built (56 px); then recursive self-improvement as a chain (IB.rsiLoop, 5.2 s): a small lavender chip with a stick arm and a yellow pencil whose point is on the top edge of a bigger chip, which draws a bigger one still, its outline run round to the pencil's point and stopped there; 재귀적 자기 개선 (RSI) / AI가 스스로 능력을 키워 간다 / 그러면 발전이 더 빨라질 수도 beside it, the report credited (Favaro & Clark, 2026, 40 px) and the lead-in 직원들은 어떻게 볼까?. (2) 25.3-46.2 s view B, the figure redrawn: the question in two lines (60 px), the legend's one staff doodle and 직원에게만 물었다 (US adults were not asked), the horizons 오늘 / 2027년 말 / 2030년 말 (46 px) 200 px apart, a 0-100 % axis (8 px a point, guides every 20). Each horizon in turn (IB.shareSpread, 2.4 / 2.2 / 2.0 s): the 10-90th percentile whisker grows out, its ends ticked and the light band hatched (alpha 0.4), 28 / 80 written beyond it, then the box (the middle half, 40-70 / 70-90 / 90-99, read off the figure) drawn closed and cross-hatched, then the median as a heavy graphite tick with 중앙값 51% over it; a one-word note per horizon in the right column (절반쯤 / 대부분 / 거의 전부), then the key (10-90분위 / 가운데 절반 / 중앙값, 2.6 s). (3) 47.2-59 s: the notes rubbed out (0.8 s, keep 0.015), today's 28 and 80 ringed in graphite and 사람마다 폭이 넓다; rubbed again, then the two team means pinned under today's band (IB.valuePin, 0.8 s each): 나머지 53% (mustard, label to the left) and 연구팀 60% (mint, to the right), close together inside a band running 28-80, and 팀 사이: 60 대 53 / 팀 안이 훨씬 더 갈린다 with '팀 안' underlined; complete at 59.0 s and held 2.9 s, so the gallery poster at 0.72 (61.3 s) is the whole chart with the team pins. (4) 61.9 s down to view C: 연구팀은 왜 조금 높을까? (78 px) and the two readings side by side, each a picture then three lines (56 px): a magnifier over a model chip, 정보: 만드는 일에 가장 가깝다; a mint research doodle (named 연구팀) with an arrow to a chip, 일의 성격: 자기 일에 AI를 더 쓴다. Then whose answers these are: 조심: 직원 개인의 견해다 (60 px), (2026년 8월 사내 설문) (44 px), a staff doodle saying 제 생각엔… in a bubble, and 측정값도, 회사 전망도 아니다 underlined in graphite. (5) 80.5 s the bridge to the last chapter, 가까이서 겪으면, 기대가 달라질까? (80 px, IB.pressed), '기대가 달라질까' underlined mustard, 2.3 s hold. Every written note is held at least (characters / 7) s before it is rubbed or the camera moves; the longest still stretch (no camera move) is 2.9 s. Colours per screen: mustard + lavender + yellow (A), mustard + mint (B), mustard + lavender + mint (C). */
+const S = IB.SHEET.pencil, W = IB.writeTime, D = IB.GAP_AI_SHARE, TM = IB.GAP_TEAMS;
+const F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78;
+const B0 = 1080, C0 = 2160;   // the tops of views B and C, each one screen further down the sheet
+const STAFF = IB.groupColor('staff'), RESEARCH = S.mint;
+// view B: 0-100 % over 420-1220 px (8 px a point), the three horizons 200 px apart
+const SX = IB.chartScale([0, 100], [420, 1220]);
+const LANE = [B0 + 360, B0 + 580, B0 + 780], AXIS_Y = B0 + 890, NOTE_X = 1400;
+const TITLE = 'AI를 만드는 일, AI의 몫', A1 = '직원은 왜 더 빠르게 볼까?', A2 = '하나는: 만드는 과정을 가까이서 본다';
+const R1 = '재귀적 자기 개선', R2 = '(RSI)', R3 = ['AI가 스스로', '능력을 키워 간다'], R4 = ['그러면 발전이', '더 빨라질 수도'];
+const CREDIT = '앤트로픽 인스티튜트 보고서 (Favaro & Clark, 2026)', LEAD = '직원들은 어떻게 볼까?';
+const Q = ['2026년 초 수준의 프런티어 모델 만들기,', '그중 AI가 하는 몫은?'], ASKED = '직원에게만 물었다';
+const NOTES = ['절반쯤', '대부분', '거의 전부'], NW = ['사람마다', '폭이 넓다'];
+const TEAM = ['팀 사이: 60 대 53', '팀 안이 훨씬', '더 갈린다'];
+const WHY = '연구팀은 왜 조금 높을까?', WHY1 = ['정보:', '만드는 일에', '가장 가깝다'], WHY2 = ['일의 성격:', '자기 일에', 'AI를 더 쓴다'];
+const K2 = ['조심: 직원 개인의 견해다', '(' + D.asked + ')'], K3 = '측정값도, 회사 전망도 아니다', SAY = '제 생각엔…';
+const END = '가까이서 겪으면, 기대가 달라질까?';
+
+const T = IB.timeline([
+  // view A: why staff might see it faster, and recursive self-improvement
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['a2', '+0.4', W(A2)],
+  ['loop', '+0.4', 5.2],
+  ['r1', '+0.2', W(R1)],
+  ['r2', '+0.1', W(R2)],
+  ['r3', '+0.3', W(R3)],
+  ['r4', '+0.5', W(R4)],
+  ['credit', '+0.4', W(CREDIT)],
+  ['lead', '+0.4', W(LEAD)],
+  ['pan', '+1.2', 1.0],
+  // view B: the three horizons
+  ['q', '-0.45', W(Q)],
+  ['legend', '+0.2', 0.9],
+  ['asked', '+0.05', W(ASKED)],
+  ['cats', '+0.2', 1.2],
+  ['axis', '+0.1', 0.9],
+  ['row0', '+0.2', 2.4], ['n0', '+0.2', W(NOTES[0])],
+  ['row1', '+0.6', 2.2], ['n1', '+0.2', W(NOTES[1])],
+  ['row2', '+0.6', 2.0], ['n2', '+0.2', W(NOTES[2])],
+  ['key', '+0.6', 2.6],
+  ['rubN0', '+1.0', 0.8],
+  ['hl0', '+0.1', 0.4], ['hl1', '+0.1', 0.4],
+  ['nw', '+0.1', W(NW)],
+  // view B, the same band: two team averages pinned under today's spread
+  ['rubN', '+2.2', 0.8],
+  ['pin0', '+0.2', 0.8],
+  ['pin1', '+0.3', 0.8],
+  ['team', '+0.4', W(TEAM)],
+  ['ulT', '+0.2', 0.42],
+  ['pan2', '+2.9', 1.0],
+  // view C: two readings, whose answers these are, and the bridge to the last chapter
+  ['why', '-0.45', W(WHY)],
+  ['chip0', '+0.2', 0.6], ['mag', '+0.05', 0.8],
+  ['why1', '+0.1', W(WHY1)],
+  ['lap', '+0.3', 0.7], ['chip1', '+0.05', 0.5], ['work', '+0.05', 0.5],
+  ['why2', '+0.1', W(WHY2)],
+  ['k2', '+0.5', W(K2)],
+  ['kface', '+0.2', 0.8], ['say', '+0.05', 0.8],
+  ['k3', '+0.2', W(K3)],
+  ['ulK', '+0.15', 0.5],
+  ['end', '+0.8', W(END)],
+  ['ulE', '+0.15', 0.5],
+]);
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  [F(T.pan.at), { at: [960, 540 + B0], w: 1920 }, 'ease', F(T.pan.dur)],
+  [F(T.pan2.at), { at: [960, 540 + C0], w: 1920 }, 'ease', F(T.pan2.dur)],
+];
+
+function sheet(pg) {
+  // view A: the question and recursive self-improvement, a model drawing the next model
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, A1, 140, 350, { px: BODY, ...T.a1 });
+  IB.write(pg, A2, 140, 445, { px: 56, ...T.a2 });
+  IB.rsiLoop(pg, [260, 760], { ...T.loop });
+  IB.write(pg, R1, 1190, 600, { px: BODY, ...T.r1 });
+  IB.write(pg, R2, 1190, 680, { px: 56, ...T.r2 });
+  IB.write(pg, R3, 1190, 770, { px: 52, pitch: 66, ...T.r3 });
+  IB.write(pg, R4, 1190, 910, { px: 52, pitch: 66, ...T.r4 });
+  IB.write(pg, CREDIT, 140, 1030, { px: 40, ...T.credit });
+  IB.write(pg, LEAD, 1820, 1040, { px: 52, align: 'right', ...T.lead, seed: 9 });
+  // view B: the question, then each horizon's spread of answers
+  IB.write(pg, Q, 120, B0 + 110, { px: 60, pitch: 78, ...T.q });
+  IB.chartLegend(pg, [1480, B0 + 110], ['staff'], { ...T.legend });
+  IB.write(pg, ASKED, 1490, B0 + 180, { px: 40, ...T.asked });
+  IB.chartLabels(pg, D.horizons, LANE, { x: 380, ...T.cats });
+  IB.chartAxis(pg, SX, { cross: AXIS_Y, ticks: [0, 20, 40, 60, 80, 100], unit: '%', grid: AXIS_Y - B0 - 260, ...T.axis });
+  D.horizons.forEach((_, i) => {
+    IB.shareSpread(pg, SX, [LANE[i], i], { ...T[`row${i}`], seed: 1100 + i * 50 });
+    IB.write(pg, NOTES[i], NOTE_X, LANE[i] + 18, { px: 52, ...T[`n${i}`], seed: 60 + i });
+  });
+  IB.spreadKey(pg, [420, B0 + 1010], { ...T.key });
+  // the horizon notes rubbed out, then the two ends of today's spread ringed: answers run wide
+  IB.erase(pg, [NOTE_X - 10, LANE[0] - 60, 500, LANE[2] - LANE[0] + 100], { size: 60, keep: 0.015, ...T.rubN0 });
+  IB.ring(pg, SX(D.p10[0]) - 40, LANE[0] - 1, 36, 30, { color: IB.SHEET.lead, w: 3.2, ...T.hl0, seed: 31 });
+  IB.ring(pg, SX(D.p90[0]) + 40, LANE[0] - 1, 36, 30, { color: IB.SHEET.lead, w: 3.2, ...T.hl1, seed: 32 });
+  IB.write(pg, NW, NOTE_X, LANE[0] + 18, { px: 52, pitch: 70, ...T.nw, seed: 70 });
+  IB.erase(pg, [NOTE_X - 10, LANE[0] - 60, 500, 200], { size: 60, keep: 0.015, ...T.rubN });
+  // the two team averages under today's band: close together inside a band that runs from 28 to 80
+  IB.valuePin(pg, SX, [LANE[0] + 24, TM.rest], { color: STAFF, label: `나머지 ${TM.rest}%`, side: 'left', ...T.pin0 });
+  IB.valuePin(pg, SX, [LANE[0] + 24, TM.research], { color: RESEARCH, label: `연구팀 ${TM.research}%`, ...T.pin1, seed: 1170 });
+  const team = IB.write(pg, TEAM, NOTE_X, LANE[0] - 10, { px: 52, pitch: 70, ...T.team, seed: 80 });
+  IB.underline(pg, team[1].x0, team[1].span(0, 3)[1], team[1].y + 12, { color: IB.SHEET.lead, w: 4, ...T.ulT });
+  // view C: why research teams might see a little more, two readings side by side
+  IB.write(pg, WHY, 120, C0 + 150, { px: HEAD, ...T.why });
+  IB.modelChip(pg, [250, C0 + 385], { size: 76, ...T.chip0 });
+  IB.magnifier(pg, [250, C0 + 380], { r: 84, color: S.mustard, ...T.mag });
+  IB.write(pg, WHY1, 460, C0 + 320, { px: 56, pitch: 72, ...T.why1 });
+  IB.groupDoodle(pg, [1000, C0 + 340], 'staff', { r: 54, color: RESEARCH, mark: null, ...T.lap });
+  IB.write(pg, '연구팀', 1000, C0 + 520, { px: 44, align: 'center', at: T.lap.end - 0.1, seed: 115 });
+  IB.modelChip(pg, [1200, C0 + 415], { size: 96, ...T.chip1, seed: 1060 });
+  IB.pencilArrow(pg, [1098, C0 + 340], [1160, C0 + 340], { head: 16, w: 3, ...T.work });
+  IB.write(pg, WHY2, 1340, C0 + 320, { px: 56, pitch: 72, ...T.why2, seed: 110 });
+  // whose answers these are: a staff member's own view, not a measurement and not the company's
+  IB.write(pg, K2[0], 140, C0 + 660, { px: 60, ...T.k2, seed: 120 });
+  IB.write(pg, K2[1], 140, C0 + 730, { px: 44, at: T.k2.at + W(K2[0]) + 0.3, seed: 125 });
+  IB.groupDoodle(pg, [1580, C0 + 740], 'staff', { r: 50, ...T.kface, seed: 900 });
+  IB.speech(pg, [1200, C0 + 560, 320, 100], { text: [SAY], px: 44, tail: [1530, C0 + 700], ...T.say });
+  const k3 = IB.write(pg, K3, 140, C0 + 830, { px: 56, ...T.k3, seed: 130 });
+  IB.underline(pg, k3.x0, k3.x1, k3.y + 12, { color: IB.SHEET.lead, w: 4, ...T.ulK, seed: 8 });
+  const e = IB.pressed(pg, END, 960, C0 + 1000, { px: 80, align: 'center', ...T.end });
+  const [l0, l1] = e.span(10, 18);
+  IB.underline(pg, l0, l1, e.y + 14, { ...T.ulE });
+}
+
+MG.scene({
+  title: 'lecture / gap-ai-builds-ai',
+  duration: 85.2, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

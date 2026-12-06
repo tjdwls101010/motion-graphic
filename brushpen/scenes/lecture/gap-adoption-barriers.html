@@ -1,0 +1,195 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-adoption-barriers</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-3.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 셋째 장(확산)을 종이 위 강의로 그린다: 전달하는 생각은 AI가 할 수 있다고 다 쓰이지는 않아서, 할 수 있게 될 과제 가운데 2030년까지 실제로 AI로 처리될 몫을 직원은 65%, 미국 성인은 42%로 보고, 성인이 꼽은 장애물은 기술보다 사람의 선호와 규칙(고객은 사람을 원한다 41%, 프라이버시 37%)이며, 직장에서 AI를 정기적으로 쓰는 사람은 프라이버시를 첫째로 꼽는다(42 대 37)는 것이다. 끝은 다음 장의 물음, 쓰인다면 AI 혼자 할까?
+   Motion notes: 88.5 s on one tall sheet seen as five screens, A to E one under another, the camera easing one screen down between them (1.0 s on ones; the next screen's first words start 0.6 s before the move ends, so no frame is bare paper); every time is in the IB.timeline table below, the numbers in IB.GAP_DIFFUSION / GAP_BARRIERS / GAP_BARRIERS_REGULAR (kit/props/gap-3.js, read off the source figure and text), the charts kit/props/pencil-charts.js. (1) 0.5-11 s view A, capability is not use: title (IB.pressed 112 px, 8 chars/s) and mustard underline, 능력만으로는 정해지지 않는다 (68 px), 사람과 기업이 실제로 써야 하고 / 거기엔 시간과 시행착오가 든다 (56 px), then IB.adoptFunnel (3.2 s): six task cards heaped on the left, a funnel narrowing from a 320 px mouth to its spout labelled 도입, three cards out on the right hatched yellow. (2) 12.8-32 s view B, what was asked first: 'of the tasks AI will be able to do, the share really done with AI by 2030?' (60 px), 칸 하나 = 할 수 있는 과제의 1% (46 px), then a 10 x 10 waffle of 36 px cells per group, staff first: its doodle and name (the chapter's legend, 0.8 s), the grid in three strokes (outline, then the inner lines as one back-and-forth stroke each way, 1.0 s), the share hatched a row at a time from the bottom (1.5 / 1.1 s: 65 cells mustard, 42 sky), the number pressed 80 px under it; then the notes 직원은 확산도 빠를 거라 본다 / 성인은 절반이 안 된다 (52 px), each underlined in its group's colour. A waffle, not a bar: the share of a whole that can be counted cell by cell. (3) 34-51 s view C, the obstacles question before its chart: 무엇이 도입을 붙잡을까? (78 px), 먼저 일러 줬다: 가능해도 기업이 늘 쓰지는 않는다, the ballot (IB.ballot, 2.0 s: nine boxes), 2030년에 가장 클 장애물, 아홉 중 세 개까지 고르라, three boxes ticked (0.9 s) and 세 개까지 ringed in graphite; the adults' doodle 미국 성인에게만 물었다 and the staff's doodle struck out 직원에게는 묻지 않았다. (4) 52.5-68 s view D, the ranked chart: 상위 셋에 꼽은 미국 성인의 비율 (56 px), the ten names (46 px, right-aligned at 660), the 0-40 % axis (14 px a percent from 700) with faint guides, then the nine sky bars top to bottom (0.2 s + 0.005 s a percent each, 40 px thick, rows 74 px apart) and 'none' 6 % in graphite at alpha 0.4; then the top two names highlighted yellow and 6% ringed (done at 62.9 s), the finished chart held 1 s, then pressed beside it 기술보다 / 사람의 선호와 / 규칙이 늦춘다 (60 px) and 장애가 없다: 6%뿐. The gallery poster at 0.72 (63.7 s) falls in that hold: the whole chart with its marks and no half-written note. (5) 69.7-88.5 s view E, the re-ranking: 자주 쓰는 사람은 순위가 다르다 (78 px), 직장에서 AI를 자주 쓰는 사람 vs 나머지 (46 px), the rest of the adults (sky doodle) and regular users at work (mint doodle with a laptop) as two columns 540 px apart on a 35-44 % scale (36 px a percent), the rest's dots, then two graphite lines crossing (0.7 s each): customers wanting a person 42 -> 37, privacy 37 -> 42, each end's dot in its column's colour and its value over it, the names beside the ends (44 px); 쓰는 사람은 / 프라이버시가 1위 with the regular users' 프라이버시·보안 ringed mint, 고객 걱정은 / 조금 덜하다; the bridge to the next chapter 쓰인다면, AI 혼자 할까? (88 px, IB.pressed), 혼자 underlined mustard, 2.4 s hold. Every written note is held at least (characters / 7) s before the camera moves; the longest still stretch is 2.4 s (the end). Colours per screen: mustard + yellow (A), mustard + sky (B), sky + mustard doodles (C), sky + graphite + yellow highlight (D), sky + mint + mustard underline (E). */
+const S = IB.SHEET.pencil, W = IB.writeTime, F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78, NOTE = 52;
+const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 4320;   // the tops of views B-E, each one screen further down the sheet
+const STAFF = IB.groupColor('staff'), ADULTS = IB.groupColor('adults'), REG = IB.groupColor('regular');
+const DF = IB.GAP_DIFFUSION, BR = IB.GAP_BARRIERS, RG = IB.GAP_BARRIERS_REGULAR;
+
+// view A: capability is not use
+const TITLE = '확산: 다 쓰일까?', A1 = '능력만으로는 정해지지 않는다', A2 = ['사람과 기업이 실제로 써야 하고,', '거기엔 시간과 시행착오가 든다'];
+// view B: how much will be used by 2030, a waffle of the tasks AI can do per group
+const Q1 = ['AI가 할 수 있게 될 과제 가운데', '2030년까지 실제로 AI로 처리될 비율은?'], KEY = '칸 하나 = 할 수 있는 과제의 1%';
+const WCELL = 36, WY = B0 + 440, WX = { staff: 330, adults: 870 };   // two 360 px waffles
+const NB1 = ['직원은 확산도', '빠를 거라 본다'], NB2 = ['성인은', '절반이 안 된다'];
+// view C: what was asked about the obstacles
+const C1 = '무엇이 도입을 붙잡을까?', C2 = ['먼저 일러 줬다:', '가능해도 기업이 늘 쓰지는 않는다'], C3 = ['2030년에 가장 클 장애물,', '아홉 중 세 개까지 고르라'];
+const CA = '미국 성인에게만 물었다', CS = '직원에게는 묻지 않았다';
+// view D: the ranked obstacles
+const DH = '상위 셋에 꼽은 미국 성인의 비율';
+const SX = IB.chartScale([0, 45], [700, 1330]);   // 14 px a percent
+const ROW = (i) => D0 + 200 + i * 74, AXIS_Y = D0 + 950, NOTE_X = 1470;
+const ND1 = ['기술보다', '사람의 선호와', '규칙이 늦춘다'], ND2 = ['장애가 없다:', '6%뿐'];
+// view E: regular users rank the top two the other way round
+const E1 = '자주 쓰는 사람은 순위가 다르다', E2 = '직장에서 AI를 자주 쓰는 사람 vs 나머지';
+const EL = 540, ER = 1080, EY = IB.chartScale([35, 44], [E0 + 850, E0 + 530]);
+const NE1 = ['쓰는 사람은', '프라이버시가 1위'], NE2 = ['고객 걱정은', '조금 덜하다'];
+const END = '쓰인다면, AI 혼자 할까?';
+
+const rows = [
+  // view A
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['a2', '+0.3', W(A2)],
+  ['funnel', '+0.3', 3.2],
+  ['pan1', '+1.4', 1.0],
+  // view B
+  ['q1', '-0.6', W(Q1)],
+  ['key', '+0.3', W(KEY)],
+  ['legS', '+0.4', 0.8],
+  ['gridS', '+0.1', 1.0],
+  ['fillS', '+0.1', 1.5],
+  ['numS', '+0.1', 0.5],
+  ['legA', '+0.3', 0.8],
+  ['gridA', '+0.1', 1.0],
+  ['fillA', '+0.1', 1.1],
+  ['numA', '+0.1', 0.5],
+  ['nb1', '+0.4', W(NB1)],
+  ['ulS', '+0.1', 0.4],
+  ['nb2', '+0.3', W(NB2)],
+  ['ulA', '+0.1', 0.4],
+  ['pan2', '+1.5', 1.0],
+  // view C
+  ['c1', '-0.6', W(C1)],
+  ['c2', '+0.3', W(C2)],
+  ['card', '+0.3', 2.0],
+  ['c3', '+0.2', W(C3)],
+  ['ticks', '+0.2', 0.9],
+  ['ringC', '+0.1', 0.5],
+  ['docA', '+0.4', 0.8],
+  ['ca', '+0.1', W(CA)],
+  ['docS', '+0.3', 0.8],
+  ['strike', '+0.1', 0.4],
+  ['cs', '+0.1', W(CS)],
+  ['pan3', '+1.5', 1.0],
+  // view D
+  ['dh', '-0.6', W(DH)],
+  ['cats', '+0.2', 2.2],
+  ['axis', '+0.1', 0.7],
+  ['yaxis', '+0.04', 0.4],
+];
+BR.rows.forEach(([, v], i) => rows.push([`bar${i}`, '+0.04', 0.2 + 0.005 * v]));
+rows.push(
+  ['barN', '+0.15', 0.3],
+  ['hl', '+0.3', 0.6],
+  ['ringN', '+0.1', 0.5],
+  ['nd1', '+1.0', W(ND1)],   // the finished chart holds 1 s first: the gallery poster falls in this hold
+  ['nd2', '+0.4', W(ND2)],
+  ['pan4', '+1.4', 1.0],
+  // view E
+  ['e1', '-0.6', W(E1)],
+  ['e2', '+0.2', W(E2)],
+  ['heads', '+0.3', 0.8],
+  ['dotsL', '+0.2', 0.6],
+  ['ln0', '+0.1', 0.7],
+  ['ln1', '+0.1', 0.7],
+  ['namesL', '+0.2', 0.9],
+  ['namesR', '+0.1', 0.9],
+  ['ne1', '+0.4', W(NE1)],
+  ['ringP', '+0.1', 0.5],
+  ['ne2', '+0.3', W(NE2)],
+  ['end', '+0.5', W(END)],
+  ['ulE', '+0.15', 0.5],
+);
+const T = IB.timeline(rows);
+const DUR = Math.round((T.ulE.end + 2.4) * 10) / 10;
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  ...[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0], [T.pan4, E0]].map(([p, y]) => [F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]),
+];
+
+function sheet(pg) {
+  // view A: capability is not use
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, A1, 140, 350, { px: BODY, ...T.a1 });
+  IB.write(pg, A2, 140, 450, { px: 56, pitch: 76, ...T.a2 });
+  IB.adoptFunnel(pg, [360, 790], { words: ['할 수 있는 과제', '도입', '실제로 쓰인 과제'], ...T.funnel });
+
+  // view B: the question, then a waffle per group: each cell 1 % of what AI can do, the hatched ones used
+  IB.write(pg, Q1, 140, B0 + 150, { px: 60, pitch: 82, ...T.q1 });
+  IB.write(pg, KEY, 140, B0 + 330, { px: 46, ...T.key });
+  [['staff', STAFF, 'S'], ['adults', ADULTS, 'A']].forEach(([k, color, z], j) => {
+    const x = WX[k], c = [x, WY, WCELL];
+    IB.chartLegend(pg, [x, WY - 26], [k], { ...T[`leg${z}`], seed: 900 + j * 40 });
+    IB.waffle(pg, c, { ...T[`grid${z}`], seed: 1000 + j * 50 });
+    IB.waffleFill(pg, c, DF[k], { color, ...T[`fill${z}`], seed: 1040 + j * 50 });
+    IB.pressed(pg, `${DF[k]}%`, x + 180, WY + 360 + 100, { px: 80, align: 'center', ...T[`num${z}`] });
+  });
+  const nb1 = IB.write(pg, NB1, 1380, B0 + 500, { px: NOTE, pitch: 70, ...T.nb1 });
+  IB.underline(pg, nb1[1].x0, nb1[1].x1, nb1[1].y + 14, { color: STAFF, ...T.ulS });
+  const nb2 = IB.write(pg, NB2, 1380, B0 + 720, { px: NOTE, pitch: 70, ...T.nb2, seed: 30 });
+  IB.underline(pg, nb2[1].x0, nb2[1].x1, nb2[1].y + 14, { color: ADULTS, ...T.ulA, seed: 6 });
+
+  // view C: what was asked about the obstacles, and to whom
+  IB.write(pg, C1, 120, C0 + 170, { px: HEAD, ...T.c1 });
+  IB.write(pg, C2, 140, C0 + 290, { px: NOTE, pitch: 70, ...T.c2 });
+  IB.ballot(pg, [1220, C0 + 220, 500, 720], { only: 'card', ...T.card });
+  IB.ballot(pg, [1220, C0 + 220, 500, 720], { only: 'marks', marks: [0, 1, 3], ...T.ticks });
+  const c3 = IB.write(pg, C3, 140, C0 + 500, { px: NOTE, pitch: 70, ...T.c3 });
+  const [r0, r1] = c3[1].span(5, 10);
+  IB.ring(pg, (r0 + r1) / 2, c3[1].y - 18, (r1 - r0) / 2 + 18, 36, { color: IB.SHEET.lead, w: 3.4, ...T.ringC, seed: 32 });
+  IB.groupDoodle(pg, [230, C0 + 730], 'adults', { r: 40, ...T.docA });
+  IB.write(pg, CA, 340, C0 + 780, { px: 48, ...T.ca });
+  IB.groupDoodle(pg, [230, C0 + 900], 'staff', { r: 40, ...T.docS, seed: 940 });
+  IB.strike(pg, [160, C0 + 850, 140, 140], { ...T.strike });
+  IB.write(pg, CS, 340, C0 + 950, { px: 48, ...T.cs });
+
+  // view D: the nine obstacles ranked, and 'none'
+  IB.write(pg, DH, 140, D0 + 110, { px: 56, ...T.dh });
+  const names = [...BR.rows.map(([n]) => n), BR.none[0]];
+  IB.chartLabels(pg, names, names.map((_, i) => ROW(i)), { x: 660, ...T.cats });
+  [0, 1].forEach((i) => IB.highlight(pg, 650 - 31 * [...names[i]].length, 668, ROW(i) + 46 * 0.34, { px: 46, ...T.hl, seed: 14 + i }));   // Gaegu at 46 px sets about 31 px a character
+  IB.chartAxis(pg, SX, { cross: AXIS_Y, ticks: [0, 10, 20, 30, 40], unit: '%', grid: AXIS_Y - D0 - 160, ...T.axis });
+  IB.chartAxis(pg, IB.chartScale([0, 1], [AXIS_Y, D0 + 165]), { side: 'y', cross: SX(0), ticks: [], ext: 0, ...T.yaxis, seed: 710 });
+  BR.rows.forEach(([, v], i) => IB.chartBar(pg, SX, [ROW(i), 0, v], { color: ADULTS, thick: 40, unit: '%', px: 40, ...T[`bar${i}`], seed: 740 + i * 5 }));
+  IB.chartBar(pg, SX, [ROW(9), 0, BR.none[1]], { color: IB.SHEET.lead, alpha: 0.4, thick: 40, unit: '%', px: 40, ...T.barN, seed: 800 });
+  IB.pressed(pg, ND1, NOTE_X, ROW(0) + 16, { px: 60, pitch: 80, ...T.nd1 });
+  IB.ring(pg, SX(BR.none[1]) + 40, ROW(9) - 2, 56, 34, { color: IB.SHEET.lead, w: 3.6, ...T.ringN, seed: 30 });
+  IB.write(pg, ND2, NOTE_X, ROW(8) - 10, { px: NOTE, pitch: 70, ...T.nd2 });
+
+  // view E: the regular users' top two against the rest's, lines crossing
+  IB.write(pg, E1, 120, E0 + 170, { px: HEAD, ...T.e1 });
+  IB.write(pg, E2, 140, E0 + 260, { px: 46, ...T.e2 });
+  IB.groupDoodle(pg, [EL, E0 + 340], 'adults', { r: 30, ...T.heads });
+  IB.groupDoodle(pg, [ER, E0 + 340], 'regular', { r: 30, ...T.heads, seed: 940 });
+  IB.write(pg, '나머지 성인', EL, E0 + 475, { px: 44, align: 'center', at: T.heads.end });
+  IB.write(pg, '정기 사용자', ER, E0 + 475, { px: 44, align: 'center', at: T.heads.end, seed: 3 });
+  RG.rows.forEach(([, v], i) => IB.chartLine(pg, IB.chartScale([0, 1], [EL, ER]), EY, [[0, v.rest], [1, v.regular]], { w: 3.6, labels: [`${v.rest}%`, `${v.regular}%`], ...T[`ln${i}`], seed: 820 + i * 30 }));
+  RG.rows.forEach(([, v], i) => IB.chartDots(pg, IB.chartScale([0, 1], [EL, ER]), EY, [[0, v.rest]], { color: ADULTS, r: 12, ...T.dotsL, seed: 840 + i * 10 }));
+  RG.rows.forEach(([, v], i) => IB.chartDots(pg, IB.chartScale([0, 1], [EL, ER]), EY, [[1, v.regular]], { color: REG, r: 12, at: T[`ln${i}`].end - 0.1, dur: 0.2, seed: 860 + i * 10 }));
+  RG.rows.forEach(([n, v], i) => IB.write(pg, n, EL - 40, EY(v.rest) + 16, { px: 44, align: 'right', ...T.namesL, dur: T.namesL.dur / 2, at: T.namesL.at + i * T.namesL.dur / 2, seed: 50 + i }));
+  RG.rows.forEach(([n, v], i) => IB.write(pg, n, ER + 40, EY(v.regular) + 16, { px: 44, ...T.namesR, at: T.namesR.at + i * T.namesR.dur / 2, seed: 60 + i }));
+  IB.write(pg, NE1, 1520, E0 + 600, { px: NOTE, pitch: 70, ...T.ne1 });
+  IB.ring(pg, ER + 40 + 165, EY(42) - 4, 190, 38, { color: REG, ...T.ringP, seed: 31 });
+  IB.write(pg, NE2, 1520, E0 + 800, { px: NOTE, pitch: 70, ...T.ne2, seed: 70 });
+  const e = IB.pressed(pg, END, 960, E0 + 1010, { px: 88, align: 'center', ...T.end });
+  const [l0, l1] = e.span(9, 11);
+  IB.underline(pg, l0, l1, e.y + 14, { ...T.ulE });
+}
+
+MG.scene({
+  title: 'lecture / gap-adoption-barriers',
+  duration: 88.5, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

@@ -14,7 +14,7 @@
 <script src="../../kit/props/gap-2.js"></script>
 <script>
 /* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 둘째 장(능력)을 종이 위 강의로 그린다: 전달하는 생각은 이메일에서 노벨상급 발견까지 여덟 과제를 AI가 언제쯤 숙련된 전문가만큼 해낼지 물었더니 미국 성인과 앤트로픽 직원이 오늘에는 거의 같게(난이도 순서도 같게) 답하지만 2027년, 2030년으로 가면 직원의 막대만 100% 가까이 치솟아 크게 갈리고, "결코 못 한다"는 답은 성인 19–40%, 직원 2% 이하이며, AI를 자주 쓸수록 직원 쪽 답에 가까워진다는 것이다. 끝은 다음 장의 물음, 할 수 있다고 다 쓰일까?
-   Motion notes: 89.8 s on one tall sheet seen as three screens, A over B over C, the camera easing one screen down between them (1.0 s on ones; the next screen's first words start 0.45 s before the move ends); every time is in the IB.timeline table below, the numbers in IB.GAP_CAPABILITY / GAP_NEVER / GAP_USAGE (kit/props/gap-2.js, read off the source figure and text), the charts kit/props/pencil-charts.js. (1) 0.5-9.7 s view A, what was asked: title (IB.pressed 112 px, 8 chars/s) and mustard underline, the question (68 px) and 'capability only' (56 px), then the eight tasks as one span from an envelope to a Nobel medal (2.6 s). (2) 11.3-17.3 s view B, the chart's frame: the horizon '오늘' (60 px, ringed in graphite), the legend (staff and adults doodles, 1.3 s), the eight task names (46 px, right-aligned at 420), the 0-50-100 % axis with faint guides at 50 and 100 and the bars' base line. Scale 8 px a percent (0-100 % = 460-1260 px), rows 94 px apart, a 28 px bar per group 34 px apart, staff (mustard) above adults (sky). (3) 17.3-31.6 s today: each task's pair in turn, staff then adults, 0.22 s + 0.003 s a percent each, so the eye compares them where they agree; then notes beside the rows (52 px): 오늘은 대체로 같다 / 순서도 거의 같다 / 어려울수록 더 같다, the science row's name highlighted yellow and 과학 연구 출판: 지금 둘 다 약 1/4. (4) 31.7-51 s 2027: the note column rubbed out (0.8 s, keep 0.015), '→ 2027' written and ringed, then every staff bar and then every adult bar grows on from today's end: its old value rubbed out (IB.rubValue, 0.12 s) and a new segment drawn out along one edge and back (0.2 s + 0.004 s a percent of growth, so the staff's big jumps take visibly longer), hatched lighter than today's (alpha 0.95 / 0.7 / 0.45, gap 5 / 6.5 / 8.5: the further off, the less settled), its value written past the new tip; then 1년 뒤, 크게 갈린다 and 과학 연구 출판: 직원 90% / 성인 38%, each number underlined in its group's colour. (5) 50.3-64.5 s 2030 the same way (a bar that does not move is left alone), the Nobel row highlighted, 노벨상급 발견: 직원 91% / 성인 39%, and the chapter's point pressed at the top of the column, 오늘엔 같고, / 속도에서 갈린다; complete at 64.5 s, so the gallery poster at 0.72 (64.7 s) is the whole chart at 2030 with every task's three horizons in its segments. (6) 66.9 s down to view C, left: '"결코 못 한다"는 답', adults' doodle and a sky range band 19-40 % (과제에 따라), staff's doodle and a mustard band 0-2 % (많아야 2%) on a 0-50 % axis (9.6 px a percent). Right: 자주 쓸수록 빠르게 본다, 'share expecting 7+ of the 8 by 2030', four vertical bars rising 28 (never used AI, graphite: the screen's colours stay three) / 41 (all adults, sky) / 56 (regular users at work, mint, about a fifth, ringed) / 96 (staff, mustard), a graphite arrow over them. (7) 85.6 s the bridge to the next chapter, 할 수 있다고, 다 쓰일까? (88 px, IB.pressed), '다 쓰일까' underlined mustard, 2.3 s hold. Every written note is held at least (characters / 7) s after it is written before it is rubbed or the camera moves; the longest still stretch (no camera move) is 2.4 s. Colours per screen: mustard + sky (A), mustard + sky + yellow highlight (B), mustard + sky + mint (C). */
+   Motion notes: 89.2 s on one tall sheet seen as three screens, A over B over C, the camera easing one screen down between them (1.0 s on ones; the next screen's first words start 0.45 s before the move ends); every time is in the IB.timeline table below, the numbers in IB.GAP_CAPABILITY / GAP_NEVER / GAP_USAGE (kit/props/gap-2.js, read off the source figure and text), the charts kit/props/pencil-charts.js. (1) 0.5-9.3 s view A, what was asked: title (IB.pressed 112 px, 8 chars/s) and mustard underline, the question (68 px) and 'capability only' (56 px), then the eight tasks as one span from an envelope to a Nobel medal (2.2 s). (2) 10.8-16.3 s view B, the chart's frame: the 0-50-100 % axis with faint guides at 50 and 100 and the bars' base line first (begun 0.5 s before the camera lands, so its long strokes fill the new screen at once), the eight task names (46 px, right-aligned at 420), the horizon '오늘' (60 px, ringed in graphite), the legend (staff and adults doodles, 1.1 s). Scale 8 px a percent (0-100 % = 460-1260 px), rows 94 px apart, a 28 px bar per group 34 px apart, staff (mustard) above adults (sky). (3) 16.3-30.5 s today: each task's pair in turn, staff then adults, 0.2 s + 0.003 s a percent each, so the eye compares them where they agree; then notes beside the rows (52 px): 오늘은 대체로 같다 / 순서도 거의 같다 / 어려울수록 더 같다, the science row's name highlighted yellow and 과학 연구 출판: 지금 둘 다 약 1/4. (4) 30.5-50 s 2027: the note column rubbed out (0.8 s, keep 0.015), '→ 2027' written and ringed, then every staff bar and then every adult bar grows on from today's end: its old value rubbed out (IB.rubValue, 0.12 s) and a new segment drawn out along one edge and back (0.2 s + 0.004 s a percent of growth, so the staff's big jumps take visibly longer), hatched lighter than today's (alpha 0.95 / 0.7 / 0.45, gap 5 / 6.5 / 8.5: the further off, the less settled), its value written past the new tip; then 1년 뒤, 크게 갈린다 and 과학 연구 출판: 직원 90% / 성인 38%, each number underlined in its group's colour. (5) 49.1-63.4 s 2030 the same way (a bar that does not move is left alone), the Nobel row highlighted, 노벨상급 발견: 직원 91% / 성인 39%, and the chapter's point pressed at the top of the column, 오늘엔 같고, / 속도에서 갈린다; complete at 63.4 s, so the gallery poster at 0.72 (64.2 s, 0.85 s after the last word) is the whole chart at 2030 with every task's three horizons in its segments. (6) 65.8 s down to view C, left: '"결코 못 한다"는 답', adults' doodle and a sky range band 19-40 % (과제에 따라), staff's doodle and a mustard band 0-2 % (많아야 2%) on a 0-50 % axis (9.2 px a percent), drawn as large as the usage bars beside them (doodles r 60, bands 70 px across, words 52-56 px) so the two halves balance. Right: 자주 쓸수록 빠르게 본다, 'share expecting 7+ of the 8 by 2030', four vertical bars rising 28 (never used AI, graphite: the screen's colours stay three) / 41 (all adults, sky) / 56 (regular users at work, mint, about a fifth, ringed) / 96 (staff, mustard), a graphite arrow over them. (7) 84.4 s the bridge to the next chapter, 할 수 있다고, 다 쓰일까? (88 px, IB.pressed), '다 쓰일까' underlined mustard, 2.9 s hold. Every written note is held at least (characters / 7) s after it is written before it is rubbed or the camera moves; the longest still stretch (no camera move) is 2.4 s. Colours per screen: mustard + sky (A), mustard + sky + yellow highlight (B), mustard + sky + mint (C). */
 const S = IB.SHEET.pencil, W = IB.writeTime, D = IB.GAP_CAPABILITY;
 const F = (s) => Math.round(s * 24);
 const BODY = 68, HEAD = 78;
@@ -40,18 +40,18 @@ const rows = [
   ['ul', '+0.15', 0.42],
   ['a1', '+0.3', W(A1)],
   ['a2', '+0.4', W(A2)],
-  ['span', '+0.3', 2.6],
+  ['span', '+0.3', 2.2],
   ['pan', '+1.0', 1.0],
   // view B: the chart's frame
-  ['hz0', '-0.45', W('오늘')],
-  ['legend', '+0.2', 1.3],
-  ['cats', '+0.2', 2.2],
-  ['axis', '+0.1', 0.7],
-  ['yaxis', '+0.04', 0.4],
-  ['hr0', '+0.1', 0.5],
+  ['axis', '-0.5', 0.7],   // the chart's frame first, its long strokes begun while the camera is still coming down, so the new screen never lands on bare paper
+  ['yaxis', '+0.04', 0.3],
+  ['cats', '+0.1', 2.2],
+  ['hz0', '+0.1', W('오늘')],
+  ['hr0', '+0.05', 0.5],
+  ['legend', '+0.2', 1.1],
 ];
 // today: each task's pair in turn, staff then adults, so the eye compares them where they agree
-D.tasks.forEach((_, i) => GROUPS.forEach(([k]) => rows.push([`b0${k}${i}`, '+0.04', 0.22 + 0.003 * D[k][0][i]])));
+D.tasks.forEach((_, i) => GROUPS.forEach(([k]) => rows.push([`b0${k}${i}`, '+0.04', 0.2 + 0.003 * D[k][0][i]])));
 rows.push(
   ['n0', '+0.4', W(N0)],
   ['hl5', '+0.3', 0.5],
@@ -132,16 +132,17 @@ function sheet(pg) {
   IB.write(pg, N2S, NOTE_X, ROW(6) - 10, { px: 52, pitch: 70, ...T.n2s, seed: 70 });
   IB.pressed(pg, SUM, NOTE_X, ROW(0) + 16, { px: 60, pitch: 80, ...T.sum });
   // view C, left: "never"
-  const sn = IB.chartScale([0, 50], [420, 900]), NV = IB.GAP_NEVER, NY = [C0 + 420, C0 + 640];
+  // as large as the usage bars beside it: doodles r 60, bands 70 px across at 9.2 px a percent, words 52-56 px
+  const sn = IB.chartScale([0, 50], [440, 900]), NV = IB.GAP_NEVER, NY = [C0 + 430, C0 + 745], DX = 230;
   IB.write(pg, C1, 120, C0 + 170, { px: HEAD, ...T.c1 });
-  IB.groupDoodle(pg, [220, NY[0] - 60], 'adults', { r: 42, ...T.nev0 });
-  IB.write(pg, IB.GROUPS.adults.name, 220, NY[0] + 100, { px: 44, align: 'center', at: T.nev0.end - 0.2 });
-  IB.rangeBand(pg, sn, [NY[0], NV.adults[0], NV.adults[1]], { color: ADULTS, h: 44, labels: true, unit: '%', px: 48, ...T.band0 });
-  IB.write(pg, C1A, sn((NV.adults[0] + NV.adults[1]) / 2), NY[0] + 90, { px: 48, align: 'center', ...T.c1a });
-  IB.groupDoodle(pg, [220, NY[1] - 60], 'staff', { r: 42, ...T.nev1, seed: 900 });
-  IB.write(pg, IB.GROUPS.staff.name, 220, NY[1] + 100, { px: 44, align: 'center', at: T.nev1.end - 0.2, seed: 3 });
-  IB.rangeBand(pg, sn, [NY[1], 0, NV.staff], { color: STAFF, h: 44, labels: [null, `많아야 ${NV.staff}%`], px: 48, ...T.band1, seed: 870 });
-  IB.chartAxis(pg, sn, { cross: C0 + 770, ticks: [0, 25, 50], unit: '%', ...T.nax, seed: 720 });
+  IB.groupDoodle(pg, [DX, NY[0] - 70], 'adults', { r: 60, ...T.nev0 });
+  IB.write(pg, IB.GROUPS.adults.name, DX, NY[0] + 118, { px: 52, align: 'center', at: T.nev0.end - 0.2 });
+  IB.rangeBand(pg, sn, [NY[0], NV.adults[0], NV.adults[1]], { color: ADULTS, h: 70, labels: true, unit: '%', px: 56, ...T.band0 });
+  IB.write(pg, C1A, sn((NV.adults[0] + NV.adults[1]) / 2), NY[0] + 110, { px: 52, align: 'center', ...T.c1a });
+  IB.groupDoodle(pg, [DX, NY[1] - 70], 'staff', { r: 60, ...T.nev1, seed: 900 });
+  IB.write(pg, IB.GROUPS.staff.name, DX, NY[1] + 118, { px: 52, align: 'center', at: T.nev1.end - 0.2, seed: 3 });
+  IB.rangeBand(pg, sn, [NY[1], 0, NV.staff], { color: STAFF, h: 70, labels: [null, `많아야 ${NV.staff}%`], px: 56, ...T.band1, seed: 870 });
+  IB.chartAxis(pg, sn, { cross: C0 + 885, ticks: [0, 25, 50], unit: '%', px: 44, ...T.nax, seed: 720 });
   // view C, right: the more one uses AI, the nearer the staff's answer
   const su = IB.chartScale([0, 100], [C0 + 840, C0 + 400]), UX = [1110, 1320, 1530, 1740];
   IB.write(pg, C2, 1000, C0 + 170, { px: HEAD, ...T.c2 });
@@ -159,7 +160,7 @@ function sheet(pg) {
 
 MG.scene({
   title: 'lecture / gap-capability-pace',
-  duration: 89.8, ref: null, fps: 24,
+  duration: 89.2, ref: null, fps: 24,
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);

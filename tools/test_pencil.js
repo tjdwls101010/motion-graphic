@@ -8,6 +8,8 @@ require('../brushpen/kit/time.js');
 require('../brushpen/kit/pencil.js');
 require('../brushpen/kit/props/lecture-5.js');
 require('../brushpen/kit/props/pencil-charts.js');
+require('../brushpen/kit/props/gap-3.js');
+require('../brushpen/kit/props/gap-8.js');
 const IB = global.IB;
 let failed = 0;
 const round = (v) => (Array.isArray(v) ? v.map(round) : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v);
@@ -108,6 +110,18 @@ check('shareSpans to another total', IB.shareSpans([3, 1], 1), [[0, 0.75], [0.75
 check('groupLanes of two', IB.groupLanes(500, 2, 32, 6), [481, 519]);
 check('groupLanes of three', IB.groupLanes(0, 3, 32, 6), [-38, 0, 38]);
 check('groupLanes of one', IB.groupLanes(200, 1, 40, 10), [200]);
+
+// waffleCells(value, n): a share of 100 as the cells of an n x n waffle filled row by row from the bottom, [row, cells] with row 0 the bottom one: 42 is four whole rows of 10 and 2 cells of the fifth; 65 six rows and 5; a share is rounded to whole cells (37.6 -> 38); nothing for 0, every row for 100
+check('waffleCells of 42', IB.waffleCells(42), [[0, 10], [1, 10], [2, 10], [3, 10], [4, 2]]);
+check('waffleCells of 65 ends with half a row', IB.waffleCells(65).slice(-2), [[5, 10], [6, 5]]);
+check('waffleCells rounds to whole cells', IB.waffleCells(37.6).slice(-1), [[3, 8]]);
+check('waffleCells of 0 and 100', [IB.waffleCells(0).length, IB.waffleCells(100).length], [0, 10]);
+check('waffleCells of a 5 x 5 waffle (a cell is 4 %)', IB.waffleCells(42, 5), [[0, 5], [1, 5], [2, 1]]);
+
+// doublingYears(rate): years for something growing rate % a year to double, ln 2 / ln(1 + rate / 100): 17.1 % -> 0.693147 / 0.157858 = 4.390951 (the source's 'roughly every four and a half years'); 100 % doubles in a year; 0 never doubles
+check('doublingYears at 17.1 %', IB.doublingYears(17.1), 4.390951);
+check('doublingYears at 100 % is one year', IB.doublingYears(100), 1);
+check('doublingYears at 0 % is never', IB.doublingYears(0), Infinity);
 
 console.log(failed ? `${failed} failed` : 'ok');
 process.exit(failed ? 1 : 0);

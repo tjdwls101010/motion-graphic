@@ -1,0 +1,217 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-time-savings</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-5.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 다섯째 장(시간 절약과 재취업)을 종이 위 강의로 그린다: 전달하는 생각은 겨우 사람을 대체할 만큼의 "그저 그런" 기술은 GDP를 늘리지 못하고 시간을 크게 줄이는 기술이 GDP를 끌어올리므로, 점검 시간까지 넣어 AI로 하면 얼마나 걸리는지 물었더니(절반의 시간이면 시간당 산출이 두 배) 직원 85%는 절반 이하, 59%는 1/4 이하라고 답했지만 직장에서 AI를 쓰는 성인은 절반이 전형적이고 26%만 1/4 이하, 29%는 같거나 더 걸린다고 답했으며(직원 5%), 직원들은 이미 사내에서 겪는 일(코드 줄 수 세 배, 더 많은 거래, 법무와 채용의 1인당 산출 증가)을 말하는지도 모르고, 재취업만은 직원(중앙값 12개월)이 성인(7–12개월 구간)보다 조금 더 비관적이라는 것이다. 끝은 다음 장의 물음, 내 일은 AI가 얼마나 할까?
+   Motion notes: 95.3 s on one tall sheet seen as four screens, A over B over C over D, the camera easing one screen (1080 px) down between them (1.0 s on ones) with the next screen's first words begun 0.1 s after the move starts, so the line being written rides up into view and no frame is bare paper; every time is in the IB.timeline table below, the numbers in IB.GAP_TIME / GAP_SOSO / GAP_INHOUSE / GAP_REEMPLOY (kit/props/gap-5.js, read off the source figure and text), the charts kit/props/pencil-charts.js. (A) 0.5-15.3 s why speed matters: title (IB.pressed 112 px, 8 chars/s) and mustard underline, 산출은 얼마나 빨리 하느냐에도 달렸다 (68 px), the Acemoglu-Restrepo citation (52 px), then a three-row picture of the time one task takes (no values: it is a picture, not data), a person (graphite), a so-so technology nearly as long (lavender), one that takes a fraction (yellow), the last two followed by a flat or a rising arrow and what each does to GDP (50 px). (B) 17.3-32.8 s the question (78 px) and its two conditions (52 px), then the hour drawn twice: a clock with the whole hour hatched beside one task filling the hour bar (0-30-60 minute axis, 13.7 px a minute), a clock with half the hour hatched beside two tasks in the same hour, each ending in a graphite check slice, one finished sheet against two and ×2 (88 px), closed by 절반의 시간 = 시간당 산출 두 배 with 두 배 underlined. (C) 35.6-66.2 s the answers, one 100 % bar per group 70 px thick, 8 px a percent (staff mustard, US adults who use AI at work mint, those who do not sky; the legend's three doodles at the top): the empty frames, the axis and ← 빠르다는 답 / 느리다는 답 →, then 'a quarter or less' grows in each, 59 / 26 / 21 (the source figure's bars; 0.3 s + 0.0025 s a percent each), then the staff's 'half or less' run on to 85, hatched lighter, with a bracket 절반 이하 85% over it and 보통 "절반" written in the at-work adults' open middle, then 'the same or longer' in graphite at the far end of their bars, 29 and 5 (not given for adults who do not use AI at work, whose bar stays open), each ringed in graphite; a note column at 1460 px (52 px) speaks at each step and is rubbed out before the next (eraser 60, keep 0.015), ending in 직원은 훨씬 / 크게 아낀다 pressed. The chart is whole from 62.6 s and the camera leaves at 68.9 s, so the gallery poster at 0.72 (68.6 s) is the whole chart. (D) 69.0-93.3 s left, inside Anthropic: a page of 3 code lines and one of 9 (코드 줄 수 ×3, the month after a coding agent came in), a signed deal (영업: 거래가 늘었다), a balance and a doodled recruit (법무·채용: 1인당 산출이 늘었다), captions 46 px; right, re-employment on a 0-24 month axis (23 px a month): adults' median bracket 7-12 as a sky band, staff's median 12 as a mustard dot ringed in graphite, 이 항목만은 / 직원이 조금 더 비관적 pressed (52 px); then the bridge to the next chapter, 그럼, 내 일은 AI가 얼마나 할까? (80 px) with 내 일 underlined, held 2.0 s. Every written note is held at least (characters / 7) s before it is rubbed or the camera moves; the longest still stretch is 2.7 s (before the move off C). Colours per screen: mustard + lavender + yellow (A), yellow + mustard underline (B), mustard + mint + sky (C), sky + mustard + mint (D). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78, NOTE = 52;
+const B0 = 1080, C0 = 2160, D0 = 3240;   // the tops of views B-D, each one screen further down the sheet
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, STAFF = IB.groupColor('staff'), ADULTS = IB.groupColor('adults');
+const TD = IB.GAP_TIME.rows, RE = IB.GAP_REEMPLOY;
+
+// A: why speed matters
+const TITLE = '시간 절약: 얼마나 빨라질까', A1 = '산출은 얼마나 빨리 하느냐에도 달렸다', A2 = `${IB.GAP_SOSO.cite}의 "그저 그런(so-so)" 기술`, A3 = '같은 일에 드는 시간';
+const SO = [['사람', 100, LEAD, 0.3], ['그저 그런 기술', 90, S.lavender, 0.85], ['시간의 일부만 드는 기술', 16, S.yellow, 0.9]];
+const SO_NOTE = ['일만 밀어낸다, GDP 그대로', 'GDP를 크게 끌어올린다'];
+const SA = IB.chartScale([0, 100], [620, 1020]), SOY = (i) => 650 + i * 120;
+// B: the question, and half the time drawn as two tasks in one hour
+const B1 = '물음: AI로 하면, 얼마나 걸리나?', B2 = ['AI에 잘 맞는 일(문서 요약, 이메일 초안)', '점검하고 고치는 시간까지 넣어서'];
+const SH = IB.chartScale([0, 60], [430, 1250]), HR = [B0 + 560, B0 + 780];
+const B_SUM = '절반의 시간 = 시간당 산출 두 배';
+// C: the answers, one 100 % bar per group
+const SC = IB.chartScale([0, 100], [560, 1360]), CY = (i) => C0 + 520 + i * 170, NOTE_X = 1460;
+const C1 = 'AI로 하면 걸리는 시간: 답의 분포';
+const N1 = ['1/4 이하로 끝:', '직원이 두 배 넘게'], N2 = ['직원 85%:', '절반 이하', '성인: 보통 절반'], N3 = ['같거나 더 걸린다:', '성인 29%', '직원 5%'];
+const SUM = ['직원은 훨씬', '크게 아낀다'];
+// D: inside Anthropic (left half) and re-employment (right half), then the bridge
+const D1 = '사내에서는 이미', D2 = IB.GAP_INHOUSE.source;
+const DC = [['코드 줄 수 ×3', '(코딩 에이전트 도입 다음 달)'], ['영업: 거래가 늘었다'], ['법무·채용:', '1인당 산출이 늘었다']], DY = (i) => D0 + 330 + i * 220;
+const E1 = '재취업까지 걸리는 시간', E2 = ['2030년 AI 자동화로 일을 잃고', '직종을 바꾼다면?'];
+const SE = IB.chartScale([0, 24], [1230, 1790]), EY = [D0 + 500, D0 + 650];
+const E_NOTE = ['이 항목만은', '직원이 조금 더 비관적'], END = '그럼, 내 일은 AI가 얼마나 할까?';
+
+const T = IB.timeline([
+  // A
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['a2', '+0.3', W(A2, 14)],
+  ['a3', '+0.2', W(A3, 14)],
+  ...SO.flatMap(([name, v], i) => [[`son${i}`, '+0.1', W(name, 16)], [`sob${i}`, '+0.05', 0.25 + 0.003 * v]]),
+  ['soa1', '+0.2', 0.3], ['sot1', '+0.05', W(SO_NOTE[0])],
+  ['soa2', '+0.2', 0.3], ['sot2', '+0.05', W(SO_NOTE[1])],
+  ['pan1', '+1.9', 1.0],
+  // B
+  ['b1', '-0.9', W(B1)],
+  ['b2', '+0.2', W(B2, 12)],
+  ['clk0', '+0.3', 0.8], ['cl0', '+0.05', W('AI 없이')], ['hdr', '+0.05', W('한 시간 동안', 14)], ['hr0', '+0.05', 0.5],
+  ['sh0', '+0.1', 0.5],
+  ['clk1', '+0.2', 0.8], ['cl1', '+0.05', W('AI로')], ['hr1', '+0.1', 0.9], ['chk', '+0.05', W('점검점검', 14)],
+  ['hax', '+0.05', 0.6],
+  ['sh1', '+0.1', 0.5], ['sh2', '+0.05', 0.5], ['x2', '+0.1', 0.45],
+  ['bsum', '+0.3', W(B_SUM)], ['bul', '+0.1', 0.45],
+  ['pan2', '+2.2', 1.0],
+  // C
+  ['c1', '-0.9', W(C1)],
+  ['legend', '+0.1', 1.5],
+  ['cats', '+0.1', 0.8],
+  ...TD.map((_, i) => [`fr${i}`, '+0.05', 0.35]),
+  ['cax', '+0.05', 0.6],
+  ['dirs', '+0.05', W(['← 빠르다는 답', '느리다는 답 →'], 16)],
+  ['hq', '+0.2', W('1/4 이하')],
+  ...TD.map((r, i) => [`q${i}`, '+0.1', 0.3 + 0.0025 * r.quarter]),
+  ['n1', '+0.2', W(N1)],
+  ['rub1', '+1.8', 0.7],
+  ['half', '+0.1', 0.4], ['span', '+0.1', 0.7], ['typ', '+0.1', W('보통 "절반"')],
+  ['n2', '+0.2', W(N2)],
+  ['rub2', '+1.6', 0.7],
+  ['hs', '+0.1', W('같거나 더')],
+  ['s1', '+0.1', 0.4], ['s0', '+0.1', 0.3],
+  ['n3', '+0.2', W(N3)],
+  ['rg1', '+0.2', 0.5], ['rg0', '+0.1', 0.5],
+  ['rub3', '+1.3', 0.7],
+  ['sum', '+0.1', W(SUM)],
+  ['pan3', '+2.8', 1.0],
+  // D: inside Anthropic, left
+  ['d1', '-0.9', W(D1)],
+  ['d2', '+0.1', W(D2, 18)],
+  ['cp0', '+0.1', 0.6], ['cpa', '+0.05', 0.3], ['cp1', '+0.05', 0.9], ['dc0', '+0.1', W(DC[0], 14)],
+  ['deal', '+0.1', 0.8], ['dc1', '+0.1', W(DC[1])],
+  ['bal', '+0.1', 0.8], ['hire', '+0.05', 0.6], ['dc2', '+0.1', W(DC[2])],
+  // D: re-employment, right
+  ['e1', '+0.3', W(E1)],
+  ['e2', '+0.1', W(E2, 14)],
+  ['ed0', '+0.1', 0.5], ['band', '+0.1', 0.7], ['bnote', '+0.05', W('중앙값이 이 구간', 14)],
+  ['ed1', '+0.1', 0.5], ['dot', '+0.1', 0.4],
+  ['eax', '+0.05', 0.6],
+  ['enote', '+0.2', W(E_NOTE)], ['ering', '+0.1', 0.6],
+  ['end', '+0.3', W(END)], ['ulE', '+0.15', 0.5],
+]);
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  [F(T.pan1.at), { at: [960, 540 + B0], w: 1920 }, 'ease', F(T.pan1.dur)],
+  [F(T.pan2.at), { at: [960, 540 + C0], w: 1920 }, 'ease', F(T.pan2.dur)],
+  [F(T.pan3.at), { at: [960, 540 + D0], w: 1920 }, 'ease', F(T.pan3.dur)],
+];
+
+function sheet(pg) {
+  // A: so-so technology against one that saves real time
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, A1, 140, 350, { px: BODY, ...T.a1 });
+  IB.write(pg, A2, 140, 450, { px: NOTE, rate: 14, ...T.a2 });
+  IB.write(pg, A3, SA(0), 560, { px: 46, rate: 14, ...T.a3 });
+  SO.forEach(([name, v, color, alpha], i) => {
+    IB.write(pg, name, 580, SOY(i) + 16, { px: 46, align: 'right', rate: 16, ...T[`son${i}`], seed: 20 + i });
+    IB.chartBar(pg, SA, [SOY(i), 0, v], { color, alpha, thick: 50, label: false, ...T[`sob${i}`], seed: 740 + i * 7 });
+  });
+  [1, 2].forEach((k) => {
+    const y = SOY(k), rise = k === 2 ? 40 : 0;
+    IB.pencilArrow(pg, [1060, y + rise / 2], [1130, y - rise / 2], { head: 18, ...T[`soa${k}`], seed: 30 + k });
+    IB.write(pg, SO_NOTE[k - 1], 1160, y + 18, { px: 50, ...T[`sot${k}`], seed: 40 + k });
+  });
+  // B: half the time is twice the output an hour
+  IB.write(pg, B1, 120, B0 + 170, { px: HEAD, ...T.b1 });
+  IB.write(pg, B2, 140, B0 + 265, { px: NOTE, pitch: 70, rate: 12, ...T.b2 });
+  IB.write(pg, '한 시간 동안', SH(0), HR[0] - 70, { px: 46, rate: 14, ...T.hdr });
+  IB.write(pg, '끝낸 일', 1545, HR[0] - 110, { px: 46, align: 'center', at: T.sh0.at, rate: 14, seed: 62 });
+  [0, 1].forEach((k) => {
+    IB.hourClock(pg, [310, HR[k]], { r: 74, share: k ? 0.5 : 1, ...T[`clk${k}`], seed: 1000 + k * 10 });
+    IB.write(pg, k ? 'AI로' : 'AI 없이', 210, HR[k] + 16, { px: 46, align: 'right', ...T[`cl${k}`], seed: 50 + k });
+  });
+  IB.stackedBar(pg, SH, HR[0], [60], { colors: [S.yellow], thick: 74, labels: ['과제 하나'], ...T.hr0, seed: 760 });
+  IB.stackedBar(pg, SH, HR[1], [25, 5, 25, 5], { colors: [S.yellow, LEAD, S.yellow, LEAD], alphas: [0.9, 0.55, 0.9, 0.55], thick: 74, labels: ['과제 하나', '', '과제 둘', ''], ...T.hr1, seed: 780 });
+  IB.write(pg, '점검', SH(27.5), HR[1] - 52, { px: 36, align: 'center', at: T.chk.at, rate: 14, seed: 60 });
+  IB.write(pg, '점검', SH(57.5), HR[1] - 52, { px: 36, align: 'center', at: T.chk.at + W('점검', 14), rate: 14, seed: 61 });
+  IB.chartAxis(pg, SH, { cross: HR[1] + 60, ticks: [0, 30, 60], unit: '분', ...T.hax, seed: 700 });
+  IB.doneSheet(pg, [1545, HR[0]], { ...T.sh0 });
+  IB.doneSheet(pg, [1480, HR[1]], { ...T.sh1, seed: 1030 });
+  IB.doneSheet(pg, [1610, HR[1]], { ...T.sh2, seed: 1050 });
+  IB.pressed(pg, '×2', 1700, HR[1] + 30, { px: 88, ...T.x2 });
+  const bs = IB.pressed(pg, B_SUM, 960, B0 + 1000, { px: BODY, align: 'center', ...T.bsum });
+  const [u0, u1] = bs.span(B_SUM.length - 3);
+  IB.underline(pg, u0, u1, bs.y + 14, { ...T.bul });
+  // C: the answers
+  IB.write(pg, C1, 120, C0 + 150, { px: HEAD, ...T.c1 });
+  IB.chartLegend(pg, [140, C0 + 265], [{ key: 'staff' }, { key: 'atWork', name: TD[1].name, color: IB.groupColor(TD[1].pencil) }, { key: 'adults', name: TD[2].name }], { px: 40, space: 70, ...T.legend });
+  IB.chartLabels(pg, ['직원', 'AI 쓰는 성인', '안 쓰는 성인'], TD.map((_, i) => CY(i)), { x: 520, ...T.cats });
+  TD.forEach((_, i) => IB.chartBar(pg, SC, [CY(i), 0, 100], { color: LEAD, alpha: 0, thick: 70, label: false, ...T[`fr${i}`], seed: 700 + i * 9 }));
+  IB.chartAxis(pg, SC, { cross: CY(2) + 70, ticks: [0, 50, 100], unit: '%', ...T.cax, seed: 720 });
+  IB.write(pg, '← 빠르다는 답', SC(0), CY(2) + 175, { px: 38, at: T.dirs.at, rate: 16, seed: 70 });
+  IB.write(pg, '느리다는 답 →', SC(100), CY(2) + 175, { px: 38, align: 'right', at: T.dirs.at + W('← 빠르다는 답', 16) + 0.3, rate: 16, seed: 71 });
+  const hq = IB.write(pg, '1/4 이하', SC(0), C0 + 400, { px: 44, ...T.hq, seed: 72 });
+  IB.write(pg, '(1/4쯤, 1/10 이하)', hq.x1 + 16, C0 + 400, { px: 32, rate: 16, at: T.hq.end, seed: 73 });
+  TD.forEach((r, i) => IB.chartBar(pg, SC, [CY(i), 0, r.quarter], { color: IB.groupColor(r.pencil), thick: 70, label: false, ...T[`q${i}`], seed: 760 + i * 9 }));
+  // each 'quarter or less' share written inside its segment, as the bar finishes
+  TD.forEach((r, i) => IB.write(pg, `${r.quarter}%`, SC(r.quarter / 2), CY(i) + 14, { px: 40, align: 'center', at: T[`q${i}`].end - 0.1, rate: 14, seed: 80 + i }));
+  IB.write(pg, N1, NOTE_X, CY(0) - 20, { px: NOTE, pitch: 70, ...T.n1 });
+  IB.erase(pg, [NOTE_X, C0 + 380, 460, 620], { size: 60, keep: 0.015, ...T.rub1 });
+  const st = TD[0], aw = TD[1];
+  IB.chartBar(pg, SC, [CY(0), st.quarter, st.half], { color: STAFF, alpha: 0.4, gap: 8, thick: 70, label: false, ...T.half, seed: 790 });
+  IB.spanMark(pg, SC, [CY(0) - 50, 0, st.half], { label: `절반 이하 ${st.half}%`, ...T.span });
+  IB.write(pg, `보통 "${aw.typical}"`, SC((aw.quarter + 100 - aw.same) / 2), CY(1) + 14, { px: 40, align: 'center', ...T.typ, seed: 90 });
+  IB.write(pg, N2, NOTE_X, CY(0) - 20, { px: NOTE, pitch: 70, ...T.n2, seed: 100 });
+  IB.erase(pg, [NOTE_X, C0 + 380, 460, 620], { size: 60, keep: 0.015, ...T.rub2 });
+  IB.write(pg, '같거나 더', SC(100), C0 + 400, { px: 44, align: 'right', ...T.hs, seed: 74 });
+  IB.chartBar(pg, SC, [CY(1), 100 - aw.same, 100], { color: LEAD, alpha: 0.5, thick: 70, label: false, ...T.s1, seed: 800 });
+  IB.write(pg, `${aw.same}%`, SC(100 - aw.same / 2), CY(1) + 14, { px: 40, align: 'center', at: T.s1.end - 0.1, rate: 14, seed: 92 });
+  IB.chartBar(pg, SC, [CY(0), 100 - st.same, 100], { color: LEAD, alpha: 0.5, thick: 70, label: false, ...T.s0, seed: 806 });
+  IB.write(pg, `${st.same}%`, SC(100 - st.same / 2), CY(0) - 50, { px: 40, align: 'center', at: T.s0.end - 0.1, rate: 14, seed: 93 });
+  IB.write(pg, N3, NOTE_X, CY(0) + 20, { px: NOTE, pitch: 70, ...T.n3, seed: 110 });
+  IB.ring(pg, SC(100 - aw.same / 2), CY(1), 62, 46, { color: LEAD, w: 3.6, ...T.rg1, seed: 31 });
+  IB.ring(pg, SC(100 - st.same / 2), CY(0) - 64, 42, 32, { color: LEAD, w: 3.6, ...T.rg0, seed: 32 });
+  IB.erase(pg, [NOTE_X, C0 + 380, 460, 620], { size: 60, keep: 0.015, ...T.rub3 });
+  IB.pressed(pg, SUM, NOTE_X, CY(0) + 10, { px: 60, pitch: 80, ...T.sum });
+  // D, left: inside Anthropic, one picture a row with its caption beside it
+  IB.pressed(pg, D1, 120, D0 + 150, { px: HEAD, ...T.d1 });
+  IB.write(pg, D2, 130, D0 + 222, { px: 38, rate: 18, ...T.d2 });
+  IB.codePage(pg, [110, DY(0) - 80], { w: 110, h: 150, rows: 3, ...T.cp0 });
+  IB.pencilArrow(pg, [232, DY(0) - 5], [270, DY(0) - 5], { head: 14, ...T.cpa, seed: 33 });
+  IB.codePage(pg, [282, DY(0) - 80], { w: 110, h: 150, rows: 9, ...T.cp1, seed: 1070 });
+  IB.write(pg, DC[0], 440, DY(0) - 10, { px: 46, pitch: 52, rate: 14, ...T.dc0, seed: 120 });
+  IB.signedDeal(pg, [250, DY(1) + 10], { ...T.deal });
+  IB.write(pg, DC[1], 440, DY(1) - 10, { px: 46, pitch: 52, ...T.dc1, seed: 130 });
+  IB.balance(pg, [190, DY(2) + 90], { s: 0.3, color: S.mint, ...T.bal });
+  IB.doodleFace(pg, [370, DY(2) - 30], { r: 32, mood: 'smile', shirt: S.mint, ...T.hire });
+  IB.write(pg, DC[2], 440, DY(2) - 10, { px: 46, pitch: 52, ...T.dc2, seed: 140 });
+  // D, right: re-employment on a 0-24 month axis
+  IB.pressed(pg, E1, 1000, D0 + 150, { px: 64, ...T.e1 });
+  IB.write(pg, E2, 1010, D0 + 230, { px: 42, pitch: 52, rate: 14, ...T.e2 });
+  IB.groupDoodle(pg, [1060, EY[0] - 30], 'adults', { r: 26, ...T.ed0 });
+  IB.write(pg, '성인', 1110, EY[0] + 14, { px: 40, at: T.ed0.end - 0.2, seed: 150 });
+  IB.rangeBand(pg, SE, [EY[0], RE.adultsBracket[0], RE.adultsBracket[1]], { color: ADULTS, h: 40, labels: [`${RE.adultsBracket[0]}`, `${RE.adultsBracket[1]}`], px: 40, ...T.band });
+  IB.write(pg, '중앙값이 이 구간', SE((RE.adultsBracket[0] + RE.adultsBracket[1]) / 2), EY[0] + 70, { px: 36, align: 'center', rate: 14, ...T.bnote, seed: 151 });
+  IB.groupDoodle(pg, [1060, EY[1] - 30], 'staff', { r: 26, ...T.ed1, seed: 900 });
+  IB.write(pg, '직원', 1110, EY[1] + 14, { px: 40, at: T.ed1.end - 0.2, seed: 152 });
+  IB.chartDots(pg, SE, IB.chartScale([0, 1], [0, 1]), [[RE.staffMedian, EY[1]]], { color: STAFF, r: 14, labels: [`중앙값 ${RE.staffMedian}`], px: 40, ...T.dot });
+  IB.chartAxis(pg, SE, { cross: EY[1] + 70, ticks: [0, 6, 12, 18, 24], unit: '개월', px: 36, ...T.eax, seed: 730 });
+  IB.pressed(pg, E_NOTE, 1010, D0 + 860, { px: 52, pitch: 64, ...T.enote });
+  IB.ring(pg, SE(RE.staffMedian) + 74, EY[1] - 2, 120, 42, { color: LEAD, w: 3.6, ...T.ering, seed: 34 });
+  const e = IB.pressed(pg, END, 960, D0 + 1030, { px: 80, align: 'center', ...T.end });
+  const [l0, l1] = e.span(4, 7);
+  IB.underline(pg, l0, l1, e.y + 14, { ...T.ulE });
+}
+
+MG.scene({
+  title: 'lecture / gap-time-savings',
+  duration: 95.3, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / gap-5</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-5.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「AI 기대 격차」 5장의 그림과 수치 견본: 한 시간 중 과제 하나가 차지하는 몫을 칠한 시계(한 시간, 30분), 끝낸 일 한 장, 막대 위 구간 꺾쇠, 코드 한 쪽(줄 셋과 아홉), 서명한 거래, 그리고 원문 그림에서 읽은 시간 절약 표(1/4 이하, 절반 이하, 같거나 더)와 재취업 기간. 5초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / gap-5',
+  duration: 5, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'gap-5.js — clocks, finished work, a bracket, code, a deal, and the numbers of chapter 5');
+    const c = SAMPLE.grid(5, 3), V = [0, 0, 880, 420], at = 0.2;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.hourClock(pg, [180, 210], { share: 1, at, dur: 1.4 });
+      IB.hourClock(pg, [440, 210], { share: 0.5, at: at + 1.5, dur: 1.4, seed: 1010 });
+      IB.doneSheet(pg, [660, 210], { at: at + 3, dur: 0.8 });
+      IB.doneSheet(pg, [790, 210], { at: at + 3.8, dur: 0.8, seed: 1030 });
+    }, 'IB.hourClock (share 1, 0.5), IB.doneSheet');
+    // the time-saving table: each group's answers along a 100 % bar, a quarter or less hatched dense, the same or longer in graphite
+    cell(1, (pg) => {
+      const s = IB.chartScale([0, 100], [60, 760]);
+      IB.GAP_TIME.rows.forEach((r, i) => {
+        const y = 140 + i * 100, color = IB.groupColor(r.pencil);
+        IB.chartBar(pg, s, [y, 0, 100], { color: IB.SHEET.lead, alpha: 0, thick: 44, label: false, at: at + i * 0.3, dur: 0.6, seed: 740 + i * 7 });
+        IB.chartBar(pg, s, [y, 0, r.quarter], { color, thick: 44, label: false, at: at + 1 + i * 0.3, dur: 0.4, seed: 760 + i * 7 });
+        if (r.half) IB.chartBar(pg, s, [y, r.quarter, r.half], { color, alpha: 0.4, gap: 8, thick: 44, label: false, at: at + 2, dur: 0.4, seed: 780 });
+        if (r.same) IB.chartBar(pg, s, [y, 100 - r.same, 100], { color: IB.SHEET.lead, alpha: 0.5, thick: 44, label: false, at: at + 2.5 + i * 0.3, dur: 0.4, seed: 790 + i });
+      });
+      IB.spanMark(pg, s, [96, 0, IB.GAP_TIME.rows[0].half], { label: `절반 이하 ${IB.GAP_TIME.rows[0].half}%`, at: at + 3.2, dur: 1 });
+    }, 'IB.GAP_TIME on chartBar, IB.spanMark');
+    cell(2, (pg) => {
+      IB.codePage(pg, [60, 90], { rows: 3, at, dur: 1 });
+      IB.codePage(pg, [300, 90], { rows: 9, at: at + 1.1, dur: 1.6, seed: 1070 });
+      IB.signedDeal(pg, [660, 210], { at: at + 2.8, dur: 1.4 });
+    }, 'IB.codePage (3 and 9 rows), IB.signedDeal');
+    cell(3, (pg) => {
+      const s = IB.chartScale([0, 24], [80, 800]), R = IB.GAP_REEMPLOY;
+      IB.rangeBand(pg, s, [140, R.adultsBracket[0], R.adultsBracket[1]], { color: IB.groupColor('adults'), labels: true, at, dur: 1 });
+      IB.chartDots(pg, s, IB.chartScale([0, 1], [0, 1]), [[R.staffMedian, 260]], { color: IB.groupColor('staff'), r: 14, labels: [`${R.staffMedian}개월`], at: at + 1.2, dur: 0.4 });
+      IB.chartAxis(pg, s, { cross: 340, ticks: [0, 6, 12, 18, 24], unit: '개월', at: at + 1.8, dur: 0.8 });
+    }, 'IB.GAP_REEMPLOY');
+    cell(4, (pg) => {
+      IB.write(pg, IB.GAP_SOSO.cite, 60, 120, { px: 44, at, rate: 12 });
+      IB.write(pg, IB.GAP_INHOUSE.source, 60, 220, { px: 40, at: at + 1.6, rate: 12 });
+      IB.write(pg, `코드 줄 수 ×${IB.GAP_INHOUSE.codeTimes}`, 60, 320, { px: 44, at: at + 3.4 });
+    }, 'IB.GAP_SOSO, IB.GAP_INHOUSE');
+  },
+});
+</script>

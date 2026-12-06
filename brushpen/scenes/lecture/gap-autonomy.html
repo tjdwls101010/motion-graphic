@@ -1,0 +1,156 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-autonomy</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-4.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 넷째 장(자율성)을 종이 위 강의로 그린다: 전달하는 생각은 AI가 혼자 일을 해내면 노동자를 대체하고 사람을 도우면 생산성을 높이는데(보강), AI가 쓸모 있다고 가정한 다섯 과제를 2030년에 누가 할지 네 보기로 물었더니 "AI 혼자"나 "AI가 대부분, 노동자는 점검"을 고른 비율이 직원은 93–99%, 미국 성인은 56–66%여서, 성인 10명 중 4명은 여전히 사람이 대부분을 하리라 본다는 것이다. 끝은 다음 장의 물음, AI가 하면 얼마나 빨리 끝날까?
+   Motion notes: 69.4 s on one tall sheet seen as four screens: A, B and C one screen apart, the camera easing one screen down between them (1.0 s on ones; the next screen's first words start 0.6 s before the move ends), then D only 680 px below C, so the chart's last two rows stay on screen over the point and the bridge. Every time is in the IB.timeline table below, the numbers in IB.GAP_AUTONOMY (kit/props/gap-4.js, read off the source figure and text), the pictures kit/props/gap-4.js, the chart kit/props/pencil-charts.js. (1) 0.5-16 s view A, what the question is about: title (IB.pressed 112 px, 8 chars/s) and mustard underline, AI가 혼자 해낼까, 사람을 도울까? (68 px), then two pictures side by side, each pressed heading (72 px) and its line (50 px): 자동화, an AI chip (IB.aiChip r 80) -> a finished paper ticked -> the worker (IB.groupDoodle in graphite) struck out, 혼자 해내면 → 노동자를 대체한다; 보강, the worker with a small chip -> three papers and a long arrow up labelled 산출, 사람을 도우면 → 생산성이 오른다. (2) 18.5-33 s view B, the question before the chart: 2030년, 이 일은 누가 할까? (78 px), AI가 이 일에 쓸모 있다고 가정하고 / 과제 다섯: 이메일 초안부터 법률 계약까지 (52 px), then the four answers as boxes (IB.whoOption, 340 x 250 px, 1.5 s each: box, the larger figure, the smaller, the words 44 px): AI 혼자 / AI가 대부분, 노동자는 점검 (a tick by the worker) / 노동자가 대부분, AI는 거듦 / 노동자 혼자, then a bracket under the first two, AI 쪽, and under the last two, 사람 쪽. (3) 35.4-61 s view C, the chart: the legend (staff and adults doodles, 1.3 s), the two ends named over the bars (AI 혼자 · AI+점검 → on the left, ← 노동자가 대부분 · 혼자 on the right, 40 px), the five task names (46 px, right-aligned at 480), the 0-50-100 % axis (8.6 px a percent from 520) with faint guides; then one 100 % bar per task per group (IB.shareBar, 44 px thick, a pair 52 px apart, rows 150 px apart), the staff's five first and then the adults', so the shorter sky colour arrives against the mustard (0.3 s + 0.0025 s a percent each): the AI side hatched in the group's colour with its share inside, the worker side graphite at alpha 0.22, its share written inside for the adults only (34-44 %; the staff's 1-7 % do not fit and are not in the source). Then the notes (52 px): 직원: 거의 다 / AI 쪽 (the 93–99 % are on the bars), 성인 10명 중 4명은 / 사람이 대부분 with an arrow to the grey end of the contract row, 소프트웨어 제품 highlighted yellow and 차이가 가장 큰 곳: / 소프트웨어 98 vs 56 (46 px). The chart is complete at 47.8 s, so the gallery poster at 0.72 (50.0 s) is the whole chart with its first note. The notes are rubbed out (1.0 s, keep 0.015) before the camera moves, so no half-cut line is left at the top of D. (4) 60.8-69.4 s view D: the point pressed under the chart's last two rows, 직원: AI가 맡는다 / 성인: 사람 몫이 남는다 (66 px), and the bridge to the next chapter, AI가 하면, 얼마나 빨리 끝날까? (88 px, IB.pressed), 빨리 underlined mustard, 2.6 s hold. Every written note is held at least (characters / 7) s before it is rubbed or the camera moves; the longest still stretch is 2.8 s (before the rub). Colours per screen: mustard + yellow (A), yellow (B), mustard + sky + yellow highlight (C), mustard + sky (D). */
+const S = IB.SHEET.pencil, W = IB.writeTime, F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78, NOTE = 52;
+const B0 = 1080, C0 = 2160, D0 = C0 + 680;   // the tops of views B and C, one screen apart; D only far enough below C to keep the chart's last two rows on screen
+const STAFF = IB.groupColor('staff'), ADULTS = IB.groupColor('adults'), AU = IB.GAP_AUTONOMY;
+
+// view A: replacing or helping
+const TITLE = '자율성: 혼자? 함께?', A1 = 'AI가 혼자 해낼까, 사람을 도울까?';
+const PL = ['자동화', '혼자 해내면 → 노동자를 대체한다'], PR = ['보강', '사람을 도우면 → 생산성이 오른다'];
+// view B: the question and its four answers
+const B1 = '2030년, 이 일은 누가 할까?', B2 = 'AI가 이 일에 쓸모 있다고 가정하고', B3 = '과제 다섯: 이메일 초안부터 법률 계약까지';
+const OW = 340, OH = 250, OX = (i) => 190 + i * (OW + 60), OY = B0 + 480;
+// view C: a 100 % bar per task per group, the AI side in the group's colour, the worker side graphite
+const SX = IB.chartScale([0, 100], [520, 1380]);   // 8.6 px a percent
+const ROW = (i) => C0 + 310 + i * 150, LANES = (i) => IB.groupLanes(ROW(i), 2, 44, 8), AXIS_Y = C0 + 985, NOTE_X = 1470;
+const H0 = 'AI 혼자 · AI+점검 →', H1 = '← 노동자가 대부분 · 혼자';
+const N1 = ['직원: 거의 다', 'AI 쪽'], N2 = ['성인 10명 중 4명은', '사람이 대부분'], N3 = ['차이가 가장 큰 곳:', '소프트웨어 98 vs 56'];
+// view D: the point, and the next chapter's question
+const SUM = ['직원: AI가 맡는다', '성인: 사람 몫이 남는다'], END = 'AI가 하면, 얼마나 빨리 끝날까?';
+
+const rows = [
+  // view A
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['pl0', '+0.4', W(PL[0], 8)],
+  ['chipL', '+0.1', 0.8],
+  ['arrL', '+0.05', 0.3],
+  ['docL', '+0.05', 0.7],
+  ['wkL', '+0.15', 0.6],
+  ['strike', '+0.05', 0.4],
+  ['pl1', '+0.2', W(PL[1])],
+  ['pr0', '+0.4', W(PR[0], 8)],
+  ['wkR', '+0.1', 0.6],
+  ['chipR', '+0.05', 0.7],
+  ['arrR', '+0.05', 0.3],
+  ['docR', '+0.05', 1.0],
+  ['up', '+0.05', 0.4],
+  ['pr1', '+0.2', W(PR[1])],
+  ['pan1', '+2.1', 1.0],
+  // view B
+  ['b1', '-0.6', W(B1)],
+  ['b2', '+0.3', W(B2)],
+  ['b3', '+0.3', W(B3)],
+  ...[0, 1, 2, 3].map((k) => [`opt${k}`, '+0.15', 1.5]),
+  ['brA', '+0.4', 0.8],
+  ['brW', '+0.2', 0.8],
+  ['pan2', '+1.6', 1.0],
+  // view C
+  ['legend', '-0.6', 1.3],
+  ['h0', '+0.2', W(H0)],
+  ['h1', '+0.1', W(H1)],
+  ['cats', '+0.2', 1.6],
+  ['axis', '+0.1', 0.7],
+  ['yaxis', '+0.04', 0.4],
+];
+// the staff arrive first, task by task, then the adults: the second group's shorter colour reads against the first
+[['staff', 'S'], ['adults', 'A']].forEach(([k, z]) => AU.tasks.forEach((_, i) => rows.push([`b${z}${i}`, '+0.05', 0.3 + 0.0025 * AU[k][i]])));
+rows.push(
+  ['n1', '+0.4', W(N1)],
+  ['n2', '+1.15', W(N2)],   // 0.85 s more than the others: N1 is short, so the rest of the table keeps its times and the poster (50.0 s) falls between the two notes
+  ['arr2', '+0.1', 0.5],
+  ['hl', '+0.3', 0.5],
+  ['n3', '+0.1', W(N3)],
+  ['rub', '+2.8', 1.0],
+  ['pan3', '+0.1', 0.9],
+  ['sum', '-0.4', W(SUM)],
+  ['end', '+0.6', W(END)],
+  ['ulE', '+0.15', 0.5],
+);
+const T = IB.timeline(rows);
+const DUR = Math.round((T.ulE.end + 2.6) * 10) / 10;
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  ...[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0]].map(([p, y]) => [F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]),
+];
+
+function sheet(pg) {
+  // view A: replacing the worker, or helping them
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, A1, 140, 340, { px: BODY, ...T.a1 });
+  IB.pressed(pg, PL[0], 180, 500, { px: 72, rate: 8, ...T.pl0 });
+  IB.aiChip(pg, [290, 700], { r: 80, ...T.chipL });
+  IB.pencilArrow(pg, [405, 700], [500, 698], { head: 18, ...T.arrL });
+  IB.docStack(pg, [600, 700], { w: 130, tick: true, ...T.docL });
+  IB.groupDoodle(pg, [850, 640], 'lead', { r: 62, ...T.wkL });
+  IB.strike(pg, [750, 560, 200, 240], { ...T.strike });
+  IB.write(pg, PL[1], 160, 960, { px: 50, ...T.pl1 });
+  IB.pressed(pg, PR[0], 1060, 500, { px: 72, rate: 8, ...T.pr0 });
+  IB.groupDoodle(pg, [1150, 640], 'lead', { r: 62, ...T.wkR, seed: 940 });
+  IB.aiChip(pg, [1330, 730], { r: 50, ...T.chipR, seed: 1210 });
+  IB.pencilArrow(pg, [1410, 715], [1490, 713], { head: 18, ...T.arrR, seed: 9 });
+  IB.docStack(pg, [1600, 730], { n: 3, w: 130, tick: true, ...T.docR, seed: 1230 });
+  IB.pencilArrow(pg, [1770, 850], [1770, 600], { head: 24, w: 4.4, ...T.up, seed: 11 });
+  IB.write(pg, '산출', 1770, 570, { px: 46, align: 'center', at: T.up.end - 0.1 });
+  IB.write(pg, PR[1], 1040, 960, { px: 50, ...T.pr1 });
+
+  // view B: who will do it in 2030? four answers, the first two the AI's side
+  IB.write(pg, B1, 120, B0 + 170, { px: HEAD, ...T.b1 });
+  IB.write(pg, B2, 140, B0 + 275, { px: NOTE, ...T.b2 });
+  IB.write(pg, B3, 140, B0 + 355, { px: NOTE, ...T.b3 });
+  [0, 1, 2, 3].forEach((k) => IB.whoOption(pg, [OX(k), OY, OW, OH], k, { px: 44, ...T[`opt${k}`], seed: 1240 + k * 80 }));
+  IB.underBracket(pg, [OX(0), OX(1) + OW, OY + OH + 170], { label: 'AI 쪽', ...T.brA });
+  IB.underBracket(pg, [OX(2), OX(3) + OW, OY + OH + 170], { label: '사람 쪽', ...T.brW, seed: 1290 });
+
+  // view C: the chart
+  IB.chartLegend(pg, [140, C0 + 110], ['staff', 'adults'], { ...T.legend });
+  IB.write(pg, H0, SX(0), C0 + 210, { px: 40, ...T.h0 });
+  IB.write(pg, H1, SX(100), C0 + 210, { px: 40, align: 'right', ...T.h1 });
+  IB.chartLabels(pg, AU.tasks, AU.tasks.map((_, i) => ROW(i)), { x: 480, ...T.cats });
+  IB.highlight(pg, 474 - 31 * [...AU.tasks[4]].length, 484, ROW(4) + 46 * 0.34, { px: 46, ...T.hl });
+  IB.chartAxis(pg, SX, { cross: AXIS_Y, ticks: [0, 50, 100], unit: '%', grid: AXIS_Y - C0 - 250, ...T.axis });
+  IB.chartAxis(pg, IB.chartScale([0, 1], [AXIS_Y, C0 + 250]), { side: 'y', cross: SX(0), ticks: [], ext: 0, ...T.yaxis, seed: 710 });
+  [['staff', STAFF, 'S'], ['adults', ADULTS, 'A']].forEach(([k, color, z], j) => AU.tasks.forEach((_, i) => {
+    const v = AU[k][i];
+    IB.shareBar(pg, SX, LANES(i)[j], [v, 100 - v], { colors: [color, IB.SHEET.lead], alphas: [0.9, 0.22], gaps: [5.5, 8], thick: 44, px: 38, labels: [`${v}%`, k === 'adults' ? `${100 - v}%` : ''], ...T[`b${z}${i}`], seed: 760 + j * 50 + i * 8 });
+  }));
+  IB.write(pg, N1, NOTE_X, ROW(0) - 6, { px: NOTE, pitch: 66, ...T.n1 });
+  const n2 = IB.write(pg, N2, NOTE_X, ROW(2) - 10, { px: NOTE, pitch: 66, ...T.n2, seed: 40 });
+  IB.pencilArrow(pg, [NOTE_X + 40, n2[1].y + 30], [SX(100) + 14, LANES(3)[1]], { bend: 16, head: 18, ...T.arr2 });
+  IB.write(pg, N3, NOTE_X, ROW(4) - 20, { px: 46, pitch: 60, ...T.n3, seed: 60 });
+  IB.erase(pg, [SX(100) + 36, C0 + 230, 1920 - SX(100) - 46, AXIS_Y - C0 - 250], { size: 60, keep: 0.015, ...T.rub });   // starts 36 px right of 100 %: the 60 px eraser reaches half its size past the rectangle and took the bars' right ends
+
+  // view D: the chart's last rows stay above the point and the bridge
+  IB.pressed(pg, SUM, 960, D0 + 560, { px: 66, pitch: 92, align: 'center', ...T.sum });
+  const e = IB.pressed(pg, END, 960, D0 + 900, { px: 88, align: 'center', ...T.end });
+  const [l0, l1] = e.span(12, 14);
+  IB.underline(pg, l0, l1, e.y + 14, { ...T.ulE });
+}
+
+MG.scene({
+  title: 'lecture / gap-autonomy',
+  duration: 69.4, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

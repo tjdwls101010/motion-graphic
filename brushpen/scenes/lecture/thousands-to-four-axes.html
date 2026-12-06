@@ -88,7 +88,7 @@ const SPREAD = [[0.2, 0.33, 0.41, 0.47, 0.55, 0.62, 0.78], [0.12, 0.27, 0.38, 0.
 
 function sheet(pg) {
   // view A
-  const title = IB.write(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
   IB.underline(pg, title.x0, title.x1, 205, { w: 7, ...T.ul });
   IB.write(pg, A1, 800, 400, { px: HEAD, ...T.a1 });
   IB.bubbleHeap(pg, [820, 450, 820, 380], { n: 12, size: 1.5, lift: 0, ...T.heap });

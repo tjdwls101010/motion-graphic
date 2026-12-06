@@ -60,11 +60,9 @@ const CAM = [
 ];
 const C0 = 385, PITCH = 265, X0 = 430, X1 = 1490, PL = 215, PR = 1705;
 
-// a heading gone over twice, a hair apart, the way a lecturer darkens it: heavy without the flat marker look of Gaegu's bold
-const heavy = (pg, text, x, y, o) => { IB.write(pg, text, x + 2, y + 1.5, { ...o, tone: 0.6, seed: 3 }); return IB.write(pg, text, x, y, o); };
 
 function page1(pg) {
-  const title = heavy(pg, TITLE, 120, 160, { px: 112, rate: 8, ...T.title });
+  const title = IB.pressed(pg, TITLE, 120, 160, { px: 112, rate: 8, ...T.title });
   IB.underline(pg, title.x0, title.x1, 188, { w: 7, ...T.ul });
   const vals = [];
   AXES.forEach((a, i) => {
@@ -90,7 +88,7 @@ function page2(pg) {
   IB.write(pg, K1, 1110, Y2 + 170, { px: 78, ...T.k1 });
   IB.knobs(pg, [1430, Y2 + 375], { labels: ['과제', '주제', '사용자 가치'], ...T.knobs });
   IB.write(pg, K2, 1110, Y2 + 660, { px: 68, ...T.k2 });
-  const a = heavy(pg, ASK, 120, Y2 + 940, { px: 82, rate: 9, ...T.ask });
+  const a = IB.pressed(pg, ASK, 120, Y2 + 940, { px: 82, rate: 9, ...T.ask });
   IB.poleLine(pg, [1270, 1850, Y2 + 920], { ticks: 1, seed: 790, ...T.axisQ });
   ['Sonnet 4.6', 'Opus 4.6', 'Opus 4.7'].forEach((label, i) => IB.modelToken(pg, [1370 + i * 190, Y2 + 866], { r: 42, below: 40, label, color: [IB.SHEET.pencil.yellow, IB.SHEET.pencil.sky, IB.SHEET.pencil.lavender][i], at: T.tokens.at + i * 0.34, dur: 0.32, seed: 760 + i * 10 }));
   const [z0, z1] = a.span(12, 16);

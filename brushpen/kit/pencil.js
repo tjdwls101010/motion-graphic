@@ -307,6 +307,14 @@
   };
 
   /* ---------- emphasis ---------- */
+  /* pressed(pg, text, x, y, opts) — a line written over twice, the second pass a hair to the lower right and lighter, with IB.write's options: a heading or a closing line that reads heavier in graphite without the felt-tip look of Gaegu 700. Both passes run in the same window. Returns the first pass's line box(es). */
+  IB.pressed = (pg, text, x, y, o = {}) => {
+    const k = (o.px || 56) / 112;
+    const box = IB.write(pg, text, x, y, { tone: 0.85, ...o, weight: 400 });
+    IB.write(pg, text, x + 2.5 * k, y + 1.5 * k, { ...o, weight: 400, tone: 0.6 });
+    return box;
+  };
+
   /* underline(pg, x0, x1, y, opts) — a quick line under a word, rising a hair to the right with a small hook back at its end; opts.double adds a second, shorter one under it. Coloured pencil by default (IB.SHEET.pencil.mustard, w 6). Window opts.at, opts.dur (default 0.42 s). */
   IB.underline = (pg, x0, x1, y, o = {}) => {
     const { color = IB.SHEET.pencil.mustard, w = 6, seed = 5, double = false } = o, len = x1 - x0;

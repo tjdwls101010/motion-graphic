@@ -95,7 +95,7 @@ const NAMES = [
 ];
 
 function page1(pg) {
-  const title = IB.write(pg, TITLE, 120, 175, { px: 112, weight: 700, rate: 8, ...T.title });
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
   IB.underline(pg, title.x0, title.x1, 205, { w: 7, ...T.ul });
   IB.write(pg, A1, 140, 330, { px: BODY, ...T.a1 });
   IB.globe(pg, [960, 660], { r: 220, ...T.globe });
@@ -133,7 +133,7 @@ function page2(pg) {
   IB.write(pg, IMP[0], 400, 1030, { px: BODY, align: 'center', ...T.impL });
   IB.write(pg, IMP[1], 1490, 1040, { px: BODY, align: 'center', ...T.impR });
   // view D, 585 px down: the question under the two replies
-  const a = IB.write(pg, ASK, 960, 1350, { px: 104, weight: 700, align: 'center', pitch: 150, ...T.ask });
+  const a = IB.pressed(pg, ASK, 960, 1350, { px: 104, align: 'center', pitch: 150, ...T.ask });
   const [w0, w1] = a[0].span(0, 1), [k0, k1] = a[1].span(0, 3);
   IB.ring(pg, (w0 + w1) / 2, a[0].y - 40, (w1 - w0) / 2 + 34, 76, { color: SH.lavender, w: 6, ...T.ringQ });
   IB.underline(pg, k0, k1, a[1].y + 40, { w: 8, ...T.ulQ });

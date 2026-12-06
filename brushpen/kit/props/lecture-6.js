@@ -169,14 +169,6 @@
   };
   IB.unfinishedMap.start = ([x, y, w, h]) => [x + MAP.flag[0] * w, y + MAP.flag[1] * h];
 
-  /* pressed(pg, text, x, y, opts) — a line written over twice, the second pass a hair to the lower right and lighter, with IB.write's options: a heading that reads heavier in graphite without the felt-tip look of Gaegu 700. Both passes run in the same window. Returns the first pass's line box(es). */
-  IB.pressed = (pg, text, x, y, o = {}) => {
-    const k = (o.px || 56) / 112;
-    const box = IB.write(pg, text, x, y, { tone: 0.85, ...o, weight: 400 });
-    IB.write(pg, text, x + 2.5 * k, y + 1.5 * k, { ...o, weight: 400, tone: 0.6 });
-    return box;
-  };
-
   /* dashTrail(pg, pts, opts) — a dashed pencil path along pts: dashes opts.dash px long (22) every opts.every px (40), drawn one after another in order, so the path seems to be walked; the last dashes can run off the paper's edge. Graphite by default (w 3.4). */
   IB.dashTrail = (pg, pts, o = {}) => {
     const { dash = 22, every = 40, w = 3.4, color = IB.SHEET.lead, seed = 840 } = o, L = IB.pathLength(pts), items = [];

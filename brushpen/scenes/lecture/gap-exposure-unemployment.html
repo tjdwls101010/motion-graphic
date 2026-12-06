@@ -1,0 +1,227 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-exposure-unemployment</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-7.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 일곱째 장(같은 노출이면 같은 실업 전망, 업무 자동화 ≠ 일자리 감소)을 종이 위 강의로 그린다: 전달하는 생각은 지금 실업률이 약 4.2%라고 알려 주고 2030년을 물었더니, AI가 내 일을 절반 미만 하리라 보는 미국 노동자는 7–8%로 평평하게, 80% 이상이라 보는 사람은 금융위기 정점보다 높은 12.2%로 답해 노출 10%p마다 0.4%p씩 오르고(낙관 때문이 아니다: 노출이 같으면 AI가 여덟 과제 중 몇 개를 해낼지는 상관없다), 직원의 선도 같은 기울기로 거의 겹쳐서 두 집단의 추론은 같고 서 있는 자리(경험)만 다르다는 것, 그리고 직원 95%가 12개월 안에 인원이 는다고(중앙값 +66%, 27%는 두 배 이상) 보듯 과제 자동화와 일자리 감소는 다른 예측이라는 것이다(개인의 예상이며 회사의 계획이 아니다). 끝은 다음 장의 물음, 이 기대들을 경제 모델에 넣으면?
+   Motion notes: 90 s on one tall sheet seen as three screens, A over B over C, the camera easing one screen down between them (1.0 s on ones; the next screen's first stroke starts 0.45-0.5 s before the move ends: on B the long y axis, so the sheet coming in is never bare); every time is in the IB.timeline table below, the numbers in IB.GAP_EXPOSURE / GAP_UNEMPLOYMENT / GAP_HEADCOUNT (kit/props/gap-7.js, read off the source figure and text), the charts kit/props/pencil-charts.js. (1) 0.5-11.4 s view A, what was asked: title (IB.pressed 112 px) and mustard underline, 지금 미국 실업률은 약 4.2% (68 px, 4.2% underlined sky) / 2030년엔 몇 %일까?, then how the answers were grouped (68 px) and what "exposure" means: one wide bar of 내 근무 시간 with its first part hatched sky, AI가 할 몫 (no number: only the idea). (2) 13.5-20.7 s view B, the chart's frame: y axis 2-14 % (45 px a point, ticks every 2, no grid so the two dashed levels read), the base line, heading 2030년 실업률 예측 (평균), the legend's first doodle (미국 노동자: the source's employed US adults, sky), the eight bands evenly spaced 128 px apart (40 px) and the x name, then the dashed level 지금 4.2%. (3) 20.9-26.8 s the workers' line point by point: the piece from the point before (0.2 s), the dot (0.12 s), its value under it (38 px), so it is seen to lie flat and then climb. (4) 27.1-36.5 s reading it: a dashed divide 절반 between 35-49 and 50-64, a yellow zone over 7-8 % under the first five bands and 절반 미만: 7-8% beside the chart (52 px), the 12.2 value ringed in graphite and 80% 이상: 12.2%, the dashed level 금융위기 정점 (at 10.0 %, the BLS peak; no number is written, as the text gives none) and 금융위기 정점보다 위, then 미국 노동자 전체: and a slope step, 노출 +10%p / 실업 +0.4%p (not to scale). (5) 38.5-47.2 s "not optimism": the note column rubbed out (0.8 s, keep 0.015), 낙관 때문일까?, 노출은 같고 (예: 50-64), / AI가 해낼 과제 수만 다르면 (40 px) with the 50-64 band name highlighted yellow, two doodled workers saying 8개 중 2개 / 8개 중 7개 whose arrows meet at 같은 실업 예측, then 아니다 underlined. (6) 48.4-60.9 s the staff: column rubbed, the legend's second doodle (mustard), the staff line point by point from 20-34 (values over the dots), 직원도 같은 기울기, / 거의 겹친다, 직원 20명 미만인 구간은 뺐다 written over the empty low bands with an arrow to the staff's first point, and 서 있는 자리가 다르다: / 직원 55%는 80% 이상. (7) 61.1-66.9 s under the chart how each group spreads over the bands (the figure's panel B, 2 px a percent): the workers' eight bars, then the staff's five (0.12 s + 0.004 s a percent each), 구간별 비율, the staff's 55 ringed, and the chapter's point pressed in the column, 같은 추론, / 다른 경험; the chart is whole at 64.6 s, so the gallery poster at 0.72 (64.8 s) is both lines and both spreads. (8) 68.2 s down to view C: 그럼 사람을 줄일까? (78 px), 12개월 뒤 앤트로픽 인원은? (68 px), a share bar 직원 95%: 늘어난다, the headcount as two bars, 지금 (graphite) and 중앙값 예상 +66% (mustard), a dashed 두 배 level with 27%는 두 배 이상 (27% underlined mustard), the caveat * 직원 개인의 예상일 뿐, / 회사의 계획·견해가 아니다 (48 px), and pressed 과제 자동화 ≠ 일자리 감소 (84 px) with (적어도 프런티어 AI 연구소에서는). (9) 85.4 s the bridge to the next chapter, 이 기대들, 경제 모델에 넣으면? (72 px, IB.pressed), 경제 모델 underlined mustard, 2.3 s hold. Every note is held at least (characters / 7) s after it is written before it is rubbed or the camera moves; the longest still stretch is 2.3 s. Colours per screen: mustard + sky (A), sky + yellow, then + mustard (B), mustard + graphite (C). */
+const W = IB.writeTime, E = IB.GAP_EXPOSURE, U = IB.GAP_UNEMPLOYMENT, HC = IB.GAP_HEADCOUNT;
+const F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78;
+const B0 = 1080, C0 = 2160;   // the tops of views B and C, each one screen further down the sheet
+const STAFF = IB.groupColor('staff'), ADULTS = IB.groupColor('adults');
+// view B, the chart: the eight exposure bands evenly spaced over 330-1226 px, the forecast 2-14 % over 740-200 px under B0 (45 px a point)
+const SX = IB.chartScale([0, 7], [330, 1226]), SY = IB.chartScale([2, 14], [B0 + 740, B0 + 200]);
+const X = (i) => SX(i), NOTE_X = 1370, HALF_X = (X(4) + X(5)) / 2;
+// under it, how each group spreads over the bands: 0-60 % over 1035-915 px (2 px a percent), a bar per group side by side
+const ST = IB.chartScale([0, 60], [B0 + 1035, B0 + 915]), STL = (i) => IB.groupLanes(X(i), 2, 34, 4);
+const fmt = (v) => v.toFixed(1);
+
+const TITLE = '같은 노출, 같은 실업 전망';
+const A1 = `지금 미국 실업률은 약 ${U.now}%`, A2 = `${U.year}년엔 몇 %일까?`;
+const A4 = ['답은 이것으로 묶었다:', `${U.year}년까지 AI가 할 내 일의 몫`];
+const HB = `${U.year}년 실업률 예측 (평균)`, XT = '내 일 중 AI가 할 몫 (%)';
+const N1 = `절반 미만: ${U.belowHalf[0]}–${U.belowHalf[1]}%`, N3 = `${U.high}% 이상: ${U.top}%`, N4 = '금융위기 정점보다 위';
+const S1 = '미국 노동자 전체:', S1L = [`노출 +${U.perTen[0]}%p`, `실업 +${U.perTen[1]}%p`];
+const O1 = '낙관 때문일까?', O1N = '아니다', O2 = ['노출은 같고 (예: 50–64),', 'AI가 해낼 과제 수만 다르면'];
+const P1 = `직원 ${U.minN}명 미만인 구간은 뺐다`;
+const N5 = ['직원도 같은 기울기,', '거의 겹친다'], N6 = ['서 있는 자리가 다르다:', `직원 ${E.share.staff[7]}%는 ${U.high}% 이상`];
+const SUM = ['같은 추론,', '다른 경험'];
+const C1 = '그럼 사람을 줄일까?', C2 = `${HC.months}개월 뒤 앤트로픽 인원은?`;
+const CV = ['* 직원 개인의 예상일 뿐,', '  회사의 계획·견해가 아니다'];
+const CON = '과제 자동화 ≠ 일자리 감소', CONS = '(적어도 프런티어 AI 연구소에서는)', END = '이 기대들, 경제 모델에 넣으면?';
+
+const rows = [
+  // view A: what was asked
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['a2', '+0.3', W(A2)],
+  ['a4', '+0.5', W(A4)],
+  ['mine', '+0.2', W('내 근무 시간')],
+  ['share', '+0.1', 0.9],
+  ['pan', '+1.6', 1.0],
+  // view B: the chart's frame
+  ['yaxis', '-0.5', 0.7],   // the long axis first, so the sheet coming in is never bare
+  ['xaxis', '+0.04', 0.3],
+  ['hb', '+0.1', W(HB)],
+  ['legA', '+0.1', 0.8],
+  ['bands', '+0.1', 1.0],
+  ['xt', '+0.1', W(XT)],
+  ['today', '+0.2', 0.8],
+];
+// the workers' line, point by point: the piece from the point before, the dot, its value
+E.adults.forEach((v, i) => {
+  if (i) rows.push([`as${i}`, '+0.02', 0.2]);
+  rows.push([`ad${i}`, i ? '+0.02' : '+0.2', 0.12], [`al${i}`, '+0.02', W(fmt(v))]);
+});
+rows.push(
+  ['half', '+0.3', 0.6],
+  ['zone', '+0.1', 0.6],
+  ['n1', '+0.1', W(N1)],
+  ['ring7', '+0.3', 0.6],
+  ['n3', '+0.1', W(N3)],
+  ['crisis', '+0.2', 0.8],
+  ['n4', '+0.1', W(N4)],
+  ['s1', '+0.4', W(S1)],
+  ['slope', '+0.1', 1.3],
+  ['rubA', '+2.0', 0.8],
+  ['o1', '+0.1', W(O1)],
+  ['o2', '+0.1', W(O2)],
+  ['fix', '+0.1', 0.5],
+  ['same', '+0.1', 2.1],
+  ['o1n', '+0.1', W(O1N)],
+  ['o1u', '+0.05', 0.4],
+  ['rubC', '+1.3', 0.8],
+  ['legS', '+0.1', 0.8],
+);
+E.staff.forEach((v, i) => {
+  if (v == null) return;
+  if (E.staff[i - 1] != null) rows.push([`ss${i}`, '+0.02', 0.2]);
+  rows.push([`sd${i}`, E.staff[i - 1] != null ? '+0.02' : '+0.2', 0.12], [`sl${i}`, '+0.02', W(fmt(v))]);
+});
+rows.push(
+  ['n5', '+0.2', W(N5)],
+  ['p1', '+0.1', W(P1)],
+  ['p1a', '+0.1', 0.4],
+  ['n6', '+0.2', W(N6)],
+  ['sbase', '+0.1', 0.3],
+  ['slab', '+0.05', W('구간별 비율')],
+);
+// the spread over the bands, one group after the other: workers pile up low, staff high
+['adults', 'staff'].forEach((k) => E.bands.forEach((_, i) => { if (E.share[k][i] != null) rows.push([`b${k}${i}`, '+0.02', 0.12 + 0.004 * E.share[k][i]]); }));
+rows.push(
+  ['ring55', '+0.1', 0.6],
+  ['sum', '+0.3', W(SUM)],
+  ['pan2', '+1.3', 1.0],
+  // view C: automating tasks is not cutting jobs
+  ['c1', '-0.45', W(C1)],
+  ['c2', '+0.2', W(C2)],
+  ['grow', '+0.2', 0.8],
+  ['hbase', '+0.2', 0.3],
+  ['h0', '+0.1', 0.4],
+  ['h1', '+0.1', 0.6],
+  ['hn', '+0.05', 0.6],
+  ['dbl', '+0.2', 0.8],
+  ['d27', '+0.1', W(`${HC.doubleOrMore}%는 두 배 이상`)],
+  ['d27u', '+0.05', 0.3],
+  ['cv', '+0.5', W(CV)],
+  ['con', '+0.5', W(CON, 8)],
+  ['cons', '+0.1', W(CONS)],
+  ['end', '+0.6', W(END)],
+  ['ulE', '+0.15', 0.5],
+);
+const T = IB.timeline(rows);
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  [F(T.pan.at), { at: [960, 540 + B0], w: 1920 }, 'ease', F(T.pan.dur)],
+  [F(T.pan2.at), { at: [960, 540 + C0], w: 1920 }, 'ease', F(T.pan2.dur)],
+];
+
+function sheet(pg) {
+  // view A: what was asked, and how the answers were grouped
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  const a1 = IB.write(pg, A1, 140, 350, { px: BODY, ...T.a1 });
+  IB.write(pg, A2, 140, 450, { px: BODY, ...T.a2 });
+  IB.underline(pg, a1.span(12)[0], a1.x1, 364, { color: ADULTS, at: T.a1.end, seed: 8 });
+  IB.write(pg, A4, 140, 640, { px: BODY, pitch: 96, ...T.a4 });
+  // what "exposure" means: the share of one's own work hours AI will be able to do (no number: it is only the idea)
+  IB.write(pg, '내 근무 시간', 140, 860, { px: 48, ...T.mine, seed: 9 });
+  IB.shareBar(pg, IB.chartScale([0, 100], [140, 1780]), 930, [60, 40], { colors: [ADULTS, IB.SHEET.lead], alphas: [0.9, 0.1], labels: ['AI가 할 몫', ''], thick: 60, px: 48, ...T.share, seed: 990 });
+
+  // view B: the chart's frame
+  IB.write(pg, HB, 120, B0 + 110, { px: 56, ...T.hb });
+  IB.chartLegend(pg, [960, B0 + 110], [{ key: 'adults', name: '미국 노동자' }], { ...T.legA });
+  IB.chartLegend(pg, [1350, B0 + 110], ['staff'], { ...T.legS, seed: 940 });
+  IB.chartAxis(pg, SY, { side: 'y', cross: 250, ticks: [2, 4, 6, 8, 10, 12, 14], unit: '%', ext: 0, ...T.yaxis });
+  IB.chartAxis(pg, IB.chartScale([0, 1], [250, 1290]), { cross: SY(2), ticks: [], ext: 0, ...T.xaxis, seed: 760 });
+  IB.chartLabels(pg, E.bands, E.bands.map((_, i) => X(i)), { dir: 'v', y: B0 + 795, px: 40, ...T.bands });
+  IB.write(pg, XT, 770, B0 + 852, { px: 40, align: 'center', ...T.xt });
+  IB.highlight(pg, X(5) - 52, X(5) + 52, B0 + 795, { px: 40, ...T.fix });
+  IB.levelLine(pg, [258, 1290, SY(U.now)], { label: `지금 ${U.now}%`, ...T.today });
+  // the workers' forecasts, point by point, each value under its dot
+  E.adults.forEach((v, i) => {
+    if (i) IB.chartLine(pg, SX, SY, [[i - 1, E.adults[i - 1]], [i, v]], { color: ADULTS, w: 4.4, smooth: false, ...T[`as${i}`], seed: 820 + i * 3 });
+    IB.chartDots(pg, SX, SY, [[i, v]], { color: ADULTS, r: 10, ...T[`ad${i}`], seed: 840 + i * 5 });
+    IB.write(pg, fmt(v), X(i), SY(v) + 54, { px: 38, align: 'center', ...T[`al${i}`], seed: 60 + i });
+  });
+  IB.levelLine(pg, [SY(2) - 6, SY(13.3), HALF_X], { dir: 'v', label: '절반', ...T.half, seed: 1620 });
+  IB.zoneBand(pg, [X(0) - 50, SY(U.belowHalf[1]), X(4) + 50, SY(U.belowHalf[0])], { ...T.zone });
+  IB.ring(pg, X(7), SY(E.adults[7]) + 42, 48, 32, { color: IB.SHEET.lead, w: 3.6, ...T.ring7, seed: 31 });
+  IB.levelLine(pg, [258, 1290, SY(U.crisisPeak)], { label: '금융위기 정점', ...T.crisis, seed: 1640 });
+  // the notes beside the chart, rubbed out before the next step
+  const NB = [NOTE_X - 10, B0 + 180, 550, 700];
+  IB.write(pg, N1, NOTE_X, B0 + 260, { px: 52, ...T.n1, seed: 70 });
+  IB.write(pg, N3, NOTE_X, B0 + 340, { px: 52, ...T.n3, seed: 74 });
+  IB.write(pg, N4, NOTE_X, B0 + 420, { px: 52, ...T.n4, seed: 76 });
+  IB.write(pg, S1, NOTE_X, B0 + 530, { px: 44, ...T.s1, seed: 78 });
+  IB.slopeStep(pg, [NOTE_X + 20, B0 + 700], { run: 180, rise: 100, color: ADULTS, labels: S1L, ...T.slope });
+  IB.erase(pg, NB, { size: 60, keep: 0.015, ...T.rubA });
+  const o1 = IB.write(pg, O1, NOTE_X, B0 + 260, { px: 52, ...T.o1, seed: 82 });
+  IB.write(pg, O2, NOTE_X, B0 + 340, { px: 40, pitch: 52, ...T.o2, seed: 84 });
+  IB.sameForecast(pg, [NOTE_X + 10, B0 + 490], { says: ['8개 중 2개', '8개 중 7개'], result: '같은 실업 예측', ...T.same });
+  const o1n = IB.write(pg, O1N, o1.x1 + 20, B0 + 260, { px: 52, ...T.o1n, seed: 86 });
+  IB.underline(pg, o1n.x0, o1n.x1, B0 + 274, { color: IB.SHEET.lead, w: 4, ...T.o1u });
+  IB.erase(pg, [NOTE_X - 10, B0 + 180, 540, 860], { size: 60, keep: 0.015, ...T.rubC });
+  // the staff's forecasts over it, value over each dot
+  E.staff.forEach((v, i) => {
+    if (v == null) return;
+    if (E.staff[i - 1] != null) IB.chartLine(pg, SX, SY, [[i - 1, E.staff[i - 1]], [i, v]], { color: STAFF, w: 4.4, smooth: false, ...T[`ss${i}`], seed: 860 + i * 3 });
+    IB.chartDots(pg, SX, SY, [[i, v]], { color: STAFF, r: 10, ...T[`sd${i}`], seed: 880 + i * 5 });
+    IB.write(pg, fmt(v), E.staff[i - 1] == null ? X(i) - 20 : X(i), E.staff[i - 1] == null ? SY(v) + 12 : SY(v) - 34, { px: 38, align: E.staff[i - 1] == null ? 'right' : 'center', ...T[`sl${i}`], seed: 90 + i });   // the first one left of its dot, where the note's arrow does not come in
+  });
+  IB.write(pg, P1, 340, SY(12.9), { px: 40, ...T.p1, seed: 100 });
+  IB.pencilArrow(pg, [600, SY(12.9) + 18], [X(3) - 6, SY(E.staff[3]) - 22], { bend: 20, head: 20, w: 3, ...T.p1a });
+  IB.write(pg, N5, NOTE_X, B0 + 260, { px: 52, pitch: 66, ...T.n5, seed: 102 });
+  IB.write(pg, N6, NOTE_X, B0 + 500, { px: 52, pitch: 70, ...T.n6, seed: 104 });
+  // how each group spreads over the bands
+  IB.chartAxis(pg, IB.chartScale([0, 1], [290, 1290]), { cross: ST(0), ticks: [], ext: 0, ...T.sbase, seed: 780 });
+  E.bands.forEach((_, i) => [['adults', 0, ADULTS], ['staff', 1, STAFF]].forEach(([k, j, color]) => {
+    const v = E.share[k][i];
+    if (v != null) IB.chartBar(pg, ST, [STL(i)[j], 0, v], { dir: 'v', thick: 34, color, px: 38, ...T[`b${k}${i}`], seed: 800 + i * 10 + j * 5 });
+  }));
+  IB.ring(pg, STL(7)[1], ST(E.share.staff[7]) - 20, 38, 30, { color: IB.SHEET.lead, w: 3.4, ...T.ring55, seed: 41 });
+  IB.write(pg, '구간별 비율', 1310, B0 + 1030, { px: 38, ...T.slab, seed: 106 });
+  IB.pressed(pg, SUM, NOTE_X, B0 + 800, { px: 64, pitch: 84, ...T.sum });
+
+  // view C: the staff still expect the company to hire
+  IB.write(pg, C1, 120, C0 + 160, { px: HEAD, ...T.c1 });
+  IB.write(pg, C2, 120, C0 + 270, { px: BODY, ...T.c2 });
+  const SG = IB.chartScale([0, 100], [300, 1000]);
+  IB.shareBar(pg, SG, C0 + 430, [HC.grow, 100 - HC.grow], { colors: [STAFF, IB.SHEET.lead], alphas: [0.9, 0.15], labels: [`직원 ${HC.grow}%: 늘어난다`, ''], thick: 70, px: 48, ...T.grow });
+  const SH = IB.chartScale([0, 220], [C0 + 740, C0 + 330]), HX = [1290, 1560];
+  IB.chartAxis(pg, IB.chartScale([0, 1], [1160, 1720]), { cross: SH(0), ticks: [], ext: 0, ...T.hbase, seed: 790 });
+  IB.chartBar(pg, SH, [HX[0], 0, 100], { dir: 'v', thick: 130, color: IB.SHEET.lead, alpha: 0.35, label: false, ...T.h0, seed: 960 });
+  IB.chartBar(pg, SH, [HX[1], 0, 100 + HC.median], { dir: 'v', thick: 130, color: STAFF, label: `+${HC.median}%`, px: 48, ...T.h1, seed: 966 });
+  IB.chartLabels(pg, ['지금', '중앙값 예상'], HX, { dir: 'v', y: C0 + 792, px: 44, ...T.hn });
+  IB.levelLine(pg, [1170, 1700, SH(200)], { label: '두 배', side: 'right', ...T.dbl, seed: 1680 });
+  const d27 = IB.write(pg, `${HC.doubleOrMore}%는 두 배 이상`, 1170, SH(200) - 22, { px: 44, ...T.d27, seed: 110 });
+  IB.underline(pg, d27.span(0, 3)[0], d27.span(0, 3)[1], SH(200) - 10, { color: STAFF, ...T.d27u });
+  IB.write(pg, CV, 140, C0 + 590, { px: 48, pitch: 62, ...T.cv, seed: 112 });
+  IB.pressed(pg, CON, 960, C0 + 880, { px: 84, align: 'center', rate: 8, ...T.con });
+  IB.write(pg, CONS, 960, C0 + 950, { px: 44, align: 'center', ...T.cons, seed: 114 });
+  const e = IB.pressed(pg, END, 960, C0 + 1045, { px: 72, align: 'center', ...T.end });
+  const [l0, l1] = e.span(7, 12);
+  IB.underline(pg, l0, l1, e.y + 12, { ...T.ulE });
+}
+
+MG.scene({
+  title: 'lecture / gap-exposure-unemployment',
+  duration: 90, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

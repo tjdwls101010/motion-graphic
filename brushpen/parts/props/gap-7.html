@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / gap-7</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-7.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「AI 기대 격차」 7장의 그림과 수치 견본: 점선 기준선(가로, 세로), 옅은 칠 구역, 기울기 한 계단, 노출은 같고 생각만 다른 두 사람, 원문 그림에서 읽은 노출 구간별 2030년 실업률 예측(미국 노동자와 직원)과 구간별 사람 비율, 직원의 인원 예상. 5초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / gap-7',
+  duration: 5, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'gap-7.js — reference levels, zones, a slope step, two people, and the numbers of chapter 7');
+    const c = SAMPLE.grid(6, 3), at = 0.2, E = IB.GAP_EXPOSURE, U = IB.GAP_UNEMPLOYMENT, H = IB.GAP_HEADCOUNT;
+    const cell = (i, draw, label, view) => SAMPLE.cell(ctx, c[i], view, () => IB.onPaper(ctx, null, t, draw), label);
+    const V = [0, 0, 1100, 760];
+    cell(0, (pg) => {
+      IB.levelLine(pg, [80, 1000, 300], { label: `지금 ${U.now}%`, at, dur: 0.8 });
+      IB.levelLine(pg, [80, 1000, 160], { label: '금융위기 정점', at: at + 0.9, dur: 0.8, seed: 1640 });
+      IB.levelLine(pg, [700, 420, 540], { dir: 'v', label: '절반', at: at + 1.8, dur: 0.6, seed: 1620 });
+      IB.levelLine(pg, [80, 600, 600], { label: '두 배', side: 'right', at: at + 2.5, dur: 0.6, seed: 1680 });
+    }, 'IB.levelLine (h, v, label right)', V);
+    cell(1, (pg) => {
+      IB.zoneBand(pg, [100, 160, 900, 260], { label: '7–8%', at, dur: 0.8 });
+      IB.zoneBand(pg, [400, 380, 560, 680], { color: IB.SHEET.lead, alpha: 0.25, at: at + 1, dur: 0.6, seed: 1660 });
+    }, 'IB.zoneBand', V);
+    cell(2, (pg) => IB.slopeStep(pg, [200, 480], { run: 260, rise: 120, color: IB.groupColor('adults'), labels: [`노출 +${U.perTen[0]}%p`, `실업 +${U.perTen[1]}%p`], at, dur: 1.4 }), 'IB.slopeStep', V);
+    cell(3, (pg) => IB.sameForecast(pg, [200, 180], { says: ['8개 중 2개', '8개 중 7개'], result: '같은 실업 예측', at, dur: 2.4 }), 'IB.sameForecast', V);
+    // the figure's two panels: the forecast by band for both groups, and how each group spreads over the bands
+    cell(4, (pg) => {
+      const sx = IB.chartScale([0, 7], [120, 1000]), sy = IB.chartScale([6, 14], [460, 60]), st = IB.chartScale([0, 60], [740, 560]);
+      [['adults', IB.groupColor('adults'), at], ['staff', IB.groupColor('staff'), at + 1.2]].forEach(([k, color, a0]) => {
+        const pts = E[k].map((v, i) => [i, v]).filter(([, v]) => v != null);
+        IB.chartLine(pg, sx, sy, pts, { color, dots: true, smooth: false, labels: pts.map(([, v]) => v.toFixed(1)), px: 28, at: a0, dur: 1.1, seed: k === 'staff' ? 860 : 820 });
+        E.share[k].forEach((v, i) => { if (v != null) IB.chartBar(pg, st, [sx(i) + (k === 'staff' ? 14 : -14), 0, v], { dir: 'v', thick: 24, color, px: 26, at: at + 2.6 + (k === 'staff' ? 0.8 : 0) + i * 0.08, dur: 0.2, seed: 800 + i * 10 + (k === 'staff' ? 5 : 0) }); });
+      });
+    }, 'IB.GAP_EXPOSURE (panel A; panel B under it)', V);
+    cell(5, (pg) => {
+      const sh = IB.chartScale([0, 220], [640, 140]);
+      IB.chartBar(pg, sh, [300, 0, 100], { dir: 'v', thick: 140, color: IB.SHEET.lead, alpha: 0.35, label: false, at, dur: 0.5 });
+      IB.chartBar(pg, sh, [600, 0, 100 + H.median], { dir: 'v', thick: 140, color: IB.groupColor('staff'), label: `+${H.median}%`, at: at + 0.6, dur: 0.7 });
+      IB.levelLine(pg, [200, 760, sh(200)], { label: '두 배', side: 'right', at: at + 1.4, dur: 0.6 });
+      IB.write(pg, `${H.months}개월: ${H.grow}% 증가 예상, ${H.doubleOrMore}% 두 배 이상`, 120, 720, { px: 40, at: at + 2.1 });
+    }, 'IB.GAP_HEADCOUNT', V);
+  },
+});
+</script>

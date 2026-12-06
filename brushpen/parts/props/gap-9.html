@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / gap-9</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-9.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「AI 기대 격차」 9장의 그림과 수치 견본: AI 모델 칩, 모델이 다음 모델을 그리는 재귀적 자기 개선의 사슬, 원문 그림에서 읽은 AI 개발 속 AI의 몫(오늘·2027년 말·2030년 말의 10–90분위 띠, 가운데 절반, 중앙값)과 그 읽는 법, 띠 아래 꽂는 팀별 평균. 5초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / gap-9',
+  duration: 5, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'gap-9.js — the model chip, the RSI chain and the spread of AI\'s share (chapter 9)');
+    const c = SAMPLE.grid(4, 2), at = 0.2, D = IB.GAP_AI_SHARE, TM = IB.GAP_TEAMS;
+    const cell = (i, draw, label, view) => SAMPLE.cell(ctx, c[i], view, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.modelChip(pg, [260, 220], { label: '모델', at, dur: 1.2 });
+      IB.modelChip(pg, [640, 220], { size: 200, faint: true, at: at + 1.4, dur: 1.2, seed: 1020 });
+    }, 'IB.modelChip (faint: true on the right)', [0, 0, 1140, 440]);
+    cell(1, (pg) => IB.rsiLoop(pg, [150, 230], { sizes: [90, 130, 170], space: 110, at, dur: 4 }), 'IB.rsiLoop', [0, 0, 1140, 440]);
+    // the three horizons, each band grown in turn, and the key under them
+    cell(2, (pg) => {
+      const sx = IB.chartScale([0, 100], [200, 960]);
+      IB.chartLabels(pg, D.horizons, [90, 210, 330], { x: 180, px: 36, at, dur: 0.6 });
+      D.horizons.forEach((_, i) => IB.shareSpread(pg, sx, [[90, 210, 330][i], i], { px: 32, h: 32, at: at + 0.7 + i * 1.1, dur: 1, seed: 1100 + i * 50 }));
+      IB.spreadKey(pg, [200, 420], { px: 32, at: at + 3.5, dur: 0.8 });
+    }, 'IB.GAP_AI_SHARE as IB.shareSpread, IB.spreadKey', [0, 0, 1140, 440]);
+    cell(3, (pg) => {
+      const sx = IB.chartScale([0, 100], [100, 1000]);
+      IB.shareSpread(pg, sx, [160, 0], { at, dur: 1.4 });
+      IB.valuePin(pg, sx, [184, TM.rest], { color: IB.groupColor('staff'), label: `나머지 ${TM.rest}%`, side: 'left', at: at + 1.8, dur: 0.6 });
+      IB.valuePin(pg, sx, [184, TM.research], { color: IB.SHEET.pencil.mint, label: `연구팀 ${TM.research}%`, at: at + 2.6, dur: 0.6, seed: 1170 });
+    }, 'IB.valuePin, IB.GAP_TEAMS', [0, 0, 1140, 440]);
+  },
+});
+</script>

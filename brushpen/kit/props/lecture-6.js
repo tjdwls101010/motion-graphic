@@ -108,13 +108,14 @@
     },
   };
 
-  /* taskRow(pg, [x, y], opts) — one row of the open checklist, `y` its text's baseline: an empty tick box and a little picture opts.icon ('roots' | 'heart' | 'tongues' | 'people' | 'dial' | 'monitor') drawn over opts.pic s (1.0), then 0.1 s later opts.text written in opts.px (64) at the handwriting rate, so the whole row takes IB.taskRow.time(text, pic). The box is never ticked: these are the jobs still to do. Returns the text's line box. */
+  /* taskRow(pg, [x, y], opts) — one row of the open checklist, `y` its text's baseline: an empty tick box and a little picture opts.icon ('roots' | 'heart' | 'tongues' | 'people' | 'dial' | 'monitor') drawn over opts.pic s (1.0) and scaled by opts.s (1: about 110 x 100 px), then 0.1 s later opts.text written in opts.px (64) at the handwriting rate, so the whole row takes IB.taskRow.time(text, pic). The box is never ticked: these are the jobs still to do. Returns the text's line box. */
   IB.taskRow = (pg, [x, y], o = {}) => {
-    const { icon = null, text = '', px = 64, seed = 700, pic = 1.0, at = null } = o, bs = Math.round(px * 0.72), by = y - px * 0.62;
+    const { icon = null, text = '', px = 64, seed = 700, pic = 1.0, at = null, s = 1 } = o, bs = Math.round(px * 0.72), by = y - px * 0.62;
     const items = [{ pts: [[x, by], [x + bs, by - 2], [x + bs + 2, by + bs], [x - 1, by + bs + 1]], closed: true, smooth: false, w: 3.2, seed, cost: 80 }];
-    if (icon) items.push(...ICONS[icon](x + bs + 96, by + bs / 2 - 6, seed + 10));
+    const ix = x + bs + 40 + 56 * s, iy = by + bs / 2 - 6 * s, k = ([px_, py_]) => [ix + (px_ - ix) * s, iy + (py_ - iy) * s];   // opts.s scales the picture about its centre (lines keep their width)
+    if (icon) items.push(...ICONS[icon](ix, iy, seed + 10).map((it) => (it.pts ? { ...it, pts: it.pts.map(k) } : it.hatch ? { ...it, hatch: it.hatch.map(k) } : { ...it, ...((p) => ({ x: p[0], y: p[1] }))(k([it.x, it.y])), px: it.px * s })));
     IB.sketch(pg, items, { seed, at, dur: pic });
-    return IB.write(pg, text, x + bs + (icon ? 180 : 34), y, { px, seed: seed + 40, at: at == null ? null : at + pic + 0.1 });
+    return IB.write(pg, text, x + bs + (icon ? 66 + 112 * s : 34), y, { px, seed: seed + 40, at: at == null ? null : at + pic + 0.1 });
   };
   IB.taskRow.time = (text, pic = 1.0) => pic + 0.1 + IB.writeTime(text);
   IB.taskRow.ICONS = Object.keys(ICONS);

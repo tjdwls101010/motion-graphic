@@ -1,0 +1,159 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-where-views-split</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-1.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 첫 장을 종이 위 강의로 그린다: 전달하는 생각은 AI가 빠르게 발전하고 스스로 다음 AI를 만들면 더 빨라질 수도 있지만 얼마나 빨리, 어디까지인지는 아무도 모르고, 그래서 갈림이 능력의 속도에서 오는지 활용의 속도와 모양에서 오는지, 어떤 견해가 급속한 성장과 맞는지 알려고 2026년 8월 미국 성인 10,980명(가중치 적용)과 앤트로픽 직원(가중치 없음)에게 능력, 확산, 시간 절약, 자율성, 재취업을 물었더니 세 구도가 드러났다는 것이다. 오늘엔 같고 속도에서 갈리며, 내 일 전망의 격차가 가장 크고, 그래도 노동시장을 추론하는 방식은 같다. 다섯 기대는 뒤에서 경제 모델의 입력이 된다. 끝은 다음 장의 물음, 먼저 능력: AI는 언제쯤 해낼까?
+   Motion notes: 84.9 s on one tall sheet seen as five screens, A over B over C over D over E, the camera easing one screen down between them (1.0 s on ones); every time is in the IB.timeline table below, the survey's facts in IB.GAP_SURVEY (kit/props/gap-1.js). Every screen's first drawing begins as the camera starts down, so no screen lands on bare paper: a short heading written at 12 chars/s while it scrolls in (B, D), or a picture before a long heading (the adults' doodle on C, the model box on E). (1) 0.5-14 s view A: title 'AI 기대 격차' (IB.pressed 112 px, 8 chars/s) and mustard underline, 'AI는 빠르게 발전한다' (68 px), a hand-drawn chart of capability over time (2.2 s: axes, the known past firm up to 'now', three futures fanning out lighter with the fan hatched yellow and a '?'), then 'if it builds the next AI itself, maybe faster' (56 px) with three chips each making a bigger one (1.6 s, lavender) named 재귀적 자기 개선, and 얼마나 빨리, 어디까지? / 전망이 크게 갈린다. (2) 16.6-26.8 s view B, the questions: a signpost (1.4 s) with its boards 능력 (yellow) and 활용 (lavender), each explained beside it (60 px), and under it the third question, which views fit rapid growth, with a rising arrow. (3) 29.3-41.1 s view C, the survey, 2026년 8월: the adults' doodle (r 60, sky shirt), 미국 성인 / 10,980명 (68 px), 전국 대표 표본 · 가중치 적용, a crowd of thirty under it; the staff's doodle (mustard, badge), 앤트로픽 직원 / 가중치 없음, 프런티어 AI를 날마다 만들고 쓴다, and five people under it: the many and the few. (4) 43.5-60.5 s view D, the three findings: the chapter's legend (the two doodles, once), then for each a numbered ring, a glimpse of the chart that will show it (pencil-charts.js: two bar pairs equal today and parted later; staff's bar far past the adults' with a yellow gap arrow; two lines with one slope nearly on top of each other), the finding pressed in 64 px and a 42 px gloss; complete at 60.5 s, so the gallery poster at 0.72 (61.1 s) is the three findings with their charts. (5) 62.7 s down to view E: the economic model (a box of gears, lavender), '물은 다섯 가지, 경제 모델의 입력', then the five expectations down the left, each an icon (0.45 s), its name (56 px) and what it asks (38 px), five arrows into the model and one out to 'GDP 성장'. (6) 79.4 s the bridge to chapter 2, 먼저, 능력: AI는 언제쯤 해낼까? (76 px, IB.pressed), 능력 ringed mustard, 3.0 s hold. Every written block is held at least (characters / 7) s after it is written before the camera moves. Colours per screen: mustard + yellow + lavender (A), yellow + lavender (B), sky + mustard (C), sky + mustard + yellow (D), yellow + lavender + mustard (E). */
+const S = IB.SHEET.pencil, W = IB.writeTime, SV = IB.GAP_SURVEY;
+const F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78;
+const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 4320;   // the tops of views B..E, each one screen further down the sheet
+const STAFF = IB.groupColor('staff'), ADULTS = IB.groupColor('adults');
+const TITLE = 'AI 기대 격차', A1 = 'AI는 빠르게 발전한다', A2 = ['스스로 다음 AI를 만들면', '더 빨라질 수도 있다'], RSI = '재귀적 자기 개선', A3 = ['얼마나 빨리, 어디까지?', '전망이 크게 갈린다'];
+const B1 = '의견은 어디서 갈릴까?', BL = ['AI 능력이', '얼마나 빨리 좋아질까'], BR = ['실제로 얼마나 빨리,', '어떤 모양으로 쓰일까'], B3 = '그리고 어떤 견해가 급속한 성장과 맞을까?';
+const C1 = `${SV.when}, 두 집단에 물었다`, CA = ['미국 성인', `${SV.adults.n.toLocaleString('en-US')}명`], CA2 = '전국 대표 표본 · 가중치 적용';
+const CS = ['앤트로픽 직원', '가중치 없음'], CS2 = '프런티어 AI를 날마다 만들고 쓴다';
+const D1 = '드러난 구도 셋', DSUB = ['직원: 더 빨리 · 더 널리 · 사람 손 덜 · 시간 더 아낌', null, '내 일의 노출이 같으면 실업 전망도 같다'];
+const E1 = '물은 다섯 가지, 경제 모델의 입력', GLOSS = ['무엇을 할 수 있게 될까', '실제로 얼마나 쓰일까', '사람 없이 얼마나 혼자 할까', '일을 얼마나 빨리 끝낼까', '밀려난 사람이 새 일을 찾기까지'];
+const OUT = 'GDP 성장', END = '먼저, 능력: AI는 언제쯤 해낼까?';
+const ROWS = [D0 + 330, D0 + 590, D0 + 850], EY = (i) => E0 + 290 + i * 150;
+
+const rows = [
+  // view A: fast, maybe faster, but how fast is unknown
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['fan', '+0.2', 2.2],
+  ['a2', '+0.3', W(A2)],
+  ['loop', '+0.2', 1.6],
+  ['rsi', '+0.1', W(RSI)],
+  ['a3', '+0.4', W(A3)],
+  ['pan1', '+2.6', 1.0],
+  // view B: the questions
+  ['b1', '-1.0', W(B1, 12)],   // every screen's first drawing begins as the camera starts down, so it never lands on bare paper: a short heading written quickly while it scrolls in, or a picture before a long one
+  ['post', '+0.2', 1.4],
+  ['bl', '+0.2', W(BL)],
+  ['br', '+0.3', W(BR)],
+  ['b3', '+0.5', W(B3)],
+  ['grow', '+0.1', 0.4],
+  ['pan2', '+2.4', 1.0],
+  // view C: the survey
+  ['ca0', '-0.9', 0.8],
+  ['c1', '+0.05', W(C1, 12)], ['ca', '+0.1', W(CA)], ['ca2', '+0.1', W(CA2)], ['crowd', '+0.1', 1.0],
+  ['cs0', '+0.3', 0.8], ['cs', '+0.1', W(CS)], ['cs2', '+0.1', W(CS2)], ['crowdS', '+0.1', 0.6],
+  ['pan3', '+2.4', 1.0],
+  // view D: the three findings, each with a glimpse of its chart
+  ['d1', '-1.0', W(D1, 12)],
+  ['dleg', '+0.05', 1.0],
+];
+SV.findings.forEach((f, i) => {
+  rows.push([`dn${i}`, i ? '+0.2' : '+0.05', 0.4], [`dc${i}`, i ? '+0.1' : '+0.05', 1.3], [`dt${i}`, '+0.1', W(f)]);
+  if (DSUB[i]) rows.push([`ds${i}`, '+0.1', W(DSUB[i])]);
+});
+rows.push(
+  ['pan4', '+2.2', 1.0],
+  // view E: five expectations into the economic model
+  ['model', '-0.9', 1.4],
+  ['e1', '+0.05', W(E1, 12)],
+);
+SV.inputs.forEach(([, name], i) => rows.push([`ei${i}`, '+0.1', 0.45], [`en${i}`, '+0.05', W(name)], [`eg${i}`, '+0.05', W(GLOSS[i])]));
+rows.push(
+  ['arrows', '+0.3', 0.9],
+  ['out', '+0.1', 0.6],
+  ['outT', '+0.05', W(OUT)],
+  ['end', '+0.6', W(END)],
+  ['ringE', '+0.15', 0.6],
+);
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0], [T.pan4, E0]].forEach(([p, y]) => CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]));
+
+function sheet(pg) {
+  // view A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, A1, 140, 340, { px: BODY, ...T.a1 });
+  IB.gap1Fan(pg, [190, 470, 760, 400], { ...T.fan });
+  IB.write(pg, A2, 1180, 340, { px: 56, pitch: 72, ...T.a2 });
+  IB.gap1Loop(pg, [1200, 720], { size: 76, ...T.loop });
+  IB.write(pg, RSI, 1490, 800, { px: 48, align: 'center', ...T.rsi });
+  IB.write(pg, A3, 1180, 940, { px: 56, pitch: 72, ...T.a3 });
+  // view B
+  IB.write(pg, B1, 120, B0 + 170, { px: HEAD, rate: 12, ...T.b1 });
+  IB.signpost(pg, [960, B0 + 800], { labels: ['능력', '활용'], colors: [S.yellow, S.lavender], px: 52, ...T.post });
+  IB.write(pg, BL, 120, B0 + 400, { px: 60, pitch: 78, ...T.bl });
+  IB.write(pg, BR, 1290, B0 + 520, { px: 60, pitch: 78, ...T.br });
+  const b3 = IB.write(pg, B3, 1010, B0 + 970, { px: 60, align: 'center', ...T.b3 });
+  IB.pencilArrow(pg, [b3.x0 - 130, B0 + 980], [b3.x0 - 40, B0 + 900], { bend: 14, w: 4, ...T.grow });
+  // view C
+  IB.write(pg, C1, 120, C0 + 170, { px: HEAD, rate: 12, ...T.c1 });
+  IB.groupDoodle(pg, [230, C0 + 400], 'adults', { r: 60, ...T.ca0 });
+  IB.write(pg, CA, 360, C0 + 390, { px: BODY, pitch: 84, ...T.ca });
+  IB.write(pg, CA2, 360, C0 + 570, { px: 46, ...T.ca2 });
+  IB.gap1Crowd(pg, [170, C0 + 900], { cols: 10, r: 18, pitch: 64, color: ADULTS, ...T.crowd });
+  IB.groupDoodle(pg, [1130, C0 + 400], 'staff', { r: 60, ...T.cs0, seed: 900 });
+  IB.write(pg, CS, 1260, C0 + 390, { px: BODY, pitch: 84, ...T.cs, seed: 5 });
+  IB.write(pg, CS2, 1260, C0 + 570, { px: 46, ...T.cs2, seed: 9 });
+  IB.gap1Crowd(pg, [1080, C0 + 900], { rows: 1, cols: 5, r: 18, pitch: 64, color: STAFF, share: 1, ...T.crowdS, seed: 1180 });   // a few, against the many
+  // view D: each finding numbered, with a glimpse of the chart that shows it later
+  IB.write(pg, D1, 120, D0 + 170, { px: HEAD, rate: 12, ...T.d1 });
+  IB.chartLegend(pg, [1180, D0 + 170], ['staff', 'adults'], { ...T.dleg });
+  ROWS.forEach((y, i) => {
+    IB.write(pg, String(i + 1), 150, y + 10, { px: 72, align: 'center', ...T[`dn${i}`], seed: 20 + i });
+    IB.ring(pg, 152, y - 14, 44, 46, { color: IB.SHEET.lead, w: 3.4, at: T[`dn${i}`].at + 0.12, dur: 0.28, seed: 30 + i });
+    IB.pressed(pg, SV.findings[i], 700, y, { px: 64, ...T[`dt${i}`] });
+    if (DSUB[i]) IB.write(pg, DSUB[i], 704, y + 72, { px: 42, ...T[`ds${i}`], seed: 40 + i });
+  });
+  const dc = (i) => ({ ...T[`dc${i}`] }), sy0 = IB.chartScale([0, 100], [ROWS[0] + 40, ROWS[0] - 130]);
+  // 1: today the pairs agree, later they part
+  [[290, 52, 46], [470, 95, 52]].forEach(([x, a, b], k) => IB.groupLanes(x, 2, 40, 6).forEach((lane, j) => IB.chartBar(pg, sy0, [lane, 0, j ? b : a], { dir: 'v', thick: 40, color: j ? ADULTS : STAFF, label: false, alpha: 0.9, at: dc(0).at + (k * 2 + j) * 0.3, dur: 0.28, seed: 760 + k * 4 + j })));
+  IB.chartLabels(pg, ['오늘', '앞으로'], [290, 470], { dir: 'v', y: ROWS[0] + 84, px: 36, at: dc(0).at + 1.25, dur: 0.25 });
+  // 2: one's own job, far apart
+  const sx1 = IB.chartScale([0, 100], [240, 600]);
+  IB.chartBar(pg, sx1, [ROWS[1] - 50, 0, 75], { color: STAFF, thick: 40, label: false, at: dc(1).at, dur: 0.6, seed: 780 });
+  IB.chartBar(pg, sx1, [ROWS[1] - 4, 0, 28], { color: ADULTS, thick: 40, label: false, at: dc(1).at + 0.7, dur: 0.4, seed: 784 });
+  IB.gapArrow(pg, sx1, [ROWS[1] + 40, 28, 75], { color: S.yellow, h: 18, at: dc(1).at + 1.15, dur: 0.35 });
+  // 3: the same slope, nearly on top of each other
+  const sx2 = IB.chartScale([0, 100], [240, 600]), sy2 = IB.chartScale([0, 14], [ROWS[2] + 40, ROWS[2] - 120]);
+  IB.chartAxis(pg, sx2, { cross: ROWS[2] + 40, ticks: [], ext: 10, at: dc(2).at, dur: 0.2, seed: 790 });
+  IB.chartAxis(pg, sy2, { side: 'y', cross: 240, ticks: [], ext: 10, at: dc(2).at + 0.2, dur: 0.15, seed: 796 });
+  IB.chartLine(pg, sx2, sy2, [[5, 5.5], [45, 7.2], [90, 11.6]], { color: ADULTS, w: 5, at: dc(2).at + 0.35, dur: 0.5 });
+  IB.chartLine(pg, sx2, sy2, [[40, 7.4], [70, 9.6], [98, 12.6]], { color: STAFF, w: 5, at: dc(2).at + 0.95, dur: 0.5, seed: 830 });
+  // view E: the five expectations, then the model they feed
+  IB.write(pg, E1, 120, E0 + 170, { px: HEAD, rate: 12, ...T.e1 });
+  SV.inputs.forEach(([k, name], i) => {
+    IB.gap1Icon(pg, [200, EY(i) - 10], k, { s: 92, ...T[`ei${i}`], seed: 1060 + i * 10 });
+    IB.write(pg, name, 290, EY(i) - 4, { px: 56, ...T[`en${i}`], seed: 50 + i });
+    IB.write(pg, GLOSS[i], 292, EY(i) + 48, { px: 38, ...T[`eg${i}`], seed: 60 + i });
+  });
+  const MB = [1110, E0 + 380, 440, 320], MY = MB[1] + MB[3] / 2;
+  SV.inputs.forEach((_, i) => IB.pencilArrow(pg, [880, EY(i) - 10], [MB[0] - 10, MY - 60 + i * 30], { bend: 0, head: 20, w: 3, at: T.arrows.at + i * 0.18, dur: 0.17, seed: 70 + i }));
+  IB.gap1Model(pg, MB, { ...T.model });
+  IB.pencilArrow(pg, [MB[0] + MB[2] + 16, MY], [MB[0] + MB[2] + 220, MY], { w: 4, ...T.out, seed: 90 });
+  IB.write(pg, OUT, MB[0] + MB[2] + 118, MY - 34, { px: 52, align: 'center', ...T.outT });
+  const e = IB.pressed(pg, END, 1250, E0 + 1010, { px: 76, align: 'center', ...T.end });
+  const [l0, l1] = e.span(4, 6);
+  IB.ring(pg, (l0 + l1) / 2, e.y - 26, (l1 - l0) / 2 + 14, 48, { color: S.mustard, w: 6, ...T.ringE });
+}
+
+MG.scene({
+  title: 'lecture / gap-where-views-split',
+  duration: 84.9, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

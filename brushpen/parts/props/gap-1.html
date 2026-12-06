@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / gap-1</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/gap-1.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「AI 기대 격차」 1장의 그림 견본: 알려진 과거와 갈라지는 미래의 부채꼴(AI 능력의 속도), 다음 AI를 만드는 AI(재귀적 자기 개선), 큰 표본을 뜻하는 사람 무리, 다섯 기대(능력, 확산, 자율성, 시간 절약, 재취업)의 작은 그림, 기대를 받아 넣는 경제 모델 상자. 5초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / gap-1',
+  duration: 5, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'gap-1.js — the pictures of chapter 1 (where views split)');
+    const c = SAMPLE.grid(6, 3), at = 0.2, V = [0, 0, 900, 470];
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => IB.gap1Fan(pg, [90, 70, 700, 300], { at, dur: 2.6 }), 'IB.gap1Fan');
+    cell(1, (pg) => IB.gap1Loop(pg, [120, 380], { at, dur: 2.2 }), 'IB.gap1Loop');
+    cell(2, (pg) => IB.gap1Crowd(pg, [130, 330], { at, dur: 1.6 }), 'IB.gap1Crowd');
+    cell(3, (pg) => IB.GAP_SURVEY.inputs.forEach(([k, name], i) => {
+      IB.gap1Icon(pg, [110 + i * 170, 200], k, { at: at + i * 0.7, dur: 0.6, seed: 1060 + i * 10 });
+      IB.write(pg, name, 110 + i * 170, 330, { px: 40, align: 'center', at: at + i * 0.7 + 0.4 });
+    }), 'IB.gap1Icon × IB.GAP_SURVEY.inputs');
+    cell(4, (pg) => IB.gap1Model(pg, [200, 80, 500, 320], { at, dur: 2 }), 'IB.gap1Model');
+    cell(5, (pg) => IB.write(pg, IB.GAP_SURVEY.findings, 60, 120, { px: 44, pitch: 90, at }), 'IB.GAP_SURVEY.findings');
+  },
+});
+</script>

@@ -1,0 +1,153 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / languages-lean</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「클로드의 가치는 모델과 언어에 따라 어떻게 달라지는가」의 다섯째 장을 종이 위 강의로 그린다: 전달하는 생각은 같은 클로드도 대화 언어에 따라 가치가 다르게 기울고, 스무 언어를 네 축에 찍어 보면 온기와 엄밀 사이가 가장 크게(힌디어는 온기, 러시아어·영어는 엄밀 끝), 솔직과 실행 사이가 그다음으로 갈리며 순응·신중과 깊이·간결은 좁게 모여 안정적이라는 것, 그래서 같은 사업 계획서를 힌디어와 러시아어로 물으면 서로 다른 인상을 받을 수 있다는 것이다.
+   Motion notes: 56 s, seven beats on one big sheet and a fresh one, every time in the IB.timeline table below (starts on the 2-frame grid); paper, pencils, writing, rings, the page turn are kit/pencil.js, the pictures kit/props/lecture-5.js (plus IB.speech from lecture-1.js). (1) 0.5-10 s view A: title (112 px bold, 8 chars/s) and mustard underline, the line '가장 많이 쓰는 20개 언어' (68 px), a globe on its stand (2.2 s: outline, equator, parallels, meridian, continents, stand, then mint hatching) and six speech bubbles naming the languages at the extremes (0.55 s each, 0.05 s apart; names only, in Korean: Gaegu has no Devanagari or Cyrillic). (2) 10.83 s the camera eases one screen down (1.0 s, on ones) while the heading is already being written, then the warmth-rigor axis: line, end ticks, pole words (60 px) and a mean tick (1.0 s), twenty dots tapped in left to right with no lifts (1.4 s), the key '● 언어 하나 |—| 0.1σ', the sky band of the spread (0.5 s), the extremes named (48 px: 힌디어, 아랍어, 영어 above, 러시아어), '가장 크게 갈린다' and a mustard ring on Hindi. (3) 21.4 s candor-execution the same way (네덜란드어, 인도네시아어; '그다음으로 넓다'). (4) 27.3 s deference-caution and depth-brevity together, both named at their ends (Arabic and English swap ends), '좁게 모인다, 가장 안정적' underlined, and a second ring on Russian, which sets up the example; complete at 38.1 s, so the gallery poster at 0.72 (40.3 s) is this board. All four axes share one scale, 1850 px per sigma with the mean at x 1377 (Hindi's 0.49 sits 70 px inside the line's left end), so the widths compare by eye: 0.64σ of spread against 0.18-0.26σ; dots are r 8 and stack 19 px a level where two would come closer than 17 px (IB.swarm). Sigma values are read off the source's language figures (IB.LANG_LEAN). (5) 40.83 s the sheet turns (1.4 s inOutCubic, on ones); the plan sheet is drawn on the new page as the turn uncovers its middle, then '같은 사업 계획서를', two arrows labelled 힌디어로 / 러시아어로 (0.4 s each), a bubble of lavender hearts and mustard stars (0.7 + 1.1 s) and the same sheet back with blue pencil corrections: a wavy underline, a scribbled-out row, a ringed bar, three margin question marks and '근거?' (0.8 + 1.2 s), and the two readers' impressions '잘 썼구나!' / '부족한가?'. (6) 52.0 s the camera goes 585 px down, keeping both replies in view, and the closing question '왜 갈릴까? / 괜찮은 걸까?' (104 px bold) is written as it settles, with a lavender ring round 왜 and a mustard underline under 괜찮은, leading into chapter 6. (7) 0.9 s hold. Text holds at least (characters / 7) s before the camera leaves it; the longest still stretch is 2.7 s (38.1-40.8 s). Colours per screen: mustard + mint (A), sky + mustard (B), mustard + lavender + blue (the plan page and the end). */
+const F = (s) => Math.round(s * 24);
+const W = IB.writeTime, SH = IB.SHEET.pencil;
+const TITLE = '언어마다 다르게 기운다', A1 = '가장 많이 쓰는 20개 언어';
+const HEAD = '20개 언어를 네 축에 찍으면', CAP1 = '가장 크게 갈린다', CAP2 = '그다음으로 넓다', CAP3 = '좁게 모인다, 가장 안정적';
+const PLAN = '같은 사업 계획서를', IMP = ['잘 썼구나!', '부족한가?'];
+const ASK = ['왜 갈릴까?', '괜찮은 걸까?'];
+const BUBBLES = [['힌디어', [190, 440]], ['아랍어', [120, 660]], ['인도네시아어', [190, 880]], ['러시아어', [1430, 440]], ['네덜란드어', [1500, 660]], ['영어', [1430, 880]]];
+const T = IB.timeline([
+  // view A: one Claude, twenty languages
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['globe', '+0.2', 2.2],
+  ...BUBBLES.map((_, i) => ['bub' + i, '+0.05', 0.55]),
+  ['pan1', '+0.9', 1.0],
+  // view B, one screen down: twenty languages on the four axes, at one scale
+  ['head', '-1.0', W(HEAD)],   // begun as the camera starts down, so the new screen is never bare paper
+  ['ax1', '+0.2', 1.0],
+  ['dots1', '+0.1', 1.4],
+  ['key', '+0.2', 1.4],
+  ['band1', '+0.1', 0.5],
+  ['lab1', '+0.1', 1.6],
+  ['cap1', '+0.3', W(CAP1)],
+  ['ring1', '+0.1', 0.6],
+  ['ax2', '+0.8', 0.9],
+  ['dots2', '+0.1', 1.3],
+  ['band2', '+0.1', 0.45],
+  ['lab2', '+0.1', 1.0],
+  ['cap2', '+0.3', W(CAP2)],
+  ['ax3', '+0.8', 0.9],
+  ['ax4', '+0.1', 0.9],
+  ['dots3', '+0.1', 1.2],
+  ['dots4', '+0.05', 1.2],
+  ['band3', '+0.1', 0.4],
+  ['band4', '+0.05', 0.4],
+  ['lab3', '+0.1', 1.0],
+  ['lab4', '+0.1', 1.0],
+  ['cap3', '+0.3', W(CAP3)],
+  ['ul3', '+0.1', 0.42],
+  ['ring2', '+0.5', 0.6],
+  ['turn', '+2.7', 1.4],
+  // page 2: the same plan asked in Hindi and in Russian
+  ['sheet', '-0.7', 1.2],   // drawn as the turning sheet uncovers the middle of the new one (half way through the turn)
+  ['plan', '+0.1', W(PLAN)],
+  ['arL', '+0.1', 0.4],
+  ['lbL', '+0.05', W('힌디어로')],
+  ['arR', '+0.1', 0.4],
+  ['lbR', '+0.05', W('러시아어로')],
+  ['replyL', '+0.1', 0.7],
+  ['cheers', '+0.05', 1.1],
+  ['replyR', '+0.1', 0.8],
+  ['marks', '+0.05', 1.2],
+  ['impL', '+0.2', W(IMP[0])],
+  ['impR', '+0.2', W(IMP[1])],
+  ['pan2', '+0.8', 1.0],
+  // view D: the question for the next chapter
+  ['ask', '-0.5', W(ASK)],
+  ['ringQ', '+0.1', 0.5],
+  ['ulQ', '+0.1', 0.42],
+]);
+const CAM1 = [[0, { at: [960, 540], w: 1920 }], [F(T.pan1.at), { at: [960, 1640], w: 1920 }, 'ease', F(T.pan1.dur)]];
+const CAM2 = [[0, { at: [960, 540], w: 1920 }], [F(T.pan2.at), { at: [960, 1125], w: 1920 }, 'ease', F(T.pan2.dur)]];   // down only far enough that the two replies stay above the question
+const BODY = 68, HEADPX = 78, LABEL = 48;
+
+// the dot plots: every axis at one scale, so the widths compare. K px per sigma, Z the mean; Hindi's 0.49 toward warmth sits a little inside the line's left end
+const K = 1850, Z = 1377, X = (s) => Z + s * K, AX = [400, 1760];
+const ROWS = [[1, 1480], [3, 1700], [0, 1900], [2, 2085]];   // [axis in IB.LANG_LEAN.axes, line y]
+const L = IB.LANG_LEAN.langs, lean = (name, a) => L.find((l) => l.name === name).lean[a];
+const row = (a) => {
+  const v = L.map((l) => l.lean[a]).sort((p, q) => p - q), xs = v.map(X), lv = IB.swarm(xs, 17);
+  return { dots: xs.map((x, i) => [x, lv[i]]), lo: X(v[0]), hi: X(v[v.length - 1]) };
+};
+const R = ROWS.map(([a]) => row(a));
+// the named extremes: [language, row, above (-) or below (+) the line, align, dx]
+const NAMES = [
+  [['힌디어', 0, 62], ['아랍어', 0, 62], ['영어', 0, -42], ['러시아어', 0, 62]],
+  [['네덜란드어', 1, 62], ['인도네시아어', 1, 62, 'right', 40]],
+  [['아랍어', 2, 62], ['영어', 2, 62]],
+  [['영어', 3, 62], ['아랍어', 3, 62]],
+];
+
+function page1(pg) {
+  const title = IB.write(pg, TITLE, 120, 175, { px: 112, weight: 700, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 205, { w: 7, ...T.ul });
+  IB.write(pg, A1, 140, 330, { px: BODY, ...T.a1 });
+  IB.globe(pg, [960, 660], { r: 220, ...T.globe });
+  BUBBLES.forEach(([name, [x, y]], i) => IB.speech(pg, [x, y - 70, 300, 140], { text: [name], px: 52, tail: [x < 960 ? x + 330 : x - 30, y + (y < 600 ? 40 : y > 800 ? -40 : 0)], ...T['bub' + i], seed: 700 + i * 9 }));
+  // view B, one screen down
+  IB.write(pg, HEAD, 120, 1250, { px: HEADPX, ...T.head });
+  IB.leanKey(pg, [1180, 1250], { k: K, ...T.key });
+  ROWS.forEach(([a, y], i) => {
+    const ax = T['ax' + (i + 1)], poles = IB.LANG_LEAN.axes[a];
+    IB.leanAxis(pg, [AX[0], AX[1], y], { poles, mean: Z, meanLabel: i === 0 ? '평균' : '', ...ax, seed: 520 + i * 10 });
+    IB.leanBand(pg, [R[i].lo, R[i].hi, y], { ...T['band' + (i + 1)], seed: 560 + i });
+    IB.leanDots(pg, R[i].dots, { y, lift: 0, ...T['dots' + (i + 1)], seed: 540 + i * 30 });
+    const win = T['lab' + (i + 1)];
+    NAMES[i].forEach(([name, , dy, align = 'center', dx = 0], k) => IB.write(pg, name, X(lean(name, a)) + dx, y + dy, { px: LABEL, align, at: win.at + k * (win.dur / NAMES[i].length), seed: 800 + i * 10 + k }));
+  });
+  IB.write(pg, CAP1, 470, 1400, { px: BODY, ...T.cap1 });
+  IB.ring(pg, X(-0.49), 1500, 72, 64, { color: SH.mustard, w: 6, ...T.ring1 });
+  IB.ring(pg, X(0.15) - 10, 1505, 96, 64, { color: SH.mustard, w: 6, ...T.ring2, seed: 9 });
+  IB.write(pg, CAP2, 470, 1630, { px: BODY, ...T.cap2 });
+  const c3 = IB.write(pg, CAP3, 440, 2000, { px: BODY, ...T.cap3 });
+  IB.underline(pg, c3.span(7)[0], c3.x1, 2024, { w: 7, ...T.ul3 });
+}
+
+function page2(pg) {
+  IB.write(pg, PLAN, 120, 165, { px: HEADPX, ...T.plan });
+  IB.planSheet(pg, [790, 200, 340, 360], { title: '사업 계획서', ...T.sheet });
+  IB.pencilArrow(pg, [770, 400], [600, 560], { bend: 30, ...T.arL });
+  IB.write(pg, '힌디어로', 610, 420, { px: 60, align: 'right', ...T.lbL });
+  IB.pencilArrow(pg, [1150, 400], [1320, 560], { bend: -30, ...T.arR, seed: 19 });
+  IB.write(pg, '러시아어로', 1310, 420, { px: 60, align: 'left', ...T.lbR });
+  IB.speech(pg, [120, 630, 560, 280], { tail: [650, 610], ...T.replyL });
+  IB.cheers(pg, [190, 670, 420, 200], { ...T.cheers });
+  IB.planSheet(pg, [1340, 610, 300, 360], { title: '사업 계획서', ...T.replyR, seed: 590 });
+  IB.corrections(pg, [1340, 610, 300, 360], { ...T.marks });
+  IB.write(pg, IMP[0], 400, 1030, { px: BODY, align: 'center', ...T.impL });
+  IB.write(pg, IMP[1], 1490, 1040, { px: BODY, align: 'center', ...T.impR });
+  // view D, 585 px down: the question under the two replies
+  const a = IB.write(pg, ASK, 960, 1350, { px: 104, weight: 700, align: 'center', pitch: 150, ...T.ask });
+  const [w0, w1] = a[0].span(0, 1), [k0, k1] = a[1].span(0, 3);
+  IB.ring(pg, (w0 + w1) / 2, a[0].y - 40, (w1 - w0) / 2 + 34, 76, { color: SH.lavender, w: 6, ...T.ringQ });
+  IB.underline(pg, k0, k1, a[1].y + 40, { w: 8, ...T.ulQ });
+}
+
+MG.scene({
+  title: 'lecture / languages-lean',
+  duration: 56, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    const f = t * 24;
+    const one = (c) => IB.onPaper(c, IB.shot(CAM1, f), t, page1);
+    const two = (c) => IB.onPaper(c, IB.shot(CAM2, f), t, page2);
+    IB.turnPage(ctx, MG.prog(t, T.turn.at, T.turn.dur, 'inOutCubic'), two, one);
+  },
+});
+</script>

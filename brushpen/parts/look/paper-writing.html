@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>look / paper-writing</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/paper.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 손글씨 견본: Gaegu를 흑연으로 한 글자씩 쓴다(IB.write). 초당 10자, 2프레임 단위로 쓰고, 쓰는 중인 글자는 왼쪽부터 비스듬한 경계로 닦이듯 드러난다. 제목은 112px 굵게(글자 높이 약 90px), 소제목 78px, 본문 68px(약 55px), 그림 속 이름 48px. 쓴 뒤에는 (글자 수 ÷ 7)초를 읽게 둔다(IB.readTime). */
+const LINE = '맥락에 맞는 좋은 판단력', LINES = ['실제로 드러나는 가치,', '어떻게 잴까?'];
+MG.scene({
+  title: 'look / paper-writing',
+  duration: 5, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.write — Korean handwriting in graphite, one character at a time (paper.js)');
+    const c = SAMPLE.grid(6, 2), win = (i) => [0, 0, c[i][2], c[i][3]];
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], win(i), () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => { const b = IB.write(pg, '정답 없는 질문', 30, 130, { px: 112, weight: 700 }); IB.underline(pg, b.x0, b.x1, 160, { w: 7 }); IB.write(pg, '헌법은 큰 틀이다', 30, 250, { px: 78 }); }, 'px 112 weight 700 + IB.underline · px 78');
+    cell(1, (pg) => { IB.write(pg, '그림 속 이름 48 · Sonnet 4.6 · σ +0.24', 30, 90, { px: 48 }); IB.write(pg, '본문은 68px로 쓴다', 30, 200, { px: 68 }); }, 'px 48 (numbers and English terms too) · px 68');
+    const k = IB.written(LINE, t, 0.4);
+    cell(2, (pg) => IB.write(pg, LINE, 30, 150, { px: 68, at: 0.4 }), `at 0.4 — IB.written ${k.toFixed(2)} of ${[...LINE].length} · IB.writeTime ${IB.writeTime(LINE).toFixed(2)} s · IB.readTime ${IB.readTime(LINE).toFixed(2)} s`);
+    cell(3, (pg) => { const b = IB.write(pg, LINES, 30, 110, { px: 68, at: 0.4 }); const [z0, z1] = b[1].span(4, 7); if (t > 2.6) IB.ring(pg, (z0 + z1) / 2, b[1].y - 28, (z1 - z0) / 2 + 30, 54, { at: 2.6 }); }, 'a list of lines · box.span(i, j) for a ring');
+    cell(4, (pg) => { const b = IB.write(pg, '좋은 판단력과 건전한 가치', 40, 150, { px: 68, u: 1 }); IB.highlight(pg, b.x0, b.x1, b.y, { px: 68, at: 0.6 }); }, 'IB.highlight behind a written line (tint layer under the graphite)');
+    cell(5, (pg) => { IB.write(pg, '색연필로 쓴 글씨', 40, 110, { px: 68, color: IB.SHEET.pencil.mustard }); IB.write(pg, '흐리게 쓴 글씨', 40, 220, { px: 68, tone: 0.5 }); }, 'color (coloured pencil) · tone 0.5');
+  },
+});
+</script>

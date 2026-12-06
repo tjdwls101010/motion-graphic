@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+/* Contract of the timing and geometry of brushpen/kit/paper.js, the lecture family's pencil-on-paper look. Run: node tools/test_paper.js (exit 1 on failure).
+   A lecture scene is a table of what is drawn when, so the numbers that turn that table into drawings must hold: a stroke speeds up briefly, runs evenly and slows at its end; a drawing's strokes share its time by length with a lift of a few frames between them and every boundary on the 2-frame grid; handwriting goes at a set number of characters a second on twos; a written line is given (characters / 7) s to be read. The expected values are worked by hand from those rules. */
+global.window = global;
+require('../core/motion.js');
+require('../brushpen/kit/ink.js');
+require('../brushpen/kit/time.js');
+require('../brushpen/kit/paper.js');
+const IB = global.IB;
+let failed = 0;
+const round = (v) => (Array.isArray(v) ? v.map(round) : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v);
+const check = (name, got, want) => {
+  if (JSON.stringify(round(got)) !== JSON.stringify(round(want))) { failed++; console.log(`FAIL ${name}: got ${JSON.stringify(round(got))}, want ${JSON.stringify(round(want))}`); }
+};
+
+// strokeEase(u, a, d): a trapezoid of speed, rising over the first a of the stroke and falling over the last d. With a = d = 0.2 the top speed is 1 / (1 - 0.1 - 0.1) = 1.25, so the first 0.2 covers 0.5 * 1.25 * 0.2 = 0.125
+check('strokeEase at its start', IB.strokeEase(0, 0.2, 0.2), 0);
+check('strokeEase inside the speed-up', IB.strokeEase(0.1, 0.2, 0.2), 0.03125);
+check('strokeEase at the end of the speed-up', IB.strokeEase(0.2, 0.2, 0.2), 0.125);
+check('strokeEase halfway, symmetric', IB.strokeEase(0.5, 0.2, 0.2), 0.5);
+check('strokeEase inside the slow-down', IB.strokeEase(0.9, 0.2, 0.2), 0.96875);
+check('strokeEase at its end', IB.strokeEase(1, 0.2, 0.2), 1);
+check('strokeEase clamps before and after', [IB.strokeEase(-1, 0.2, 0.2), IB.strokeEase(1.5, 0.2, 0.2)], [0, 1]);
+// a short speed-up and a longer slow-down (a = 0.1, d = 0.3): top speed 1 / (1 - 0.05 - 0.15) = 1.25
+check('strokeEase, short start: end of the speed-up', IB.strokeEase(0.1, 0.1, 0.3), 0.0625);
+check('strokeEase, short start: in the even run', IB.strokeEase(0.5, 0.1, 0.3), 0.5625);
+check('strokeEase, short start: in the slow-down', IB.strokeEase(0.85, 0.1, 0.3), 0.953125);
+
+// pathLength: the polyline's length, closed adds the way back
+check('pathLength open', IB.pathLength([[0, 0], [3, 4], [3, 10]]), 11);
+check('pathLength closed square', IB.pathLength([[0, 0], [10, 0], [10, 10], [0, 10]], true), 40);
+
+// strokeClock(lens, at, dur, { lift }): 2 s = 48 frames, one 4-frame lift leaves 44 for drawing, 100 : 300 gives 11 and 33 frames; the first stroke's end is put on the 2-frame grid (11 -> 12), the lift follows, the last stroke ends exactly at at + dur
+check('strokeClock splits by length with a lift between', IB.strokeClock([100, 300], 0, 2, { lift: 4 }), [[0, 12 / 24], [16 / 24, 2]]);
+check('strokeClock starts at at', IB.strokeClock([100, 300], 1, 2, { lift: 4 }), [[1, 1 + 12 / 24], [1 + 16 / 24, 3]]);
+// a stroke too short for its share still gets one drawing (2 frames)
+check('strokeClock gives a short stroke one drawing', IB.strokeClock([10, 990], 0, 1, { lift: 2 }), [[0, 2 / 24], [4 / 24, 1]]);
+check('strokeClock of one stroke is the whole window', IB.strokeClock([50], 0.5, 1), [[0.5, 1.5]]);
+// the default lifts are 2, 4 or 6 frames, on the 2-frame grid
+const six = IB.strokeClock([100, 100, 100, 100, 100, 100], 0, 6);
+check('strokeClock default lifts are 2-6 frames', six.length === 6 && six.slice(1).every(([s], i) => [2, 4, 6].includes(Math.round(s * 24) - Math.round(six[i][1] * 24))), true);
+// a crowded window (nine strokes in 2 s, the signpost) never lets the lifts eat it: lifts over 0.35 of it come down to 2 frames each (here 8 x 6 = 48 frames, the whole window, become 16), and the strokes share the 32 frames left as 16 whole drawings by length, each at least one, the remainder going to the largest fractions (867 px: 3.775 -> 4; the two 396 px: 1.724 -> 2), so every stroke is inside the window in order and the last ends at at + dur. Boundaries count from at, which need not sit on the grid
+const crowd = IB.strokeClock([867, 601, 601, 252, 82, 396, 396, 270, 210], 0.2, 2, { lift: 6 });
+check('strokeClock crowded: lifts shrink, drawings by length', crowd, [[0, 8], [10, 14], [16, 20], [22, 24], [26, 28], [30, 34], [36, 40], [42, 44], [46, 48]].map(([s, e]) => [0.2 + s / 24, 0.2 + e / 24]));
+
+// strokeAt(t, [s, e], a, d): how much of a stroke shows, read on twos: a stroke from 0 to 1 s is 12 drawings; at 0.5 s it is halfway, and it holds that drawing until the next one at 7 / 12 s
+check('strokeAt before its start', IB.strokeAt(-0.1, [0, 1], 0.2, 0.2), 0);
+check('strokeAt halfway', IB.strokeAt(0.5, [0, 1], 0.2, 0.2), 0.5);
+check('strokeAt holds the drawing for two frames', IB.strokeAt(0.54, [0, 1], 0.2, 0.2), 0.5);
+check('strokeAt the next drawing', IB.strokeAt(7 / 12, [0, 1], 0.2, 0.2), 0.125 + 1.25 * (7 / 12 - 0.2));
+check('strokeAt after its end', IB.strokeAt(3, [0, 1], 0.2, 0.2), 1);
+
+// writeTime(text, rate): a character is one unit, a space half; '가나 다' is 3.5 units, 0.35 s at 10 a second
+check('writeTime', IB.writeTime('가나 다', 10), 0.35);
+// written(text, t, at, rate): how many characters show (a fraction is the part of the next one wiped on), on twos. At 0.25 s, 2.5 units: 가, 나 and the space are done
+check('written at the start', IB.written('가나 다', 0, 0, 10), 0);
+check('written through a space', IB.written('가나 다', 0.25, 0, 10), 3);
+check('written holds on twos', IB.written('가나 다', 0.3, 0, 10), 3);
+check('written partway into a character', IB.written('가나 다', 4 / 12, 0, 10), 3 + (10 / 3 - 2.5));
+check('written whole after its time', IB.written('가나 다', 2, 0, 10), 4);
+
+// readTime(text): (characters, not counting spaces) / 7 s
+check('readTime', IB.readTime('정답 없는 질문'), 6 / 7);
+
+// timeline(rows): [name, start, dur]; a start is seconds, '+g' (g s after the row above ends) or 'name+g' (after that row ends); starts land on the 2-frame grid
+const T = IB.timeline([['a', 1, 2], ['b', '+0.5', 1], ['c', 'a+0.25', 0.5], ['d', 5.03, 1]]);
+check('timeline absolute', T.a, { at: 1, dur: 2, end: 3 });
+check('timeline after the row above', T.b, { at: 3.5, dur: 1, end: 4.5 });
+check('timeline after a named row', T.c, { at: 3.25, dur: 0.5, end: 3.75 });
+check('timeline puts a start on the grid', T.d, { at: 5, dur: 1, end: 6 });
+
+// hatchSpans(poly, angle, gap): the pieces of parallel lines inside a polygon, the first gap / 2 in. Horizontal lines 4 apart through a 10 x 10 square sit at y = 2 and 6
+check('hatchSpans in a square', IB.hatchSpans([[0, 0], [10, 0], [10, 10], [0, 10]], 0, 4), [[[0, 2], [10, 2]], [[0, 6], [10, 6]]]);
+// a U shape open at the top: the line at y = 3 crosses both arms, the one at y = 9 the base
+check('hatchSpans in a concave shape', IB.hatchSpans([[0, 0], [3, 0], [3, 6], [7, 6], [7, 0], [10, 0], [10, 10], [0, 10]], 0, 6), [[[0, 3], [3, 3]], [[7, 3], [10, 3]], [[0, 9], [10, 9]]]);
+
+console.log(failed ? `${failed} failed` : 'ok');
+process.exit(failed ? 1 : 0);

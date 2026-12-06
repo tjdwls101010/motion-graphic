@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / gap-6</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-6.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「AI 기대 격차」 6장의 그림과 수치 견본: 직원이 답한 슬라이더, 성인이 고른 구간(중간값으로 계산), 스무 명 중 몇 명을 칠한 사람 세기(직원 11명 = 55%, 노동자 1명 = 20명 중 1명), 그리고 원문 그림에서 읽은 직종별 평균과 오차 막대(띠 없는 범위 띠). 5초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / gap-6',
+  duration: 5, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'gap-6.js — a slider, brackets, a head count, and the numbers of chapter 6');
+    const c = SAMPLE.grid(4, 2), V = [0, 0, 1140, 440], at = 0.2, J = IB.GAP_OWNJOB;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.answerSlider(pg, [120, 1020, 140], { value: J.staff.mean / 100, at, dur: 1.4 });
+      IB.bracketPicker(pg, [120, 1020, 300], { n: 5, pick: 1, at: at + 1.6, dur: 1.6 });
+    }, 'IB.answerSlider, IB.bracketPicker');
+    cell(1, (pg) => {
+      IB.headCount(pg, [120, 80], { k: J.staff.over80 / 5, at, dur: 2.4 });
+      IB.headCount(pg, [120, 260], { k: J.workers.over80[0], color: IB.groupColor('adults'), at: at + 2.5, dur: 1.8, seed: 1300 });
+    }, `IB.headCount (k ${J.staff.over80 / 5} and ${J.workers.over80[0]} of 20), IB.GAP_OWNJOB`);
+    // the occupation figure: bars with error bars drawn as bare whiskers
+    cell(2, (pg) => {
+      const s = IB.chartScale([0, 100], [420, 1000]), O = IB.GAP_OCCUPATION;
+      IB.chartLabels(pg, O.map((r) => r.name), O.map((_, i) => 50 + i * 66), { x: 390, px: 34, at, dur: 1 });
+      O.forEach((r, i) => {
+        IB.chartBar(pg, s, [50 + i * 66, 0, r.mean], { color: IB.groupColor(r.key), thick: 40, label: false, at: at + 1.2 + i * 0.4, dur: 0.36, seed: 740 + i * 7 });
+        IB.rangeBand(pg, s, [50 + i * 66, r.err[0], r.err[1]], { band: false, h: 24, at: at + 3.8, dur: 0.6, seed: 860 + i * 9 });
+      });
+    }, 'IB.GAP_OCCUPATION, rangeBand { band: false }');
+    cell(3, (pg) => {
+      IB.write(pg, `직원 ${J.staff.n}명: 평균 ${J.staff.mean}%, 80% 이상 ${J.staff.over80}% (${J.staff.how})`, 60, 160, { px: 40, at, rate: 14 });
+      IB.write(pg, `노동자 ${J.workers.n}명: 평균 ${J.workers.mean}%, 80% 이상 ${J.workers.over80[1]}명 중 ${J.workers.over80[0]}명 (${J.workers.how})`, 60, 280, { px: 40, at: at + 2.4, rate: 14 });
+    }, 'IB.GAP_OWNJOB');
+  },
+});
+</script>

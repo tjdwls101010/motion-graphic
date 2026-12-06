@@ -1,0 +1,156 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-own-job</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/lecture-6.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-6.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 여섯째 장(내 일)을 종이 위 강의로 그린다: 전달하는 생각은 지금 내 근무 시간 중 2030년까지 AI가 할 수 있는 몫을 물었더니(직원 1,147명은 슬라이더로, 일자리가 있는 미국 노동자 2,278명은 구간을 골라 그 중간값으로) 평균이 직원 75%, 노동자 28%로 갈렸고, 80% 이상이라는 답은 직원 55%, 노동자는 20명 중 1명이라 두 집단의 격차가 여기서 가장 크며, 노동자 안에서는 직종이 달라도 25–33%이고 AI를 정기적으로 쓰는 컴퓨터·공학·과학 직종조차 40%로 직원보다 노동자 평균에 가깝다는 것이다. 끝은 다음 장의 물음, 그럼 실업 전망도 그만큼 갈릴까?
+   Motion notes: 73.6 s on one tall sheet seen as three screens, A over B over C, the camera easing one screen (1080 px) down between them (1.0 s on ones) with the next screen's first words begun 0.1 s after the move starts; every time is in the IB.timeline table below, the numbers in IB.GAP_OWNJOB / GAP_OCCUPATION (kit/props/gap-6.js, read off the source figure and text), the charts kit/props/pencil-charts.js. (A) 0.5-16.5 s what was asked and how: title (IB.pressed 112 px, 8 chars/s) and mustard underline, the question in two lines (68 px), then each group as a doodle (r 40) with its name and size (52 px) beside the way it answered: the staff's slider (knob at 75 %, 슬라이더로 답했다) and the workers' row of five brackets with one picked and an arrow down to its midpoint (구간을 골랐다 → 중간값으로 계산). (B) 18.6-38.1 s the biggest gap: the legend (begun 0.5 s before the heading is done) (staff, 미국 노동자), a 0-50-80-100 % axis 8.5 px a percent, the 80 %-or-more band hatched light yellow behind both lanes, the staff's mean bar to 75 (평균 75% inside it) and the workers' to 28 (0.45 s and 0.3 s: the longer bar takes longer), a graphite arrow from 28 to 75 between them; right, 80% 이상이라고 본 사람 as twenty doodled people a group (IB.headCount, 2.5 s and 1.8 s), 11 of the staff's hatched mustard (직원 55%) and 1 of the workers' sky (노동자 20명 중 1명); then 자기 일 전망에서 차이가 가장 크다 pressed (64 px) with 가장 크다 underlined, and a 38 px footnote on how each mean was scored. (C) 40.6-71.2 s the source figure (its axis begun 0.4 s before the heading is done): the six rows (names 42 px, n= 30 px under each), each bar growing in turn (0.25 s + 0.003 s a percent, 6 px a percent), the error bars as bare whiskers (rangeBand band: false; read off the figure's pixels), the means written past them, then the workers' mean (sky) and the staff's mean (mustard) as dashed lines through every row, and 가는 가로선: 오차 범위 under the axis; complete at 52.5 s, so the gallery poster at 0.72 (53.0 s) is the whole figure. Then the note column at 1440 px: 직종이 달라도 25–33% (rubbed out, eraser 60, keep 0.015), 정기 사용자조차 40% with the 40 ringed and a dot at 40 sending a short arrow to the workers' line and a long one to the staff's, 직원(75%)보다 / 노동자 평균(28%)에 / 가깝다 (46 px), and the bridge to the next chapter, 그럼, 실업 전망도 그만큼 갈릴까? (80 px) with 실업 전망 underlined, held 2.4 s. Every written note is held at least (characters / 7) s before it is rubbed or the camera moves; the longest still stretch is 2.6 s. Colours per screen: mustard + sky (A), mustard + sky + yellow (B), sky + mint + mustard (C). */
+const W = IB.writeTime;
+const F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78, NOTE = 52;
+const B0 = 1080, C0 = 2160;   // the tops of views B and C, each one screen further down the sheet
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, STAFF = IB.groupColor('staff'), ADULTS = IB.groupColor('adults');
+const J = IB.GAP_OWNJOB, O = IB.GAP_OCCUPATION;
+
+// A: what was asked, of whom, and how they answered
+const TITLE = '내 일: AI가 얼마나 할까', A1 = ['지금 내 근무 시간 중', '2030년까지 AI가 할 수 있는 몫은?'];
+const ROWA = [650, 880];
+// B: the means and the share at 80 % or more
+const B1 = '가장 큰 격차: 내 일의 몫';
+const SB = IB.chartScale([0, 100], [330, 1180]), LB = [B0 + 420, B0 + 610];
+const HC = '80% 이상이라고 본 사람', HX = 1320;
+const B_SUM = '자기 일 전망에서 차이가 가장 크다', B_FOOT = '평균: 직원은 슬라이더 값, 노동자는 고른 구간의 중간값';
+// C: by occupation, against the two means
+const C1 = '직종마다 다를까?';
+const SC = IB.chartScale([0, 100], [720, 1320]), CY = (i) => C0 + 300 + i * 100, NOTE_X = 1440;
+const N1 = ['직종이 달라도', '25–33%'], N2 = ['정기 사용자조차', '40%'], N3 = ['직원(75%)보다', '노동자 평균(28%)에', '가깝다'];
+const END = '그럼, 실업 전망도 그만큼 갈릴까?';
+
+const T = IB.timeline([
+  // A
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['sd', '+0.3', 0.6], ['sn', '+0.05', W([`앤트로픽 직원`, `${J.staff.n}명`])], ['sl', '+0.2', 1.1], ['slc', '+0.1', W('슬라이더로 답했다', 14)],
+  ['wd', '+0.3', 0.6], ['wn', '+0.05', W([`미국 노동자`, `${J.workers.n}명 (일자리가 있는 응답자)`], 14)], ['br', '+0.2', 1.2], ['brc', '+0.1', W('구간을 골랐다 → 중간값으로 계산', 14)],
+  ['pan1', '+2.0', 1.0],
+  // B
+  ['b1', '-0.9', W(B1)],
+  ['legend', '-0.5', 1.3],
+  ['cats', '+0.1', 0.5],
+  ['bax', '+0.05', 0.7],
+  ['zone', '+0.1', 0.7], ['zl', '+0.05', W('80% 이상')],
+  ['bs', '+0.3', 0.45], ['bsl', '+0.05', W(`평균 ${J.staff.mean}%`)],
+  ['bw', '+0.2', 0.3],
+  ['gap', '+0.2', 0.6],
+  ['hc', '+0.3', W(HC, 14)],
+  ['hs', '+0.1', 2.5], ['hsl', '+0.05', W(`직원 ${J.staff.over80}%`)],
+  ['hw', '+0.2', 1.8], ['hwl', '+0.05', W(`노동자 ${J.workers.over80[1]}명 중 ${J.workers.over80[0]}명`)],
+  ['bsum', '+0.4', W(B_SUM)], ['bul', '+0.1', 0.45],
+  ['foot', '+0.2', W(B_FOOT, 16)],
+  ['pan2', '+2.4', 1.0],
+  // C
+  ['c1', '-0.9', W(C1)],
+  ['cax', '-0.4', 0.7],
+  ['names', '+0.1', 2.0],
+  ['ns', '+0.05', 0.8],
+  ...O.map((r, i) => [`ob${i}`, '+0.08', 0.25 + 0.003 * r.mean]),
+  ['errs', '+0.1', 1.0],
+  ['vals', '+0.05', 1.2],
+  ['mw', '+0.2', 0.8], ['mwl', '+0.05', W(`노동자 평균`, 14)],
+  ['ms', '+0.1', 0.8], ['msl', '+0.05', W(`직원 평균`, 14)],
+  ['efoot', '+0.6', W('가는 가로선: 오차 범위', 14)],
+  ['n1', '+0.5', W(N1)],
+  ['rub1', '+2.0', 0.7],
+  ['n2', '+0.3', W(N2)], ['rg', '+0.1', 0.6],
+  ['sp0', '+0.5', 0.5], ['sp1', '+0.1', 0.7],
+  ['n3', '+0.5', W(N3)],
+  ['end', '+2.6', W(END)], ['ulE', '+0.15', 0.5],
+]);
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  [F(T.pan1.at), { at: [960, 540 + B0], w: 1920 }, 'ease', F(T.pan1.dur)],
+  [F(T.pan2.at), { at: [960, 540 + C0], w: 1920 }, 'ease', F(T.pan2.dur)],
+];
+
+function sheet(pg) {
+  // A: the question, who answered and how
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, A1, 140, 350, { px: BODY, pitch: 90, ...T.a1 });
+  IB.groupDoodle(pg, [200, ROWA[0] - 40], 'staff', { r: 40, ...T.sd });
+  IB.write(pg, ['앤트로픽 직원', `${J.staff.n}명`], 310, ROWA[0] - 10, { px: NOTE, pitch: 64, ...T.sn });
+  IB.answerSlider(pg, [860, 1660, ROWA[0] - 20], { value: J.staff.mean / 100, ...T.sl });
+  IB.write(pg, '슬라이더로 답했다', 1260, ROWA[0] + 52, { px: 44, align: 'center', rate: 14, ...T.slc });
+  IB.groupDoodle(pg, [200, ROWA[1] - 40], 'adults', { r: 40, ...T.wd, seed: 900 });
+  IB.write(pg, ['미국 노동자', `${J.workers.n}명 (일자리가 있는 응답자)`], 310, ROWA[1] - 10, { px: NOTE, pitch: 64, rate: 14, ...T.wn, seed: 11 });
+  IB.bracketPicker(pg, [860, 1660, ROWA[1] - 30], { n: 5, pick: 1, ...T.br });
+  IB.write(pg, '구간을 골랐다 → 중간값으로 계산', 1150, ROWA[1] + 80, { px: 44, rate: 14, ...T.brc });
+  // B: the two means and the share at 80 % or more
+  IB.write(pg, B1, 120, B0 + 160, { px: HEAD, ...T.b1 });
+  IB.chartLegend(pg, [1100, B0 + 160], ['staff', { key: 'adults', name: '미국 노동자' }], { px: 44, ...T.legend });
+  IB.chartLabels(pg, ['직원', '노동자'], LB, { x: 300, ...T.cats });
+  IB.chartAxis(pg, SB, { cross: LB[1] + 90, ticks: [0, 50, 80, 100], unit: '%', ...T.bax, seed: 700 });
+  IB.chartBar(pg, SB, [(LB[0] + LB[1]) / 2, 80, 100], { color: S.yellow, alpha: 0.35, gap: 9, thick: 360, label: false, ...T.zone, seed: 720 });
+  IB.write(pg, '80% 이상', SB(90), LB[0] - 115, { px: 44, align: 'center', ...T.zl, seed: 12 });
+  IB.chartBar(pg, SB, [LB[0], 0, J.staff.mean], { color: STAFF, thick: 90, label: false, ...T.bs, seed: 740 });
+  IB.write(pg, `평균 ${J.staff.mean}%`, SB(J.staff.mean / 2), LB[0] + 16, { px: 46, align: 'center', ...T.bsl, seed: 13 });
+  IB.chartBar(pg, SB, [LB[1], 0, J.workers.mean], { color: ADULTS, thick: 90, label: `평균 ${J.workers.mean}%`, px: 46, ...T.bw, seed: 750 });
+  IB.pencilArrow(pg, [SB(J.workers.mean) + 6, (LB[0] + LB[1]) / 2], [SB(J.staff.mean) - 6, (LB[0] + LB[1]) / 2], { head: 22, ...T.gap, seed: 14 });
+  IB.write(pg, HC, HX, LB[0] - 115, { px: 44, rate: 14, ...T.hc, seed: 15 });
+  IB.headCount(pg, [HX + 20, LB[0] - 50], { k: J.staff.over80 / 5, r: 15, pitch: 52, ...T.hs });
+  IB.write(pg, `직원 ${J.staff.over80}%`, HX, LB[0] + 110, { px: NOTE, ...T.hsl, seed: 16 });
+  IB.headCount(pg, [HX + 20, LB[1] + 30], { k: J.workers.over80[0], r: 15, pitch: 52, color: ADULTS, ...T.hw, seed: 1300 });
+  IB.write(pg, `노동자 ${J.workers.over80[1]}명 중 ${J.workers.over80[0]}명`, HX, LB[1] + 190, { px: NOTE, ...T.hwl, seed: 17 });
+  const bs = IB.pressed(pg, B_SUM, 120, B0 + 930, { px: 64, ...T.bsum });
+  const [u0, u1] = bs.span(B_SUM.length - 5);
+  IB.underline(pg, u0, u1, bs.y + 14, { ...T.bul });
+  IB.write(pg, B_FOOT, 130, B0 + 1010, { px: 38, rate: 16, ...T.foot });
+  // C: by occupation, the workers' and the staff's means as dashed lines through it
+  IB.write(pg, C1, 120, C0 + 150, { px: HEAD, ...T.c1 });
+  IB.chartAxis(pg, SC, { cross: CY(5) + 55, ticks: [0, 25, 50, 75, 100], unit: '%', px: 36, ...T.cax, seed: 730 });
+  IB.chartLabels(pg, O.map((r) => r.name), O.map((_, i) => CY(i) - 4), { x: 690, px: 42, ...T.names });
+  IB.chartLabels(pg, O.map((r) => `n=${r.n}`), O.map((_, i) => CY(i) + 34), { x: 690, px: 30, ...T.ns, seed: 760 });
+  O.forEach((r, i) => IB.chartBar(pg, SC, [CY(i), 0, r.mean], { color: IB.groupColor(r.key), thick: 52, label: false, ...T[`ob${i}`], seed: 770 + i * 7 }));
+  const step = T.errs.dur / O.length, vstep = T.vals.dur / O.length;
+  O.forEach((r, i) => IB.rangeBand(pg, SC, [CY(i), r.err[0], r.err[1]], { band: false, h: 22, at: T.errs.at + i * step, dur: step * 0.9, seed: 860 + i * 9 }));
+  O.forEach((r, i) => IB.write(pg, `${r.mean}%`, SC(r.err[1]) + 16, CY(i) + 15, { px: 42, rate: 14, at: T.vals.at + i * vstep, seed: 20 + i }));
+  const top = CY(0) - 70, bot = CY(5) + 40;
+  IB.dashTrail(pg, [[SC(J.workers.mean), top], [SC(J.workers.mean), bot]], { color: ADULTS, w: 4, ...T.mw });
+  IB.write(pg, '노동자 평균', SC(J.workers.mean), top - 14, { px: 36, align: 'center', rate: 14, ...T.mwl, seed: 30 });
+  IB.dashTrail(pg, [[SC(J.staff.mean), top], [SC(J.staff.mean), bot]], { color: STAFF, w: 4, ...T.ms, seed: 880 });
+  IB.write(pg, '직원 평균', SC(J.staff.mean), top - 14, { px: 36, align: 'center', rate: 14, ...T.msl, seed: 31 });
+  IB.write(pg, '가는 가로선: 오차 범위', SC(0), CY(5) + 145, { px: 36, rate: 14, ...T.efoot, seed: 33 });
+  IB.write(pg, N1, NOTE_X, CY(2) - 20, { px: NOTE, pitch: 70, ...T.n1, seed: 40 });
+  IB.erase(pg, [NOTE_X, C0 + 220, 470, 640], { size: 60, keep: 0.015, ...T.rub1 });
+  IB.write(pg, N2, NOTE_X, CY(3) - 20, { px: NOTE, pitch: 70, ...T.n2, seed: 50 });
+  IB.ring(pg, SC(O[4].err[1]) + 52, CY(4) + 2, 54, 36, { color: LEAD, w: 3.6, ...T.rg, seed: 32 });
+  IB.chartDots(pg, SC, IB.chartScale([0, 1], [0, 1]), [[O[4].mean, CY(4) - 42]], { r: 8, at: T.sp0.at - 0.1, dur: 0.1 });
+  IB.pencilArrow(pg, [SC(O[4].mean), CY(4) - 42], [SC(J.workers.mean) + 4, CY(4) - 42], { head: 14, w: 3.2, ...T.sp0, seed: 35 });
+  IB.pencilArrow(pg, [SC(O[4].mean), CY(4) - 42], [SC(J.staff.mean) - 4, CY(4) - 42], { head: 14, w: 3.2, ...T.sp1, seed: 36 });
+  IB.write(pg, N3, NOTE_X, CY(4) + 60, { px: 46, pitch: 62, ...T.n3, seed: 60 });
+  const e = IB.pressed(pg, END, 960, C0 + 1020, { px: 80, align: 'center', ...T.end });
+  const [l0, l1] = e.span(4, 9);
+  IB.underline(pg, l0, l1, e.y + 14, { ...T.ulE });
+}
+
+MG.scene({
+  title: 'lecture / gap-own-job',
+  duration: 73.6, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

@@ -1,0 +1,168 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-capability-pace</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-2.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 둘째 장(능력)을 종이 위 강의로 그린다: 전달하는 생각은 이메일에서 노벨상급 발견까지 여덟 과제를 AI가 언제쯤 숙련된 전문가만큼 해낼지 물었더니 미국 성인과 앤트로픽 직원이 오늘에는 거의 같게(난이도 순서도 같게) 답하지만 2027년, 2030년으로 가면 직원의 막대만 100% 가까이 치솟아 크게 갈리고, "결코 못 한다"는 답은 성인 19–40%, 직원 2% 이하이며, AI를 자주 쓸수록 직원 쪽 답에 가까워진다는 것이다. 끝은 다음 장의 물음, 할 수 있다고 다 쓰일까?
+   Motion notes: 89.8 s on one tall sheet seen as three screens, A over B over C, the camera easing one screen down between them (1.0 s on ones; the next screen's first words start 0.45 s before the move ends); every time is in the IB.timeline table below, the numbers in IB.GAP_CAPABILITY / GAP_NEVER / GAP_USAGE (kit/props/gap-2.js, read off the source figure and text), the charts kit/props/pencil-charts.js. (1) 0.5-9.7 s view A, what was asked: title (IB.pressed 112 px, 8 chars/s) and mustard underline, the question (68 px) and 'capability only' (56 px), then the eight tasks as one span from an envelope to a Nobel medal (2.6 s). (2) 11.3-17.3 s view B, the chart's frame: the horizon '오늘' (60 px, ringed in graphite), the legend (staff and adults doodles, 1.3 s), the eight task names (46 px, right-aligned at 420), the 0-50-100 % axis with faint guides at 50 and 100 and the bars' base line. Scale 8 px a percent (0-100 % = 460-1260 px), rows 94 px apart, a 28 px bar per group 34 px apart, staff (mustard) above adults (sky). (3) 17.3-31.6 s today: each task's pair in turn, staff then adults, 0.22 s + 0.003 s a percent each, so the eye compares them where they agree; then notes beside the rows (52 px): 오늘은 대체로 같다 / 순서도 거의 같다 / 어려울수록 더 같다, the science row's name highlighted yellow and 과학 연구 출판: 지금 둘 다 약 1/4. (4) 31.7-51 s 2027: the note column rubbed out (0.8 s, keep 0.015), '→ 2027' written and ringed, then every staff bar and then every adult bar grows on from today's end: its old value rubbed out (IB.rubValue, 0.12 s) and a new segment drawn out along one edge and back (0.2 s + 0.004 s a percent of growth, so the staff's big jumps take visibly longer), hatched lighter than today's (alpha 0.95 / 0.7 / 0.45, gap 5 / 6.5 / 8.5: the further off, the less settled), its value written past the new tip; then 1년 뒤, 크게 갈린다 and 과학 연구 출판: 직원 90% / 성인 38%, each number underlined in its group's colour. (5) 50.3-64.5 s 2030 the same way (a bar that does not move is left alone), the Nobel row highlighted, 노벨상급 발견: 직원 91% / 성인 39%, and the chapter's point pressed at the top of the column, 오늘엔 같고, / 속도에서 갈린다; complete at 64.5 s, so the gallery poster at 0.72 (64.7 s) is the whole chart at 2030 with every task's three horizons in its segments. (6) 66.9 s down to view C, left: '"결코 못 한다"는 답', adults' doodle and a sky range band 19-40 % (과제에 따라), staff's doodle and a mustard band 0-2 % (많아야 2%) on a 0-50 % axis (9.6 px a percent). Right: 자주 쓸수록 빠르게 본다, 'share expecting 7+ of the 8 by 2030', four vertical bars rising 28 (never used AI, graphite: the screen's colours stay three) / 41 (all adults, sky) / 56 (regular users at work, mint, about a fifth, ringed) / 96 (staff, mustard), a graphite arrow over them. (7) 85.6 s the bridge to the next chapter, 할 수 있다고, 다 쓰일까? (88 px, IB.pressed), '다 쓰일까' underlined mustard, 2.3 s hold. Every written note is held at least (characters / 7) s after it is written before it is rubbed or the camera moves; the longest still stretch (no camera move) is 2.4 s. Colours per screen: mustard + sky (A), mustard + sky + yellow highlight (B), mustard + sky + mint (C). */
+const S = IB.SHEET.pencil, W = IB.writeTime, D = IB.GAP_CAPABILITY;
+const F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78;
+const B0 = 1080, C0 = 2160;   // the tops of views B and C, each one screen further down the sheet
+const STAFF = IB.groupColor('staff'), ADULTS = IB.groupColor('adults');
+// view B, the chart: 0-100 % over 460-1260 px (8 px a percent), eight task rows 94 px apart, staff above adults in each
+const SX = IB.chartScale([0, 100], [460, 1260]);
+const ROW = (i) => B0 + 228 + i * 94, LANES = (i) => IB.groupLanes(ROW(i), 2, 28, 6);
+const AXIS_Y = B0 + 942, NOTE_X = 1400;
+// each horizon's part of a bar is hatched a little lighter and looser than the one before: the further off, the less settled
+const HATCH = [{ alpha: 0.95, gap: 5 }, { alpha: 0.7, gap: 6.5 }, { alpha: 0.45, gap: 8.5 }];
+const GROUPS = [['staff', STAFF], ['adults', ADULTS]];
+const TITLE = '능력: 언제쯤 해낼까', A1 = 'AI가 숙련된 전문가만큼 해내는 건 언제?', A2 = '실제로 쓸지는 빼고, 능력만 물었다', OVER = '과제 여덟 개';
+const N0 = ['오늘은 대체로 같다', '순서도 거의 같다', '어려울수록 더 같다'], N0S = ['과학 연구 출판:', '지금 둘 다 약 1/4'];
+const N1 = ['1년 뒤, 크게 갈린다'], N1S = ['과학 연구 출판:', '직원 90%', '성인 38%'];
+const N2S = ['노벨상급 발견:', '직원 91%', '성인 39%'];
+const C1 = '"결코 못 한다"는 답', C1A = '과제에 따라', C2 = '자주 쓸수록 빠르게 본다', C2A = ['2030년까지 8개 중 7개 이상', '해낸다고 본 비율'];
+const SUM = ['오늘엔 같고,', '속도에서 갈린다'], END = '할 수 있다고, 다 쓰일까?';
+
+const rows = [
+  // view A: what was asked
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['a2', '+0.4', W(A2)],
+  ['span', '+0.3', 2.6],
+  ['pan', '+1.0', 1.0],
+  // view B: the chart's frame
+  ['hz0', '-0.45', W('오늘')],
+  ['legend', '+0.2', 1.3],
+  ['cats', '+0.2', 2.2],
+  ['axis', '+0.1', 0.7],
+  ['yaxis', '+0.04', 0.4],
+  ['hr0', '+0.1', 0.5],
+];
+// today: each task's pair in turn, staff then adults, so the eye compares them where they agree
+D.tasks.forEach((_, i) => GROUPS.forEach(([k]) => rows.push([`b0${k}${i}`, '+0.04', 0.22 + 0.003 * D[k][0][i]])));
+rows.push(
+  ['n0', '+0.4', W(N0)],
+  ['hl5', '+0.3', 0.5],
+  ['n0s', '+0.1', W(N0S)],
+  ['rub1', '+2.0', 0.8],
+  ['hz1', '+0.1', W('→ 2027')],
+  ['hr1', '+0.05', 0.5],
+);
+// 2027 and 2030: one group at a time, staff first, each bar's old value rubbed out just before it grows on
+for (const h of [1, 2]) {
+  GROUPS.forEach(([k]) => D.tasks.forEach((_, i) => {
+    if (D[k][h][i] === D[k][h - 1][i]) return;
+    rows.push([`r${h}${k}${i}`, '+0.04', 0.12], [`b${h}${k}${i}`, '+0.02', 0.2 + 0.004 * (D[k][h][i] - D[k][h - 1][i])]);   // a longer jump takes longer to draw
+  }));
+  if (h === 1) rows.push(['n1', '+0.3', W(N1)], ['n1s', '+0.2', W(N1S)], ['m1s', '+0.6', 0.4], ['m1a', '+0.2', 0.4], ['rub2', '+2.4', 0.8], ['hz2', '+0.1', W('→ 2030')], ['hr2', '+0.05', 0.5]);
+}
+rows.push(
+  ['hl7', '+0.3', 0.5],
+  ['n2s', '+0.1', W(N2S)],
+  ['sum', '+0.3', W(SUM)],
+  ['pan2', '+2.4', 1.0],
+  // view C: "never", and how often one uses AI
+  ['c1', '-0.45', W(C1)],
+  ['nev0', '+0.2', 0.6], ['band0', '+0.1', 1.0], ['c1a', '+0.1', W(C1A)],
+  ['nev1', '+0.2', 0.6], ['band1', '+0.1', 0.7],
+  ['nax', '+0.1', 0.7],
+  ['c2', '+0.6', W(C2)],
+  ['c2a', '+0.2', W(C2A)],
+  ['base', '+0.1', 0.4],
+  ...IB.GAP_USAGE.rows.map((_, i) => [`u${i}`, '+0.1', 0.6]),
+  ['unames', '+0.1', 1.6],
+  ['ring5', '+0.2', 0.6],
+  ['stair', '+0.2', 0.9],
+  ['end', '+0.6', W(END)],
+  ['ulE', '+0.15', 0.5],
+);
+const T = IB.timeline(rows);
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  [F(T.pan.at), { at: [960, 540 + B0], w: 1920 }, 'ease', F(T.pan.dur)],
+  [F(T.pan2.at), { at: [960, 540 + C0], w: 1920 }, 'ease', F(T.pan2.dur)],
+];
+
+function sheet(pg) {
+  // view A: the question and the eight tasks, easy to hard
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, A1, 140, 360, { px: BODY, ...T.a1 });
+  IB.write(pg, A2, 140, 460, { px: 56, ...T.a2 });
+  IB.taskSpan(pg, [300, 1560, 760], { over: OVER, ...T.span });
+  // view B: the chart's frame
+  const hz0 = IB.write(pg, '오늘', 460, B0 + 120, { px: 60, ...T.hz0 });
+  const hz1 = IB.write(pg, '→ 2027', hz0.x1 + 40, B0 + 120, { px: 60, ...T.hz1 });
+  const hz2 = IB.write(pg, '→ 2030', hz1.x1 + 40, B0 + 120, { px: 60, ...T.hz2 });
+  [[hz0, 0], [hz1, 1], [hz2, 2]].forEach(([b, h]) => { const x0 = h ? b.span(2)[0] : b.x0; IB.ring(pg, (x0 + b.x1) / 2, b.y - 20, (b.x1 - x0) / 2 + 16, 40, { color: IB.SHEET.lead, w: 3.6, ...T[`hr${h}`], seed: 20 + h }); });
+  IB.chartLegend(pg, [1170, B0 + 120], ['staff', 'adults'], { ...T.legend });
+  IB.chartLabels(pg, D.tasks, D.tasks.map((_, i) => ROW(i)), { x: 420, ...T.cats });
+  IB.highlight(pg, 170, 424, ROW(5) + 46 * 0.34, { px: 46, ...T.hl5 });
+  IB.highlight(pg, 192, 424, ROW(7) + 46 * 0.34, { px: 46, ...T.hl7, seed: 14 });
+  IB.chartAxis(pg, SX, { cross: AXIS_Y, ticks: [0, 50, 100], unit: '%', grid: AXIS_Y - B0 - 170, ...T.axis });
+  IB.chartAxis(pg, IB.chartScale([0, 1], [AXIS_Y, B0 + 190]), { side: 'y', cross: SX(0), ticks: [], ext: 0, ...T.yaxis, seed: 710 });   // the bars' base line
+  // the bars, horizon by horizon: each later part grows on from the end of the one before
+  [0, 1, 2].forEach((h) => GROUPS.forEach(([k, color], j) => D.tasks.forEach((_, i) => {
+    const v = D[k][h][i], prev = h ? D[k][h - 1][i] : 0, lane = LANES(i)[j];
+    if (h && v === prev) return;
+    if (h) IB.rubValue(pg, SX, [lane, prev], { unit: '%', px: 38, ...T[`r${h}${k}${i}`] });
+    IB.chartBar(pg, SX, [lane, prev, v], { color, thick: 28, unit: '%', px: 38, ...HATCH[h], ...T[`b${h}${k}${i}`], seed: 740 + h * 100 + j * 50 + i * 5 });
+  })));
+  // the notes beside the rows they speak of, rubbed out before the next horizon
+  IB.write(pg, N0, NOTE_X, ROW(0) + 10, { px: 52, pitch: 70, ...T.n0 });
+  IB.write(pg, N0S, NOTE_X, ROW(5) - 10, { px: 52, pitch: 70, ...T.n0s, seed: 40 });
+  IB.erase(pg, [NOTE_X - 10, B0 + 190, 500, 780], { size: 60, keep: 0.015, ...T.rub1 });
+  IB.write(pg, N1, NOTE_X, ROW(0) + 10, { px: 52, ...T.n1, seed: 50 });
+  const n1s = IB.write(pg, N1S, NOTE_X, ROW(4) + 30, { px: 52, pitch: 70, ...T.n1s, seed: 60 });
+  IB.underline(pg, n1s[1].x0, n1s[1].x1, n1s[1].y + 12, { color: STAFF, ...T.m1s });
+  IB.underline(pg, n1s[2].x0, n1s[2].x1, n1s[2].y + 12, { color: ADULTS, ...T.m1a, seed: 6 });
+  IB.erase(pg, [NOTE_X - 10, B0 + 190, 500, 780], { size: 60, keep: 0.015, ...T.rub2 });
+  IB.write(pg, N2S, NOTE_X, ROW(6) - 10, { px: 52, pitch: 70, ...T.n2s, seed: 70 });
+  IB.pressed(pg, SUM, NOTE_X, ROW(0) + 16, { px: 60, pitch: 80, ...T.sum });
+  // view C, left: "never"
+  const sn = IB.chartScale([0, 50], [420, 900]), NV = IB.GAP_NEVER, NY = [C0 + 420, C0 + 640];
+  IB.write(pg, C1, 120, C0 + 170, { px: HEAD, ...T.c1 });
+  IB.groupDoodle(pg, [220, NY[0] - 60], 'adults', { r: 42, ...T.nev0 });
+  IB.write(pg, IB.GROUPS.adults.name, 220, NY[0] + 100, { px: 44, align: 'center', at: T.nev0.end - 0.2 });
+  IB.rangeBand(pg, sn, [NY[0], NV.adults[0], NV.adults[1]], { color: ADULTS, h: 44, labels: true, unit: '%', px: 48, ...T.band0 });
+  IB.write(pg, C1A, sn((NV.adults[0] + NV.adults[1]) / 2), NY[0] + 90, { px: 48, align: 'center', ...T.c1a });
+  IB.groupDoodle(pg, [220, NY[1] - 60], 'staff', { r: 42, ...T.nev1, seed: 900 });
+  IB.write(pg, IB.GROUPS.staff.name, 220, NY[1] + 100, { px: 44, align: 'center', at: T.nev1.end - 0.2, seed: 3 });
+  IB.rangeBand(pg, sn, [NY[1], 0, NV.staff], { color: STAFF, h: 44, labels: [null, `많아야 ${NV.staff}%`], px: 48, ...T.band1, seed: 870 });
+  IB.chartAxis(pg, sn, { cross: C0 + 770, ticks: [0, 25, 50], unit: '%', ...T.nax, seed: 720 });
+  // view C, right: the more one uses AI, the nearer the staff's answer
+  const su = IB.chartScale([0, 100], [C0 + 840, C0 + 400]), UX = [1110, 1320, 1530, 1740];
+  IB.write(pg, C2, 1000, C0 + 170, { px: HEAD, ...T.c2 });
+  IB.write(pg, C2A, 1000, C0 + 250, { px: 46, pitch: 58, ...T.c2a });
+  IB.chartAxis(pg, IB.chartScale([0, 1], [1010, 1850]), { cross: C0 + 840, ticks: [], ext: 0, ...T.base, seed: 730 });
+  IB.GAP_USAGE.rows.forEach(([k, v], i) => IB.chartBar(pg, su, [UX[i], 0, v], { dir: 'v', thick: 120, color: k === 'never' ? IB.SHEET.lead : IB.groupColor(k), alpha: k === 'never' ? 0.4 : 0.9, unit: '%', px: 48, ...T[`u${i}`], seed: 800 + i * 6 }));
+  IB.chartLabels(pg, ['안 써 봄', '성인 전체', '정기 사용자', '직원'], UX, { dir: 'v', y: C0 + 900, px: 42, ...T.unames });
+  IB.write(pg, `(${IB.GAP_USAGE.regularShare})`, UX[2], C0 + 950, { px: 36, align: 'center', at: T.unames.end });
+  IB.ring(pg, UX[2], su(56) - 40, 70, 40, { color: IB.SHEET.lead, w: 3.6, ...T.ring5, seed: 30 });
+  IB.pencilArrow(pg, [UX[0] - 20, su(28) - 110], [UX[3] - 110, su(96) - 30], { bend: -24, ...T.stair });
+  const e = IB.pressed(pg, END, 960, C0 + 1040, { px: 88, align: 'center', ...T.end });
+  const [l0, l1] = e.span(9, 14);
+  IB.underline(pg, l0, l1, e.y + 14, { ...T.ulE });
+}
+
+MG.scene({
+  title: 'lecture / gap-capability-pace',
+  duration: 89.8, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

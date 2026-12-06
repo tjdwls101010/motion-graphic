@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / gap-2</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-2.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「AI 기대 격차」 2장의 그림과 수치 견본: 이메일에서 노벨상급 발견까지 여덟 과제를 잇는 화살표(봉투와 메달), 원문 그림에서 읽은 능력 표(오늘·2027·2030, 직원과 성인)를 연필 막대로, "결코 못 한다"의 범위, 사용 빈도별 비율. 5초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / gap-2',
+  duration: 5, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'gap-2.js — the eight tasks and the numbers of chapter 2 (capability)');
+    const c = SAMPLE.grid(4, 2), at = 0.2, D = IB.GAP_CAPABILITY;
+    const cell = (i, draw, label, view) => SAMPLE.cell(ctx, c[i], view, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => IB.taskSpan(pg, [140, 1000, 230], { over: '과제 여덟 개', at, dur: 2.4 }), 'IB.taskSpan', [0, 0, 1140, 440]);
+    // the capability table: each horizon grown on from the one before, staff above adults
+    cell(1, (pg) => {
+      const sx = IB.chartScale([0, 100], [300, 900]);
+      IB.chartLabels(pg, D.tasks, D.tasks.map((_, i) => 40 + i * 50), { x: 280, px: 30, at, dur: 0.8 });
+      D.horizons.forEach((_, h) => [['staff', IB.groupColor('staff')], ['adults', IB.groupColor('adults')]].forEach(([k, color], j) => D.tasks.forEach((_, i) => {
+        const lane = 30 + i * 50 + j * 20, v = D[k][h][i], prev = h ? D[k][h - 1][i] : 0;
+        IB.chartBar(pg, sx, [lane, prev, v], { color, thick: 16, label: h === 2 ? `${v}` : false, px: 24, alpha: [0.95, 0.7, 0.45][h], at: at + 1 + h * 1.2, dur: 1.1, seed: 740 + h * 40 + j * 20 + i });
+      })));
+    }, 'IB.GAP_CAPABILITY (today, 2027, 2030)', [0, 0, 1140, 440]);
+    cell(2, (pg) => {
+      const sn = IB.chartScale([0, 50], [200, 900]), N = IB.GAP_NEVER;
+      IB.rangeBand(pg, sn, [140, N.adults[0], N.adults[1]], { color: IB.groupColor('adults'), labels: true, unit: '%', at, dur: 1 });
+      IB.rangeBand(pg, sn, [260, 0, N.staff], { color: IB.groupColor('staff'), labels: [null, `≤${N.staff}%`], at: at + 1.1, dur: 0.6 });
+      IB.chartAxis(pg, sn, { cross: 360, ticks: [0, 25, 50], unit: '%', at: at + 1.8, dur: 0.6 });
+    }, 'IB.GAP_NEVER', [0, 0, 1140, 440]);
+    cell(3, (pg) => {
+      const sy = IB.chartScale([0, 100], [400, 80]), U = IB.GAP_USAGE;
+      U.rows.forEach(([k, v], i) => IB.chartBar(pg, sy, [250 + i * 220, 0, v], { dir: 'v', thick: 110, color: k === 'never' ? IB.SHEET.lead : IB.groupColor(k), alpha: k === 'never' ? 0.4 : 0.9, unit: '%', at: at + i * 0.6, dur: 0.56, seed: 800 + i * 6 }));
+      IB.write(pg, `정기 사용자 ${U.regularShare}`, 690, 434, { px: 32, align: 'center', at: at + 2.6 });
+    }, 'IB.GAP_USAGE', [0, 0, 1140, 440]);
+  },
+});
+</script>

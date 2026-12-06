@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / pencil-charts</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 강의 계열의 연필 차트 부품 견본: 값 축과 눈금과 옅은 안내선, 범주 이름, 그려지며 자라는 막대(가로·세로, 두 집단 나란히, 시점마다 이어 자라는 쌓은 막대와 그 앞에서 지우는 수치, 응답 비율의 100% 막대), 두 집단이 겹치는 히스토그램과 한 사람씩 찍는 점 띠, 선과 점과 아래 칠, 범위 띠, 격차 화살표, 그리고 두 집단(미국 성인 하늘, 앤트로픽 직원 겨자)과 하위 집단의 낙서 사람 범례. 막대와 칠은 모두 색연필 해칭이다. 5초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / pencil-charts',
+  duration: 5, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'pencil-charts.js — survey charts in pencil: axes, bars, shares, distributions, lines, ranges, legend');
+    const c = SAMPLE.grid(9, 3), V = [0, 0, 880, 420], at = 0.2;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    const S = IB.SHEET.pencil, adults = IB.groupColor('adults'), staff = IB.groupColor('staff');
+    // 0. axes: x with guide lines, y with nice ticks
+    cell(0, (pg) => {
+      const sx = IB.chartScale([0, 100], [200, 760]), sy = IB.chartScale([0, 17.1], [290, 50]);
+      IB.chartAxis(pg, sx, { side: 'x', cross: 290, ticks: [0, 50, 100], unit: '%', grid: 240, title: '응답 비율', at, dur: 1.4 });
+      IB.chartAxis(pg, sy, { side: 'y', cross: 120, ticks: IB.niceTicks(sy.d, 4), unit: '%', at: at + 1.5, dur: 1.2 });
+    }, 'chartAxis x·y, niceTicks');
+    // 1. two groups side by side, horizontal, with category names
+    cell(1, (pg) => {
+      const sx = IB.chartScale([0, 100], [300, 740]), rows = [['이메일', 86, 53], ['과학 연구', 25, 24], ['노벨상급', 4, 12]];
+      IB.chartLabels(pg, rows.map((r) => r[0]), rows.map((_, i) => 80 + i * 120), { x: 270, at, dur: 0.8 });
+      rows.forEach(([, a, b], i) => IB.groupLanes(80 + i * 120, 2, 30, 6).forEach((lane, j) => IB.chartBar(pg, sx, [lane, 0, j ? b : a], { color: j ? adults : staff, thick: 30, at: at + 0.9 + (i * 2 + j) * 0.5, dur: 0.48, seed: 740 + i * 9 + j * 3 })));
+    }, 'chartBar h, groupLanes, chartLabels');
+    // 2. vertical bars, three groups
+    cell(2, (pg) => {
+      const sy = IB.chartScale([0, 100], [360, 60]), xs = [200, 370, 540, 710], v = [28, 41, 56, 96], col = [IB.SHEET.lead, adults, IB.groupColor('regular'), staff];
+      IB.chartAxis(pg, IB.chartScale([0, 1], [130, 780]), { side: 'x', cross: 360, ticks: [], ext: 0, at, dur: 0.4 });
+      v.forEach((val, i) => IB.chartBar(pg, sy, [xs[i], 0, val], { dir: 'v', thick: 80, color: col[i], unit: '%', alpha: i ? 0.9 : 0.45, at: at + 0.5 + i * 0.6, dur: 0.56, seed: 750 + i * 4 }));
+      IB.chartLabels(pg, ['안 써 봄', '전체', '정기', '직원'], xs, { dir: 'v', y: 410, px: 40, at: at + 3, dur: 0.9 });
+    }, 'chartBar v');
+    // 3. a bar that grows on through three horizons, its old value rubbed out first
+    cell(3, (pg) => {
+      const sx = IB.chartScale([0, 100], [120, 720]), H = [[4, 58, 91], [12, 22, 39]], hz = [[at, 0.8], [at + 1.6, 0.8], [at + 3.0, 0.8]];
+      H.forEach((v, j) => {
+        const lane = 150 + j * 44, color = j ? adults : staff;
+        v.forEach((val, k) => {
+          if (k) IB.rubValue(pg, sx, [lane, v[k - 1]], { unit: '%', at: hz[k][0] + j * 0.4 - 0.26 });
+          IB.chartBar(pg, sx, [lane, k ? v[k - 1] : 0, val], { color, unit: '%', thick: 36, alpha: [0.95, 0.7, 0.5][k], gap: [5, 6.5, 8][k], at: hz[k][0] + j * 0.4, dur: 0.4, seed: 770 + j * 11 + k * 3 });
+        });
+      });
+      IB.chartAxis(pg, sx, { cross: 300, ticks: [0, 50, 100], at, dur: 0.2 });
+    }, 'chartBar grown on, rubValue');
+    // 4. stacked and 100 % share bars
+    cell(4, (pg) => {
+      const sx = IB.chartScale([0, 100], [80, 800]);
+      const shares = IB.shareSpans([41, 37, 22]), spans = IB.stackSpans([53, 12, 10]);
+      IB.shareBar(pg, sx, 90, [41, 37, 22], { colors: [adults, S.mint, S.lavender], thick: 50, labels: shares.map(([x0, x1]) => `${x1 - x0}%`), names: ['고객', '프라이버시', '그 밖'], at, dur: 1.8 });
+      IB.stackedBar(pg, sx, 280, [53, 12, 10], { colors: [adults, adults, adults], alphas: [0.95, 0.65, 0.4], gaps: [5, 7, 9], thick: 40, labels: 'end', unit: '%', at: at + 2.0, dur: 1.6, seed: 790 });
+      IB.write(pg, spans.map((s) => s[1]).join(' → '), 80, 380, { px: 36, at: at + 3.7 });
+    }, 'shareBar, stackedBar');
+    // 5. distributions: two overlapping histograms and a dot strip
+    cell(5, (pg) => {
+      const sx = IB.chartScale([0, 30], [80, 800]), sy = IB.chartScale([0, 40], [280, 60]);
+      IB.histogram(pg, sx, sy, [[0, 4, 14], [4, 8, 36], [8, 12, 22], [12, 16, 10], [16, 20, 6]], { color: adults, at, dur: 1.4 });
+      IB.histogram(pg, sx, sy, [[8, 12, 8], [12, 16, 18], [16, 20, 30], [20, 24, 20], [24, 28, 12]], { color: staff, angle: -0.5, labels: true, unit: '%', at: at + 1.5, dur: 1.6, seed: 790 });
+      IB.dotStrip(pg, sx, [5.4, 5.6, 6, 12.5, 12.4, 17.1, 17, 16.8, 25], { y: 380, at: at + 3.2, dur: 0.9, lift: 0 });
+    }, 'histogram ×2, dotStrip');
+    // 6. a line with points and the area under it, and loose points
+    cell(6, (pg) => {
+      const sx = IB.chartScale([0, 100], [100, 800]), sy = IB.chartScale([0, 14], [360, 60]);
+      IB.chartLine(pg, sx, sy, [[25, 7.2], [45, 7.8], [65, 9.6], [90, 12.2]], { color: adults, dots: true, under: adults, labels: [null, null, null, '12.2%'], at, dur: 1.6 });
+      IB.chartLine(pg, sx, sy, [[55, 8.6], [75, 10.4], [92, 12.0]], { color: staff, w: 4.6, smooth: false, at: at + 1.7, dur: 0.9 });
+      IB.chartDots(pg, sx, sy, [[10, 4.2]], { labels: ['지금 4.2%'], at: at + 2.8, dur: 0.6 });
+    }, 'chartLine, chartDots');
+    // 7. range bands, horizontal and vertical, and a gap arrow
+    cell(7, (pg) => {
+      const sx = IB.chartScale([0, 50], [80, 560]), sy = IB.chartScale([0, 100], [380, 40]);
+      IB.rangeBand(pg, sx, [100, 19, 40], { color: adults, labels: true, unit: '%', at, dur: 1.1 });
+      IB.rangeBand(pg, sx, [190, 0, 2], { color: staff, labels: [null, '≤2%'], at: at + 1.2, dur: 0.7 });
+      IB.rangeBand(pg, sy, [720, 51, 95], { dir: 'v', color: staff, mid: 80, h: 26, labels: true, at: at + 2.0, dur: 1.1 });
+      IB.gapArrow(pg, sx, [300, 2, 40], { color: S.lavender, label: '격차', at: at + 3.2, dur: 0.7 });
+    }, 'rangeBand h·v, gapArrow');
+    // 8. the legend and every group's doodle
+    cell(8, (pg) => {
+      IB.chartLegend(pg, [40, 90], ['adults', 'staff'], { at, dur: 1.6 });
+      Object.keys(IB.GROUPS).forEach((k, i) => {
+        IB.groupDoodle(pg, [90 + i * 170, 230], k, { r: 30, at: at + 1.8 + i * 0.5, dur: 0.48, seed: 940 + i * 20 });
+        IB.write(pg, IB.GROUPS[k].name, 90 + i * 170, 350 + (i % 2) * 40, { px: 32, align: 'center', at: at + 2.1 + i * 0.5, rate: 20 });
+      });
+    }, 'chartLegend, groupDoodle, GROUPS');
+  },
+});
+</script>

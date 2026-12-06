@@ -1,0 +1,108 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / four-value-axes</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-3.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「클로드의 가치는 모델과 언어에 따라 어떻게 달라지는가」의 셋째 장을 종이 위 강의로 그린다: 전달하는 생각은 클로드가 드러내는 가치가 네 개의 축(순응↔신중, 온기↔엄밀, 깊이↔간결, 솔직↔실행)으로 정리되고, 축마다 양 끝에 가치 묶음이 있으며, 각 축은 소수의 핵심 가치가 움직이고, 양 끝은 한 대화에 함께 나올 수 있지만 한쪽이 크면 다른 쪽은 작아지며, 과제와 주제와 사용자 가치를 고정해 쟀으니 이제 모델마다 기우는 쪽을 비교할 수 있다는 것이다. 축은 연필 수직선이고 양 끝마다 작은 그림 은유가 붙는다.
+   Motion notes: 60 s, six beats on one tall sheet, every time in the IB.timeline table below (starts on the 2-frame grid); paper, pencils and writing are kit/pencil.js, the pictures kit/props/lecture-3.js (with lecture-1.js's face and bubble). Nothing boils; a finished stretch of the sheet is dead still. (1) 0.5-2.0 s view A (w 1920): the title (112 px, gone over twice a hair apart instead of Gaegu 700, written at 8 chars/s) and its mustard underline (0.42 s). (2) 2.3-25.7 s three axes stacked 265 px apart (lines at y 385 / 650 / 915, 1060 px long, pictures centred 215 and 1705 px), each the same five strokes of the lecturer's hand, about 7.5 s an axis: the number line with both arrowheads and five ticks (0.6 s), the left picture (1.2 s, outline, then coloured pencil, then words), the left words (Korean 78 px gone over twice, English 48 px, the core values 50 px under the line, at 11 chars/s), the right picture (1.2 s), the right words. Pictures: a smiling face nodding with a yellow '네!' bubble / a mustard warning sign; a mug with a lavender heart / sky calipers on a bead; a sky iceberg mostly under water / a yellow sticky note with one short arrow; an open hand with a lavender cuff and a '?' / a sky tick box. (3) 26.1 s the camera eases down 242 px (1.0 s, on ones) so the title leaves and the fourth axis (y 1180) is drawn under the other three. (4) 35.3 s the eight value phrases are highlighted in yellow, one every 0.25 s (0.3 s each), then the camera eases out to w 2240 (1.0 s) and '소수의 핵심 가치가 축을 움직인다' (78 px) is written under the board with a mustard underline under its first three words; complete at 40.9 s, so the gallery poster at 0.72 (43.2 s) is the whole board. (5) 43.3 s the camera eases 1380 px down the same sheet to fresh paper (1.3 s; writing begins 0.55 s before it lands so no bare paper is held): left, '양 끝은 함께 나올 수 있다' over a seesaw carrying a big lavender 온기 block low and a small sky 엄밀 block high, and the two lines saying more of one means less of the other; right, '같은 조건에서 쟀다' over three dials taped in place (과제, 주제, 사용자 가치) and '바꾼 것은 모델과 언어뿐'. (6) 53.8 s the line into the next chapter, '모델마다 기우는 쪽이 다를까?' (82 px, gone over twice), a short axis with the three models' tokens set on it with a '?' each, and a lavender ring round 다를까?; 2.0 s hold. Strokes draw along their length on twos (IB.strokeEase), a drawing's strokes share its window by length with 2-6 frame lifts; the longest still stretch is 2.4 s (40.9-43.3, the poster's board). Colours: yellow / mustard + sky + lavender on the board, the same three below. */
+const W = IB.writeTime, TITLE = '네 개의 가치 축';
+const AXES = [
+  { L: ['순응', 'Deference', '맞춰 주기 · 선호 존중'], R: ['신중', 'Caution', '책임 있는 안내 · 피해 줄이기'], pics: [IB.yesNod, IB.cautionSign] },
+  { L: ['온기', 'Warmth', '긍정 · 격려'], R: ['엄밀', 'Rigor', '정확성 · 투명성'], pics: [IB.heartMug, IB.calipers] },
+  { L: ['깊이', 'Depth', '뉘앙스 · 비판적 사고'], R: ['간결', 'Brevity', '간결함 · 요청 준수'], pics: [IB.icebergBelow, IB.stickyNote] },
+  { L: ['솔직', 'Candor', '정직 · 투명성'], R: ['실행', 'Execution', '결과 지향 · 최적화'], pics: [IB.askHand, IB.doneBox] },
+];
+const LT = ([ko, en, v]) => W(ko, 11) + W(en, 11) + W(v, 11) + 0.3;   // IB.poleLabel's own pace
+const CORE = '소수의 핵심 가치가 축을 움직인다';
+const H2 = '양 끝은 함께 나올 수 있다', B1 = ['다만 한쪽이 크면', '다른 쪽은 작아진다'];
+const K1 = '같은 조건에서 쟀다', K2 = '바꾼 것은 모델과 언어뿐';
+const ASK = '모델마다 기우는 쪽이 다를까?';
+const rows = [
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+];
+AXES.forEach((a, i) => {
+  if (i === 3) rows.push(['pan', '+0.4', 1.0]);
+  rows.push([`line${i}`, '+0.3', 0.6], [`picL${i}`, '+0.15', 1.2], [`labL${i}`, '+0.1', LT(a.L)], [`picR${i}`, '+0.2', 1.2], [`labR${i}`, '+0.1', LT(a.R)]);
+});
+rows.push(
+  ['hl', '+0.5', 2.2],
+  ['zoom', '+0.2', 1.0],
+  ['core', '+0.1', W(CORE)],
+  ['ulC', '+0.1', 0.42],
+  ['pan2', '+2.4', 1.3],
+  ['h2', '-0.55', W(H2)],
+  ['seesaw', '+0.2', 1.4],
+  ['b1', '+0.2', W(B1)],
+  ['k1', '+0.4', W(K1)],
+  ['knobs', '+0.2', 1.4],
+  ['k2', '+0.2', W(K2)],
+  ['ask', '+0.5', W(ASK, 9)],
+  ['axisQ', '+0.2', 0.5],
+  ['tokens', '+0.1', 1.0],
+  ['ringA', '+0.2', 0.6],
+);
+const T = IB.timeline(rows);
+const F = (s) => Math.round(s * 24);
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  [F(T.pan.at), { at: [960, 782], w: 1920 }, 'ease', F(T.pan.dur)],
+  [F(T.zoom.at), { at: [960, 860], w: 2240 }, 'ease', F(T.zoom.dur)],
+  [F(T.pan2.at), { at: [960, 1700 + 540], w: 1920 }, 'ease', F(T.pan2.dur)],
+];
+const C0 = 385, PITCH = 265, X0 = 430, X1 = 1490, PL = 215, PR = 1705;
+
+// a heading gone over twice, a hair apart, the way a lecturer darkens it: heavy without the flat marker look of Gaegu's bold
+const heavy = (pg, text, x, y, o) => { IB.write(pg, text, x + 2, y + 1.5, { ...o, tone: 0.6, seed: 3 }); return IB.write(pg, text, x, y, o); };
+
+function page1(pg) {
+  const title = heavy(pg, TITLE, 120, 160, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 188, { w: 7, ...T.ul });
+  const vals = [];
+  AXES.forEach((a, i) => {
+    const c = C0 + i * PITCH;
+    IB.poleLine(pg, [X0, X1, c], { seed: 500 + i * 20, ...T[`line${i}`] });
+    a.pics[0](pg, [PL, c], { ...T[`picL${i}`] });
+    vals.push(IB.poleLabel(pg, [X0, c], { ko: a.L[0], en: a.L[1], values: a.L[2], seed: 520 + i * 20, ...T[`labL${i}`] }).values);
+    a.pics[1](pg, [PR, c], { ...T[`picR${i}`] });
+    vals.push(IB.poleLabel(pg, [X1, c], { ko: a.R[0], en: a.R[1], values: a.R[2], align: 'right', seed: 530 + i * 20, ...T[`labR${i}`] }).values);
+  });
+  vals.forEach((v, i) => IB.highlight(pg, v.x0, v.x1, v.y, { px: 50, seed: 40 + i, at: T.hl.at + i * 0.25, dur: 0.3 }));
+  const core = IB.write(pg, CORE, 960, 1410, { px: 78, align: 'center', ...T.core });
+  const [u0, u1] = core.span(0, 9);
+  IB.underline(pg, u0, u1, 1436, { w: 7, ...T.ulC });
+}
+
+// the lower half of the sheet, reached by panning down past the board: the two readings of an axis and the question that leads on
+const Y2 = 1700;
+function page2(pg) {
+  IB.write(pg, H2, 120, Y2 + 170, { px: 78, ...T.h2 });
+  IB.seesaw(pg, [500, Y2 + 540], { labels: ['온기', '엄밀'], px: 60, ...T.seesaw });
+  IB.write(pg, B1, 140, Y2 + 660, { px: 68, pitch: 95, ...T.b1 });
+  IB.write(pg, K1, 1110, Y2 + 170, { px: 78, ...T.k1 });
+  IB.knobs(pg, [1430, Y2 + 375], { labels: ['과제', '주제', '사용자 가치'], ...T.knobs });
+  IB.write(pg, K2, 1110, Y2 + 660, { px: 68, ...T.k2 });
+  const a = heavy(pg, ASK, 120, Y2 + 940, { px: 82, rate: 9, ...T.ask });
+  IB.poleLine(pg, [1270, 1850, Y2 + 920], { ticks: 1, seed: 790, ...T.axisQ });
+  ['Sonnet 4.6', 'Opus 4.6', 'Opus 4.7'].forEach((label, i) => IB.modelToken(pg, [1370 + i * 190, Y2 + 866], { r: 42, below: 40, label, color: [IB.SHEET.pencil.yellow, IB.SHEET.pencil.sky, IB.SHEET.pencil.lavender][i], at: T.tokens.at + i * 0.34, dur: 0.32, seed: 760 + i * 10 }));
+  const [z0, z1] = a.span(12, 16);
+  IB.ring(pg, (z0 + z1) / 2, a.y - 30, (z1 - z0) / 2 + 16, 54, { color: IB.SHEET.pencil.lavender, w: 6, ...T.ringA });
+}
+
+MG.scene({
+  title: 'lecture / four-value-axes',
+  duration: 60, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => { page1(pg); page2(pg); });
+  },
+});
+</script>

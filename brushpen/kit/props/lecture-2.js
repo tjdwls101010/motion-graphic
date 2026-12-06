@@ -1,4 +1,4 @@
-/* lecture-2.js — the explaining pictures of the second lecture chapter (lecture/thousands-to-four-axes), drawn in pencil on paper: a numbered list on a scroll too long for the page, a jar a handful of values is gathered into under one label, the sample as a grid of models by languages, a value as a word in a tag, the string that ties two values seen together, an axis that points are dropped onto, the share of a disc, and a seesaw loaded at both ends. Each is one IB.sketch: strokes in the order a hand draws them (outlines, then coloured pencil, then words), drawn inside the window opts.at..at+dur, or whole without at. Needs ink.js and pencil.js. */
+/* lecture-2.js — the explaining pictures of the second lecture chapter (lecture/thousands-to-four-axes), drawn in pencil on paper: a numbered list on a scroll too long for the page, a jar a handful of values is gathered into under one label, the sample as a grid of models by languages, a value as a word in a tag, the string that ties two values seen together, an axis that points are dropped onto, dots laid along an axis, and the share of a disc. Each is one IB.sketch: strokes in the order a hand draws them (outlines, then coloured pencil, then words), drawn inside the window opts.at..at+dur, or whole without at. Needs ink.js and pencil.js. */
 (function (g) {
   const MG = g.MG, IB = g.IB;
   const P = () => IB.SHEET.pencil;
@@ -89,7 +89,10 @@
     return IB.sketch(pg, [{ pts, w, color, seed, wob: 1.2 }, knot(x0, y0, seed + 1), knot(x1, y1, seed + 2)], { seed, ...o });
   };
 
-  /* dropAxis(pg, [x0, x1, y], opts) — an axis: a line from x0 to x1 at y with an arrowhead at each end and a tick at its middle, opts.ends written beyond its ends (opts.px, 54; opts.endColors underlines them), and opts.drops, points [x, y] above it each dropped straight down onto it by a faint guide line and marked there with a dot (opts.dot colours the dots, lavender). */
+  // a dot on an axis: one small, heavy loop in coloured pencil
+  const dotItem = (x, y, color, seed) => ({ pts: IB.ellipse(x, y, 6, 6, 8), closed: true, w: 7, color, seed, cost: 16 });
+
+  /* dropAxis(pg, [x0, x1, y], opts) — an axis: a line from x0 to x1 at y with an arrowhead at each end and a tick at its middle, opts.ends written beyond its ends (opts.px, 54), and opts.drops, points [x, y] above it each dropped straight down onto it by a faint guide line and marked there with a dot (opts.dot colours the dots, lavender). */
   IB.dropAxis = (pg, [x0, x1, y], o = {}) => {
     const { ends = ['', ''], drops = [], dot = P().lavender, px = 54, seed = 560, head = 20, w = 3.6 } = o, xm = (x0 + x1) / 2;
     const items = [
@@ -99,10 +102,16 @@
       { pts: [[xm, y - 14], [xm, y + 14]], w: 3, smooth: false, seed: seed + 3, cost: 20 },
     ];
     drops.forEach(([dx, dy], i) => items.push({ pts: [[dx, dy], [dx, y - 10]], w: 2.2, tone: 0.4, smooth: false, seed: seed + 10 + i, cost: 60 }));
-    drops.forEach(([dx], i) => items.push({ pts: IB.ellipse(dx, y, 6, 6, 8), closed: true, w: 7, color: dot, seed: seed + 30 + i, cost: 16 }));   // a dot: one small, heavy loop
+    drops.forEach(([dx], i) => items.push(dotItem(dx, y, dot, seed + 30 + i)));
     if (ends[0]) items.push({ text: ends[0], x: x0 - 22, y: y + px * 0.32, px, align: 'right', seed: seed + 60 });
     if (ends[1]) items.push({ text: ends[1], x: x1 + 22, y: y + px * 0.32, px, align: 'left', seed: seed + 61 });
     return IB.sketch(pg, items, { seed, ...o });
+  };
+
+  /* axisDots(pg, y, xs, opts) — dots laid on an axis at height y, one at each x of xs, left to right (opts.color, lavender): conversations, each placed somewhere along the axis. One stroke a dot, so give it at least xs.length * 2 frames. */
+  IB.axisDots = (pg, y, xs, o = {}) => {
+    const { color = P().lavender, seed = 580 } = o;
+    return IB.sketch(pg, [...xs].sort((a, b) => a - b).map((x, i) => dotItem(x, y, color, seed + i)), { seed, ...o });
   };
 
   /* shareDisc(pg, [cx, cy, r], share, opts) — a disc with a slice of `share` (0..1) cut from twelve o'clock clockwise and coloured in (opts.color, yellow, hatched twice across), the rest left as paper: how much of a whole something takes. */
@@ -116,29 +125,5 @@
       { hatch: [[cx, cy], ...arc], color, seed: seed + 3, cross: true, gap: 6 },
     ];
     return IB.sketch(pg, items, { seed, ...o });
-  };
-  /* axisSeesaw(pg, [x, base], opts) — a seesaw on the ground at `base`, its plank opts.len (860) px long tipped by opts.tilt (radians, + lowers the left end) on a triangular fulcrum, with a stack of blocks at each end: opts.left and opts.right are { n, color, label }, n blocks hatched in color under the label written above them (opts.px, 54): both ends of an axis carry something, and the heavier side goes down. */
-  IB.axisSeesaw = (pg, [x, b], o = {}) => {
-    const { len = 860, tilt = 0.06, left = { n: 1 }, right = { n: 1 }, px = 54, seed = 640, bw = 120, bh = 62 } = o;
-    const fh = 120, th = 22, a = -tilt, ux = Math.cos(a), uy = Math.sin(a), nx = Math.sin(a), ny = -Math.cos(a), px0 = x, py0 = b - fh;
-    const at = (s, h) => [px0 + ux * s + nx * h, py0 + uy * s + ny * h];
-    const quad = (s0, s1, h0, h1) => [at(s0, h0), at(s1, h0), at(s1, h1), at(s0, h1)];
-    const plank = quad(-len / 2, len / 2, 0, th), fulcrum = [[x, py0], [x + 78, b], [x - 78, b]];
-    const items = [
-      { pts: [[x - len * 0.62, b + 2], [x, b - 1], [x + len * 0.62, b + 3]], w: 3, seed },
-      { pts: fulcrum, closed: true, smooth: false, seed: seed + 1 },
-      { pts: plank, closed: true, smooth: false, seed: seed + 2 },
-    ];
-    const fills = [], words = [];
-    [[-1, left], [1, right]].forEach(([k, side]) => {
-      const c = k * (len / 2 - bw / 2 - 26), n = side.n || 0;
-      for (let i = 0; i < n; i++) {
-        const box = quad(c - bw / 2 + i * 6 * k, c + bw / 2 + i * 6 * k, th + i * bh, th + (i + 1) * bh);
-        items.push({ pts: box, closed: true, smooth: false, w: 3, seed: seed + 10 + (k + 1) * 10 + i });
-        fills.push({ hatch: box, color: side.color || P().yellow, seed: seed + 40 + (k + 1) * 10 + i, gap: 7 });
-      }
-      if (side.label) { const [lx, ly] = at(c, th + n * bh + 30); words.push({ text: side.label, x: lx, y: ly, px, align: 'center', seed: seed + 70 + k }); }
-    });
-    return IB.sketch(pg, [...items, ...fills, ...words], { seed, ...o });
   };
 })(window);

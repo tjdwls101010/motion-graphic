@@ -11,7 +11,7 @@
 <script src="../../kit/props/lecture-2.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 강의 2장의 설명 그림 견본: 너무 긴 번호 목록 두루마리, 이름표 붙은 가치 병, 모델과 언어의 표본 격자, 낱말 꼬리표와 그 둘을 묶는 끈, 점을 떨어뜨려 받는 축, 몫을 칠한 원, 양 끝에 짐을 실은 시소. 모두 연필로 윤곽부터 그리고 색연필을 칠하고 글씨를 쓴다. 4초마다 처음부터 다시 그려진다. */
+/* 강의 2장의 설명 그림 견본: 너무 긴 번호 목록 두루마리, 이름표 붙은 가치 병, 모델과 언어의 표본 격자, 낱말 꼬리표와 그 둘을 묶는 끈, 점을 떨어뜨려 받는 축, 축 위에 놓이는 점들, 몫을 칠한 원. 모두 연필로 윤곽부터 그리고 색연필을 칠하고 글씨를 쓴다. 4초마다 처음부터 다시 그려진다. */
 const WORDS = ['정직', '배려', '효율', '공정', '겸손', '자율', '정확성', '격려', '따뜻함', '명료함', '투명성', '신중함'];
 MG.scene({
   title: 'props / lecture-2',
@@ -29,7 +29,7 @@ MG.scene({
     cell(4, (pg) => IB.dropAxis(pg, [120, 400, 250], { ends: ['온기', '엄밀'], drops: [[160, 90], [215, 130], [350, 70]], at, dur }), 'IB.dropAxis drops', [0, 0, 540, 320]);
     cell(5, (pg) => IB.dropAxis(pg, [120, 400, 160], { ends: ['순응', '신중'], at, dur }), 'IB.dropAxis ends', [0, 0, 540, 320]);
     cell(6, (pg) => IB.shareDisc(pg, [230, 190, 150], 0.15, { at, dur }), 'IB.shareDisc 0.15', [0, 0, 460, 380]);
-    cell(7, (pg) => IB.axisSeesaw(pg, [400, 330], { len: 640, bw: 100, bh: 52, px: 44, tilt: 0.07, left: { n: 3, color: IB.SHEET.pencil.yellow, label: '온기' }, right: { n: 1, color: IB.SHEET.pencil.sky, label: '엄밀' }, at, dur }), 'IB.axisSeesaw', [0, 0, 800, 380]);
+    cell(7, (pg) => { IB.dropAxis(pg, [120, 400, 160], { ends: ['온기', '엄밀'] }); IB.axisDots(pg, 160, [150, 190, 228, 268, 300, 330, 362], { at, dur: 0.8 }); }, 'IB.axisDots', [0, 0, 540, 320]);
   },
 });
 </script>

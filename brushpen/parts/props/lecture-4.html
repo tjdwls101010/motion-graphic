@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / lecture-4</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 강의 4장의 설명 그림 견본: σ 눈금자와 점선 0선, 양 끝에 극을 적은 가치 축, 길이가 σ에 비례하는 색연필 화살표, 모델 범례, 엄지 척 메모지, 과녁에 꽂힌 짧은 화살, 흑연으로 비평한 종이와 경고 표지와 이유 사슬, 대화마다 흔들리는 폭을 보이는 종 모양 언덕, 체크 표시. 모두 연필로 윤곽부터 그리고 색연필을 칠하고 글씨를 쓴다. 4초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / lecture-4',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'lecture-4.js — the pictures of the fourth lecture chapter, drawn on in 2 s');
+    const c = SAMPLE.grid(8, 4), at = 0.2, dur = 2;
+    const cell = (i, draw, label, view) => SAMPLE.cell(ctx, c[i], view, () => IB.onPaper(ctx, null, t, draw), label);
+    const S = IB.SHEET.pencil;
+    cell(0, (pg) => { IB.sigmaRuler(pg, [440, 90, 180], { down: 420, at, dur: 1 }); IB.sigmaAxis(pg, [150, 730, 300], { poles: ['순응', '신중'], zero: 440, k: 180, at: at + 1, dur: 1 }); }, 'IB.sigmaRuler · IB.sigmaAxis', [0, 0, 880, 440]);
+    cell(1, (pg) => [[0.14, S.mustard], [-0.09, S.sky], [0.24, S.lavender], [-0.04, S.mint]].forEach(([v, color], i) => IB.sigmaArrow(pg, [300, 70 + i * 90], v, { color, at: at + i * 0.45, dur: 0.45, seed: 440 + i * 5 })), 'IB.sigmaArrow ±0.04–0.24σ, k 180', [0, 0, 880, 440]);
+    cell(2, (pg) => [['Sonnet 4.6', S.mustard], ['Opus 4.6', S.sky], ['Opus 4.7', S.lavender]].forEach(([name, color], i) => IB.modelKey(pg, [40, 110 + i * 110], { name, color, at: at + i * 0.6, dur: 0.6, seed: 460 + i * 4 })), 'IB.modelKey', [0, 0, 600, 440]);
+    cell(3, (pg) => IB.okTick(pg, [200, 260], { s: 120, color: S.mint, at, dur: 0.5 }), 'IB.okTick', [0, 0, 600, 440]);
+    cell(4, (pg) => IB.thumbsNote(pg, [60, 100], { at, dur }), 'IB.thumbsNote', [0, 0, 600, 440]);
+    cell(5, (pg) => IB.dartTarget(pg, [380, 220], { at, dur }), 'IB.dartTarget', [0, 0, 600, 440]);
+    cell(6, (pg) => IB.critiquePage(pg, [40, 60, 520, 300], { at, dur }), 'IB.critiquePage', [0, 0, 600, 440]);
+    cell(7, (pg) => IB.spreadHill(pg, [300, 360, 90], { color: S.yellow, at, dur }), 'IB.spreadHill', [0, 0, 600, 440]);
+  },
+});
+</script>

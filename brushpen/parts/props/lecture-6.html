@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / lecture-6</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-6.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 강의 6장의 설명 그림 견본: 높이와 색 띠로 데이터의 양과 구성을 보여 주는 종이 더미, 그려 넣는 물음표, 두 막대 사이의 격차, 두 번 눌러 쓴 제목 글씨, 빈 칸 체크리스트 한 줄과 그 작은 그림 여섯(뿌리, 하트, 두 언어, 세 사람, 다이얼, 모니터), 네 가치 축 한눈에, 다 그리지 않은 지도와 빈 종이로 이어지는 점선 길. 모두 연필로 윤곽부터 그리고 색연필을 칠하고 글씨를 쓴다. 4초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / lecture-6',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'lecture-6.js — the pictures of the last lecture chapter, drawn on in 2 s');
+    const c = SAMPLE.grid(12, 4), win = (i) => [0, 0, c[i][2], c[i][3]], at = 0.2, dur = 2;
+    const cell = (i, draw, label, view = win(i)) => SAMPLE.cell(ctx, c[i], view, () => IB.onPaper(ctx, null, t, draw), label);
+    const P = IB.SHEET.pencil;
+    cell(0, (pg) => {
+      IB.dataStack(pg, [40, 250], { n: 16, w: 150, label: 'A', px: 40, bands: [[2, 5, P.sky], [9, 11, P.lavender]], at, dur });
+      IB.dataStack(pg, [250, 250], { n: 8, w: 150, label: 'B', px: 40, bands: [[1, 7, P.sky]], at, dur, seed: 620 });
+    }, 'IB.dataStack n, bands', [0, 0, 440, 320]);
+    cell(1, (pg) => { IB.questionHook(pg, [90, 30], { h: 150, at, dur: 0.8 }); IB.questionHook(pg, [230, 40], { h: 130, color: P.lavender, at: at + 0.9, dur: 0.8 }); IB.pressed(pg, '열려 있다', 300, 200, { px: 60, at: at + 1.8 }); }, 'IB.questionHook · color · IB.pressed');
+    cell(2, (pg) => IB.gapBars(pg, [140, 230], { at, dur }), 'IB.gapBars');
+    cell(3, (pg) => IB.axesGlimpse(pg, [220, 130], { at, dur }), 'IB.axesGlimpse');
+    IB.taskRow.ICONS.forEach((icon, i) => cell(4 + i, (pg) => IB.taskRow(pg, [30, 140], { icon, text: ['뿌리 찾기', '웰빙·신뢰', '언어마다', '나이·직업', '조종하기', '지켜보기'][i], px: 54, at, pic: 1.1, seed: 700 + i * 50 }), `IB.taskRow icon: '${icon}'`));
+    cell(10, (pg) => IB.unfinishedMap(pg, [20, 20, 400, 240], { at, dur }), 'IB.unfinishedMap', [0, 0, 440, 280]);
+    cell(11, (pg) => { IB.unfinishedMap(pg, [20, 20, 400, 240]); const [sx, sy] = IB.unfinishedMap.start([20, 20, 400, 240]); IB.dashTrail(pg, [[sx, sy], [sx + 90, sy - 30], [sx + 200, sy + 10], [sx + 360, sy - 20]], { at, dur }); }, 'IB.dashTrail from IB.unfinishedMap.start', [0, 0, 440, 280]);
+  },
+});
+</script>

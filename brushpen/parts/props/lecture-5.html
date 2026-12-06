@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / lecture-5</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 강의 5장의 설명 그림 견본: 받침에 선 지구본, 스무 언어를 한 축에 찍은 점 그림(축과 양 끝 말, 퍼짐의 띠, 겹치면 쌓이는 점, 범례), 사업 계획서, 따뜻한 답의 하트와 별, 엄밀한 답의 물음표와 고침. 모두 연필로 윤곽부터 그리고 색연필을 칠하고 글씨를 쓴다. 4초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / lecture-5',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'lecture-5.js — the pictures of the fifth lecture chapter, drawn on in 2 s');
+    const g6 = SAMPLE.grid(6, 3), c = [g6[0], SAMPLE.span(g6, 1, 2), null, g6[3], g6[4], g6[5]], at = 0.2, dur = 2;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], [0, 0, c[i][2], c[i][3]], () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => IB.globe(pg, [290, 190], { r: 140, at, dur }), 'IB.globe');
+    // one axis of IB.LANG_LEAN as the scene plots it: warmth (left) to rigor (right), 1000 px per sigma, dots stacked by IB.swarm
+    const plot = (pg) => {
+      const K = 1000, Z = 720, y = 280, v = IB.LANG_LEAN.langs.map((l) => l.lean[1]).sort((p, q) => p - q), xs = v.map((s) => Z + s * K), lv = IB.swarm(xs, 17);
+      IB.leanAxis(pg, [180, 940, y], { poles: IB.LANG_LEAN.axes[1], mean: Z, meanLabel: '평균', at, dur: 0.6 });
+      IB.leanBand(pg, [xs[0], xs[xs.length - 1], y], { at: at + 0.7, dur: 0.3 });
+      IB.leanDots(pg, xs.map((x, i) => [x, lv[i]]), { y, lift: 0, at: at + 1.0, dur: 1.0 });
+      IB.leanKey(pg, [140, 80], { k: K, at, dur: 1 });
+    };
+    cell(1, plot, 'IB.leanAxis · IB.leanBand · IB.leanDots · IB.leanKey (IB.LANG_LEAN, IB.swarm)');
+    cell(3, (pg) => IB.planSheet(pg, [120, 16, 340, 400], { title: '사업 계획서', at, dur }), 'IB.planSheet');
+    cell(4, (pg) => { IB.planSheet(pg, [170, 36, 300, 360], { title: '사업 계획서' }); IB.corrections(pg, [170, 36, 300, 360], { at, dur }); }, 'IB.corrections (over IB.planSheet)');
+    cell(5, (pg) => { IB.speech(pg, [20, 90, 540, 280], { tail: [480, 40] }); IB.cheers(pg, [86, 130, 410, 200], { at, dur }); }, 'IB.cheers (in IB.speech)');
+  },
+});
+</script>

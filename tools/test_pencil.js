@@ -6,6 +6,7 @@ require('../core/motion.js');
 require('../brushpen/kit/ink.js');
 require('../brushpen/kit/time.js');
 require('../brushpen/kit/pencil.js');
+require('../brushpen/kit/props/lecture-5.js');
 const IB = global.IB;
 let failed = 0;
 const round = (v) => (Array.isArray(v) ? v.map(round) : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v);
@@ -73,6 +74,11 @@ check('timeline puts a start on the grid', T.d, { at: 5, dur: 1, end: 6 });
 check('hatchSpans in a square', IB.hatchSpans([[0, 0], [10, 0], [10, 10], [0, 10]], 0, 4), [[[0, 2], [10, 2]], [[0, 6], [10, 6]]]);
 // a U shape open at the top: the line at y = 3 crosses both arms, the one at y = 9 the base
 check('hatchSpans in a concave shape', IB.hatchSpans([[0, 0], [3, 0], [3, 6], [7, 6], [7, 0], [10, 0], [10, 10], [0, 10]], 0, 6), [[[0, 3], [3, 3]], [[7, 3], [10, 3]], [[0, 9], [10, 9]]]);
+
+// swarm(xs, d): the level each dot of a dot plot stacks to, in the order given: the lowest level where no dot already placed is closer than d across. With d = 10: 0 sits at 0; 5 is too near it, so 1; 30 is clear, 0; 2 is too near 0 and 5, so 2; 100 is clear, 0
+check('swarm stacks dots that would touch', IB.swarm([0, 5, 30, 2, 100], 10), [0, 1, 0, 2, 0]);
+// exactly d apart is clear; a dot finds the first free level even under a taller stack beside it
+check('swarm: d apart is clear, gaps fill', IB.swarm([0, 0, 0, 10, 4], 10), [0, 1, 2, 0, 3]);
 
 console.log(failed ? `${failed} failed` : 'ok');
 process.exit(failed ? 1 : 0);

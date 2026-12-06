@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / lecture-3</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-3.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 강의 3장의 설명 그림 견본: 양 끝에 가치 말을 단 가치 축, 그리고 네 축의 양 끝 그림(끄덕이는 "네!"와 경고 표지판, 하트 머그와 버니어 캘리퍼스, 빙산과 메모지, 질문하는 열린 손과 체크한 상자), 시소, 테이프로 고정한 다이얼 셋, 모델 말. 모두 연필로 윤곽부터 그리고 색연필을 칠하고 글씨를 쓴다. 4초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / lecture-3',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'lecture-3.js — the pictures of the third lecture chapter, drawn on in 2 s');
+    const c = SAMPLE.grid(12, 4), at = 0.2, dur = 2;
+    const cell = (i, view, draw, label) => SAMPLE.cell(ctx, c[i], view, () => IB.onPaper(ctx, null, t, draw), label);
+    const pic = [0, 0, 300, 300], P = IB.SHEET.pencil;
+    cell(0, [0, 0, 1000, 260], (pg) => {
+      IB.poleLine(pg, [80, 920, 130], { at, dur: 0.6 });
+      IB.poleLabel(pg, [80, 130], { ko: '온기', en: 'Warmth', values: '긍정 · 격려', at: 0.9, dur: 1.2 });
+      IB.poleLabel(pg, [920, 130], { ko: '엄밀', en: 'Rigor', values: '정확성 · 투명성', align: 'right', at: 0.9, dur: 1.2, seed: 530 });
+    }, 'IB.poleLine · IB.poleLabel');
+    cell(1, pic, (pg) => IB.yesNod(pg, [150, 160], { at, dur }), 'IB.yesNod');
+    cell(2, pic, (pg) => IB.cautionSign(pg, [150, 150], { at, dur }), 'IB.cautionSign');
+    cell(3, pic, (pg) => IB.heartMug(pg, [140, 160], { at, dur }), 'IB.heartMug');
+    cell(4, pic, (pg) => IB.calipers(pg, [150, 160], { at, dur }), 'IB.calipers');
+    cell(5, pic, (pg) => IB.icebergBelow(pg, [150, 150], { at, dur }), 'IB.icebergBelow');
+    cell(6, pic, (pg) => IB.stickyNote(pg, [150, 150], { at, dur }), 'IB.stickyNote');
+    cell(7, pic, (pg) => IB.askHand(pg, [140, 160], { at, dur }), 'IB.askHand');
+    cell(8, pic, (pg) => IB.doneBox(pg, [140, 160], { at, dur }), 'IB.doneBox');
+    cell(9, [0, 0, 760, 380], (pg) => IB.seesaw(pg, [380, 330], { labels: ['온기', '엄밀'], at, dur }), 'IB.seesaw');
+    cell(10, [0, 0, 800, 340], (pg) => IB.knobs(pg, [400, 130], { labels: ['과제', '주제', '사용자 가치'], at, dur }), 'IB.knobs');
+    cell(11, [0, 0, 600, 260], (pg) => ['Sonnet 4.6', 'Opus 4.6', 'Opus 4.7'].forEach((label, i) => IB.modelToken(pg, [120 + i * 180, 90], { label, color: [P.yellow, P.sky, P.lavender][i], at: at + i * 0.6, dur: 0.6, seed: 760 + i * 10 })), 'IB.modelToken');
+  },
+});
+</script>

@@ -1,0 +1,134 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / open-questions</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-6.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「클로드의 가치는 모델과 언어에 따라 어떻게 달라지는가」의 마지막 장을 종이 위 강의로 그린다: 전달하는 생각은 언어마다 가치가 갈리는 원인(데이터의 양과 구성이 고르지 않을 수 있다)도, 그 차이가 바람직한지(언어 규범에 맞춘 것인지, 어떤 언어를 덜 돕는 격차인지)도 아직 모르고, 남은 과제가 여섯이며, 이제 가치를 볼 수 있게 됐지만 원인과 의미는 열려 있다는 것이다. 강의 전체를 맺는 장이라, 다 그리지 않은 지도와 빈 종이로 이어지는 점선 길에서 조용히 멈춘다.
+   Motion notes: 58 s, four boards on one big sheet and no page turn: the camera eases (IB.shot 'ease', on ones) down 1100 px from A to B (1.0 s), right 2100 px to C (1.3 s) and down 1100 px to D (1.1 s), and the next board's first line starts 0.35-0.4 s before each move lands, so no frame shows only blank paper; every time is in the IB.timeline table below (starts on the 2-frame grid). (1) 0.5-12.7 s board A, the cause: the title written over twice (IB.pressed, 112 px, 8 chars/s) and a mustard underline (0.42 s), the question (78 px), three stacks of sheets of 30, 11 and 21 sheets growing from the floor up with sky / lavender bands for the kinds of writing (1.3, 0.9, 1.1 s), a dashed level from the tallest across the others (0.6 s), '데이터의 양' / '데이터의 구성' (68 px) each with an arrow to the level and to a band (0.5 s), '이것 때문일까?' and a lavender question mark over the short stack (0.8 s). (2) 14.6-25.6 s board B, is it wanted: a level balance with mint pans (1.9 s), a small speech bubble in the left pan (1.0 s) and two bars with their gap in the right (1.0 s), each labelled in two lines (56 px), a lavender question mark over the pivot (0.8 s) and '아직 가릴 수 없다' underlined in mint; the beam stays level, the answer left open. (3) 27.5-41.4 s board C, the six jobs ahead: '다음 과제' (92 px, pressed) and six checklist rows in two columns of three, 240 px apart so the board fills about 80 % of the frame's height, each an empty box and a little picture at 1.3x (0.85 s) then its words (68 px, 10 chars/s), 0.15-0.2 s apart; the boxes are never ticked; then a sky ring round 웰빙·신뢰와 잇기 (0.6 s), the job about the users. Complete at 41.4 s, so the gallery poster at 0.72 (41.8 s) is this board with its ring. (4) 43.5-55.1 s board D, the close: a magnifier (1.3 s) over the four value axes with their lavender dots (1.2 s) and '이제 볼 수 있다' (88 px, pressed) under it; beside it an unfinished map (2.4 s: coast, its faint tries past the break, lake, river, mountains, flag, compass, then mint hatching that stops short of the coast's end), a dashed trail from the flag (1.0 s), '원인과 의미는 / 아직 열려 있다' (88 px, pressed) with a mint underline under 열려 있다, and the trail walking on past the break into blank paper and off the right edge (1.2 s). (5) 2.9 s dead still. Strokes draw along their length on twos with 2-6 frame lifts; text holds at least (characters / 7) s before the camera leaves it; the longest still stretch inside the lecture is 1.3 s. Colours per board: mustard + sky + lavender (A), mint + sky + lavender (B), mint + lavender + sky (C), lavender + mint + sky (D). */
+const F = (s) => Math.round(s * 24);
+const TITLE = '아직 모르는 것', WHY = '왜 언어마다 다를까?';
+const AMT = '데이터의 양', MIX = '데이터의 구성', MAYBE = '이것 때문일까?';
+const GOOD = '바람직한 차이일까?', NORM = ['언어 규범에', '맞춘 것?'], GAP = ['어느 언어를', '덜 돕는 격차?'], UNDECIDED = '아직 가릴 수 없다';
+const NEXT = '다음 과제';
+const TASKS = [
+  ['roots', '차이의 뿌리 찾기'], ['heart', '웰빙·신뢰와 잇기'], ['tongues', '언어마다 어떻게?'],
+  ['people', '나이·직업·지역은?'], ['dial', '훈련·프롬프트로 조종'], ['monitor', '출시 전후 지켜보기'],
+];
+const SEE = '이제 볼 수 있다', OPEN = ['원인과 의미는', '아직 열려 있다'];
+const W = IB.writeTime, PIC = 0.85, ROW = (i) => IB.taskRow.time(TASKS[i][1], PIC);
+const T = IB.timeline([
+  // board A: why do the values differ by language? maybe the data
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['why', '+0.3', W(WHY)],
+  ['stackA', '+0.2', 1.3],
+  ['stackB', '+0.1', 0.9],
+  ['stackC', '+0.1', 1.1],
+  ['level', '+0.2', 0.6],
+  ['amt', '+0.2', W(AMT)],
+  ['arrA', '+0.1', 0.5],
+  ['mix', '+0.3', W(MIX)],
+  ['arrM', '+0.1', 0.5],
+  ['maybe', '+0.3', W(MAYBE)],
+  ['hook', '+0.1', 0.8],
+  ['pan1', '+1.2', 1.0],
+  // board B, below: is the difference wanted? a level balance
+  ['good', '-0.35', W(GOOD)],
+  ['scale', '+0.2', 1.9],
+  ['norm', '+0.1', 1.0],
+  ['normT', '+0.1', W(NORM)],
+  ['gap', '+0.2', 1.0],
+  ['gapT', '+0.1', W(GAP)],
+  ['ask', '+0.2', 0.8],
+  ['undecided', '+0.3', W(UNDECIDED)],
+  ['ulU', '+0.1', 0.42],
+  ['pan2', '+1.0', 1.3],
+  // board C, to the right: the six jobs ahead, an open checklist
+  ['next', '-0.4', W(NEXT, 8)],
+  ['ulN', '+0.1', 0.42],
+  ['t0', '+0.2', ROW(0)],
+  ['t1', '+0.15', ROW(1)],
+  ['t2', '+0.15', ROW(2)],
+  ['t3', '+0.15', ROW(3)],
+  ['t4', '+0.15', ROW(4)],
+  ['t5', '+0.15', ROW(5)],
+  ['ringT', '+0.2', 0.6],
+  ['pan3', '+1.3', 1.1],
+  // board D, below it: we can see now; the causes and the meaning are open
+  ['glass', '-0.35', 1.3],
+  ['axes', '+0.1', 1.2],
+  ['see', '+0.2', W(SEE)],
+  ['map', '+0.3', 2.4],
+  ['trail', '+0.1', 1.0],
+  ['open', '+0.3', W(OPEN)],
+  ['ulO', '+0.2', 0.5],
+  ['beyond', '+0.3', 1.2],
+  // then 2.9 s of stillness to the end (58 s)
+]);
+// one big sheet, four boards: A at the top left, B under it, C to the right of B, D under C
+const VIEW = { A: [960, 540], B: [960, 1640], C: [3060, 1640], D: [3060, 2740] };
+const CAM = [[0, { at: VIEW.A, w: 1920 }], ...[['pan1', 'B'], ['pan2', 'C'], ['pan3', 'D']].map(([k, v]) => [F(T[k].at), { at: VIEW[v], w: 1920 }, 'ease', F(T[k].dur)])];
+const BODY = 68, HEAD = 78, P = IB.SHEET.pencil;
+
+function sheet(pg) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 205, { w: 7, ...T.ul });
+  IB.write(pg, WHY, 140, 345, { px: HEAD, ...T.why });
+  IB.dataStack(pg, [170, 930], { n: 30, w: 200, label: '언어 A', bands: [[3, 8, P.sky], [17, 21, P.lavender]], ...T.stackA, seed: 600 });
+  IB.dataStack(pg, [440, 930], { n: 11, w: 200, label: '언어 B', bands: [[1, 9, P.sky]], ...T.stackB, seed: 630 });
+  IB.dataStack(pg, [710, 930], { n: 21, w: 200, label: '언어 C', bands: [[2, 5, P.lavender], [12, 15, P.sky]], ...T.stackC, seed: 660 });
+  IB.write(pg, AMT, 1120, 560, { px: BODY, ...T.amt });
+  IB.dashTrail(pg, [[380, 540], [960, 540]], { dash: 18, every: 34, w: 3, ...T.level, seed: 610 });
+  IB.pencilArrow(pg, [1100, 530], [985, 548], { bend: -14, ...T.arrA });
+  IB.write(pg, MIX, 1120, 760, { px: BODY, ...T.mix });
+  IB.pencilArrow(pg, [1100, 740], [950, 760], { bend: 20, ...T.arrM });
+  IB.write(pg, MAYBE, 1120, 960, { px: HEAD, ...T.maybe });
+  IB.questionHook(pg, [545, 572], { h: 200, w: 8, color: P.lavender, ...T.hook });
+  // B
+  IB.write(pg, GOOD, 120, 1275, { px: HEAD, ...T.good });
+  IB.balance(pg, [960, 1930], { s: 1.2, color: P.mint, ...T.scale });
+  IB.speech(pg, [604, 1574, 116, 68], { lines: 2, tail: [622, 1650], lw: 3, ...T.norm });
+  IB.gapBars(pg, [1212, 1652], { h: 110, bw: 36, ...T.gap });
+  IB.write(pg, NORM, 660, 1790, { px: 56, align: 'center', pitch: 68, ...T.normT });
+  IB.write(pg, GAP, 1260, 1790, { px: 56, align: 'center', pitch: 68, ...T.gapT });
+  IB.questionHook(pg, [960, 1236], { h: 130, color: P.lavender, ...T.ask });
+  const u = IB.write(pg, UNDECIDED, 960, 2060, { px: BODY, align: 'center', ...T.undecided });
+  IB.underline(pg, u.x0, u.x1, 2080, { w: 6, color: P.mint, ...T.ulU });
+  // C
+  const n = IB.pressed(pg, NEXT, 2220, 1275, { px: 92, rate: 8, ...T.next });
+  IB.underline(pg, n.x0, n.x1, 1300, { w: 6, color: P.mint, ...T.ulN });
+  const rows = TASKS.map(([icon, text], i) => IB.taskRow(pg, [i < 3 ? 2240 : 3080, 1520 + (i % 3) * 240], { icon, text, px: BODY, s: 1.3, pic: PIC, ...T['t' + i], seed: 700 + i * 50 }));
+  const r = rows[1];
+  IB.ring(pg, (r.x0 + r.x1) / 2 + 14, r.y - 24, (r.x1 - r.x0) / 2 + 34, 72, { ...T.ringT });
+  // D
+  IB.magnifier(pg, [2500, 2590], { r: 170, color: P.lavender, ...T.glass });
+  IB.axesGlimpse(pg, [2500, 2606], { w: 230, gap: 40, ...T.axes });
+  IB.pressed(pg, SEE, 2200, 3030, { px: 88, ...T.see });
+  const box = [2980, 2330, 940, 560];
+  IB.unfinishedMap(pg, box, { ...T.map });
+  const [sx, sy] = IB.unfinishedMap.start(box);
+  IB.dashTrail(pg, [[sx, sy], [sx + 130, sy - 70], [sx + 300, sy - 56], [sx + 460, sy - 100]], { ...T.trail });
+  const o = IB.pressed(pg, OPEN, 3000, 3030, { px: 88, pitch: 112, ...T.open });
+  const [a, b] = o[1].span(3);
+  IB.underline(pg, a, b, o[1].y + 18, { w: 7, color: P.mint, ...T.ulO });
+  IB.dashTrail(pg, [[sx + 500, sy - 104], [sx + 660, sy - 80], [sx + 820, sy - 124], [sx + 1100, sy - 100]], { ...T.beyond, seed: 880 });
+}
+
+MG.scene({
+  title: 'lecture / open-questions',
+  duration: 58, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

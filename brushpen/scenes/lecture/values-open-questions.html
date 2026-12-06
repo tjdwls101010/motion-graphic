@@ -70,7 +70,7 @@ const CAM2 = [[0, { at: [960, 540], w: 1920 }], [F(T.pan2.at), { at: [960, 1640]
 const BODY = 68, HEAD = 78;
 
 function page1(pg) {
-  const title = IB.write(pg, '정답 없는 질문', 120, 175, { px: 112, weight: 700, rate: 8, ...T.title });
+  const title = IB.pressed(pg, '정답 없는 질문', 120, 175, { px: 112, rate: 8, ...T.title });
   IB.underline(pg, title.x0, title.x1, 205, { w: 7, ...T.ul });
   IB.write(pg, Q1, 140, 345, { px: BODY, ...T.q1 });
   IB.signpost(pg, [480, 1010], { s: 1.22, labels: ['지금 회사', '새 직장'], px: 50, ...T.sign });
@@ -80,7 +80,7 @@ function page1(pg) {
   IB.clashZag(pg, [1450, 600], { h: 190, ...T.zag });
   // view B, one screen down
   IB.write(pg, S1, 130, 1250, { px: BODY, ...T.s1 });
-  const s2 = IB.write(pg, S2, 130, 1365, { px: 88, weight: 700, ...T.s2 });
+  const s2 = IB.pressed(pg, S2, 130, 1365, { px: 88, ...T.s2 });
   IB.doodleFace(pg, [400, 1720], { r: 96, mood: 'calm', look: 1, ...T.who, seed: 150 });
   IB.speech(pg, [860, 1190, 820, 420], { lines: 3, tail: [600, 1600], ...T.bubble });
   [['온기', T.dropA, 1060], ['정직', T.dropB, 1270], ['신중', T.dropC, 1480]].forEach(([label, win, x], i) => IB.valueDrop(pg, [x, 1660], { h: 130, px: 54, drip: 70, label, ...win, seed: 180 + i * 10 }));

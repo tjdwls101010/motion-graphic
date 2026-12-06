@@ -1,0 +1,126 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / models-lean</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「클로드의 가치는 모델과 언어에 따라 어떻게 달라지는가」의 넷째 장을 종이 위 강의로 그린다: 전달하는 생각은 Sonnet 4.6, Opus 4.6, Opus 4.7이 네 가치 축 위에서 저마다 다른 쪽으로 기울고(σ로 잰 길이 그대로의 색연필 화살표), 그 기울기가 각 모델의 버릇(격려, 곧장 요점, 솔직한 비평과 이유)으로 드러나며, 차이는 대화끼리의 흔들림보다 작지만 구조가 있어 사람들이 느낀 성격과 맞는다는 것이다. 끝은 다음 장의 물음, 언어가 바뀌면?
+   Motion notes: 56 s on one tall sheet seen as three screens, A over B over C, the camera easing one screen down between them (1.0 s on ones; the first drawing of the next screen starts 0.45 s before the move ends, so it never lands on blank paper); every time is in the IB.timeline table below. (1) 0.5-8.4 s view A, how to read the chart: title (Gaegu 112 px written over twice with IB.pressed, 8 chars/s, so it reads as pressed graphite rather than marker) and a mustard underline, '0은 모든 대화의 평균', a σ ruler with its dashed zero line (1.2 s), one axis 순응 ↔ 신중 (1.0 s), a mint sample arrow of 0.2σ (0.7 s) and '화살표 길이 = 기운 만큼'. (2) 10.4-14.5 s view B: the ruler (0 and 0.1σ, 0.2σ each side) and four axes (0.7 s each), poles written level with each spine's ends. (3) 14.8-35.5 s the models one at a time, each ~6.5 s: its key (0.9 s), then its four arrows in turn (0.62 s each, 0.1 s apart: outline out along one edge and back, hatch, value), then a sketch of its habits in the key column (2.4 s): Sonnet 4.6 mustard, a sticky note with a smile and '좋아요!' and a thumbs-up; Opus 4.6 sky, a short straight arrow into a target and '곧장 요점'; Opus 4.7 lavender, a page ringed, struck and queried in graphite, a warning sign and '왜냐하면… / 그러니…'. Arrows are to scale, K = 180 px per 0.1σ (0.24σ = 432 px, 0.04σ = 72 px), three lanes 40 px apart under each spine, 24 px thick. (4) 35.9-38.0 s the longest leans ringed in their model's colour (0.24 and 0.23 lavender, 0.17 mustard); complete at 38.0 s, still for 2.6 s, so the gallery poster at 0.72 (40.3 s) is the whole chart. (5) 40.6 s down to view C: '차이는 작지만 구조가 있다', a bell of all conversations with 1σ = 190 px marked '대화끼리 1σ' (1.4 s) and under it Opus 4.7's 0.24σ at the same scale (46 px), then '사람들이 느낀 그대로' with two doodled listeners whose bubbles say Sonnet 4.6 is warm and Opus 4.7 careful with many caveats, each ticked in the model's colour. (6) 52.0 s the bridge to the next chapter, '그럼, 언어가 바뀌면?' (88 px, IB.pressed), 언어 ringed lavender, 2.15 s hold. Strokes draw along their length on twos with 2-6 frame lifts (kit/pencil.js); the longest still stretch is 2.6 s. Colours per screen: mustard + mint (A), mustard + sky + lavender, one per model (B), mustard + lavender (C). */
+const S = IB.SHEET.pencil, W = IB.writeTime;
+const F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78;
+const B0 = 1080, C0 = 2160;   // the tops of views B and C, each one screen further down the sheet
+// the chart (view B): K px per 0.1σ, the zero line at Z, four axes with a lane under each for every model
+const K = 180, Z = 690, AX = [270, 480, 690, 900].map((y) => B0 + y), LANE = [38, 78, 118], SPINE = [210, 1265];
+const POLES = [['순응', '신중'], ['온기', '엄밀'], ['깊이', '간결'], ['솔직', '실행']];
+// σ from the mean of all conversations, + toward the right-hand pole (the source's figure)
+const MODELS = [
+  { name: 'Sonnet 4.6', color: S.mustard, lean: [-0.14, -0.17, 0.14, 0.04] },
+  { name: 'Opus 4.6', color: S.sky, lean: [-0.09, 0.10, 0.08, 0.06] },
+  { name: 'Opus 4.7', color: S.lavender, lean: [0.24, 0.08, -0.23, -0.11] },
+];
+const KX = 1450, KEY = [170, 460, 730].map((y) => B0 + y);   // the key column: each model's name, then its habits
+const TITLE = '모델마다 기우는 쪽', A1 = '0은 모든 대화의 평균', A2 = '화살표 길이 = 기운 만큼';
+const WHO = '모델 차이 0.24σ', C1 = '차이는 작지만 구조가 있다', C2 = '사람들이 느낀 그대로', END = '그럼, 언어가 바뀌면?';
+
+const rows = [
+  // view A: how to read the chart
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['a1', '+0.3', W(A1)],
+  ['ruler', '+0.2', 1.2],
+  ['axis0', '+0.1', 1.0],
+  ['sample', '+0.2', 0.7],
+  ['a2', '+0.2', W(A2)],
+  ['pan', '+1.5', 1.0],
+  // view B: the chart, one model at a time, each followed by a sketch of its habits
+  ['rulerB', '-0.45', 1.0],   // begun while the camera is still coming down, so it never lands on blank paper
+  ['ax0', '+0.05', 0.7], ['ax1', '+0.05', 0.7], ['ax2', '+0.05', 0.7], ['ax3', '+0.05', 0.7],
+];
+MODELS.forEach((m, i) => {
+  rows.push([`key${i}`, '+0.3', 0.9]);
+  m.lean.forEach((_, j) => rows.push([`m${i}a${j}`, j ? '+0.1' : '+0.15', 0.62]));
+  rows.push([`vig${i}`, '+0.2', 2.4]);
+  if (i === 1) rows.push(['cap1', '+0.05', W('곧장 요점')]);
+});
+rows.push(
+  ['ring0', '+0.4', 0.6], ['ring1', '+0.15', 0.6], ['ring2', '+0.15', 0.6],
+  ['pan2', '+2.6', 1.0],
+  // view C: small next to how much conversations differ, but structured; and it is what people felt
+  ['c1', '-0.45', W(C1)],
+  ['hill', '+0.2', 1.4],
+  ['lean', '+0.1', 0.5],
+  ['who', '+0.1', W(WHO)],
+  ['c2', '+0.4', W(C2)],
+  ['face0', '+0.15', 0.5], ['say0', '+0.05', 1.0], ['ok0', '+0.05', 0.35],
+  ['face1', '+0.15', 0.5], ['say1', '+0.05', 1.2], ['ok1', '+0.05', 0.35],
+  ['end', '+0.4', W(END)],
+  ['ringE', '+0.15', 0.6],
+);
+const T = IB.timeline(rows);
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  [F(T.pan.at), { at: [960, 540 + B0], w: 1920 }, 'ease', F(T.pan.dur)],
+  [F(T.pan2.at), { at: [960, 540 + C0], w: 1920 }, 'ease', F(T.pan2.dur)],
+];
+
+function sheet(pg) {
+  // view A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, A1, 140, 345, { px: BODY, ...T.a1 });
+  IB.sigmaRuler(pg, [960, 560, K], { down: 880, ...T.ruler });
+  IB.sigmaAxis(pg, [420, 1500, 780], { poles: POLES[0], zero: 960, k: K, ...T.axis0 });
+  IB.sigmaArrow(pg, [960, 830], 0.2, { color: S.mint, k: K, ...T.sample });
+  IB.write(pg, A2, 960, 1000, { px: BODY, align: 'center', ...T.a2 });
+  // view B: the chart
+  IB.sigmaRuler(pg, [Z, B0 + 150, K], { down: B0 + 1040, ...T.rulerB, seed: 410 });
+  AX.forEach((y, j) => IB.sigmaAxis(pg, [SPINE[0], SPINE[1], y], { poles: POLES[j], zero: Z, k: K, ...T[`ax${j}`], seed: 420 + j * 7 }));
+  MODELS.forEach((m, i) => {
+    IB.modelKey(pg, [KX, KEY[i] + 50], { name: m.name, color: m.color, ...T[`key${i}`], seed: 460 + i * 5 });
+    m.lean.forEach((v, j) => IB.sigmaArrow(pg, [Z, AX[j] + LANE[i]], v, { color: m.color, k: K, ...T[`m${i}a${j}`], seed: 440 + i * 20 + j * 4 }));
+  });
+  IB.thumbsNote(pg, [KX + 20, KEY[0] + 86], { size: 180, color: S.mustard, text: '좋아요!', ...T.vig0 });
+  IB.dartTarget(pg, [KX + 330, KEY[1] + 160], { r: 72, reach: 190, color: S.sky, ...T.vig1 });
+  IB.write(pg, '곧장 요점', KX + 20, KEY[1] + 120, { px: 44, ...T.cap1 });
+  IB.critiquePage(pg, [KX + 10, KEY[2] + 76, 430, 180], { color: S.lavender, ...T.vig2 });
+  // the longest lean of each warm and each careful model, ringed in its colour
+  const tip = (v) => Z + v * 10 * K;
+  IB.ring(pg, tip(0.24) + 58, AX[0] + LANE[2], 66, 34, { color: S.lavender, ...T.ring0 });
+  IB.ring(pg, tip(-0.23) - 58, AX[2] + LANE[2], 66, 34, { color: S.lavender, ...T.ring1, seed: 8 });
+  IB.ring(pg, tip(-0.17) - 58, AX[1] + LANE[0], 66, 34, { color: S.mustard, ...T.ring2, seed: 9 });
+  // view C
+  const sd = 190, cx = 540, base = C0 + 650;
+  IB.write(pg, C1, 120, C0 + 170, { px: HEAD, ...T.c1 });
+  IB.spreadHill(pg, [cx, base, sd], { h: 300, label: '대화끼리 1σ', ...T.hill });
+  // the longest lean of any model, Opus 4.7's 0.24σ, at the same scale (1σ = sd px)
+  IB.sigmaArrow(pg, [cx, base + 50], 0.24, { color: S.lavender, k: sd / 10, h: 22, value: '', ...T.lean, seed: 600 });
+  IB.write(pg, WHO, cx + 80, base + 66, { px: 48, ...T.who });
+  IB.write(pg, C2, 1120, C0 + 300, { px: HEAD, ...T.c2 });
+  IB.doodleFace(pg, [1180, C0 + 470], { r: 54, mood: 'smile', look: 1, ...T.face0, seed: 620 });
+  IB.speech(pg, [1290, C0 + 380, 520, 140], { text: ['Sonnet 4.6은 따뜻해'], tail: [1250, C0 + 480], ...T.say0, seed: 630 });
+  IB.okTick(pg, [1856, C0 + 470], { s: 56, color: S.mustard, ...T.ok0 });
+  IB.doodleFace(pg, [1180, C0 + 730], { r: 54, mood: 'calm', look: 1, ...T.face1, seed: 640 });
+  IB.speech(pg, [1290, C0 + 620, 540, 190], { text: ['Opus 4.7은 꼼꼼하고', '단서를 많이 달아'], tail: [1250, C0 + 740], ...T.say1, seed: 650 });
+  IB.okTick(pg, [1880, C0 + 736], { s: 56, color: S.lavender, ...T.ok1 });
+  const e = IB.pressed(pg, END, 960, C0 + 990, { px: 88, align: 'center', ...T.end });
+  const [l0, l1] = e.span(4, 6);
+  IB.ring(pg, (l0 + l1) / 2, e.y - 30, (l1 - l0) / 2 + 8, 56, { color: S.lavender, w: 6, ...T.ringE });
+}
+
+MG.scene({
+  title: 'lecture / models-lean',
+  duration: 56, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

@@ -1,0 +1,140 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / gap-experience-shapes</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/lecture-6.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-2.js"></script>
+<script src="../../kit/props/gap-9.js"></script>
+<script src="../../kit/props/gap-10.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「AI 기대 격차」의 열째 장이자 마지막 장(왜 더 빠르게 보는가, 맺음)을 종이 위 강의로 그린다: 전달하는 생각은 처음 물음(어디서 갈리나)의 답이 능력의 속도만이 아니라 확산과 시간 절약에도 격차가 있고 노동시장을 추론하는 방식은 같다는 것, 그 뿌리는 AI를 얼마나 가까이서 겪느냐이며(8개 중 7개 이상을 본 비율 28 → 41 → 56 → 96%), 사용이 퍼지면 기대도 움직일 수 있지만 얼마나는 다른 일터에서도 AI가 그만큼 일하게 되느냐에 달렸다는 것이다. 끝은 앞 장들의 차트를 작게 다시 그린 한 판의 되짚기와 맺음 줄.
+   Motion notes: 89.4 s on one tall sheet seen as three screens, the answer (A) over the board (D) over the root (B); the camera eases one screen down (1.0 s on ones, the next screen's first words 0.45 s before it stops), and at the end one screen back up to the board, so the lecture ends on it. Every time is in the IB.timeline table below; the board's numbers are IB.gapRecap (kit/props/gap-10.js: IB.GAP_CAPABILITY of gap-2.js, IB.GAP_AI_SHARE of gap-9.js, the rest the source's text), the usage bars IB.GAP_USAGE (gap-2.js). (1) 0.5-19.6 s view A, the first chapter's question answered: title (IB.pressed 112 px, 8 chars/s) and mustard underline, 처음 물음: 어디서 갈리나? (68 px) and 능력의 속도? 실제로 쓰이는 속도와 형태? (52 px), the legend (staff and adults doodles), then four rows 100 px apart (the last 130), each a name (56 px), a track with the two groups' dots (IB.splitTrack, 0.6 s: adults sky, staff mustard; far apart for 능력의 속도, 확산, 시간 절약, almost on top of each other for 노동시장 추론; schematic, not data) and its verdict 갈린다 / 같다; a brace over the first three, 능력만이 아니다, and 같다 ringed in graphite, 추론하는 방식은 같다. (2) 21.8 s down to the board: 되짚기: 어디서 갈렸나 (78 px), then eight cards 435 x 360 px, four across and two down (IB.recapCard, 1.4 s + the line's writing time each, 0.15 s apart): each a light graphite frame, the chapter's name (44 px), its chart redrawn small in staff mustard and adults sky with its numbers (30 px), one line (40 px): 능력 (science research today 25 / 24, 2027 90 / 38, 속도에서 갈린다), 확산 (65 / 42), 자율성 (93-99 / 56-66), 시간 절약 (longer 5 / 29, a quarter or less 59 / 26, 직원 85%: 절반 이하), 내 일 (75 / 28, 가장 큰 격차), 실업 전망 (7-8 % to 12.2 %, staff on the same line), 2030 GDP (5.4 % / 17.1 %), AI 개발 속 AI의 몫 (51 → 80 → 95 % over their 10-90 bands); all drawn by 43.9 s and held 2.2 s. (3) 46.1 s down to view B, the root: 뿌리: 얼마나 가까이서 겪느냐 (78 px), 2장의 계단 다시: 2030년까지 8개 중 7개 이상 해낸다고 본 비율 (44 px), four bars 120 px wide on a 400 px scale rising 28 (never used AI, graphite: the screen keeps three colours) / 41 (all adults, sky) / 56 (regular users at work, mint, about a fifth) / 96 (staff, mustard), 0.7 s + 0.005 s a percent each, their names, and a long graphite arrow under them, AI를 가까이서 겪을수록; then over them the reason, 직원은 일의 많은 부분을 AI와 하고, 그런 노동자는 아직 드물다 (52 px); the chart is complete at 61.1 s, so the gallery poster at 0.72 (64.4 s) is the whole usage chart with its reason nearly written. 56 ringed and 정기 사용자는 이미 직원 쪽으로 기울어 있다 (52 px), rubbed out (0.8 s), then a dashed line from the adults' bar rising toward the staff's with a '?' (1.6 s), 사용이 퍼지면, 기대도 움직일 수 있다 and 얼마나 움직일지는 다른 일터에서도 AI가 그만큼 일하느냐에 달렸다 (48 px), and a row of workplaces (IB.workplaces, 1.8 s): a lab with a mustard model chip in its window, three offices with '?'. (4) 83.6 s back up to the board and the closing line under it, 속도는 갈려도 추론은 같다. 뿌리는 경험. (76 px, IB.pressed), '경험' underlined mustard, then a 2.6 s still to the end. Every written note is held at least (characters / 7) s before it is rubbed or the camera moves; the longest still stretch is 2.95 s. Colours per screen: mustard + sky (A, the board), mustard + sky + mint (B). */
+const S = IB.SHEET.pencil, W = IB.writeTime, U = IB.GAP_USAGE;
+const F = (s) => Math.round(s * 24);
+const BODY = 68, HEAD = 78;
+const D0 = 1080, B0 = 2160;   // the tops of the board (view D, under the answer) and of the root (view B, under the board)
+const LEAD = IB.SHEET.lead;
+const TITLE = '경험이 기대를 만든다', Q1 = '처음 물음: 어디서 갈리나?', Q2 = '능력의 속도? 실제로 쓰이는 속도와 형태?';
+// the answer: where the two groups' dots stand on each question (share of the track; schematic, not data) and the verdict
+const ROWS = [['능력의 속도', [0.22, 0.86], '갈린다'], ['확산', [0.3, 0.8], '갈린다'], ['시간 절약', [0.26, 0.84], '갈린다'], ['노동시장 추론', [0.56, 0.6], '같다']];
+const RY = [560, 660, 760, 890], BR = ['능력만이', '아니다'], EQ = ['추론하는', '방식은 같다'];
+const H1 = '뿌리: 얼마나 가까이서 겪느냐', N1 = '직원은 일의 많은 부분을 AI와 하고, 그런 노동자는 아직 드물다';
+const RECALL = '2장의 계단 다시:', CAP = '2030년까지 8개 중 7개 이상 해낸다고 본 비율', NAMES = ['안 써 봄', '성인 전체', '정기 사용자', '직원'], CLOSE = 'AI를 가까이서 겪을수록';
+const N2 = ['정기 사용자는 이미', '직원 쪽으로', '기울어 있다'], N3 = ['사용이 퍼지면,', '기대도 움직일 수 있다'], N4 = ['얼마나 움직일지는', '다른 일터에서도 AI가', '그만큼 일하느냐에 달렸다'];
+const BOARD = '되짚기: 어디서 갈렸나', END = '속도는 갈려도 추론은 같다. 뿌리는 경험.';
+// view B, the usage chart: 0-100 % over 400 px up from the base line, four bars
+const SU = IB.chartScale([0, 100], [B0 + 800, B0 + 430]), UX = [260, 500, 740, 980];
+// view D, the board: four cards across, two down
+const CARDS = IB.gapRecap(), CW = 435, CH = 360, CARD = (i) => [60 + (i % 4) * 455, D0 + 150 + Math.floor(i / 4) * 380, CW, CH];
+const CARD_T = (c) => 1.4 + W(c.line);
+
+const rows = [
+  // view A: the first chapter's question and its answer
+  ['title', 0.5, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['q1', '+0.3', W(Q1)],
+  ['q2', '+0.3', W(Q2)],
+  ['legend', '+0.3', 1.2],
+];
+ROWS.forEach((_, i) => rows.push([`rn${i}`, '+0.3', W(ROWS[i][0])], [`rt${i}`, '+0.1', 0.6], [`rv${i}`, '+0.1', W(ROWS[i][2])]));
+rows.push(
+  ['br', '+0.4', 0.5], ['brt', '+0.1', W(BR)],
+  ['ring', '+0.6', 0.6], ['eq', '+0.1', W(EQ)],
+  ['pan', '+2.2', 1.0],
+  // the board: every chapter's chart redrawn small, the answer's evidence
+  ['board', '-0.45', W(BOARD)],
+);
+CARDS.forEach((c, i) => rows.push([`card${i}`, i ? '+0.15' : '+0.3', CARD_T(c)]));
+rows.push(
+  ['pan2', '+2.2', 1.0],
+  // view B: the root, the more one uses AI the faster one sees it, and where it may go
+  ['h1', '-0.45', W(H1)],
+  ['recall', '+0.3', W(RECALL)],
+  ['cap', '+0.2', W(CAP)],
+  ['base', '+0.1', 0.4],
+  ...U.rows.map((_, i) => [`u${i}`, '+0.15', 0.7 + 0.005 * U.rows[i][1]]),
+  ['names', '+0.1', 1.6],
+  ['close', '+0.2', 0.9], ['closeT', '+0.05', W(CLOSE)],
+  ['n1', '+0.4', W(N1)],
+  ['ring56', '+0.5', 0.6],
+  ['n2', '+0.1', W(N2)],
+  ['rub', '+2.0', 0.8],
+  ['arc', '+0.1', 1.6],
+  ['n3', '+0.1', W(N3)],
+  ['n4', '+0.4', W(N4)],
+  ['work', '+0.2', 1.8],
+  // back up to the board for the closing line
+  ['pan3', '+2.4', 1.0],
+  ['end', '-0.4', W(END)],
+  ['ulE', '+0.15', 0.5],
+);
+const T = IB.timeline(rows);
+const CAM = [
+  [0, { at: [960, 540], w: 1920 }],
+  [F(T.pan.at), { at: [960, 540 + D0], w: 1920 }, 'ease', F(T.pan.dur)],
+  [F(T.pan2.at), { at: [960, 540 + B0], w: 1920 }, 'ease', F(T.pan2.dur)],
+  [F(T.pan3.at), { at: [960, 540 + D0], w: 1920 }, 'ease', F(T.pan3.dur)],
+];
+
+function sheet(pg) {
+  // view A: the question of the first chapter, then where the groups split and where they agree
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, Q1, 140, 340, { px: BODY, ...T.q1 });
+  IB.write(pg, Q2, 140, 425, { px: 52, ...T.q2 });
+  IB.chartLegend(pg, [1180, 340], ['staff', 'adults'], { ...T.legend });
+  ROWS.forEach(([name, ab, verdict], i) => {
+    IB.write(pg, name, 160, RY[i] + 18, { px: 56, ...T[`rn${i}`], seed: 20 + i });
+    IB.splitTrack(pg, [640, 1080, RY[i]], ab, { ...T[`rt${i}`], seed: 1200 + i * 10 });
+    IB.write(pg, verdict, 1140, RY[i] + 18, { px: 56, ...T[`rv${i}`], seed: 30 + i });
+  });
+  IB.brace(pg, 1350, RY[0] - 40, RY[2] + 30, { depth: 26, ...T.br });
+  IB.write(pg, BR, 1410, (RY[0] + RY[2]) / 2 - 8, { px: 52, pitch: 66, ...T.brt, seed: 40 });
+  IB.ring(pg, 1192, RY[3] + 2, 76, 46, { color: LEAD, w: 3.6, ...T.ring, seed: 41 });
+  IB.write(pg, EQ, 1410, RY[3] - 8, { px: 52, pitch: 66, ...T.eq, seed: 42 });
+  // view B: the root, and the usage gradient (IB.GAP_USAGE, chapter 2's numbers)
+  IB.write(pg, H1, 120, B0 + 130, { px: HEAD, ...T.h1 });
+  IB.write(pg, N1, 140, B0 + 215, { px: 52, ...T.n1 });
+  const rc = IB.write(pg, RECALL, 160, B0 + 300, { px: 44, ...T.recall });
+  IB.write(pg, CAP, rc.x1 + 20, B0 + 300, { px: 44, ...T.cap });
+  IB.chartAxis(pg, IB.chartScale([0, 1], [150, 1100]), { cross: SU(0), ticks: [], ext: 0, ...T.base, seed: 730 });
+  U.rows.forEach(([k, v], i) => IB.chartBar(pg, SU, [UX[i], 0, v], { dir: 'v', thick: 120, color: k === 'never' ? LEAD : IB.groupColor(k), alpha: k === 'never' ? 0.4 : 0.9, unit: '%', px: 48, ...T[`u${i}`], seed: 800 + i * 6 }));
+  IB.chartLabels(pg, NAMES, UX, { dir: 'v', y: B0 + 860, px: 42, ...T.names });
+  IB.write(pg, `(${U.regularShare})`, UX[2], B0 + 905, { px: 36, align: 'center', at: T.names.end });
+  IB.pencilArrow(pg, [170, B0 + 945], [1090, B0 + 945], { head: 24, ...T.close });
+  IB.write(pg, CLOSE, 630, B0 + 1010, { px: 44, align: 'center', ...T.closeT });
+  IB.ring(pg, UX[2], SU(56) - 34, 72, 40, { color: LEAD, w: 3.6, ...T.ring56, seed: 43 });
+  IB.write(pg, N2, 1250, B0 + 450, { px: 52, pitch: 68, ...T.n2, seed: 50 });
+  IB.erase(pg, [1240, B0 + 380, 660, 240], { size: 60, keep: 0.015, ...T.rub });
+  // where it may go: the adults' answer rising toward the staff's if use spreads
+  IB.dashTrail(pg, [[UX[1] + 20, SU(41) - 70], [UX[1] + 120, SU(80)], [UX[2] + 40, SU(100) - 20], [UX[3] - 110, SU(100) - 18]], { dash: 20, every: 36, ...T.arc });
+  IB.write(pg, '?', UX[3] - 96, SU(100) - 4, { px: 60, at: T.arc.end - 0.1, seed: 44 });
+  IB.write(pg, N3, 1250, B0 + 430, { px: 52, pitch: 68, ...T.n3, seed: 60 });
+  IB.write(pg, N4, 1250, B0 + 590, { px: 48, pitch: 64, ...T.n4, seed: 70 });
+  IB.workplaces(pg, [1270, B0 + 940], { pitch: 146, ...T.work });
+  // view D: the board, a card per chapter, and the closing line
+  IB.write(pg, BOARD, 70, D0 + 110, { px: HEAD, ...T.board });
+  CARDS.forEach((c, i) => IB.recapCard(pg, CARD(i), c, { ...T[`card${i}`] }));
+  const e = IB.pressed(pg, END, 960, D0 + 1020, { px: 76, align: 'center', ...T.end });
+  const [l0, l1] = e.span(19);
+  IB.underline(pg, l0, l1 - 12, e.y + 14, { ...T.ulE });
+}
+
+MG.scene({
+  title: 'lecture / gap-experience-shapes',
+  duration: 89.4, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+</script>

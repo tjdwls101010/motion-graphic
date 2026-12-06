@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / gap-10</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-2.js"></script>
+<script src="../../kit/props/gap-9.js"></script>
+<script src="../../kit/props/gap-10.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「AI 기대 격차」 10장의 그림과 되짚기 판 견본: 두 집단이 갈리는 곳과 같은 곳(점 둘이 먼 선과 겹친 선), 연구소와 다른 일터, 그리고 앞 장의 차트를 작게 다시 그린 되짚기 카드 여덟 장(IB.gapRecap의 수치). 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / gap-10',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'gap-10.js — split or together, workplaces and the recap cards (chapter 10)');
+    const c = SAMPLE.grid(4, 2), at = 0.2, cards = IB.gapRecap();
+    const cell = (i, draw, label, view) => SAMPLE.cell(ctx, c[i], view, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.splitTrack(pg, [120, 900, 150], [0.22, 0.86], { at, dur: 0.8 });
+      IB.splitTrack(pg, [120, 900, 300], [0.56, 0.6], { at: at + 1, dur: 0.8, seed: 1210 });
+    }, 'IB.splitTrack (apart, together)', [0, 0, 1140, 440]);
+    cell(1, (pg) => IB.workplaces(pg, [300, 340], { at, dur: 2 }), 'IB.workplaces', [0, 0, 1140, 440]);
+    // the eight cards of the board, four at a time
+    cell(2, (pg) => cards.slice(0, 4).forEach((cd, i) => IB.recapCard(pg, [10 + (i % 2) * 455, 10 + Math.floor(i / 2) * 380, 435, 360], cd, { at: at + i * 1.1, dur: 1.2 + IB.writeTime(cd.line) })), 'IB.recapCard, IB.gapRecap (chapters 2-5)', [0, 0, 920, 760]);
+    cell(3, (pg) => cards.slice(4).forEach((cd, i) => IB.recapCard(pg, [10 + (i % 2) * 455, 10 + Math.floor(i / 2) * 380, 435, 360], cd, { at: at + i * 1.1, dur: 1.2 + IB.writeTime(cd.line) })), 'IB.recapCard, IB.gapRecap (chapters 6-9)', [0, 0, 920, 760]);
+  },
+});
+</script>

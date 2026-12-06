@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>look / paper-ground</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 종이 견본: 화면 전체가 따뜻한 미색 종이 한 장이고(IB.onPaper), 종이 결은 고정된 노이즈라 프레임마다 끓지 않는다. 흑연과 색연필은 각자의 층에 그린 뒤 같은 종이 결을 빼고 곱하기로 얹으므로, 겹친 곳은 짙어지고 모든 선에 같은 결이 비친다. 오른쪽 칸은 같은 자리를 4배로 확대한 것이다. */
+const draw = (pg) => {
+  IB.hatch(pg, IB.rect(80, 60, 300, 200), { color: IB.SHEET.pencil.yellow, seed: 3 });
+  IB.hatch(pg, IB.rect(260, 140, 260, 180), { color: IB.SHEET.pencil.sky, seed: 4 });
+  IB.lead(pg, IB.rect(80, 60, 300, 200), { closed: true, smooth: false, seed: 5 });
+  IB.lead(pg, [[60, 380], [300, 330], [560, 390]], { w: 4, seed: 6 });
+  IB.lead(pg, [[60, 360], [300, 350], [560, 360]], { w: 4, seed: 7 });
+  IB.write(pg, '흑연', 300, 470, { px: 90, weight: 700 });
+};
+MG.scene({
+  title: 'look / paper-ground',
+  duration: 2, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.onPaper — the sheet, its fixed tooth, and the two pencil layers multiplied on (pencil.js)');
+    const c = SAMPLE.grid(2, 2);
+    SAMPLE.cell(ctx, c[0], [0, 0, c[0][2], c[0][3]], () => IB.onPaper(ctx, null, t, draw), `1:1 — ground ${IB.SHEET.ground}, lead ${IB.SHEET.lead}`);
+    SAMPLE.cell(ctx, c[1], [250, 300, c[1][2] / 4, c[1][3] / 4], () => IB.onPaper(ctx, null, t, draw), 'the crossing lines and the hatch edge, 4x');
+  },
+});
+</script>

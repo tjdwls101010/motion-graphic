@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>look / paper-clear</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 종이를 비우는 두 방법 견본: 지우개(IB.erase)는 한 부분을 위아래로 문질러 흐린 자국만 남기고, 쪽 넘김(IB.turnPage)은 종이 한 장의 오른쪽 아래 귀퉁이가 들려 왼쪽 위로 넘어가며 새 종이를 드러낸다. 장면은 IB.timeline의 표 한 장으로 무엇을 언제 그리고 지우는지 적는다. */
+const T = IB.timeline([
+  ['title', 0.2, IB.writeTime('규칙의 목록')],
+  ['box', '+0.2', 1.0],
+  ['erase', '+0.5', 1.0],
+  ['after', '+0.2', IB.writeTime('판단력')],
+  ['turn', '+0.6', 1.2],
+  ['next', '+0.2', IB.writeTime('다음 쪽')],
+]);
+MG.scene({
+  title: 'look / paper-clear',
+  duration: 8, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    const cam = IB.shot([[0, { at: [960, 540], w: 1920 }]], t * 24);
+    const one = (c) => IB.onPaper(c, cam, t, (pg) => {
+      IB.write(pg, '규칙의 목록', 200, 300, { px: 96, weight: 700, ...T.title });
+      IB.sketch(pg, [0, 1, 2].map((k) => ({ pts: [[220, 420 + k * 90], [900, 415 + k * 90]], seed: 10 + k })), { ...T.box });
+      IB.erase(pg, [180, 360, 760, 260], { ...T.erase });
+      IB.write(pg, '판단력', 260, 520, { px: 96, ...T.after });
+      IB.hatch(pg, IB.ellipse(1400, 520, 220, 160, 18), { color: IB.SHEET.pencil.mint, seed: 3 });
+      IB.lead(pg, IB.ellipse(1400, 520, 220, 160, 18), { closed: true, seed: 4 });
+    });
+    const two = (c) => IB.onPaper(c, cam, t, (pg) => IB.write(pg, '다음 쪽', 200, 300, { px: 96, weight: 700, ...T.next }));
+    IB.turnPage(ctx, MG.prog(t, T.turn.at, T.turn.dur, 'inOutCubic'), two, one);
+    SAMPLE.caption(ctx, `IB.erase ${T.erase.at.toFixed(2)}-${T.erase.end.toFixed(2)} s · IB.turnPage ${T.turn.at.toFixed(2)}-${T.turn.end.toFixed(2)} s — a table from IB.timeline`);
+  },
+});
+</script>

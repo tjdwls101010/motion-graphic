@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>marks / paper-marks</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 연필 강조 표시 견본: 밑줄, 동그라미, 화살표, 중괄호, 지우는 줄, 형광 칠. 강조는 다 그린 화면 위에 새로 그려지는 유일한 움직임이라 짧게(0.4-0.6초) 2프레임 단위로 그어진다. 밑줄과 동그라미, 형광 칠은 색연필, 화살표와 중괄호, 지우는 줄은 흑연이 기본이다. */
+const T = IB.timeline([['word', 0.2, 0], ['mark', 0.6, 0.6]]);
+MG.scene({
+  title: 'marks / paper-marks',
+  duration: 3, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'emphasis marks in pencil — drawn on over the held page (pencil.js)');
+    const c = SAMPLE.grid(9, 3), win = (i) => [0, 0, c[i][2], c[i][3]], m = { ...T.mark };
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], win(i), () => IB.onPaper(ctx, null, t, draw), label);
+    const word = (pg, text = '판단력') => IB.write(pg, text, 180, 150, { px: 68 });
+    cell(0, (pg) => { const b = word(pg); IB.underline(pg, b.x0, b.x1, 172, m); }, 'IB.underline');
+    cell(1, (pg) => { const b = word(pg); IB.underline(pg, b.x0, b.x1, 172, { ...m, double: true, color: IB.SHEET.pencil.sky }); }, 'IB.underline double, color');
+    cell(2, (pg) => { const b = word(pg); IB.ring(pg, (b.x0 + b.x1) / 2, 125, (b.x1 - b.x0) / 2 + 34, 58, m); }, 'IB.ring');
+    cell(3, (pg) => { IB.pencilArrow(pg, [60, 180], [480, 120], m); IB.pencilArrow(pg, [60, 215], [480, 215], { ...m, bend: -50, color: IB.SHEET.pencil.mustard, w: 5 }); }, 'IB.pencilArrow · bend -50, color');
+    cell(4, (pg) => { ['맞춰 주기', '선호 존중'].forEach((l, i) => IB.write(pg, l, 60, 100 + i * 80, { px: 52 })); IB.brace(pg, 300, 50, 200, m); IB.write(pg, '순응', 360, 150, { px: 60, weight: 700 }); }, "IB.brace dir 'right'");
+    cell(5, (pg) => { IB.brace(pg, 260, 50, 210, { ...m, dir: 'left', depth: 34 }); IB.write(pg, '신중', 300, 150, { px: 60, weight: 700 }); }, "IB.brace dir 'left', depth 34");
+    cell(6, (pg) => { IB.write(pg, '규칙', 200, 150, { px: 68 }); IB.strike(pg, [180, 80, 150, 90], m); }, 'IB.strike — cross out');
+    cell(7, (pg) => { IB.write(pg, '모든 경우의 규칙', 120, 150, { px: 60 }); IB.strike(pg, [110, 95, 420, 70], { ...m, one: true, lw: 4 }); }, 'IB.strike one: true');
+    cell(8, (pg) => { const b = word(pg, '건전한 가치'); IB.highlight(pg, b.x0, b.x1, b.y, { px: 68, ...m }); }, 'IB.highlight');
+  },
+});
+</script>

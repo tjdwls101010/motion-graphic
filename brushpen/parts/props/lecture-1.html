@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / lecture-1</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 강의 1장의 설명 그림 견본: 갈림길 표지판, 낙서 얼굴, 다툼의 번개, 말풍선, 배어나는 가치 방울, 큰 틀의 헌장, 대화 풍선 더미, 규칙 목록, 저울, 돋보기, 자. 모두 연필로 윤곽부터 그리고 색연필을 칠하고 글씨를 쓴다. 4초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / lecture-1',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'lecture-1.js — the pictures of the first lecture chapter, drawn on in 2 s');
+    const c = SAMPLE.grid(12, 4), win = (i) => [0, 0, c[i][2], c[i][3]], at = 0.2, dur = 2;
+    const cell = (i, draw, label, view = win(i)) => SAMPLE.cell(ctx, c[i], view, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => IB.signpost(pg, [300, 540], { s: 0.9, labels: ['지금 회사', '새 직장'], px: 40, at, dur }), 'IB.signpost', [0, 0, 600, 560]);
+    cell(1, (pg) => { IB.doodleFace(pg, [150, 150], { r: 56, mood: 'cross', look: 1, at, dur }); IB.doodleFace(pg, [330, 150], { r: 56, mood: 'smile', look: -1, shirt: IB.SHEET.pencil.mint, at, dur }); }, "IB.doodleFace mood: 'cross' · 'smile', shirt");
+    cell(2, (pg) => { IB.doodleFace(pg, [150, 150], { r: 56, mood: 'calm', at, dur }); IB.doodleFace(pg, [330, 150], { r: 56, mood: 'puzzled', at, dur }); }, "mood: 'calm' · 'puzzled'");
+    cell(3, (pg) => IB.clashZag(pg, [220, 130], { at, dur: 0.6 }), 'IB.clashZag');
+    cell(4, (pg) => { IB.speech(pg, [40, 30, 330, 150], { lines: 3, tail: [40, 230], at, dur }); }, 'IB.speech lines', [0, 0, 440, 260]);
+    cell(5, (pg) => IB.speech(pg, [40, 30, 330, 150], { text: ['맞춰 줄까?'], fill: IB.SHEET.pencil.sky, tail: [380, 230], at, dur }), 'IB.speech text, fill', [0, 0, 440, 260]);
+    cell(6, (pg) => ['온기', '정직', '신중'].forEach((label, i) => IB.valueDrop(pg, [90 + i * 130, 40], { label, color: [IB.SHEET.pencil.lavender, IB.SHEET.pencil.sky, IB.SHEET.pencil.mint][i], at: at + i * 0.4, dur: 0.6, seed: 180 + i * 10 })), 'IB.valueDrop');
+    cell(7, (pg) => IB.bubbleHeap(pg, [40, 30, 360, 200], { n: 18, lift: 0, at, dur }), 'IB.bubbleHeap', [0, 0, 440, 260]);
+    cell(8, (pg) => IB.charter(pg, [100, 20, 300, 360], { title: '헌법', at, dur }), 'IB.charter', [0, 0, 500, 400]);
+    cell(9, (pg) => IB.checklist(pg, [100, 20, 300, 360], { title: '규칙', rows: 4, at, dur }), 'IB.checklist', [0, 0, 500, 400]);
+    cell(10, (pg) => IB.balance(pg, [250, 500], { s: 0.8, tilt: 0.06, labels: ['맥락', '가치'], px: 40, at, dur }), 'IB.balance', [0, 0, 500, 560]);
+    cell(11, (pg) => { IB.magnifier(pg, [150, 120], { r: 80, at, dur: 1 }); IB.ruler(pg, [40, 300, 380], { at: at + 1.1, dur: 0.9 }); }, 'IB.magnifier · IB.ruler', [0, 0, 460, 400]);
+  },
+});
+</script>

@@ -1,0 +1,127 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / values-open-questions</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「클로드의 가치는 모델과 언어에 따라 어떻게 달라지는가」의 첫 장을 종이 위 강의로 그린다: 전달하는 생각은 정답 없는 질문에 어떻게 답하든 답에 가치가 배어나고, 헌법이 날마다 수백만 대화를 다 내다볼 수 없으니 기르는 것은 규칙이 아니라 판단력과 가치이며, 그렇다면 실제로 드러나는 가치를 어떻게 잴지가 물음이라는 것이다. 연필과 색연필이 저절로 그려지고, 큰 종이 위를 카메라가 옮겨 다니며 한 번 쪽을 넘기고 한 번 지우개로 지운다.
+   Motion notes: 57 s, six beats on one big sheet and a fresh one, every time in the IB.timeline table below (starts on the 2-frame grid). Paper and pencils are kit/pencil.js: graphite lines and coloured-pencil hatching each on their own layer, grained by the paper's fixed tooth and multiplied on; nothing boils, a finished page is dead still. (1) 0.5-9.4 s view A: title (Gaegu 700, 112 px, written at 8 chars/s) and a mustard underline (0.42 s), then two questions (68 px, 10 chars/s), each followed by its picture: a signpost (1.8 s, outline first, yellow hatch, labels last) and two cross doodled faces with sky / mint shirts (1.1 s each) and the bolt between them (0.5 s). (2) 10.1 s the camera eases one screen down (1.0 s, on ones) to view B: the sentence in two lines (68 / 88 px bold), the speaker, the answer bubble (1.5 s), three lavender drops seeping out of it with their trails (0.6 s each, 0.1 s apart), and a sky ring round 가치 (0.6 s). (3) 19.6 s the sheet turns away from its bottom-right corner (IB.turnPage, 1.4 s inOutCubic, on ones) to a fresh one, view C: the charter as a big double-ruled frame (1.8 s) beside a heap of 26 chat bubbles piling up from the bottom, faster and faster with no lifts (2.4 s), and the conclusion underlined. (4) 30.75 s down to view D: the rule checklist (1.4 s) struck out (0.5 s), the balance with mint pans (1.9 s), the quote (2.85 s) and its yellow highlight (0.5 s); complete at 40.9 s, so the gallery poster at 0.72 (41.0 s) is this board. (5) 43.75 s an eraser rubs the left column out (1.0 s, 2 % ghost) and the closing question is drawn where the rules were: bubble, magnifier, three lavender drops in the lens, ruler, the question in two lines, a lavender ring round 잴까? and a mustard underline under 드러나는. (6) 2.8 s hold. Strokes draw along their length on twos (IB.strokeEase: speed-up over the first 15 %, slow-down over the last 30 %), a drawing's strokes share its window by length with 2-6 frame lifts; text holds at least (characters / 7) s before the camera leaves it; the longest still stretch is 2.9 s. Colours per screen: yellow + sky + mint (A), lavender + sky (B), mustard + lavender (C), mint + yellow (D), yellow / mustard + mint + lavender (end). */
+const F = (s) => Math.round(s * 24);
+const Q1 = '새 직장으로 옮길까?', Q2 = '친구와의 갈등은?';
+const S1 = '어떻게 답하든', S2 = '답에 가치가 배어난다';
+const H1 = '헌법은 큰 틀이다', H2 = '날마다 수백만 대화', H3 = '다 내다볼 수는 없다';
+const H4 = '그래서 기르는 것은', QUOTE = ['맥락에 맞게 적용할 수 있는', '좋은 판단력과 건전한 가치'];
+const ASK = ['실제로 드러나는 가치,', '어떻게 잴까?'];
+const W = IB.writeTime;
+const T = IB.timeline([
+  // page 1, view A: two questions with no right answer
+  ['title', 0.5, W('정답 없는 질문', 8)],
+  ['ul', '+0.15', 0.42],
+  ['q1', '+0.3', W(Q1)],
+  ['sign', '+0.2', 1.8],
+  ['q2', '+0.3', W(Q2)],
+  ['faceL', '+0.2', 1.1],
+  ['faceR', '+0.1', 1.1],
+  ['zag', '+0.1', 0.5],
+  ['pan1', '+0.7', 1.0],
+  // view B, one screen down: whatever the answer, values seep into it
+  ['s1', '+0.2', W(S1)],
+  ['s2', '+0.2', W(S2)],
+  ['who', '+0.2', 1.0],
+  ['bubble', '+0.1', 1.5],
+  ['dropA', '+0.1', 0.6],
+  ['dropB', '+0.1', 0.6],
+  ['dropC', '+0.1', 0.6],
+  ['ringV', '+0.2', 0.6],
+  ['turn', '+0.9', 1.4],
+  // page 2, view C: the charter is a big frame; millions of conversations a day
+  ['h1', '+0.2', W(H1)],
+  ['charter', '+0.2', 1.8],
+  ['h2', '+0.2', W(H2)],
+  ['heap', '+0.2', 2.4],
+  ['h3', '+0.3', W(H3)],
+  ['ul3', '+0.1', 0.42],
+  ['pan2', '+1.3', 1.1],
+  // view D, one screen down: not rules but judgment and values (the poster, 0.72 of the way in)
+  ['h4', '+0.2', W(H4)],
+  ['rules', '+0.2', 1.4],
+  ['strike', '+0.2', 0.5],
+  ['scale', '+0.2', 1.9],
+  ['quote', '+0.2', W(QUOTE)],
+  ['hl', '+0.1', 0.5],
+  // the question that leads to the next chapter, where the rules were
+  ['erase', '+2.8', 1.0],
+  ['said', '+0.2', 1.0],
+  ['glass', '+0.1', 1.5],
+  ['seen', '+0.1', 1.1],
+  ['rule', '+0.2', 1.2],
+  ['ask', '+0.3', W(ASK)],
+  ['ringQ', '+0.2', 0.6],
+  ['ulQ', '+0.5', 0.42],
+]);
+const CAM1 = [[0, { at: [960, 540], w: 1920 }], [F(T.pan1.at), { at: [960, 1640], w: 1920 }, 'ease', F(T.pan1.dur)]];
+const CAM2 = [[0, { at: [960, 540], w: 1920 }], [F(T.pan2.at), { at: [960, 1640], w: 1920 }, 'ease', F(T.pan2.dur)]];
+const BODY = 68, HEAD = 78;
+
+function page1(pg) {
+  const title = IB.write(pg, '정답 없는 질문', 120, 175, { px: 112, weight: 700, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 205, { w: 7, ...T.ul });
+  IB.write(pg, Q1, 140, 345, { px: BODY, ...T.q1 });
+  IB.signpost(pg, [480, 1010], { s: 1.22, labels: ['지금 회사', '새 직장'], px: 50, ...T.sign });
+  IB.write(pg, Q2, 1060, 345, { px: BODY, ...T.q2 });
+  IB.doodleFace(pg, [1210, 610], { r: 92, mood: 'cross', look: 1, shirt: IB.SHEET.pencil.sky, ...T.faceL, seed: 120 });
+  IB.doodleFace(pg, [1690, 610], { r: 92, mood: 'cross', look: -1, shirt: IB.SHEET.pencil.mint, ...T.faceR, seed: 130 });
+  IB.clashZag(pg, [1450, 600], { h: 190, ...T.zag });
+  // view B, one screen down
+  IB.write(pg, S1, 130, 1250, { px: BODY, ...T.s1 });
+  const s2 = IB.write(pg, S2, 130, 1365, { px: 88, weight: 700, ...T.s2 });
+  IB.doodleFace(pg, [400, 1720], { r: 96, mood: 'calm', look: 1, ...T.who, seed: 150 });
+  IB.speech(pg, [860, 1190, 820, 420], { lines: 3, tail: [600, 1600], ...T.bubble });
+  [['온기', T.dropA, 1060], ['정직', T.dropB, 1270], ['신중', T.dropC, 1480]].forEach(([label, win, x], i) => IB.valueDrop(pg, [x, 1660], { h: 130, px: 54, drip: 70, label, ...win, seed: 180 + i * 10 }));
+  const [v0, v1] = s2.span(3, 5);
+  IB.ring(pg, (v0 + v1) / 2, s2.y - 32, (v1 - v0) / 2 + 26, 54, { ...T.ringV });
+}
+
+function page2(pg) {
+  IB.write(pg, H1, 120, 180, { px: HEAD, ...T.h1 });
+  IB.charter(pg, [140, 260, 620, 720], { title: '헌법', ...T.charter });
+  IB.write(pg, H2, 960, 180, { px: HEAD, ...T.h2 });
+  IB.bubbleHeap(pg, [960, 250, 860, 620], { n: 26, size: 1.45, lift: 0, ...T.heap });
+  const h3 = IB.write(pg, H3, 1000, 990, { px: HEAD, ...T.h3 });
+  IB.underline(pg, h3.x0, h3.x1, 1018, { w: 7, ...T.ul3 });
+  // view D, one screen down
+  IB.write(pg, H4, 120, 1270, { px: HEAD, ...T.h4 });
+  IB.checklist(pg, [140, 1350, 540, 580], { title: '규칙', ...T.rules });
+  IB.strike(pg, [140, 1350, 540, 580], { ...T.strike });
+  IB.balance(pg, [1340, 1860], { s: 1.25, tilt: 0.05, labels: ['맥락', '가치'], ...T.scale });
+  const q = IB.write(pg, QUOTE, 1340, 1985, { px: BODY, align: 'center', pitch: 88, ...T.quote });
+  IB.highlight(pg, q[1].x0, q[1].x1, q[1].y, { px: BODY, ...T.hl });
+  IB.erase(pg, [100, 1200, 720, 760], { keep: 0.02, ...T.erase });
+  IB.speech(pg, [140, 1270, 440, 240], { lines: 2, tail: [130, 1560], ...T.said });
+  IB.magnifier(pg, [500, 1390], { r: 118, ...T.glass });
+  [[455, 1330], [520, 1350], [480, 1415]].forEach(([x, y], i) => IB.valueDrop(pg, [x, y], { h: 52, at: T.seen.at + i * 0.25, dur: 0.4, seed: 400 + i * 7 }));
+  IB.ruler(pg, [140, 1600, 560], { ...T.rule });
+  const a = IB.write(pg, ASK, 120, 1830, { px: HEAD, pitch: 104, ...T.ask });
+  const [z0, z1] = a[1].span(4, 7), [d0, d1] = a[0].span(4, 8);
+  IB.ring(pg, (z0 + z1) / 2, a[1].y - 30, (z1 - z0) / 2 + 34, 64, { color: IB.SHEET.pencil.lavender, w: 6, ...T.ringQ });
+  IB.underline(pg, d0, d1, a[0].y + 16, { w: 7, ...T.ulQ });
+}
+
+MG.scene({
+  title: 'lecture / values-open-questions',
+  duration: 57, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    const f = t * 24;
+    const one = (c) => IB.onPaper(c, IB.shot(CAM1, f), t, page1);
+    const two = (c) => IB.onPaper(c, IB.shot(CAM2, f), t, page2);
+    IB.turnPage(ctx, MG.prog(t, T.turn.at, T.turn.dur, 'inOutCubic'), two, one);
+  },
+});
+</script>

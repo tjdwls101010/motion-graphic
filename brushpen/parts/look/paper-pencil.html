@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>look / paper-pencil</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 연필 견본: 종이 위의 흑연 선(IB.lead)과 색연필 해칭(IB.hatch), 그리고 선이 그려지는 박자. 선은 경로를 따라 2프레임 단위로 드러나고(짧게 빨라졌다가 고르게 가다 끝에서 느려진다, IB.strokeEase), 한 그림의 획들은 길이대로 창을 나눠 가지며 사이에 2-6프레임 손을 뗀다(IB.strokeClock). 색연필은 비스듬한 줄이 하나씩 쌓인다. */
+const WAVE = (x0, y, len, amp = 14) => Array.from({ length: 6 }, (_, i) => [x0 + (len * i) / 5, y + Math.sin(i * 1.3) * amp]);
+const HOUSE = [
+  { pts: [[90, 230], [90, 120], [230, 40], [370, 120], [370, 230]], smooth: false, seed: 3 },
+  { pts: [[60, 232], [400, 228]], seed: 4 },
+  { pts: IB.rect(190, 150, 80, 80), closed: true, smooth: false, seed: 5, w: 3 },
+  { hatch: [[90, 120], [230, 40], [370, 120]], color: IB.SHEET.pencil.mustard, seed: 6 },
+  { hatch: IB.rect(190, 150, 80, 80), color: IB.SHEET.pencil.sky, seed: 7 },
+];
+const U = [[60, 40], [140, 40], [140, 150], [260, 150], [260, 40], [340, 40], [340, 230], [60, 230]];
+MG.scene({
+  title: 'look / paper-pencil',
+  duration: 4, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'IB.lead · IB.hatch · IB.sketch — graphite and coloured pencil, drawn on (pencil.js)');
+    const c = SAMPLE.grid(9, 3), win = (i) => [0, 0, c[i][2], c[i][3]];
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], win(i), () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => [2, 3.4, 5, 8].forEach((w, i) => IB.lead(pg, WAVE(40, 40 + i * 52, 500, 8), { w, seed: 3 + i })), 'IB.lead w: 2 · 3.4 · 5 · 8');
+    cell(1, (pg) => { IB.lead(pg, WAVE(40, 60, 500), { seed: 11, tone: 0.45 }); IB.lead(pg, WAVE(40, 140, 500), { seed: 11 }); IB.lead(pg, WAVE(40, 200, 500), { seed: 12, color: IB.SHEET.pencil.blue, w: 5 }); }, 'tone: 0.45 · 0.7 · color (coloured pencil)');
+    // one stroke over 1.5 s, on twos, with the curve it follows
+    const win1 = [0.3, 1.8], u = IB.strokeAt(t, win1);
+    cell(2, (pg) => {
+      IB.lead(pg, WAVE(40, 70, 500), { seed: 21, u });
+      IB.lead(pg, [[40, 230], [540, 230]], { w: 2, seed: 22, tone: 0.4 });
+      IB.lead(pg, Array.from({ length: 21 }, (_, k) => [40 + k * 25, 230 - IB.strokeEase(k / 20) * 110]), { w: 2.4, seed: 23 });
+    }, `IB.strokeAt — ${u.toFixed(2)} drawn; IB.strokeEase below`);
+    // a drawing of five strokes in a 2 s window: outlines first, colour after, a lift between
+    const clock = IB.strokeClock(HOUSE.map((it) => (it.hatch ? IB.hatchSpans(it.hatch, -1, 7).length * 12 : IB.pathLength(it.pts, it.closed))), 0.3, 2, { seed: 2 });
+    cell(3, (pg) => IB.sketch(pg, HOUSE.map((it) => ({ ...it, pts: it.pts && it.pts.map(([x, y]) => [x + 70, y + 10]), hatch: it.hatch && it.hatch.map(([x, y]) => [x + 70, y + 10]) })), { at: 0.3, dur: 2, seed: 2 }), `IB.sketch in 2 s (IB.sketchTime ${IB.sketchTime(HOUSE).toFixed(1)} s)`);
+    cell(4, (pg) => clock.forEach(([s, e], k) => IB.lead(pg, [[40 + s * 220, 50 + k * 40], [40 + e * 220, 50 + k * 40]], { w: 6, seed: 30 + k, smooth: false, u: IB.strokeAt(t, [s, e]) })), 'IB.strokeClock — windows and lifts');
+    cell(5, (pg) => { IB.hatch(pg, IB.rect(40, 30, 220, 200), { seed: 41 }); IB.hatch(pg, IB.rect(300, 30, 220, 200), { seed: 42, cross: true, color: IB.SHEET.pencil.sky }); }, 'IB.hatch · cross: true');
+    cell(6, (pg) => ['yellow', 'mustard', 'sky', 'mint', 'lavender'].forEach((k, i) => IB.hatch(pg, IB.rect(30 + i * 105, 30, 90, 200), { color: IB.SHEET.pencil[k], seed: 50 + i })), 'IB.SHEET.pencil — 5 colours');
+    cell(7, (pg) => {
+      IB.hatchSpans(U, -1, 14).forEach(([a, b], k) => IB.lead(pg, [a, b], { w: 1.6, seed: 60 + k, smooth: false, tone: 0.5 }));
+      IB.lead(pg, U, { closed: true, smooth: false, seed: 61 });
+      IB.hatch(pg, U.map(([x, y]) => [x + 0, y]), { color: IB.SHEET.pencil.mint, seed: 62, angle: -1, gap: 7 });
+    }, 'IB.hatchSpans — the lines inside a concave shape');
+    cell(8, (pg) => { IB.lead(pg, IB.ellipse(280, 130, 200, 95, 18), { closed: true, seed: 71 }); IB.hatch(pg, IB.ellipse(280, 130, 200, 95, 18), { color: IB.SHEET.pencil.yellow, seed: 72, u: MG.clamp((IB.twos(t) - 0.5) / 1.2) }); }, 'IB.hatch u — lines stacking up on twos');
+  },
+});
+</script>

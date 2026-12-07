@@ -572,6 +572,10 @@ establish, insert 계열의 문법을 원본과 다른 장소와 대상에 적�
 `gap-where-views-split` → `gap-capability-pace` → `gap-adoption-barriers` → `gap-autonomy` → `gap-time-savings` → `gap-own-job` → `gap-exposure-unemployment` → `gap-gdp-scenarios` → `gap-ai-builds-ai` → `gap-experience-shapes`.
 장마다 원문 수치를 하나씩 세어 모두 화면에 보였고, 그림에서 읽은 값은 장 kit 파일의 표에 있다. 원문 그림 이미지, 로고, 글꼴, 도표 디자인은 옮기지 않는다. 수치만 가져와 연필 도해로 새로 그리고, 문장은 판서처럼 짧게 다시 쓴다.
 
+셋째 강의는 에즈라 클라인 쇼의 대담 「일론 머스크의 엔드게임」(퀸 슬로보디언 출연)이다. 원문 열여섯 장을 장면 스물다섯(`musk-` 장면, 각 73–140초, 모두 약 48분)으로 풀고, 연필로 알아보게 그릴 수 없는 장소·장면과 실존 인물은 생성한 이미지를 오려 붙인다(아래 「오려 붙인 자료」). 한 장이 140초를 넘으면 앞뒤 장면으로 나눴다:
+`musk-state-sized` → `musk-three-dependencies` → `musk-why-the-risk` → `musk-turn-right` → `musk-meme-stock` → `musk-promised-future-price` → `musk-real-achievements` → `musk-quasi-infinite-economy` → `musk-humans-marginal` → `musk-curiosity` → `musk-truth-seeking` → `musk-mind-virus` → `musk-virus-engine` → `musk-posthuman-transition` → `musk-empathy-bug` → `musk-no-social-contract` → `musk-hierarchy-lineage` → `musk-protagonist` → `musk-selling-transition` → `musk-unstable-equilibrium` → `musk-stop-button` → `musk-vatican-of-tech` → `musk-stock-anchor` → `musk-simulation-game` → `musk-three-books`.
+장면마다 원문의 주장과 수치를 하나씩 세어 화면에 보인 수를 커밋 본문에 적었다.
+
 - **룩:**
   - 바탕은 미색 종이(`#f6f1e6`) 한 장이다. 종이 결은 고정 노이즈이고 끓지 않는다. 첫 결은 글자를 얼룩덜룩하게 만들어 바꿨다.
   - 선은 IB.ink 그림체를 회색 흑연(`#38383e`, 3–4 px)으로 그린다. 끝은 가늘게 빠지고 겹친 획은 짙어진다.
@@ -625,6 +629,14 @@ establish, insert 계열의 문법을 원본과 다른 장소와 대상에 적�
   - 시나리오 기준선은 좁은 띠를 수평 해칭 한 번으로 칠한 점선이다(0.7초). 점 하나씩 찍으면 2초가 걸린다.
   - 포스터 시점에 메모가 반쯤 쓰여 있지 않도록, 핵심 차트를 다 그린 뒤 1초 멈추고 메모를 시작한다. 대표 차트 뒤 화면들의 길이 합은 장 길이의 28% 이하로 한다.
   - 마지막 장은 앞 장 차트를 카드 여덟 장(435×360 px)으로 작게 다시 그려 되짚는다. 카드 하나에 1.4초와 한 줄 쓰는 시간을 준다.
+- **대담 강의:** (셋째 강의에서 정했다)
+  - 누구의 말인지 늘 보인다. 말 블록은 왼쪽 위 화자 표지(낙서 얼굴과 이름, `IB.muskSpeaker`)와 그 사람 색연필의 세로줄(`IB.muskSaidBar`)로 시작한다: 클라인 하늘, 슬로보디언 라벤더. 같은 사람이 다음 화면에서 말을 이으면 낙서를 다시 그리지 않고 이름(48 px)과 색 줄만 둔다.
+  - 따옴표는 원문이 직접 옮긴 말에만 쓴다. 원문이 풀어 쓴 말은 말풍선과 따옴표 없이 `머스크:` 같은 머리말로 쓴다. 원문에 화자가 적히지 않은 문단은 문맥으로 정하고, 그렇게 정했다고 커밋 본문에 적는다.
+  - 글씨는 46 px 아래로 쓰지 않는다. 말 블록 본문 52 px 이상, 화면의 주된 문장 68 px, 장 제목 112 px(`IB.pressed`, 겨자 밑줄)다.
+  - 화면의 첫 그림은 화자 표지보다 그림이나 오린 자료를 앞세운다. 신문 사진은 높이 680 px, 작은 자료와 초상은 440 px 안팎이고, 이름표는 자료가 내려앉고 0.25초 뒤에 옆 종이에 쓴다.
+  - 장면 끝에는 다음 장면이 답할 물음을 80 px로 쓰고 2초 이상 남긴다.
+  - 단계가 이어지는 연표가 핵심인 장면은 카메라를 고정하고 위쪽 띠에 연표를 남긴 채 아래 판만 지우개(0.8초, 남는 흑연 0.015)로 바꾸며, 단계가 끝날 때마다 연표 칸을 쓴다(`musk-truth-seeking`).
+  - 마지막 장면은 앞 장면마다 그림 기호와 핵심어 칸 하나씩을 깔아 한 판으로 되짚는다(`IB.muskRecapTile`). 칸은 앞 칸의 글이 끝나기 전에 시작한다.
 - **키트:**
   - `kit/pencil.js`:
     - 종이(`IB.onPaper`), 연필 획과 그려지기, 색연필 해칭
@@ -637,6 +649,7 @@ establish, insert 계열의 문법을 원본과 다른 장소와 대상에 적�
     - 언어별 σ 표는 `IB.LANG_LEAN`에 수치만 있다(원문 그림에서 읽음).
   - `kit/props/pencil-charts.js`: 연필 차트(스케일 `IB.chartScale`, 눈금 `IB.niceTicks`, 축과 이름, 자라는 막대 `IB.chartBar`, 쌓은 막대와 비율 막대, 차이 화살표, 히스토그램, 점 띠, 선과 점, 범위 띠, 집단 색과 범례)
   - `kit/props/gap-<장>.js`: 둘째 강의의 장마다 수치 표와 그림. 와플(`IB.waffle`, gap-3), 기준 점선과 구간 띠(`IB.levelLine`, `IB.zoneBand`, gap-7), 상자-수염 분포(`IB.shareSpread`, gap-9), 사람 수로 보이는 비율(`IB.headCount`, gap-6)은 다른 글의 차트에도 쓸 수 있다.
+  - `kit/props/musk-<장>.js`: 셋째 강의의 장마다 그림. 화자 표(`IB.MUSK_SPEAKERS`)와 화자 표지·색 줄은 1장(`musk-1.js`)에 있다. 새 이름은 `IB.musk` 접두사로 짓고(10·11장의 몇은 접두사 없이 지었다), 장 사이에 같은 이름을 두지 않는다(두 파일을 함께 불러오면 뒤의 것이 오류 없이 덮어쓴다).
 - **오려 붙인 자료:** (`kit/collage.js`, 견본 `parts/look/collage.html`)
   - 경계: 연필로 그려지는 과정이 설명이 되는 것(기호, 도해, 단순한 물건, 차트)은 연필 키트로 그린다. 연필 선으로 알아보게 만들 수 없는 실제 장소·장면과 실존 인물만 생성한 이미지(Codex image_gen, 투명 배경)를 오려 붙인다.
   - 매체는 둘이다. 장소·장면은 흑연(#38383e) 망점으로 인쇄된 신문 사진을 가위로 오린 것(제 종이 가장자리가 있고 위 귀퉁이에 테이프 두 줄), 실존 인물은 사진을 참고로 그린 동판화 초상(윤곽대로 오려 흰 여백, 테이프 없음)이다. 실존 인물을 사진처럼 생성하지 않는다(가짜 사진이 된다). 로고와 글자는 없다.

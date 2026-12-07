@@ -2,7 +2,7 @@
 
 붓펜 선화 룩의 레퍼런스다. 출처는 IBM의 손그림 애니메이션 광고 스팟 6편(30초 3편, 15초 3편)이고, 그 모션그래픽을 코드로 다시 만든 뒤 같은 룩으로 새 장면과 부품을 넓혀 왔다. 폴더 이름은 처음에 출처를 따 `IBM`이었는데, 재현보다 이 룩의 부품과 창작 장면이 중심이 되어 룩의 이름으로 바꿨다(2026-11-28).
 
-- 원본을 재현한 장면 6개(4개 계열)와, 같은 스타일로 원본에 없는 상황을 새로 그린 창작 장면 65개(12개 계열)가 있다. 원본에는 약 50개 샷이 있다. 원본 샷의 전체 목록과 구현 여부는 [CATALOG.md](CATALOG.md), 계열별 룩과 원본 프레임에서 잰 수치, 창작 계열의 규칙은 [STYLE.md](STYLE.md)에 있다.
+- 원본을 재현한 장면 6개(4개 계열)와, 같은 스타일로 원본에 없는 상황을 새로 그린 창작 장면 170개(21개 계열)가 있다. 원본에는 약 50개 샷이 있다. 원본 샷의 전체 목록과 구현 여부는 [CATALOG.md](CATALOG.md), 계열별 룩과 원본 프레임에서 잰 수치, 창작 계열의 규칙은 [STYLE.md](STYLE.md)에 있다.
 - 계열 이름과 시트에서의 순서는 [families.json](families.json)에 있다.
 
 ## 원본 영상
@@ -102,6 +102,8 @@ props/     소품
   gap-8.js    8장: GDP 분포·모델 입력·탐색기(IB.GAP_GDP, IB.GAP_MODEL_INPUTS, IB.GAP_EXPLORER), 두 배 걸리는 해(IB.doublingYears), 경제 모델 기계와 계기(IB.gdpMachine, IB.gdpDial), 시나리오 선(IB.scenarioLine), 겹침 표시(IB.gapOverlap), 두 배 그림(IB.doublingSketch), 탐색기 창과 시계(IB.explorerWindow, IB.gapClock)
   gap-9.js    9장: AI 개발 속 AI의 몫과 팀 평균(IB.GAP_AI_SHARE, IB.GAP_TEAMS), 모델 칩(IB.modelChip), 재귀 고리(IB.rsiLoop), 상자-수염 분포(IB.shareSpread, IB.spreadKey), 값 핀(IB.valuePin)
   gap-10.js   10장: 되짚기 카드(IB.gapRecap, IB.recapCard), 갈림과 같음의 선(IB.splitTrack), 일터 그림(IB.workplaces)
+  musk-1.js   「일론 머스크의 엔드게임」 1장: 화자 표와 표지·색 줄(IB.MUSK_SPEAKERS, IB.muskSpeaker, IB.muskSaidBar), 권력 갈래(IB.MUSK_POWER), 아이콘(IB.muskIcon), 확대·국경·책·원그래프(IB.muskZoom, IB.muskBorder, IB.muskBook, IB.muskPie)
+  musk-2.js … musk-16.js  2–16장의 그림. 장마다 견본은 parts/props/musk-<장>.html에 있다(예: 3장 깃대 IB.muskPost, 7장 로봇 IB.muskBot, 8장 대화 로봇 IB.muskChatBot, 9장 게시물 IB.muskSocialPost, 12장 무너진 벽 IB.muskBrokenWall, 16장 되짚기 칸 IB.muskRecapTile)
   citylife.js 도시의 움직이는 것: 2층 버스(IB.doubleDecker), 전화 부스(IB.phoneBox), 여객선과 범선(IB.ferry, IB.tallShip), 강물(IB.river), 신칸센(IB.shinkansen), 케이블카(IB.cableCar), 벚나무와 꽃잎(IB.sakura, IB.petals), 가로등과 카페 탁자(IB.lamppost, IB.cafeTable), 반포대교 분수(IB.fountainBridge), 카페 의자(IB.bistroChair), 나는 새와 땅의 비둘기(IB.flapper: perch, peck)
   copyroom.js 복사실과 탕비실(모두 opts.s로 크기): 프린터(IB.printer: 출력·종이 걸림·표시등·덜컹), 쏟아지는 종이와 낱장(IB.paperSpray, IB.looseSheet), 조리대(IB.counter), 커피머신(IB.coffeeMachine: 잔 자리·물줄기·한 방울·물통·물 없음 등), 정수기(IB.waterCooler), 안고 다니는 서류 더미(IB.paperStack: lean, wave)
   classroom.js 칠판(IB.chalkboard: 써지는 획, 지우개 길로 지워짐), 자리 표시 글씨와 그림(IB.chalkScript, IB.chalkShape), 분필(IB.chalk), 칠판지우개(IB.boardEraser), 분필 가루 구름(IB.chalkDust), 아이 책상과 의자(IB.schoolDesk, IB.schoolChair), 교탁(IB.lectern)

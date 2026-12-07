@@ -15,6 +15,15 @@ URL parameters:
   /* Fonts every scene may draw with. Canvas text does not wait for a font, so they are loaded before the first render. */
   MG.FONTS = ['400 20px Gaegu', '700 20px Gaegu', '400 20px Pretendard', '800 20px Pretendard', '400 20px "JetBrains Mono"', '800 20px "JetBrains Mono"', '20px Jua'];
 
+  /* image(src) — an <img> for drawing on a canvas, src relative to the scene page. Like fonts, canvas drawing does not wait for an image, so the first render waits until every image asked for before it (in setup, or while a kit file loads) has decoded. One that fails to load is reported as a page error, which check_pure and capture print, and the scene still starts. */
+  const images = [];
+  MG.image = (src) => {
+    const img = new Image();
+    img.src = src;
+    images.push(img.decode().catch(() => reportError(new Error(`MG.image: could not load ${img.src}`))));
+    return img;
+  };
+
   /* el('div', { class, style: {...}, text, html, ...attributes }, ...children) */
   MG.el = (tag, props = {}, ...kids) => {
     const e = document.createElement(tag);
@@ -73,6 +82,7 @@ URL parameters:
       document.body.append(frame);
       await Promise.all(MG.FONTS.map((f) => document.fonts.load(f, '가Aa0').catch(() => null)));
       const refs = def.setup ? def.setup(stage) : null;
+      await Promise.all(images);
       const dur = def.duration;
       let t = MG.clamp(parseFloat(qs.get('t')) || 0, 0, dur);
       let playing = !CAPTURE && !qs.has('t');

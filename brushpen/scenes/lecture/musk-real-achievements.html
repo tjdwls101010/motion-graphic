@@ -37,7 +37,7 @@ const B1 = '그가 세운 것은 놀랍고, 실재한다', B2 = '이익이나 �
 const BX = [420, 960, 1500];
 // C: one secret: ahead of the trends, decoupled before the shocks (Slobodian)
 const C1 = ['동의한다. 그 성취의 한 비결은', '이 흐름을 앞서간 데 있다'];
-const TL = [170, 1780, C0 + 760], TL_IN = [[330, `${MR.spacex} 스페이스X`, '부품을 직접'], [660, '테슬라 기가팩토리', '한 지붕 아래']], TL_SHOCK = [1260, 1580];
+const TL = [170, 1780, C0 + 760], TL_IN = [[330, `${MR.spacex} 스페이스X`, '부품을 직접'], [770, '테슬라 기가팩토리', '한 지붕 아래']], TL_SHOCK = [1260, 1580];
 const C2 = '이미 부분적으로 탈동조화된 생산 모델', C3 = '거대한 공급 충격';
 // D: SpaceX, 2002: parts made in house
 const ENG = [500, D0 + 360, 680], ENG_NOTE = '로켓 엔진 공장';
@@ -165,19 +165,19 @@ function sheet(pg, c) {
   IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
   IB.doodleFace(pg, [1250, 640], { r: 80, mood: 'cross', look: 0.6, ...T.face, seed: 11 });
   IB.muskThought(pg, [1360, 260, 470, 260], { tail: [1320, 560], text: THINK, px: 54, ...T.think });
-  IB.muskSpeaker(pg, [130, 340], 'klein', { ...T.ak });
+  IB.muskSpeaker(pg, [130, 340], 'klein', { px: 46, r: 23, ...T.ak });
   IB.muskSaidBar(pg, [148, 385, 900], 'klein', { ...T.abar });
   const a1 = IB.write(pg, A1, 180, 460, { px: 64, pitch: 90, ...T.a1, seed: 21 });
   const ae = a1[2].span(3, 8);
   IB.ring(pg, (ae[0] + ae[1]) / 2, a1[2].y - 22, (ae[1] - ae[0]) / 2 + 26, 50, { color: S.sky, ...T.aring });
   IB.write(pg, A2, 180, 790, { px: 54, pitch: 74, ...T.a2, seed: 25 });
   // B
-  IB.muskSpeaker(pg, [130, B0 + 150], 'klein', { ...T.bk });
+  IB.muskSpeaker(pg, [130, B0 + 150], 'klein', { px: 46, r: 23, ...T.bk });
   IB.muskSaidBar(pg, [148, B0 + 195, B0 + 975], 'klein', { ...T.bbar });
   const b1 = IB.pressed(pg, B1, 180, B0 + 265, { px: 78, ...T.b1 });
   const bs = b1.span(B1.indexOf('놀랍고'), B1.length);
   IB.underline(pg, bs[0], bs[1], b1.y + 14, { ...T.bul });
-  IB.write(pg, B2, 180, B0 + 360, { px: 50, ...T.b2, seed: 31 });
+  IB.write(pg, B2, 180, B0 + 365, { px: 54, ...T.b2, seed: 31 });
   MR.real.forEach(([kind, ...lines], i) => {
     IB.muskIcon(pg, [BX[i] + (i === 2 ? -60 : 0), B0 + 580], kind, { s: 1.7, color: S.yellow, ...T[`ic${i}`], seed: 1200 + i * 20 });
     IB.okTick(pg, [BX[i] - 150, B0 + 800], { s: 46, ...T[`tk${i}`], seed: 33 + i });
@@ -186,7 +186,7 @@ function sheet(pg, c) {
   IB.muskPriceTag(pg, [BX[2] + 140, B0 + 560], { s: 1.1, ...T.tag });
   // C
   IB.pencilArrow(pg, [TL[0], TL[2]], [TL[1], TL[2]], { head: 26, w: 4, ...T.line, seed: 93 });
-  IB.muskSpeaker(pg, [130, C0 + 150], 'slobodian', { ...T.cs });
+  IB.muskSpeaker(pg, [130, C0 + 150], 'slobodian', { px: 46, r: 23, ...T.cs });
   IB.muskSaidBar(pg, [148, C0 + 195, C0 + 1000], 'slobodian', { ...T.cbar });
   const c1 = IB.write(pg, C1, 180, C0 + 270, { px: 64, pitch: 88, ...T.c1, seed: 41 });
   const ca = c1[1].span(C1[1].indexOf('앞서간'), C1[1].indexOf('앞서간') + 3);
@@ -196,10 +196,10 @@ function sheet(pg, c) {
   TL_IN.forEach(([x, a, b], i) => {
     const w = T[`in${i}`];
     IB.muskFactory(pg, [x, TL[2] - 24], { w: 170, color: S.mustard, at: w.at, dur: 0.45, seed: 1660 + i * 30 });
-    IB.write(pg, [a, b], x, TL[2] + 64, { px: 42, pitch: 54, align: 'center', at: w.at + 0.45, rate: 30, seed: 95 + i * 3 });
+    IB.write(pg, [a, b], x, TL[2] + 64, { px: 48, pitch: 60, align: 'center', at: w.at + 0.45, rate: 30, seed: 95 + i * 3 });
   });
-  IB.underBracket(pg, [200, 820, TL[2] + 150], { label: '', ...T.brk, seed: 97 });
-  IB.pressed(pg, C2, 540, TL[2] + 240, { px: 52, align: 'center', ...T.c2 });
+  IB.underBracket(pg, [170, 990, TL[2] + 160], { label: '', ...T.brk, seed: 97 });
+  IB.pressed(pg, C2, 580, TL[2] + 250, { px: 52, align: 'center', ...T.c2 });
   MR.shocks.forEach((s, i) => {
     IB.clashZag(pg, [TL_SHOCK[i], TL[2] - 100], { h: 170, ...T[`sh${i}`], seed: 140 + i * 7 });
     IB.write(pg, s, TL_SHOCK[i], TL[2] + 70, { px: 48, align: 'center', at: T[`sh${i}`].at + 0.3, rate: 20, seed: 101 + i });
@@ -210,17 +210,17 @@ function sheet(pg, c) {
   IB.write(pg, ENG_NOTE, ENG[0], eb.y + eb.h + 56, { px: 48, align: 'center', ...T.engN, seed: 51 });
   IB.ring(pg, ENG[0] + 80, ENG[1] - 36, 136, 160, { color: S.mustard, ...T.engR });
   IB.pressed(pg, D1, 1010, D0 + 200, { px: 84, ...T.d1 });
-  IB.muskSpeaker(pg, [1580, D0 + 110], 'slobodian', { px: 40, r: 20, ...T.ds });
+  IB.muskSpeaker(pg, [1540, D0 + 110], 'slobodian', { px: 46, r: 23, ...T.ds });
   IB.muskSaidBar(pg, [990, D0 + 280, D0 + 530], 'slobodian', { ...T.dbar });
   const d2 = IB.write(pg, D2, 1010, D0 + 330, { px: 58, pitch: 80, ...T.d2, seed: 53 });
   const di = d2[1].span(D2[1].indexOf('생산을'), D2[1].length);
   IB.underline(pg, di[0], di[1], d2[1].y + 14, { ...T.dul });
-  IB.muskCrate(pg, [230, (R1 + R2) / 2 - 10], { size: 90, label: '부품', ...T.src, seed: 1720 });
+  IB.muskCrate(pg, [230, (R1 + R2) / 2 - 10], { size: 90, label: '부품', px: 48, ...T.src, seed: 1720 });
   const LONG = [[300, R1 - 20], [480, R1 - 60], [640, R1 + 10], [820, R1 - 70], [1000, R1 + 6], [1180, R1 - 60], [1380, R1 + 4], [1560, R1 - 40], [1700, R1 - 10]];
   IB.muskDashes(pg, LONG, { ...T.long, seed: 61 });
-  IB.write(pg, '하청업체', 730, R1 + 64, { px: 44, align: 'center', at: T.long.at + 0.6, rate: 14, seed: 63 });
+  IB.write(pg, '하청업체', 730, R1 + 70, { px: 50, align: 'center', at: T.long.at + 0.6, rate: 14, seed: 63 });
   IB.hourClock(pg, [1100, R1 - 100], { r: 42, share: 0.85, color: S.yellow, at: T.long.at + 1.1, dur: 0.7, seed: 65 });
-  IB.write(pg, '긴 조달 절차', 1290, R1 - 70, { px: 44, align: 'center', at: T.long.at + 1.6, rate: 14, seed: 67 });
+  IB.write(pg, '긴 조달 절차', 1300, R1 - 70, { px: 50, align: 'center', at: T.long.at + 1.6, rate: 14, seed: 67 });
   IB.muskIcon(pg, [1790, R1 - 10], 'rocket', { s: 0.9, color: S.yellow, at: T.long.end - 0.4, dur: 0.5, seed: 1300 });
   IB.pencilArrow(pg, [300, R2 - 6], [860, R2 - 10], { head: 22, w: 6, color: S.mustard, at: T.short.at, dur: 0.5, seed: 69 });
   IB.muskIcon(pg, [950, R2 - 20], 'rocket', { s: 0.9, color: S.yellow, at: T.short.at + 0.5, dur: 0.5, seed: 1320 });
@@ -229,28 +229,30 @@ function sheet(pg, c) {
   const gb = IB.cutout(pg, c.giga, GIGA[0], GIGA[1], { w: GIGA[2], rot: 1.4, seed: 29, ...T.giga });
   IB.write(pg, GIGA_NOTE, GIGA[0] - GIGA[2] / 2 - 30, gb.y + 330, { px: 48, align: 'right', ...T.gigaN, seed: 73 });
   IB.ring(pg, GIGA[0] - 200, GIGA[1] - 90, 130, 110, { color: S.mustard, ...T.gigaR });
-  IB.muskSpeaker(pg, [100, E0 + 110], 'slobodian', { ...T.es });
+  IB.muskSpeaker(pg, [100, E0 + 110], 'slobodian', { px: 46, r: 23, ...T.es });
   IB.muskSaidBar(pg, [118, E0 + 150, E0 + 480], 'slobodian', { ...T.ebar });
   const e1 = IB.write(pg, E1, 140, E0 + 200, { px: 60, pitch: 92, ...T.e1, seed: 75 });
   const er = e1[2].span(0, 5);
   IB.underline(pg, er[0], er[1], e1[2].y + 14, { ...T.eul });
   IB.pencilArrow(pg, [(er[0] + er[1]) / 2 + 40, e1[2].y + 40], [520, ROOF[1] - 60], { bend: 20, head: 20, at: T.eul.end, dur: 0.35, seed: 77 });
-  IB.muskOneRoof(pg, ROOF, { ...T.roof });
+  IB.muskOneRoof(pg, ROOF, { px: 48, ...T.roof });
   // F
-  IB.chartAxis(pg, SX, { side: 'x', cross: SY(0), ticks: [], title: '시간 →', at: T.axes.at, dur: T.axes.dur * 0.5 });
-  IB.chartAxis(pg, SY, { side: 'y', cross: SX(0), ticks: [], title: '생산', at: T.axes.at + T.axes.dur * 0.5, dur: T.axes.dur * 0.5, seed: 720 });
-  IB.zoneBand(pg, [SX(1.2), F0 + 150, SX(2.6), SY(0)], { color: S.yellow, label: F1, ...T.band });
-  IB.muskSpeaker(pg, [130, F0 + 860], 'slobodian', { ...T.fs });
-  IB.muskSaidBar(pg, [148, F0 + 900, F0 + 1050], 'slobodian', { ...T.fbar });
+  IB.chartAxis(pg, SX, { side: 'x', cross: SY(0), ticks: [], at: T.axes.at, dur: T.axes.dur * 0.5 });
+  IB.chartAxis(pg, SY, { side: 'y', cross: SX(0), ticks: [], at: T.axes.at + T.axes.dur * 0.5, dur: T.axes.dur * 0.5, seed: 720 });
+  IB.write(pg, '시간 →', SX(8) + 30, SY(0) + 70, { px: 50, align: 'right', at: T.axes.end, rate: 20, seed: 79 });
+  IB.write(pg, '생산', SX(0), SY(150) - 50, { px: 50, align: 'center', at: T.axes.end, rate: 20, seed: 78 });
+  IB.zoneBand(pg, [SX(1.2), F0 + 150, SX(2.6), SY(0)], { color: S.yellow, label: F1, px: 50, ...T.band });
+  IB.muskSpeaker(pg, [130, F0 + 880], 'slobodian', { px: 46, r: 23, ...T.fs });
+  IB.muskSaidBar(pg, [148, F0 + 918, F0 + 1055], 'slobodian', { ...T.fbar });
   IB.chartLine(pg, SX, SY, MR.rebound.others, { ...T.lo, seed: 830 });
-  IB.write(pg, '다른 자동차 업체', SX(8) + 10, SY(89) + 62, { px: 40, align: 'right', at: T.lo.end, rate: 24, seed: 83 });
-  IB.write(pg, F2[0], 180, F0 + 950, { px: 56, ...T.f2a, seed: 85 });
+  IB.write(pg, '다른 자동차 업체', SX(8) + 10, SY(89) + 66, { px: 50, align: 'right', at: T.lo.end, rate: 24, seed: 83 });
+  IB.write(pg, F2[0], 180, F0 + 968, { px: 56, ...T.f2a, seed: 85 });
   IB.chartLine(pg, SX, SY, MR.rebound.tesla, { color: S.mustard, w: 6, ...T.tes, seed: 840 });
-  IB.write(pg, '테슬라', SX(8) - 20, SY(138) - 30, { px: 44, align: 'right', at: T.tes.end, rate: 20, seed: 87 });
-  const f2 = IB.write(pg, F2[1], 180, F0 + 1030, { px: 56, ...T.f2b, seed: 89 });
+  IB.write(pg, '테슬라', SX(8) - 20, SY(138) - 34, { px: 50, align: 'right', at: T.tes.end, rate: 20, seed: 87 });
+  const f2 = IB.write(pg, F2[1], 180, F0 + 1042, { px: 56, ...T.f2b, seed: 89 });
   const ff = f2.span(F2[1].indexOf('훨씬'), F2[1].indexOf('튀어') - 1);
   IB.underline(pg, ff[0], ff[1], f2.y + 14, { ...T.ful });
-  IB.write(pg, F_NOTE, 220, F0 + 790, { px: 38, rate: 16, ...T.fnote, seed: 91 });
+  IB.write(pg, F_NOTE, 220, F0 + 775, { px: 46, rate: 16, ...T.fnote, seed: 91 });
   IB.ring(pg, SX(2.75), SY(86), 125, 78, { color: S.mustard, ...T.fring });
   // G
   const mg = IB.cutout(pg, c.musk, MUSK_G[0], MUSK_G[1], { h: MUSK_G[2], rot: 2.2, seed: 31, ...T.muskG });
@@ -260,10 +262,10 @@ function sheet(pg, c) {
   TAGS.forEach(([x, y], i) => IB.muskDashes(pg, [[x + 200 + i * 40, y], [ROCK[0] - 200 + i * 20, y + (ROCK[1] - 120 - y) * 0.6], [ROCK[0] - 130, ROCK[1] - 110 + i * 20]], { dash: 18, every: 34, at: T.fly.at + i * 0.15, dur: T.fly.dur - 0.3, seed: 113 + i }));
   IB.muskRock(pg, ROCK, { w: 240, ...T.rock });
   IB.write(pg, '실제 걸림돌', ROCK[0], ROCK[1] + 60, { px: 46, align: 'center', at: T.rock.end - 0.2, rate: 14, seed: 117 });
-  IB.muskSpeaker(pg, [130, G0 + 760], 'slobodian', { ...T.gs, seed: 1180 });
+  IB.muskSpeaker(pg, [130, G0 + 760], 'slobodian', { px: 46, r: 23, ...T.gs, seed: 1180 });
   IB.muskSaidBar(pg, [148, G0 + 800, G0 + 1050], 'slobodian', { ...T.gbar });
   IB.write(pg, G2, 180, G0 + 850, { px: 56, pitch: 78, ...T.g2, seed: 119 });
-  IB.muskFrontier(pg, FRONT, { labels: ['예전', '그 뒤'], ...T.front });
+  IB.muskFrontier(pg, FRONT, { labels: ['예전', '그 뒤'], px: 48, ...T.front });
   IB.strike(pg, [TAGS[2][0] - 200, TAGS[2][1] - 40, 140, 70], { one: true, color: S.mustard, ...T.simple });
   const e = IB.pressed(pg, Q, 960, H0 + 900, { px: 80, align: 'center', ...T.end });
   const es = e.span(Q.indexOf('미래'), Q.indexOf('미래') + 2);

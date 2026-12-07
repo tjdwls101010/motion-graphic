@@ -134,17 +134,17 @@ function sheet(pg, c) {
   const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
   IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
   const ma = IB.cutout(pg, c.musk, MUSK_A[0], MUSK_A[1], { h: MUSK_A[2], rot: 2.4, seed: 31, ...T.musk });
-  IB.write(pg, '머스크', MUSK_A[0], ma.y + ma.h + 50, { px: 48, align: 'center', ...T.mN, seed: 33 });
-  IB.write(pg, A1, 140, 340, { px: 64, ...T.a1, seed: 35 });
-  IB.write(pg, A2, 180, 480, { px: 46, ...T.a2, seed: 37 });
+  IB.write(pg, '머스크', MUSK_A[0], ma.y + ma.h + 52, { px: 52, align: 'center', ...T.mN, seed: 33 });
+  IB.write(pg, A1, 140, 345, { px: 68, ...T.a1, seed: 35 });
+  IB.write(pg, A2, 180, 480, { px: 52, ...T.a2, seed: 37 });
   IB.speech(pg, [150, 530, 1170, 330], { tail: [1390, 650], text: SAY, px: 56, ...T.say, seed: 170 });
   // B
   IB.doodleFace(pg, HUM, { r: 56, shirt: S.sky, ...T.hum, seed: 41 });
   IB.muskWheel(pg, [WHEEL[0], WHEEL[1]], { r: WHEEL[2], ...T.wheel });
   IB.aiChip(pg, CHIP, { r: 70, ...T.chip, seed: 1240 });
   IB.pencilArrow(pg, [HUM[0] + 70, HUM[1] - 10], [WHEEL[0] - WHEEL[2] - 16, WHEEL[1] - 10], { head: 20, w: 4, ...T.grip, seed: 43 });
-  IB.write(pg, '인간', HUM[0], HUM[1] + 190, { px: 48, align: 'center', at: T.hum.end - 0.2, rate: 20, seed: 45 });
-  IB.write(pg, '통제권', WHEEL[0], WHEEL[1] + WHEEL[2] + 70, { px: 48, align: 'center', at: T.wheel.end - 0.2, rate: 20, seed: 47 });
+  IB.write(pg, '인간', HUM[0], HUM[1] + 190, { px: 52, align: 'center', at: T.hum.end - 0.2, rate: 20, seed: 45 });
+  IB.write(pg, '통제권', WHEEL[0], WHEEL[1] + WHEEL[2] + 70, { px: 52, align: 'center', at: T.wheel.end - 0.2, rate: 20, seed: 47 });
   IB.write(pg, B1, 140, B0 + 230, { px: 58, pitch: 82, ...T.b1, seed: 49 });
   const b2 = IB.pressed(pg, B2, 960, B0 + 950, { px: 68, align: 'center', ...T.b2 });
   const bl = b2.span(B2.indexOf('낮다'), B2.indexOf('낮다') + 2);
@@ -154,41 +154,41 @@ function sheet(pg, c) {
   IB.pencilArrow(pg, [CHIP[0] - 130, CHIP[1] - 4], [CHIP[0] - 92, CHIP[1] - 4], { head: 20, w: 4, at: T.pass.at + T.pass.dur * 0.7, dur: T.pass.dur * 0.3, seed: 53 });
   // C
   IB.pencilArrow(pg, [LAD[0], LAD[1]], [LAD[0], LAD[2]], { head: 24, w: 4, ...T.lad, seed: 61 });
-  IB.write(pg, '지능', LAD[0], LAD[2] - 30, { px: 48, align: 'center', at: T.lad.end - 0.1, rate: 20, seed: 63 });
+  IB.write(pg, '지능', LAD[0], LAD[2] - 30, { px: 52, align: 'center', at: T.lad.end - 0.1, rate: 20, seed: 63 });
   IB.muskChimp(pg, [LAD[0] - 140, C0 + 900], { r: 52, ...T.chimp });
   IB.doodleFace(pg, [LAD[0] - 140, C0 + 690], { r: 46, ...T.man, seed: 65 });
   IB.aiChip(pg, [LAD[0] - 140, C0 + 250], { r: 62, ...T.ai, seed: 1250 });
-  IB.write(pg, C0T, 140, C0 + 160, { px: 46, ...T.c0, seed: 67 });
-  IB.write(pg, C1, 140, C0 + 280, { px: 58, pitch: 84, ...T.c1, seed: 69 });
+  IB.write(pg, C0T, 140, C0 + 160, { px: 52, ...T.c0, seed: 67 });
+  IB.write(pg, C1, 140, C0 + 280, { px: 62, pitch: 88, ...T.c1, seed: 69 });
   IB.brace(pg, LAD[0] + 40, C0 + 690, C0 + 900, { dir: 'right', ...T.br0 });
-  IB.write(pg, '인간 – 침팬지', LAD[0] + 90, C0 + 810, { px: 46, ...T.br0N, seed: 71 });
+  IB.write(pg, '인간 – 침팬지', LAD[0] + 90, C0 + 815, { px: 52, ...T.br0N, seed: 71 });
   IB.brace(pg, LAD[0] + 40, C0 + 250, C0 + 670, { dir: 'right', depth: 34, color: S.mustard, ...T.br1 });
-  IB.write(pg, ['AI – 인간', '훨씬 크다'], LAD[0] + 100, C0 + 440, { px: 54, pitch: 70, ...T.br1N, seed: 73 });
+  IB.write(pg, ['AI – 인간', '훨씬 크다'], LAD[0] + 100, C0 + 440, { px: 60, pitch: 78, ...T.br1N, seed: 73 });
   // D
   IB.magnifier(pg, [280, D0 + 470], { r: 70, ...T.mag });
   IB.pressed(pg, D1, 140, D0 + 200, { px: 72, ...T.d1 });
-  IB.write(pg, D2[0], 460, D0 + 490, { px: 60, ...T.d2a, seed: 81 });
+  IB.write(pg, D2[0], 460, D0 + 495, { px: 64, ...T.d2a, seed: 81 });
   IB.questionHook(pg, [250, D0 + 610], { h: 140, ...T.hook });
-  IB.write(pg, D2[1], 460, D0 + 700, { px: 60, ...T.d2b, seed: 83 });
+  IB.write(pg, D2[1], 460, D0 + 705, { px: 64, ...T.d2b, seed: 83 });
   IB.pencilArrow(pg, [1080, D0 + 600], [1260, D0 + 600], { head: 22, w: 5, color: S.mustard, ...T.darr, seed: 85 });
   IB.muskHeart(pg, [1500, D0 + 480], { s: 1.5, ...T.heart });
   [1380, 1500, 1620].forEach((x, i) => IB.doodleFace(pg, [x, D0 + 720], { r: 34, mood: 'smile', at: T.folk.at + i * 0.4, dur: 0.4, seed: 87 + i * 3 }));
-  IB.pressed(pg, D3, 1500, D0 + 940, { px: 64, align: 'center', ...T.d3 });
+  IB.pressed(pg, D3, 1480, D0 + 950, { px: 68, align: 'center', ...T.d3 });
   // E
   IB.muskIcon(pg, [EX[0], E0 + 520], 'money', { s: 1.6, color: S.mustard, ...T.ic0, seed: 1260 });
-  IB.muskSpeaker(pg, [130, E0 + 150], 'klein', { ...T.ek });
+  IB.muskSpeaker(pg, [130, E0 + 150], 'klein', { px: 46, r: 23, ...T.ek });
   IB.muskSaidBar(pg, [148, E0 + 195, E0 + 860], 'klein', { ...T.ebar });
   IB.pressed(pg, E1, 180, E0 + 270, { px: 72, ...T.e1 });
   IB.muskWheel(pg, [EX[1], E0 + 520], { r: 100, ...T.ic1, seed: 2160 });
-  IB.muskCoBox(pg, [EX[2] - 150, E0 + 430, 210, 130], { name: '테슬라', px: 40, color: S.lavender, at: T.ic2.at, dur: T.ic2.dur * 0.5, seed: 2120 });
-  IB.muskCoBox(pg, [EX[2] - 20, E0 + 530, 230, 130], { name: '스페이스X', px: 40, color: S.lavender, at: T.ic2.at + T.ic2.dur * 0.5, dur: T.ic2.dur * 0.5, seed: 2130 });
+  IB.muskCoBox(pg, [EX[2] - 170, E0 + 420, 230, 140], { name: '테슬라', px: 46, color: S.lavender, at: T.ic2.at, dur: T.ic2.dur * 0.5, seed: 2120 });
+  IB.muskCoBox(pg, [EX[2] - 40, E0 + 530, 270, 140], { name: '스페이스X', px: 46, color: S.lavender, at: T.ic2.at + T.ic2.dur * 0.5, dur: T.ic2.dur * 0.5, seed: 2130 });
   EC.forEach((lines, i) => {
-    IB.write(pg, lines, EX[i], E0 + 760, { px: 54, pitch: 76, align: 'center', ...T[`ec${i}`], seed: 91 + i * 3 });
+    IB.write(pg, lines, EX[i], E0 + 770, { px: 56, pitch: 78, align: 'center', ...T[`ec${i}`], seed: 91 + i * 3 });
     IB.strike(pg, [EX[i] - 150, E0 + 400, 300, 240], { ...T[`x${i}`], seed: 97 + i });
   });
   // F
   IB.muskMargin(pg, MARGIN, { label: '초지능', n: 7, ...T.margin });
-  IB.muskSpeaker(pg, [130, F0 + 150], 'slobodian', { ...T.fs });
+  IB.muskSpeaker(pg, [130, F0 + 150], 'slobodian', { px: 46, r: 23, ...T.fs });
   IB.muskSaidBar(pg, [148, F0 + 195, F0 + 680], 'slobodian', { ...T.fbar });
   const f1 = IB.pressed(pg, F1, 180, F0 + 270, { px: 72, ...T.f1 });
   IB.underline(pg, f1.x0, f1.x1, f1.y + 14, { ...T.ful });
@@ -197,7 +197,7 @@ function sheet(pg, c) {
   IB.muskInfinity(pg, [540, G0 + 340], { w: 380, ...T.rinf, seed: 2040 });
   IB.write(pg, RECAP[0], 540, G0 + 580, { px: 56, align: 'center', ...T.r0, seed: 107 });
   IB.pencilArrow(pg, [830, G0 + 360], [1100, G0 + 360], { head: 22, w: 5, color: S.mustard, ...T.rarr, seed: 109 });
-  IB.muskMargin(pg, [1420, G0 + 340, 110], { label: '초지능', px: 44, n: 6, ...T.rmar, seed: 2190 });
+  IB.muskMargin(pg, [1420, G0 + 340, 110], { label: '초지능', px: 48, n: 6, ...T.rmar, seed: 2190 });
   IB.write(pg, RECAP[1], 1420, G0 + 580, { px: 56, align: 'center', ...T.r1, seed: 111 });
   const e = IB.pressed(pg, Q, 960, G0 + 820, { px: 72, align: 'center', ...T.end });
   [['호기심', 3], ['진리 추구', 5]].forEach(([w, n], i) => { const sp = e.span(Q.indexOf(w), Q.indexOf(w) + n); IB.underline(pg, sp[0], sp[1], e.y + 14, { at: T.endul.at + i * 0.25, dur: 0.3, seed: 105 + i }); });

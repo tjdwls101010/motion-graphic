@@ -26,10 +26,10 @@ MG.scene({
     const c = SAMPLE.grid(9, 3), V = [0, 0, 880, 440], at = 0.2, SIM = IB.MUSK_SIM;
     const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
     cell(0, (pg) => {
-      IB.muskThought(pg, [40, 40, 420, 260], { tail: [520, 380], at, dur: 0.7 });
+      IB.muskThoughtBubble(pg, [40, 40, 420, 260], { tail: [520, 380], at, dur: 0.7 });
       IB.muskGamepad(pg, [250, 150], { at: at + 0.8, dur: 0.8 });
       IB.muskGamepad(pg, [700, 200], { s: 1.4, color: IB.SHEET.pencil.yellow, at: at + 1.8, dur: 0.9, seed: 1610 });
-    }, 'IB.muskThought, IB.muskGamepad');
+    }, 'IB.muskThoughtBubble, IB.muskGamepad');
     cell(1, (pg) => {
       [[40, 60], [300, 60], [560, 60]].forEach(([x, y], i) => IB.muskScreen(pg, [x, y, 240], { world: i < 2, at: at + i * 0.6, dur: 0.6, seed: 1640 + i * 30 }));
       IB.write(pg, `${SIM.answers.map(([who, v]) => `${who} ${v}%`).join(' · ')}`, 40, 380, { px: 36, at: at + 2 });

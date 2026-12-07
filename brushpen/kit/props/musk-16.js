@@ -60,8 +60,8 @@
     return IB.sketch(pg, items, { seed, ...o });
   };
 
-  /* muskThought(pg, [x, y, w, h], opts) — a thought bubble in the box: a scalloped cloud outline and two small circles trailing from its edge toward opts.tail ([x, y], below right by default), the head that is thinking it. opts.fill hatches the cloud lightly in a coloured pencil. */
-  IB.muskThought = (pg, [x, y, w, h], o = {}) => {
+  /* muskThoughtBubble(pg, [x, y, w, h], opts) — a thought bubble in the box: a scalloped cloud outline and two small circles trailing from its edge toward opts.tail ([x, y], below right by default), the head that is thinking it. opts.fill hatches the cloud lightly in a coloured pencil. */
+  IB.muskThoughtBubble = (pg, [x, y, w, h], o = {}) => {
     const { tail = [x + w * 1.05, y + h * 1.25], fill = null, seed = 1620 } = o, cx = x + w / 2, cy = y + h / 2, n = 60;
     const cloud = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, k = 1 + 0.07 * Math.abs(Math.sin(a * 5.5)); return [cx + Math.cos(a) * (w / 2) * 0.93 * k, cy + Math.sin(a) * (h / 2) * 0.9 * k]; });
     const a = Math.atan2((tail[1] - cy) / h, (tail[0] - cx) / w), ex = cx + Math.cos(a) * w * 0.5, ey = cy + Math.sin(a) * h * 0.5;

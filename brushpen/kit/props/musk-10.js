@@ -131,7 +131,7 @@
 
   /* coreCodeRow([x, y, w, h], n, i) — where line i of n of an IB.coreCode page is written: [x, baseline] of its text. */
   IB.coreCodeRow = ([x, y, w, h], n, i) => { const pitch = (h - 84) / n; return [x + 92, y + 84 + pitch * (i + 0.68)]; };
-  /* coreCode(pg, [x, y, w, h], opts) — a page of code: its frame, a header bar with opts.title (40 px), a gutter down the left with line numbers, and opts.lines written one to a row (opts.px 46), lightly hatched behind in opts.color (none by default). Strokes: frame, header line, gutter, title, then each number and its line. */
+  /* coreCode(pg, [x, y, w, h], opts) — a page of code: its frame, a header bar with opts.title, a gutter down the left with line numbers in light graphite, and opts.lines written one to a row (all at opts.px, 46), lightly hatched behind in opts.color (none by default). Strokes: frame, header line, gutter, title, then each number and its line. */
   IB.coreCode = (pg, [x, y, w, h], o = {}) => {
     const { lines = [], title = '', px = 46, color = null, seed = 1780 } = o, n = lines.length;
     const items = [
@@ -140,10 +140,10 @@
       { pts: [[x + 66, y + 64], [x + 66, y + h]], w: 2, tone: 0.45, smooth: false, seed: seed + 2 },
     ];
     if (color) items.push({ hatch: IB.rect(x, y, w, 64), color, gap: 8, seed: seed + 3 });
-    if (title) items.push({ text: title, x: x + 26, y: y + 46, px: 40, seed: seed + 4 });
+    if (title) items.push({ text: title, x: x + 26, y: y + 48, px, seed: seed + 4 });
     lines.forEach((l, i) => {
       const [tx, ty] = IB.coreCodeRow([x, y, w, h], n, i);
-      items.push({ text: String(i + 1), x: x + 34, y: ty, px: 34, align: 'center', tone: 0.5, seed: seed + 10 + i, cost: 20 }, { text: l, x: tx, y: ty, px, seed: seed + 20 + i });
+      items.push({ text: String(i + 1), x: x + 34, y: ty, px, align: 'center', tone: 0.5, seed: seed + 10 + i, cost: 20 }, { text: l, x: tx, y: ty, px, seed: seed + 20 + i });
     });
     return IB.sketch(pg, items, { seed, ...o });
   };
@@ -167,9 +167,9 @@
     return IB.sketch(pg, items, { seed, ...o });
   };
 
-  /* pawnRow(pg, [x, base], opts) — game pawns standing on `base` from x rightward, opts.space px apart (120): opts.n blank pawns in light graphite (6, non-player pieces: no face, no colour) and, at the front (left), one larger pawn hatched in opts.color (mustard) with a star over its head (the player); opts.labels [player, others] written over the player's star and over the middle of the others (opts.px 44). Strokes: the player, its star and colour, then the others, then the words. */
+  /* pawnRow(pg, [x, base], opts) — game pawns standing on `base` from x rightward, opts.space px apart (120): opts.n blank pawns in light graphite (6, non-player pieces: no face, no colour) and, at the front (left), one larger pawn hatched in opts.color (mustard) with a star over its head (the player); opts.labels [player, others] written over the player's star and over the middle of the others (opts.px 46). Strokes: the player, its star and colour, then the others, then the words. */
   IB.pawnRow = (pg, [x, b], o = {}) => {
-    const { n = 6, space = 120, color = P().mustard, labels = ['', ''], px = 44, seed = 1820 } = o, items = [];
+    const { n = 6, space = 120, color = P().mustard, labels = ['', ''], px = 46, seed = 1820 } = o, items = [];
     const pawn = (cx, s) => {
       const q = (a, c) => [cx + a * s, b - c * s];
       return { body: [q(-38, 0), q(-34, 12), q(-16, 22), q(-12, 60), q(-22, 66), q(-22, 74), q(-10, 78), q(10, 78), q(22, 74), q(22, 66), q(12, 60), q(16, 22), q(34, 12), q(38, 0)], head: IB.ellipse(cx, b - 98 * s, 22 * s, 22 * s, 12) };
@@ -200,9 +200,9 @@
     return IB.sketch(pg, items, { seed, ...o });
   };
 
-  /* askCards(pg, [x, y], opts) — a few small cards in a row from [x, y] (top-left of the first; opts.w 330 x opts.h 130, opts.gap 36 apart), each tipped a little and with one of opts.texts written in its middle (opts.px 44), outlined in graphite at opts.tone (0.7; lower it for questions that do not apply). Strokes: each card then its words. */
+  /* askCards(pg, [x, y], opts) — a few small cards in a row from [x, y] (top-left of the first; opts.w 330 x opts.h 130, opts.gap 36 apart), each tipped a little and with one of opts.texts written in its middle (opts.px 46), outlined in graphite at opts.tone (0.7; lower it for questions that do not apply). Strokes: each card then its words. */
   IB.askCards = (pg, [x, y], o = {}) => {
-    const { texts = [], w = 330, h = 130, gap = 36, px = 44, tone = 0.7, seed = 1860 } = o, items = [];
+    const { texts = [], w = 330, h = 130, gap = 36, px = 46, tone = 0.7, seed = 1860 } = o, items = [];
     texts.forEach((t, i) => {
       const cx = x + i * (w + gap) + w / 2, cy = y + h / 2, a = (MG.hash(seed, i) - 0.5) * 0.07, c = Math.cos(a), s = Math.sin(a);
       const card = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([u, v]) => [cx + u * c - v * s, cy + u * s + v * c]);

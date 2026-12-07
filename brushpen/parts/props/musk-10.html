@@ -28,7 +28,7 @@ MG.scene({
     cell(4, (pg) => { IB.openLock(pg, [280, 300], { at, dur: 1.4 }); IB.codeBug(pg, [640, 280], { s: 1.6, rot: 0.4, at: at + 1.6, dur: 1.4 }); }, 'IB.openLock, IB.codeBug');
     cell(5, (pg) => {
       const box = [80, 30, 720, 460];
-      IB.coreCode(pg, box, { title: `지난 ${ME.years}년`, lines: ME.legacy, color: S.sky, px: 42, at, dur: 3 });
+      IB.coreCode(pg, box, { title: `지난 ${ME.years}년`, lines: ME.legacy, color: S.sky, px: 46, at, dur: 3 });
       IB.codeBug(pg, IB.coreCodeRow(box, ME.legacy.length, 3).map((v, k) => v + (k ? -14 : 540)), { s: 0.7, rot: -1.2, at: at + 3.4, dur: 0.8 });
     }, 'IB.coreCode, IB.coreCodeRow');
     cell(6, (pg) => IB.leapGap(pg, [440, 330, 130], { label: '해석의 도약', at, dur: 2 }), 'IB.leapGap');

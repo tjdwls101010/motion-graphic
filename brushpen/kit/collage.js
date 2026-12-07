@@ -5,7 +5,7 @@
   const MG = g.MG, IB = g.IB;
   const BASE = g.document && document.currentScript ? new URL('collage/', document.currentScript.src).href : 'collage/';   // the pictures sit beside this file, whichever page loads it
 
-  /* The clippings. kind: 'news' is a halftone newspaper photo cut out along a rough rectangle, which carries its own paper edge; 'engraving' is a figure cut out along its outline, which gets a white cut margin. Each entry names the prompt it was made from in the design job 콜라주_261207_머스크 엔드게임 (version vN, attempt vN-k). No real logo or lettering is in any of them; the portraits are drawn from a photograph as engravings, never photographs of the person. */
+  /* The clippings. kind: 'news' is a halftone newspaper photo cut out along a rough rectangle, which carries its own paper edge; 'engraving' is a figure cut out along its outline, which gets a white cut margin. Each entry names the prompt it was made from in the design job 이미지_261207_머스크 엔드게임 (version vN, attempt vN-k). No real logo or lettering is in any of them; the portraits are drawn from a photograph as engravings, never photographs of the person. */
   IB.CLIPS = {
     'musk': { kind: 'engraving', what: 'Elon Musk, waist-up engraving, both hands explaining', from: 'v6-1' },
     'datacentre': { kind: 'news', what: 'a data-centre hall in one-point perspective, a worker far down the aisle', from: 'v5-1' },

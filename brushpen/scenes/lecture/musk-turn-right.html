@@ -1,0 +1,226 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-turn-right</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-4.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 넷째 장(오바마 정부의 수혜자를 우파로 돌린 네 요인)의 앞 절반을 종이 위 강의로 그린다: 전달하는 생각은 2012–2013년 오바마를 지지하던 평범한 실리콘밸리 성향의 머스크가 2022년에는(클라인) 이미 테크 우파의 지도자가 되어 가고 있었고 어떤 면에서는 워크·정치의 전환이 AI관의 전환보다 먼저였다는 것, 그리고 슬로보디언이 꼽는 네 요인 중 앞의 둘이다. 정부와의 이해관계: 오바마 행정부가 화석연료를 줄여 중동에서도 발을 빼려고 재생에너지를 밀 때 머스크는 에너지부에서 5억 달러 가까운 대출을 받았지만, 바이든 때 '전기 자립' 수요는 여전해도 그것은 친노동·친노조 노선의 일부였고 그의 회사는 선호 기업이 아니었으며, 트럼프가 조롱거리가 된 백악관 출입기자단 만찬과 나란히 "나를 싫어한다면 됐다, 내 클럽을 따로 만들겠다"는 감정이 촉발됐다. 일터의 변화: 인종·젠더 정의를 요구하는 사회운동이 일터 안까지 들어와 공개서한과 집단 퇴장 같은 새 압력을 낳았고, 노동자가 혐오스러운 방식으로 권력을 쓴다고 느낀 CEO 계층에게 일터는 진짜 전투적 분노의 현장이 되었다. 끝은 남은 두 요인(코로나, 트위터)으로 넘어간다(뒤 절반은 lecture/musk-meme-stock).
+   Motion notes: every time is in the IB.timeline table below; the source's years and sums are IB.MUSK_TURN (kit/props/musk-4.js), the two voices IB.MUSK_SPEAKERS (kit/props/musk-1.js). One sheet seen as six screens: A the title and where he started, cause 1 on two screens (1a under A, 1b beside it), cause 2 under 1b, Klein's compass beside cause 2 and the board under it; moves 'ease' on ones, 1.05 s down and 1.3 s across. Each screen's first drawing is a picture begun 0.45 s before the camera settles (an icon, the lectern, the clipping, the compass), never a heading. A cause screen: its number pressed 84 px and ringed in mustard, the cause pressed 84 px, Slobodian's tag after it and a lavender rule down the left of all she explains there; facts (years, sums) carry no tag; only the source's direct quotation is in quotation marks. 1a reads two rows left to right, each a pair of pencil icons then its lines (52 px): Obama's renewables (a solar panel, an oil barrel struck out) leading to the Department of Energy (a government building, a mustard arrow to a money bag, 5억 달러 가까이 대출 pressed 68 px); Biden's 'electric autonomy' (a plug, a hard hat). 1b: the Correspondents' Dinner (a lectern) with an arrow, 그 감정을 촉발, to a club door whose sign reads 내 클럽, and the quote pressed 68 px under it. Cause 2: the walkout clipping (w 720, rot -1.6) labelled 0.25 s after it lands, its front placard ringed mustard, then an open letter, a cross doodled CEO and 일터는 진짜 전투적 분노의 현장 (pressed 68 px). K: Klein's tag, the compass with its old needle faint and its new one right, 2022 and 이미 테크 우파의 지도자가 되어 가던 (68 px), the woke turn before the AI turn (52 px). The board (IB.musk4Causes): causes 1-2 as solid rings with their icons, 3-4 as dashed rings still to come, and the bridge 남은 두 요인: 코로나, 그리고 트위터 (pressed 80 px) held over 2 s. No text under 46 px; speech blocks 52 px or more; text at 10 chars/s; every written block is held at least (characters / 7) s before the camera moves, with a mark drawn inside long holds so no still stretch passes 3 s. */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, MT = IB.MUSK_TURN;
+const TAG = 1.0, SP = { px: 48, r: 24 };   // a speaker's tag after the lecture's first chapter: the doodle and the short name, never under 46 px
+// the screens' top-left corners on the sheet: A the title, cause 1 on two screens, cause 2 under 1b, Klein's compass beside cause 2, the board under K
+const A = [0, 0], Q1 = [0, 1080], Q1B = [1920, 1080], Q2 = [1920, 2160], K = [0, 2160], E = [0, 3240];
+const at = (o, x, y) => [o[0] + x, o[1] + y];
+
+// A: where he started, and the question
+const TITLE = '오바마의 수혜자가 우파로 간 네 요인';
+const A_L = ['오바마를 지지한,', '꽤 평범한 실리콘밸리식', '정치 성향의 인물'], A_Q = '무엇이 그를 우파로 돌려놓았나?', A_S = '이 꼽는 네 가지 요인';
+// 1a: the government, Obama and Biden
+const Q1_ROW1 = ['오바마 행정부가 재생에너지를 밀 때', '(화석연료를 줄여 중동에서 발 빼려고)'], Q1_SUM = `${MT.loan} 대출`;
+const Q1_ROW2 = ["바이든 때도 '전기 자립' 수요는 여전,", '이젠 친노동·친노조 노선의 일부,', '머스크 회사는 선호 기업이 아니었다'];
+// 1b: the government, the dinner
+const Q1_ROW3 = ['백악관 출입기자단 만찬에서', '트럼프가 조롱거리가 된 일'], Q1_SPARK = '그 감정을 촉발', Q1_QUOTE = ['"나를 싫어한다면 됐다,', '내 클럽을 따로 만들겠다"'];
+// 2: the workplace
+const Q2_1 = ['인종·젠더 정의를 요구하는', '사회운동이 일터 안까지'], Q2_2 = ['공개서한, 집단 퇴장 같은', '새로운 압력'], Q2_3 = ['노동자가 혐오스러운 방식으로', '권력을 쓴다고 느낀', 'CEO 계층에게'], Q2_END = '일터는 진짜 전투적 분노의 현장';
+// K: Klein, on where he stood by 2022
+const K_L = '오바마 지지';
+const A_R = ['이미 테크 우파의', '지도자가 되어 가던'], A_R2 = ['어떤 면에서는', '워크·정치의 전환이', 'AI관의 전환보다 먼저'];
+// the board, and the bridge to the second half
+const E1 = '그를 돌려놓은 네 요인', END = '남은 두 요인: 코로나, 그리고 트위터';
+
+// the rows of a cause screen's head: number, cause, Slobodian's tag, her rule; key names the screen ('1', '1b', '2')
+const headRows = (key) => [[`n${key}`, '+0.05', 0.3], [`h${key}`, '+0.05', W(MT.causes[+key[0] - 1], 8)], [`s${key}`, '+0.05', TAG], [`bar${key}`, '+0.05', 0.4]];
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.1', 0.42],
+  ['muskA', '+0.15', 0.5],
+  ['muskN', '+0.25', W('머스크')],
+  ['aYear', '+0.1', W(MT.before, 8)],
+  ['aL', '+0.05', W(A_L)],
+  ['aQ', '+0.3', W(A_Q)],
+  ['aS', '+0.15', TAG],
+  ['aS2', '+0.05', W(A_S)],
+  ['aUl', '+0.2', 0.42],
+  ['pan1', `+${(R(A_Q) - 0.4).toFixed(2)}`, 1.05],
+  // 1a
+  ['solar', '-0.45', 0.5],
+  ...headRows('1'),
+  ['barrel', '+0.05', 0.4],
+  ['strike1', '+0.05', 0.3],
+  ['r1', '+0.05', W(Q1_ROW1)],
+  ['gov', '+0.15', 0.5],
+  ['govN', '+0.05', W('에너지부')],
+  ['loanA', '+0.05', 0.3],
+  ['bag', '+0.05', 0.4],
+  ['sum', '+0.05', W(Q1_SUM, 8)],
+  ['plug', '+0.25', 0.4],
+  ['hat', '+0.05', 0.4],
+  ['r2', '+0.05', W(Q1_ROW2)],
+  ['r2Ul', '+0.6', 0.42],
+  ['r2Ul2', '+1.0', 0.42],
+  ['r2Ring', '+1.0', 0.6],
+  ['pan1b', `+${(R(Q1_ROW2.join('')) - 4.04).toFixed(2)}`, 1.3],
+  // 1b
+  ['pod', '-0.45', 0.5],
+  ...headRows('1b'),
+  ['r3', '+0.05', W(Q1_ROW3)],
+  ['doorA', '+0.1', 0.35],
+  ['spark', '+0.05', W(Q1_SPARK)],
+  ['door', '+0.05', 0.7],
+  ['quote', '+0.15', W(Q1_QUOTE, 8)],
+  ['qUl', '+0.6', 0.42],
+  ['pan2', `+${(R(Q1_QUOTE.join('')) - 1.0).toFixed(2)}`, 1.05],
+  // 2
+  ['walk', '-0.45', 0.5],
+  ['walkN', '+0.25', W('실리콘밸리의 일터', 12)],
+  ...headRows('2'),
+  ['w1', '+0.05', W(Q2_1)],
+  ['wRing', '+0.1', 0.55],
+  ['letter', '+0.1', 0.45],
+  ['w2', '+0.05', W(Q2_2)],
+  ['ceo', '+0.15', 0.7],
+  ['w3', '+0.05', W(Q2_3)],
+  ['wEnd', '+0.25', W(Q2_END, 8)],
+  ['wUl', '+0.4', 0.42],
+  ['pan3', `+${(R(Q2_END) + 0.3).toFixed(2)}`, 1.3],
+  // K
+  ['compass', '-0.45', 2.3],
+  ['kYear', '+0.1', W(MT.before, 8)],
+  ['kL', '+0.05', W(K_L)],
+  ['aK', '+0.15', TAG],
+  ['aBar', '+0.05', 0.35],
+  ['aYear2', '+0.05', W(MT.after, 8)],
+  ['aR', '+0.05', W(A_R)],
+  ['aR2', '+0.1', W(A_R2)],
+  ['kUl', '+1.2', 0.42],
+  ['pan4', `+${(R(A_R2.join('')) - 1.12).toFixed(2)}`, 1.05],
+  // the board
+  ['board', '-0.45', 3.4],
+  ['e1', '+0.1', W(E1)],
+  ['eRing', '+0.1', 0.5],
+  ['end', '+0.15', W(END)],
+  ['endUl', '+0.15', 0.5],
+];
+const T = IB.timeline(rows);
+const view = (o) => [o[0] + 960, o[1] + 540];
+const CAM = [[0, { at: view(A), w: 1920 }]];
+[[T.pan1, Q1], [T.pan1b, Q1B], [T.pan2, Q2], [T.pan3, K], [T.pan4, E]].forEach(([p, o]) => CAM.push([F(p.at), { at: view(o), w: 1920 }, 'ease', F(p.dur)]));
+
+// the head of a cause screen: its number pressed and ringed, the cause, Slobodian's tag after it and her rule down the left
+function head(pg, o, key, bar) {
+  const k = +key[0] - 1;
+  IB.pressed(pg, String(k + 1), o[0] + 150, o[1] + 168, { px: 84, align: 'center', rate: 4, ...T[`n${key}`] });
+  IB.ring(pg, o[0] + 152, o[1] + 140, 46, 54, { color: S.mustard, at: T[`h${key}`].at, dur: 0.35, seed: 60 + k });
+  const h = IB.pressed(pg, MT.causes[k], o[0] + 230, o[1] + 168, { px: 84, rate: 8, ...T[`h${key}`] });
+  IB.muskSpeaker(pg, [h.x1 + 60, o[1] + 160], 'slobodian', { ...SP, ...T[`s${key}`], seed: 1130 + k * 10 });
+  IB.muskSaidBar(pg, [o[0] + bar[0], o[1] + bar[1], o[1] + bar[2]], 'slobodian', { ...T[`bar${key}`], seed: 1160 + k });
+}
+
+function sheet(pg, clip) {
+  // A: where he started, and the question
+  const title = IB.pressed(pg, TITLE, A[0] + 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  const mb = IB.cutout(pg, clip.musk, A[0] + 1330, 590, { h: 520, rot: 2, seed: 17, ...T.muskA });
+  IB.write(pg, '머스크', A[0] + 1330, mb.y + mb.h + 60, { px: 48, align: 'center', ...T.muskN, seed: 2 });
+  IB.pressed(pg, MT.before, A[0] + 130, 400, { px: 76, rate: 8, ...T.aYear });
+  IB.write(pg, A_L, A[0] + 130, 500, { px: 56, pitch: 78, ...T.aL, seed: 3 });
+  IB.pressed(pg, A_Q, A[0] + 130, 840, { px: 72, ...T.aQ });
+  IB.muskSpeaker(pg, [A[0] + 140, 975], 'slobodian', { ...SP, ...T.aS, seed: 1125 });
+  const as = IB.write(pg, A_S, A[0] + 430, 975, { px: 56, ...T.aS2, seed: 4 });
+  const an = as.span(A_S.indexOf('네'));
+  IB.underline(pg, an[0], an[1], as.y + 14, { ...T.aUl });
+
+  // 1a: the government, Obama and Biden
+  const o1 = Q1;
+  IB.musk4Icon(pg, at(o1, 240, 410), 'solar', { s: 1.1, color: S.sky, ...T.solar });
+  head(pg, o1, '1', [96, 270, 1000]);
+  IB.musk4Icon(pg, at(o1, 440, 415), 'barrel', { s: 0.95, color: S.yellow, ...T.barrel, seed: 1730 });
+  IB.strike(pg, [o1[0] + 395, o1[1] + 350, 90, 130], { w: 4, ...T.strike1 });
+  IB.write(pg, Q1_ROW1, o1[0] + 560, o1[1] + 395, { px: 52, pitch: 70, ...T.r1, seed: 11 });
+  IB.musk4Icon(pg, at(o1, 1530, 390), 'gov', { s: 1.05, color: S.yellow, ...T.gov, seed: 1760 });
+  IB.write(pg, '에너지부', o1[0] + 1530, o1[1] + 500, { px: 48, align: 'center', ...T.govN, seed: 13 });
+  IB.pencilArrow(pg, at(o1, 1630, 380), at(o1, 1710, 380), { head: 18, w: 4, color: S.mustard, ...T.loanA, seed: 15 });
+  IB.muskIcon(pg, at(o1, 1790, 390), 'money', { s: 0.9, color: S.mustard, ...T.bag });
+  const sm = IB.pressed(pg, Q1_SUM, o1[0] + 1560, o1[1] + 615, { px: 68, align: 'center', rate: 8, ...T.sum });
+  IB.musk4Icon(pg, at(o1, 240, 800), 'plug', { s: 1.1, color: S.mint, ...T.plug, seed: 1790 });
+  IB.musk4Icon(pg, at(o1, 440, 815), 'hardhat', { s: 1, color: S.yellow, ...T.hat, seed: 1820 });
+  const r2 = IB.write(pg, Q1_ROW2, o1[0] + 560, o1[1] + 760, { px: 52, pitch: 70, ...T.r2, seed: 17 });
+  const ru = r2[2].span(Q1_ROW2[2].indexOf('선호'));
+  IB.underline(pg, ru[0], ru[1], r2[2].y + 14, { ...T.r2Ul });
+  const rl = r2[1].span(Q1_ROW2[1].indexOf('친노동'), Q1_ROW2[1].indexOf('친노동') + 7);
+  IB.underline(pg, rl[0], rl[1], r2[1].y + 14, { color: S.mint, ...T.r2Ul2 });
+  IB.underline(pg, sm.x0, sm.x1, sm.y + 16, { double: true, ...T.r2Ring });
+
+  // 1b: the government, the dinner and a club of his own
+  const o1b = Q1B;
+  IB.musk4Icon(pg, at(o1b, 290, 470), 'podium', { s: 1.6, color: S.yellow, ...T.pod, seed: 1850 });
+  head(pg, o1b, '1b', [96, 270, 1000]);
+  const r3 = IB.write(pg, Q1_ROW3, o1b[0] + 470, o1b[1] + 430, { px: 52, pitch: 70, ...T.r3, seed: 19 });
+  IB.pencilArrow(pg, [r3[1].x1 + 40, o1b[1] + 480], at(o1b, 1360, 470), { bend: -16, head: 20, ...T.doorA, seed: 21 });
+  IB.write(pg, Q1_SPARK, (r3[1].x1 + o1b[0] + 1400) / 2, o1b[1] + 580, { px: 48, align: 'center', ...T.spark, seed: 24 });
+  IB.musk4Icon(pg, at(o1b, 1560, 500), 'door', { s: 1.9, color: S.yellow, label: '내 클럽', ...T.door, seed: 1880 });
+  const qt = IB.pressed(pg, Q1_QUOTE, o1b[0] + 960, o1b[1] + 850, { px: 68, pitch: 90, align: 'center', rate: 8, ...T.quote });
+  const qs = qt[1].span(0, 6);
+  IB.underline(pg, qs[0], qs[1], qt[1].y + 14, { ...T.qUl });
+
+  // 2: the workplace
+  const o2 = Q2;
+  const wb = IB.cutout(pg, clip.walkout, o2[0] + 450, o2[1] + 590, { w: 720, rot: -1.6, seed: 31, ...T.walk });
+  IB.write(pg, '실리콘밸리의 일터', o2[0] + 450, wb.y + wb.h + 72, { px: 48, align: 'center', rate: 12, ...T.walkN, seed: 33 });
+  head(pg, o2, '2', [900, 270, 1010]);
+  IB.write(pg, Q2_1, o2[0] + 940, o2[1] + 340, { px: 52, pitch: 68, ...T.w1, seed: 35 });
+  IB.ring(pg, o2[0] + 400, o2[1] + 710, 140, 105, { color: S.mustard, ...T.wRing, seed: 39 });
+  IB.musk4Icon(pg, at(o2, 1000, 540), 'letter', { s: 0.9, color: S.yellow, ...T.letter, seed: 1910 });
+  IB.write(pg, Q2_2, o2[0] + 1080, o2[1] + 530, { px: 52, pitch: 66, ...T.w2, seed: 37 });
+  IB.doodleFace(pg, at(o2, 1000, 720), { r: 40, mood: 'cross', shirt: LEAD, look: -0.6, ...T.ceo, seed: 140 });
+  IB.write(pg, Q2_3, o2[0] + 1080, o2[1] + 705, { px: 52, pitch: 64, ...T.w3, seed: 41 });
+  const we = IB.pressed(pg, Q2_END, o2[0] + 940, o2[1] + 990, { px: 68, rate: 8, ...T.wEnd });
+  const wu = we.span(Q2_END.indexOf('전투적'), Q2_END.indexOf('전투적') + 6);
+  IB.underline(pg, wu[0], wu[1], we.y + 14, { ...T.wUl });
+
+  // K: Klein, on where he stood by 2022: the compass's old needle left faint, the new one pointing right
+  IB.musk4Compass(pg, [K[0] + 840, K[1] + 570, 240], { poles: ['좌', '우'], px: 56, ...T.compass });
+  IB.pressed(pg, MT.before, K[0] + 130, K[1] + 520, { px: 76, rate: 8, ...T.kYear });
+  IB.write(pg, K_L, K[0] + 130, K[1] + 610, { px: 56, ...T.kL, seed: 6 });
+  IB.muskSpeaker(pg, [K[0] + 1250, K[1] + 280], 'klein', { ...SP, ...T.aK });
+  IB.muskSaidBar(pg, [K[0] + 1268, K[1] + 322, K[1] + 900], 'klein', { ...T.aBar });
+  IB.pressed(pg, MT.after, K[0] + 1305, K[1] + 400, { px: 76, rate: 8, ...T.aYear2 });
+  IB.write(pg, A_R, K[0] + 1305, K[1] + 500, { px: 68, pitch: 84, ...T.aR, seed: 5 });
+  const r2k = IB.write(pg, A_R2, K[0] + 1305, K[1] + 730, { px: 52, pitch: 68, ...T.aR2, seed: 7 });
+  const fs = r2k[2].span(A_R2[2].length - 2);
+  IB.underline(pg, fs[0], fs[1], r2k[2].y + 14, { ...T.kUl });
+
+  // the board of the four causes: the first two told, the last two to come
+  IB.musk4Causes(pg, at(E, 960, 480), { dx: 540, dy: 175, done: [0, 1], ...T.board });
+  IB.write(pg, E1, E[0] + 120, E[1] + 150, { px: 68, ...T.e1, seed: 91 });
+  IB.ring(pg, E[0] + 960, E[1] + 480, 200, 200, { color: S.mustard, ...T.eRing, seed: 93 });
+  const e = IB.pressed(pg, END, E[0] + 960, E[1] + 1005, { px: 80, align: 'center', ...T.end });
+  const es = e.span(END.indexOf('코로나'));
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endUl });
+}
+
+MG.scene({
+  title: 'lecture / musk-turn-right',
+  duration: 104.8, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), clip: { walkout: IB.clipping('walkout'), musk: IB.clipping('musk') } }),
+  render(t, { ctx, clip }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, clip));
+  },
+});
+window.__T = T;
+</script>

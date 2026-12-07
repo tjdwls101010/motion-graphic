@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-13</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/musk-13.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 13장(전환기를 어떻게 팔 것인가)의 그림과 수치 견본: 지금에서 생의 끝까지의 생명선과 그 안에 끝나야 하는 전환, 빈 의자·금괴·여권·모래시계, 비를 피하는 지붕(피난처), 극소수만 통과하는 필터, 행성을 떠나는 점선 궤적(탈출 속도), 깃발 꽂힌 봉우리(정복할 미래), 한 사람을 둘러싼 동심원과 안쪽에서 통과하는 사람들. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-13',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const MT = IB.MUSK_TRANSITION;
+    SAMPLE.title(ctx, `musk-13.js — selling the transition: ${MT.votingLabel}, ${MT.stops.join(' → ')}`);
+    const c = SAMPLE.grid(8, 4), V = [0, 0, 880, 640], at = 0.2;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => { IB.muskLifeline(pg, [60, 780, 400], { at, dur: 1.4 }); MT.stops.forEach((s, i) => IB.write(pg, s, 60 + 720 * [0, 0.38, 1][i], 470, { px: 46, align: 'center', at: at + 1.6 + i * 0.5 })); }, 'IB.muskLifeline');
+    cell(1, (pg) => { ['chair', 'gold', 'passport', 'hourglass'].forEach((k, i) => IB.muskSign13(pg, [140 + (i % 2) * 400, 180 + Math.floor(i / 2) * 280], k, { s: 1.4, at: at + i * 0.8, dur: 0.7, seed: 2800 + i * 20 })); }, 'IB.muskSign13: four kinds');
+    cell(2, (pg) => { IB.muskShelter(pg, [200, 180, 480, 300], { at, dur: 1.6 }); }, 'IB.muskShelter');
+    cell(3, (pg) => { IB.muskFilter(pg, [220, 120, 440, 440], { at, dur: 1 }); }, 'IB.muskFilter');
+    cell(4, (pg) => { IB.muskEscape(pg, [120, 440], { r: 200, len: 560, at, dur: 1.4 }); const [x, y] = IB.muskEscape.end([120, 440], { len: 560 }); IB.write(pg, '탈출 속도', x - 40, y + 70, { px: 46, align: 'center', at: at + 1.6 }); }, 'IB.muskEscape, IB.muskEscape.end');
+    cell(5, (pg) => { IB.muskSummit(pg, [440, 560], { at, dur: 1.2 }); }, 'IB.muskSummit');
+    cell(6, (pg) => { IB.muskRings(pg, [440, 320], { radii: [140, 220, 300], per: 4, at, dur: 2 }); }, 'IB.muskRings');
+    cell(7, (pg) => { IB.write(pg, MT.refuges, 60, 160, { px: 46, pitch: 70, at }); IB.write(pg, `${MT.script} · ${MT.campaign} · ${MT.horse} · ${MT.voting}`, 60, 440, { px: 46, at: at + 3.2 }); }, 'IB.MUSK_TRANSITION');
+  },
+});
+</script>

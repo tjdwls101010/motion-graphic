@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-2</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-2.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 2장의 그림 견본: 세계가 기대는 세 층(돈, 기계, 메시지를 쌓은 판 위의 지구, 한 층만 칠한 작은 지도), 기둥 하나가 머스크인 경제의 신전, 연기금과 개인 계좌를 뜻하는 돼지 저금통, 화물이 줄 선 저궤도로 가는 문 하나, 위성에서 내려오는 신호, 도전이 튕겨 나가는 액자, 반향실, 규제의 물결. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-2',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-2.js — three layers, a pillar, savings, the gate to orbit, a beam, a frame, an echo chamber, a wave');
+    const c = SAMPLE.grid(8, 4), V = [0, 0, 440, 440], at = 0.2, S = IB.SHEET.pencil;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.muskLayers(pg, [200, 420, 300], { h: 70, labels: IB.MUSK_DEPEND.layers, px: 46, globe: 60, at, dur: 2.4 });
+      IB.muskLayers(pg, [360, 120, 110], { h: 26, on: [1], at: at + 2.8, dur: 0.8, seed: 1620 });
+      const [fx, fy, , fh] = IB.muskLayerFace([200, 420, 300], 1, { h: 70 });
+      IB.pencilArrow(pg, [fx - 40, fy - 30], [fx + 10, fy + fh / 2], { at: at + 3.8, dur: 0.4 });
+    }, 'IB.muskLayers, IB.muskLayerFace');
+    cell(1, (pg) => {
+      IB.muskPillars(pg, [220, 400], { w: 340, label: '경제', mark: 2, at, dur: 2, markAt: { at: at + 3, dur: 0.6 } });
+      const [px, py] = IB.muskPillarAt([220, 400], 2, { w: 340 });
+      IB.pencilArrow(pg, [px + 60, py - 200], [px + 8, py - 20], { at: at + 2.4, dur: 0.4 });
+    }, 'IB.muskPillars, IB.muskPillarAt');
+    cell(2, (pg) => IB.muskPiggy(pg, [220, 230], { at, dur: 1.4 }), 'IB.muskPiggy');
+    cell(3, (pg) => {
+      const box = [20, 60, 400, 360];
+      IB.muskGate(pg, box, { orbit: '저궤도', px: 46, at, dur: 2.2 });
+      const [gx, gy] = IB.muskGateTop(box);
+      IB.muskIcon(pg, [gx, gy - 70], 'rocket', { s: 0.7, at: at + 2.4, dur: 0.6 });
+    }, 'IB.muskGate, IB.muskGateTop + IB.muskIcon');
+    cell(4, (pg) => {
+      IB.muskIcon(pg, [300, 80], 'satellite', { s: 0.8, at, dur: 0.7 });
+      IB.muskBeam(pg, [290, 110], [130, 380], { at: at + 0.9, dur: 0.9 });
+      IB.muskBeam(pg, [310, 110], [380, 390], { spread: 40, at: at + 2, dur: 0.9, seed: 1750 });
+    }, 'IB.muskBeam');
+    cell(5, (pg) => {
+      IB.muskFrame(pg, [90, 120, 260, 200], { at, dur: 2.6 });
+      IB.write(pg, '문제 → 해법', 220, 236, { px: 46, align: 'center', at: at + 2.8 });
+    }, 'IB.muskFrame');
+    cell(6, (pg) => IB.muskEcho(pg, [220, 360, 190], { at, dur: 2.4 }), 'IB.muskEcho');
+    cell(7, (pg) => IB.muskWave(pg, [30, 120, 380, 280], { at, dur: 1.6 }), 'IB.muskWave');
+  },
+});
+</script>

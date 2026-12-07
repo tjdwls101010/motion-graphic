@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-4</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/musk-4.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 4장(오바마의 수혜자가 우파로 간 네 요인)의 그림 견본: 왼쪽에서 오른쪽으로 돌아간 나침반 바늘(옛 바늘은 옅게 남는다), 네 요인의 물건들(정부 건물, 태양광 판과 석유 통, 플러그, 안전모, 연설대, 간판 단 클럽 문, 서명 달린 공개서한, 바이러스, 휴대폰, 우승컵), 나침반 둘레에 네 요인을 놓은 판(다룬 것, 옅게 지나간 것, 아직 올 점선 자리), 좋아요가 달린 게시물 카드, 게시물이 몰릴 때마다 계단처럼 오르는 값(수치 없는 개념도), 브레이크와 가속 페달. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-4',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-4.js — a compass that swung right, the four causes as icons, a post, posts against a value, two pedals');
+    const c = SAMPLE.grid(8, 4), V = [0, 0, 880, 440], VB = [0, 0, 1700, 850], at = 0.2, S = IB.SHEET.pencil, MT = IB.MUSK_TURN;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.musk4Compass(pg, [440, 230, 170], { poles: ['좌', '우'], at, dur: 2.4 });
+    }, `musk4Compass ${MT.before}→${MT.after}`);
+    cell(1, (pg) => {
+      [['gov', S.yellow], ['solar', S.sky], ['barrel', S.yellow], ['plug', S.mint], ['hardhat', S.yellow], ['podium', S.yellow]].forEach(([k, col], i) => IB.musk4Icon(pg, [150 + (i % 3) * 290, 120 + Math.floor(i / 3) * 210], k, { color: col, at: at + i * 0.8, dur: 0.7, seed: 1700 + i * 30 }));
+    }, 'musk4Icon (1)');
+    cell(2, (pg) => {
+      [['door', S.yellow], ['letter', S.yellow], ['virus', S.mint], ['phone', S.sky], ['trophy', S.mustard]].forEach(([k, col], i) => IB.musk4Icon(pg, [150 + (i % 3) * 290, 140 + Math.floor(i / 3) * 210], k, { color: col, label: k === 'door' ? '내 클럽' : '', at: at + i * 0.8, dur: 0.7, seed: 1900 + i * 30 }));
+    }, 'musk4Icon (2)');
+    cell(3, (pg) => {
+      IB.musk4Post(pg, [140, 60, 600, 320], { name: '머스크', text: '"코로나바이러스 공포는 멍청하다"', likes: `좋아요 ${MT.likes}`, px: 40, at, dur: 3 });
+    }, 'musk4Post');
+    cell(4, (pg) => {
+      IB.musk4Twin(pg, [100, 80, 680, 300], { at, dur: 2.8 });
+    }, 'musk4Twin');
+    cell(5, (pg) => {
+      IB.musk4Pedals(pg, [440, 340], { labels: ['장애', '가속제'], at, dur: 2 });
+    }, 'musk4Pedals');
+    const board = (i, o, label) => SAMPLE.cell(ctx, c[i], VB, () => IB.onPaper(ctx, null, t, (pg) => IB.musk4Causes(pg, [850, 400], { dx: 540, dy: 170, at, dur: 4, ...o })), label);
+    board(6, { done: [0, 1] }, 'musk4Causes 1-2 done');
+    board(7, { done: [2, 3], faint: [0, 1], seed: 2200 }, 'musk4Causes 3-4, 1-2 faint');
+  },
+});
+</script>

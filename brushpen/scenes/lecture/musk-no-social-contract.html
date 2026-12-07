@@ -1,0 +1,227 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-no-social-contract</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-11.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 열한째 장(포드에게는 타협이, 카네기에게는 도서관이 있었지만 머스크가 내놓은 사회계약은 없다)을 종이 위 강의로 그린다: 전달하는 생각은 슬로보디언이 보기에 앞선 거물들이 대중의 동의를 어떻게 얻었는지와 견주면 머스크의 태도가 드러난다는 것이다. 헨리 포드 본인은 지독한 반유대주의자이자 폭력적인 노조 반대자였지만 포드주의는 사회적 투쟁, 계몽된 입법, 민주적 압력을 거쳐 단체교섭, 세대 간 상향 이동, 가장 한 명이 가족을 부양하는 모델, 복지국가라는 타협, 곧 사회계약을 남겼고 카네기에게는 도서관이 있었다. 그런데 기금 규모 미국 10위권인 머스크 재단은 501(c)(3) 재단에 의무인 자산 5% 지출을 일상적으로 지키지 않아 아는 사람이 거의 없고, 쓸 때는 사실상 그의 회사 직원들만을 위한 학교 애드 아스트라에 준다. 기본적 공감이 워크 정신 바이러스라면 완전히 감염된 셈인 게이츠 재단과 달리 바깥을 향한 사회적 목적을 저버린 이 행보는 불안정이 안정되는 통상적 방식에 대한 극히 대담한 모욕이고, 그런데도 버텨 온 것이 놀랍다. 끝은 다음 장의 물음, 이 생각은 어떤 계보에서 왔나?
+   Motion notes: 122 s on one tall sheet seen as eight screens, A to H, the camera easing one screen (1080 px) down between them (1.0 s on ones); every time is in the IB.timeline table below, the source's figures in IB.MUSK_CONTRACT and the drawings in kit/props/musk-11.js. All writing goes at 10 characters a second (the title, = 사회계약, 쓸 때는 누구에게? 8). The whole section is Slobodian's argument, so his lavender tag and rule carry every reading; the foundation's figures and Ad Astra are facts and carry none. Where he goes on to the next screen (B to C, G to H) his rule runs off the bottom edge and on from the next top edge instead of a second tag. Each screen's first drawing begins 0.45 s before the camera settles and is a picture: the balance (A, after the title), the ford-line clipping (B, w 700, dropped 0.5 s + tape, its label 0.25 s after it lands, a mustard ring), the contract (C), the library clipping (D, w 720), the foundation's bar (E), the school (F), the globe (G), the blank contract (H). (A) 0.4-14.8 s title 포드의 타협, 카네기의 도서관, a level balance (앞선 거물들 / 머스크: to compare them), Slobodian's framing (56 px), 포드주의 underlined. (B) 15.4-35.5 s the 1900s assembly line, a doodled head with Henry Ford's antisemitism and violent union-busting written as fact, then 그래도 '포드주의' 하면 떠오르는 것: and four pencil pictures named in turn (IB.fordGain: bargaining, a climb between generations, one earner's house, an umbrella over everyone; 1.0 s each). (C) 36.1-46.4 s struggle, enlightened law, democratic pressure gathered by a brace into the compromise people could at least accept, = 사회계약 (pressed 84 px) with an arrow to a contract signed by 공장 and 사람들. (D) 47.0-58.2 s Carnegie's library (a 1900s public library) ringed, Slobodian's two questions (62 px), 도서관 underlined. (E) 58.8-70.3 s the Musk Foundation: top-ten endowment, almost no one knows it, because the 501(c)(3) 5 % payout is routinely not met: a bar of its assets (1440 px) whose last 5 % is a dashed blank, ringed. (F) 70.8-88.5 s 쓸 때는 누구에게?: a school house (w 400) named 애드 아스트라 beside a rocket named 스페이스X, 직원들만 underlined, the school ringed, its name underlined, the rocket ringed (beats 1.2 s apart); complete at 86.5 s and still until 88.5 s, so the gallery poster at 0.72 (87.8 s) is the school. (G) 85.6-104.3 s a globe with four arrows out (게이츠 재단, 어디서든 되도록 많은 생명을 구하자 under it) beside Slobodian's seven lines (54 px): the outward purpose abandoned, Gates as fully infected if basic empathy is the virus, the standard way to buy consent. (H) 104.9-117 s a contract headed 그의 사회계약? with no signatures, the insult (pressed 66 px) and 이렇게 버텨 온 것이 정말 놀랍다 (버텨 underlined), the bridge to chapter 12, 이 생각은 어떤 계보에서 왔나? (pressed 80 px, 계보 underlined), held 2.1 s. Every written block is held at least (characters / 7) s before the camera moves; the longest still stretch is 2.0 s. Colours per screen: lavender + mustard, never more than three. */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, MC = IB.MUSK_CONTRACT;
+const Y = (k) => k * 1080;   // the top of screen k (A = 0 ... H = 7) on one tall sheet
+const SP = (who, o) => IB.muskSpeaker.time(who, o);
+const HOLD = (line) => Math.max(0.8, R(line) - 0.7).toFixed(2);   // the camera leaves once the last line has been read; the first 0.7 s of the move still shows it
+
+// A: the title, the comparison, the Ford line
+const TITLE = '포드의 타협, 카네기의 도서관', FORD = [1440, Y(1) + 320, 700], FORD_N = '1900년대 초 자동차 조립 라인';
+const A1 = ['이 태도가 무엇을 뜻하는지는', '앞선 과두 지배자·산업 거물이', '대중의 동의를 어떻게 얻었는지와', '견주면 드러난다', '특히 유용한 비교: 포드주의'];
+// B: Ford himself, and what Fordism came to mean
+const B1 = '헨리 포드 본인은', B2 = ['지독한 반유대주의자,', '폭력적인 노조 반대자였다'], B3 = '그래도 포드주의 하면 떠오르는 것:';
+const GAINS = ['bargain', 'climb', 'earner', 'welfare'];
+// C: how: the compromise is a social contract
+const C1 = ['사회적 투쟁,', '계몽된 입법,', '민주적 압력을 거쳐'], C2 = ['그가 공장을 설계하고 돈 버는 방식을', '사람들이 최소한은 받아들일 타협'], C3 = '= 사회계약';
+const DEAL = [1320, Y(2) + 170, 440, 600];
+// D: Carnegie's library, and the question
+const LIB = [500, Y(3) + 560, 720], LIB_N = '1900년대 공공 도서관';
+const D1 = ['머스크 같은 이들이', '내놓는 사회계약은 무엇인가?', '카네기의 도서관에', '해당하는 것은 어디 있나?'];
+// E: the Musk Foundation
+const E1 = [`머스크 재단: 기금 규모 ${MC.rank}`, '그런데 아는 사람이 거의 없다'], E2 = [`${MC.law} 자선재단에 의무인`, '자산 5% 지출을 일상적으로 지키지 않으니까'];
+const BAR = [200, Y(4) + 560, 1440, 110];
+// F: when it gives, to whom
+const F1 = '쓸 때는 누구에게?', F2 = ['최근 사례: 텍사스, 스페이스X 옆의 학교', MC.school], F3 = ['사실상 머스크 회사 직원들만을 위해', '설계된 곳'];
+// G: the Gates Foundation, for comparison
+const G1 = ['바깥을 향한 사회적 목적을 이처럼', '완전히 저버린 것은 그 자체로 놀랍고,', '같은 계층과도 그를 갈라놓는다'], G2 = ['기본적 공감이 워크 정신 바이러스라면', '게이츠 재단은 완전히 감염된 셈'], G3 = ['비판은 따르지만, 참혹한 불평등 아래', '동의를 사들이는 꽤 표준적인 방식'];
+const GLOBE = [430, Y(6) + 540], G_VISION = ['어디서든 되도록', '많은 생명을 구하자'];
+// H: the insult, and the question that leads on
+const H1 = ['불안정이 안정되는 통상적 방식', '모두에 대한 극히 대담한 모욕'], H2 = ['도발이 그토록 깊은데도', '이렇게 버텨 온 것이 정말 놀랍다'];
+const Q = '이 생각은 어떤 계보에서 왔나?';
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['scale', '+0.1', 1.8],
+  ['as', '-0.9', SP('slobodian')],
+  ['abar', '-0.45', 0.35],
+  ['a1', '+0.05', W(A1)],
+  ['aul', '+0.1', 0.45],
+  ['pan1', `+${HOLD(A1[4])}`, 1.0],
+  // B
+  ['ford', '-0.45', 0.5],
+  ['fordN', '+0.25', W(FORD_N)],
+  ['fordR', '+0.05', 0.6],
+  ['face', '+0.1', 1.0],
+  ['b1', '+0.05', W(B1)],
+  ['b2', '+0.05', W(B2)],
+  ['bs', '+0.3', SP('slobodian')],
+  ['bbar', '-0.45', 0.5],
+  ['b3', '+0.05', W(B3)],
+];
+GAINS.forEach((_, i) => rows.push([`fg${i}`, '+0.1', 1.0], [`fgn${i}`, '+0.05', W(MC.fordism[i])]));
+rows.push(
+  ['pan2', '+1.0', 1.0],
+  // C
+  ['deal', '-0.45', 2.0],
+  ['cbar', '-1.6', 0.4],
+  ['c1', '+0.05', W(C1)],
+  ['brace', '+0.1', 0.4],
+  ['c2', '+0.1', W(C2)],
+  ['c3', '+0.1', W(C3, 8)],
+  ['carr', '+0.05', 0.4],
+  ['pan3', `+${HOLD(C2[1])}`, 1.0],
+  // D
+  ['lib', '-0.45', 0.5],
+  ['libN', '+0.25', W(LIB_N)],
+  ['libR', '+0.05', 0.6],
+  ['ds', '+0.1', SP('slobodian')],
+  ['dbar', '-0.45', 0.35],
+  ['d1', '+0.05', W(D1)],
+  ['dul', '+0.1', 0.45],
+  ['pan4', `+${HOLD(D1[3])}`, 1.0],
+  // E
+  ['bar', '-0.45', 1.4],
+  ['e1', '-0.6', W(E1)],
+  ['e2', '+0.3', W(E2)],
+  ['eRing', '+0.1', 0.6],
+  ['pan5', `+${HOLD(E2[1])}`, 1.0],
+  // F
+  ['school', '-0.45', 2.0],
+  ['rocket', '-0.6', 0.7],
+  ['rocketN', '+0.05', W('스페이스X')],
+  ['f1', '+0.05', W(F1, 8)],
+  ['f2', '+0.1', W(F2)],
+  ['fN', '+0.1', W(MC.school)],
+  ['f3', '+0.1', W(F3)],
+  ['ful', '+0.1', 0.45],
+  ['fRing', '+0.9', 0.6],
+  ['fNul', '+1.2', 0.45],
+  ['fRk', '+1.2', 0.5],
+  ['pan6', '+2.0', 1.0],
+  // G
+  ['globe', '-0.45', 1.8],
+  ['gs', '-1.0', SP('slobodian')],
+  ['gbar', '-0.45', 0.35],
+  ['g1', '+0.05', W(G1)],
+  ['g2', '+0.2', W(G2)],
+  ['gArr', '+0.05', 1.0],
+  ['gGates', '+0.05', W('게이츠 재단')],
+  ['gVision', '+0.1', W(G_VISION)],
+  ['g3', '+0.2', W(G3)],
+  ['pan7', `+${HOLD(G3[1])}`, 1.0],
+  // H
+  ['blank', '-0.45', 1.2],
+  ['hbar', '-0.9', 0.4],
+  ['h1', '-0.1', W(H1)],
+  ['h2', '+0.3', W(H2)],
+  ['hul', '+0.1', 0.45],
+  ['end', '+0.3', W(Q)],
+  ['endul', '+0.1', 0.5],
+);
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+for (let k = 1; k <= 7; k++) CAM.push([F(T[`pan${k}`].at), { at: [960, 540 + Y(k)], w: 1920 }, 'ease', F(T[`pan${k}`].dur)]);
+
+// a speaker's tag and the coloured rule down the left of what they said
+const voice = (pg, who, [x, y, y1], tag, bar, seed) => { IB.muskSpeaker(pg, [x, y], who, { px: 48, r: 24, ...T[tag], seed }); IB.muskSaidBar(pg, [x + 18, y + 50, y1], who, { ...T[bar] }); };
+
+function sheet(pg, fordLine, library) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.balance(pg, [1400, 900], { s: 1.0, tilt: 0, labels: ['앞선 거물들', '머스크'], px: 52, color: S.mustard, ...T.scale, seed: 310 });
+  voice(pg, 'slobodian', [130, 330, 900], 'as', 'abar', 1120);
+  const a1 = IB.write(pg, A1, 180, 440, { px: 56, pitch: 96, ...T.a1, seed: 7 });
+  const af = a1[4].span(A1[4].indexOf('포드주의'));
+  IB.underline(pg, af[0], af[1], a1[4].y + 14, { ...T.aul });
+  // B
+  const fb = IB.cutout(pg, fordLine, FORD[0], FORD[1], { w: FORD[2], rot: -1.6, seed: 23, ...T.ford });
+  IB.write(pg, FORD_N, FORD[0], fb.y + fb.h + 62, { px: 46, align: 'center', ...T.fordN, seed: 3 });
+  IB.ring(pg, FORD[0] + 30, FORD[1] + 40, 230, 110, { color: S.mustard, ...T.fordR, seed: 5 });
+  IB.doodleFace(pg, [210, Y(1) + 220], { r: 58, mood: 'calm', ...T.face, seed: 130 });
+  IB.write(pg, B1, 360, Y(1) + 200, { px: 68, ...T.b1, seed: 9 });
+  IB.write(pg, B2, 360, Y(1) + 300, { px: 68, pitch: 92, ...T.b2, seed: 11 });
+  voice(pg, 'slobodian', [130, Y(1) + 540, Y(1) + 1076], 'bs', 'bbar', 1130);
+  IB.write(pg, B3, 180, Y(1) + 650, { px: 60, ...T.b3, seed: 13 });
+  GAINS.forEach((k, i) => {
+    const x = 420 + i * 400;
+    IB.fordGain(pg, [x, Y(1) + 830], k, { s: 1.05, color: S.mustard, ...T[`fg${i}`], seed: 1900 + i * 20 });
+    IB.write(pg, MC.fordism[i], x, Y(1) + 1010, { px: 46, align: 'center', ...T[`fgn${i}`], seed: 15 + i });
+  });
+  // C: Slobodian goes on, his rule running on from the screen above
+  IB.contractSheet(pg, DEAL, { title: '사회계약', parties: ['공장', '사람들'], px: 62, ...T.deal });
+  IB.muskSaidBar(pg, [148, Y(2) + 4, Y(2) + 760], 'slobodian', { ...T.cbar, seed: 1135 });
+  IB.write(pg, C1, 190, Y(2) + 190, { px: 62, pitch: 90, ...T.c1, seed: 19 });
+  IB.brace(pg, 720, Y(2) + 130, Y(2) + 390, { dir: 'right', depth: 34, ...T.brace });
+  IB.write(pg, C2, 190, Y(2) + 540, { px: 58, pitch: 88, ...T.c2, seed: 21 });
+  const c3 = IB.pressed(pg, C3, 190, Y(2) + 760, { px: 84, rate: 8, ...T.c3 });
+  IB.pencilArrow(pg, [c3.x1 + 30, Y(2) + 735], [DEAL[0] - 30, Y(2) + 700], { bend: -14, head: 22, ...T.carr, seed: 23 });
+  // D
+  const lb = IB.cutout(pg, library, LIB[0], LIB[1], { w: LIB[2], rot: 1.4, seed: 29, ...T.lib });
+  IB.write(pg, LIB_N, LIB[0], lb.y + lb.h + 70, { px: 46, align: 'center', ...T.libN, seed: 25 });
+  IB.ring(pg, LIB[0], LIB[1] - 20, 230, 150, { color: S.mustard, ...T.libR, seed: 27 });
+  voice(pg, 'slobodian', [1000, Y(3) + 250, Y(3) + 820], 'ds', 'dbar', 1140);
+  const d1 = IB.write(pg, D1, 1050, Y(3) + 370, { px: 62, pitch: 106, ...T.d1, seed: 29 });
+  const dl = d1[2].span(D1[2].indexOf('도서관'), D1[2].indexOf('도서관') + 3);
+  IB.underline(pg, dl[0], dl[1], d1[2].y + 14, { ...T.dul });
+  // E
+  IB.payoutBar(pg, BAR, MC.payout, { label: '의무 지출 5%', name: '머스크 재단의 자산', px: 48, ...T.bar });
+  IB.write(pg, E1, 140, Y(4) + 200, { px: 68, pitch: 100, ...T.e1, seed: 31 });
+  IB.write(pg, E2, 140, Y(4) + 860, { px: 68, pitch: 96, ...T.e2, seed: 33 });
+  IB.ring(pg, BAR[0] + BAR[2] * 0.975, BAR[1] + BAR[3] / 2, 70, 110, { color: S.mustard, ...T.eRing, seed: 35 });
+  // F
+  IB.schoolHouse(pg, [1320, Y(5) + 760], { w: 400, color: S.mustard, ...T.school });
+  IB.muskIcon(pg, [1720, Y(5) + 640], 'rocket', { s: 1.3, ...T.rocket, seed: 1210 });
+  IB.write(pg, '스페이스X', 1720, Y(5) + 790, { px: 46, align: 'center', ...T.rocketN, seed: 36 });
+  IB.pressed(pg, F1, 140, Y(5) + 200, { px: 84, rate: 8, ...T.f1 });
+  IB.write(pg, F2, 140, Y(5) + 360, { px: 64, pitch: 92, ...T.f2, seed: 37 });
+  const fn = IB.write(pg, MC.school, 1320, Y(5) + 850, { px: 52, align: 'center', ...T.fN, seed: 39 });
+  IB.underline(pg, fn.x0, fn.x1, fn.y + 14, { ...T.fNul });
+  IB.ring(pg, 1720, Y(5) + 690, 90, 150, { color: S.mustard, ...T.fRk, seed: 44 });
+  const f3 = IB.write(pg, F3, 140, Y(5) + 640, { px: 64, pitch: 92, ...T.f3, seed: 41 });
+  const fo = f3[0].span(F3[0].indexOf('직원들만'), F3[0].indexOf('직원들만') + 4);
+  IB.underline(pg, fo[0], fo[1], f3[0].y + 14, { ...T.ful });
+  IB.ring(pg, 1320, Y(5) + 680, 270, 210, { color: S.mustard, ...T.fRing, seed: 42 });
+  // G
+  IB.globe(pg, GLOBE, { r: 170, land: S.mint, ...T.globe });
+  voice(pg, 'slobodian', [880, Y(6) + 200, Y(6) + 1076], 'gs', 'gbar', 1150);
+  IB.write(pg, G1, 930, Y(6) + 300, { px: 54, pitch: 80, ...T.g1, seed: 43 });
+  IB.write(pg, G2, 930, Y(6) + 580, { px: 54, pitch: 80, ...T.g2, seed: 45 });
+  [[-1, -0.55], [1, -0.55], [-1.05, 0.25], [1.05, 0.25]].forEach(([dx, dy], i) => IB.pencilArrow(pg, [GLOBE[0] + dx * 190, GLOBE[1] + dy * 190], [GLOBE[0] + dx * 330, GLOBE[1] + dy * 330], { head: 18, w: 3.2, at: T.gArr.at + i * 0.25, dur: 0.25, seed: 47 + i }));
+  IB.write(pg, '게이츠 재단', GLOBE[0], GLOBE[1] - 290, { px: 56, align: 'center', ...T.gGates, seed: 51 });
+  IB.write(pg, G_VISION, GLOBE[0], GLOBE[1] + 420, { px: 52, pitch: 70, align: 'center', ...T.gVision, seed: 52 });
+  IB.write(pg, G3, 930, Y(6) + 820, { px: 54, pitch: 80, ...T.g3, seed: 53 });
+  // H: Slobodian goes on
+  IB.contractSheet(pg, [150, Y(7) + 200, 380, 520], { title: '그의 사회계약?', parties: ['', ''], signed: [false, false], px: 46, ...T.blank, seed: 1990 });
+  IB.muskSaidBar(pg, [898, Y(7) + 4, Y(7) + 560], 'slobodian', { ...T.hbar, seed: 1155 });
+  IB.pressed(pg, H1, 930, Y(7) + 220, { px: 66, pitch: 96, ...T.h1 });
+  const h2 = IB.write(pg, H2, 930, Y(7) + 440, { px: 58, pitch: 86, ...T.h2, seed: 55 });
+  const hb = h2[1].span(H2[1].indexOf('버텨'), H2[1].indexOf('버텨') + 2);
+  IB.underline(pg, hb[0], hb[1], h2[1].y + 14, { ...T.hul });
+  const e = IB.pressed(pg, Q, 960, Y(7) + 900, { px: 80, align: 'center', ...T.end });
+  const es = e.span(Q.indexOf('계보'), Q.indexOf('계보') + 2);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endul });
+}
+
+MG.scene({
+  title: 'lecture / musk-no-social-contract',
+  duration: 122, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), fordLine: IB.clipping('ford-line'), library: IB.clipping('library') }),
+  render(t, { ctx, fordLine, library }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, fordLine, library));
+  },
+});
+window.__T = T;
+</script>

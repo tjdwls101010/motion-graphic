@@ -1,0 +1,305 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-three-dependencies</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-2.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 둘째 장 「4억 5천만 달러로 사려는 것은 세계의 의존이다」를 종이 위 강의로 그린다: 전달하는 생각은 슬로보디언의 답, 머스크가 중간선거에 쏟은 돈으로 사려는 것은 이미 누리는 세계의 의존을 더 단단히 굳히는 것이고 그 의존은 돈, 기계, 메시지의 세 층이라는 것이다. 돈: 스페이스X는 세계 최상위 기술 기업, 테슬라는 연기금과 개인 투자 계좌가 들고 있는 기술주의 큰 몫이라 그를 공격하면 미국 정치경제, 나아가 세계 경제의 기둥 하나를 공격하는 셈이다. 기계: 세계가 그의 기반시설에 더 기대게 만든다, 스페이스X는 저궤도에 무언가를 올리려면 거쳐야 하는 사실상의 독점 발사 사업자이고 스타링크(저궤도 위성망)는 전장 작전과 농촌 소비자의 기본 통신 수단이 되어 간다. 메시지(미디어): 2022년 10월의 트위터 인수는 오랫동안 미국 역사상 최악의 사업 실패 가운데 하나로 불렸지만 사람들을 그의 반향실에 가두었다는 점에서 실제로는 꽤 효과적이었을 것이고, 표적을 훨씬 좁혀 노리는 것은 문제와 해법을 그의 틀로 정하는, 도전받지 않고 받을 수도 없는 소통 생태계이며, 중간선거에서 후보를 띄우고 떨어뜨리는 힘을 보여 주는 것은 그 생태계의 통제력을 다듬고 민주당 다수당과 함께 밀려올까 걱정하는 규제의 물결을 앞지르려는 것이다. 끝은 다음 장의 물음, 그런데 한 당파에 이렇게 묶이는 건 위험하지 않은가?
+   Motion notes: 120 s on one tall sheet seen as nine screens, A to I, the camera easing one screen (1080 px) down between them (1.0 s on ones); every time is in the IB.timeline table below, the source's date in IB.MUSK_DEPEND (kit/props/musk-2.js) and the voices in IB.MUSK_SPEAKERS (musk-1.js). The whole section is Slobodian's answer, so each claim of his carries his lavender tag and rule (IB.muskSpeaker, whose window is IB.muskSpeaker.time); the facts (SpaceX's rank, Tesla's share, the monopoly, the date, what the purchase was long called) carry none. Each screen's first drawing begins 0.45 s before the camera settles and is a picture, the largest one of its screen where it can be: the money bag (A), the bottom slab (B), the temple (C), the launch-pad clipping (D), the farmhouse clipping (E), the rally clipping (F), the frame (G), the wave (H), the stack (I). From C to H a small map of the three slabs (200 px wide) sits top right with the slab of that screen hatched, so a viewer always knows which layer is being explained. (A) 0.3-11.5 s the chapter's title (IB.pressed 112 px, mustard underline), 중간선거에 쏟은 돈 by the money bag, an arrow with a question mark to a globe (r 180), Slobodian's answer, and 세계의 의존 pressed 80 px under the globe. (B) 13.4-21.1 s the three slabs (720 x 150 px, money mustard, machines graphite, message mint) built bottom up with a globe (r 120) set on top; Slobodian's 그 의존은 세 층이다 · 돈 · 기계 · 메시지, then by each slab its icon and what the next screens show of it (경제의 기둥, 발사와 통신, 소통 생태계, 56 px). (C) 23.3-38.9 s money: a temple (w 440) labelled 미국 · 세계 경제 stands first; the rocket and car icons with the two facts, the car's arrow into a piggy bank (연기금과 개인 투자 계좌가 들고 있다); Slobodian's four lines, and only then the temple's middle column is hatched mustard (IB.muskPillars markAt), named 머스크 under it and ringed. (D) 40.8-54.0 s machines: the launch-pad clipping (w 720, rot -1.6) with its rocket ringed mustard; Slobodian's two lines; a gate (mustard lintel) on the earth's curve with payloads queued at it and a rocket risen through it under a dashed low orbit, 저궤도에 올리려면 거쳐야 하는 문; under the photograph 스페이스X: 저궤도 발사의 사실상 독점, 사실상 독점 underlined. (E) 55.9-64.5 s Starlink: the farmhouse dish and the trench terminal clippings (w 680 and 660; the trench one is suggested for chapter 14 and is used here too), a satellite (s 1.6) beaming down onto each dish (sky cone, three signal arcs), 농촌 소비자 and 전장 작전 under them, 기본 통신 수단이 되어 간다. (F) 66.3-84.2 s the message layer: the rally clipping (w 460; suggested for chapter 9, used here too) and at once a pencil dome (r 500) drawn round it with a megaphone at its left wall whose voice goes up to the dome, glances off it and comes down onto the crowd: an echo chamber before it is named; then the October 2022 purchase, what it was long called, Slobodian's reading, 반향실 pressed 72 px over the dome and 꽤 효과적 underlined. This screen is complete from 84.2 s and still until the camera leaves at 87.0 s, so the gallery poster at 0.72 (86.4 s) is it. (G) 87.6-96.7 s 표적을 훨씬 좁힌다 with a dart in a target, and a heavy mint frame (680 x 440) round 문제 → 해법 that four challenges bounce off, by Slobodian's three lines; 그의 틀 under it. (H) 98.3-111.0 s the midterms: a wave of regulation (sky, 560 x 420) first, two doodled candidates raised and dropped (mustard arrows), Slobodian's two aims (① and ②), 규제의 물결 and an arrow running ahead of the wave, 앞지르기. (I) 112.8-120 s the stack again with what each slab stands for, and the bridge to chapter 3 (pressed 72 px, centred, 한 당파 underlined), held 2.2 s. Every written block is held at least (characters of its last line / 7) s before the camera moves; the longest still stretch is 2.8 s (F). Body text at 10 characters a second (IB.SHEET.rate), headings at 8; to fit the source's every claim in 120 s some drawings run alongside the writing (a picture starts while the line before it is still being written) but no two lines are written at once. Colours per screen: mustard + mint + lavender (A), mustard + mint + lavender with graphite (B), mustard + yellow + lavender (C), mustard + yellow + lavender (D), yellow + sky (E), mint + mustard + lavender (F), mint + lavender (G), sky + mustard + lavender (H), mustard + mint (I). */
+const W = IB.writeTime, R = IB.readTime, SP = IB.muskSpeaker.time('slobodian');
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, MD = IB.MUSK_DEPEND;
+const Y = (k) => k * 1080;   // the top of screen k (A = 0)
+const LAYER_COLORS = [S.mustard, LEAD, S.mint], LAYER_ICONS = [['money', S.mustard], ['rocket', S.yellow], ['megaphone', S.mint]];
+const MAP = (k) => [1740, Y(k) + 210, 200];   // the small map of the slabs, top right of screens C-H
+
+// A: what the money buys
+const TITLE = '4억 5천만 달러로 사려는 것', A_BAG = '중간선거에 쏟은 돈', A1 = ['이미 누리는 의존을', '더 단단히 굳히려 한다'], A_END = '세계의 의존';
+const GLOBE_A = [1480, 470, 180];
+// B: three layers
+const B1 = '그 의존은 세 층이다', B2 = '돈 · 기계 · 메시지', STACK_B = [1220, Y(1) + 990, 720], HB = 150;
+// C: money
+const C_H = '돈의 층', C1 = '스페이스X: 세계 최상위 기술 기업', C2 = '테슬라: 기술주의 큰 몫', C3 = ['연기금과 개인 투자 계좌가', '들고 있다'];
+const C_S = ['그를 공격하면', '미국 정치경제, 나아가', '세계 경제의 기둥 하나를', '공격하는 셈'], TEMPLE = [1500, Y(2) + 975], TW = 440;
+// D: machines, launch
+const D_H = '기계의 층', D_S = ['세계가 그의 기반시설에', '더 기대게 만든다'], D_P = ['스페이스X:', '저궤도 발사의 사실상 독점'], D_G = '저궤도에 올리려면 거쳐야 하는 문';
+const PAD = [1390, Y(3) + 500, 720], GATE = [150, Y(3) + 560, 700, 330];
+// E: machines, Starlink
+const E_H = '스타링크 (저궤도 위성망)', E2 = '기본 통신 수단이 되어 간다', DISH = [560, Y(4) + 700, 680], TRENCH = [1390, Y(4) + 715, 660], SAT = [1290, Y(4) + 250];
+// F: the message layer, the Twitter purchase
+const F_H = '메시지(미디어)의 층', F1 = `${MD.twitter} 트위터 인수`, F2 = '오랫동안 이렇게 불렸다', F3 = ['미국 역사상 최악의', '사업 실패 가운데 하나'], F_S = ['사람들을 그의 반향실에', '가두었다는 점에서', '실제로는 꽤 효과적이었을 것'];
+const RALLY = [1450, Y(5) + 800, 460], DOME = [1390, Y(5) + 960, 500];
+// G: the target, an ecosystem nobody can challenge
+const G1 = '표적을 훨씬 좁힌다', G_S = ['문제와 해법을 그의 틀로 정하는,', '도전받지 않고 받을 수도 없는', '소통 생태계'], FRAME = [1100, Y(6) + 330, 680, 440];
+// H: the midterms
+const H_H = '중간선거: 후보를 띄우고 떨어뜨리는 힘', H1 = ['힘을 보여 주는 것은', '① 메시지 생태계의 통제력을 다듬고', '② 민주당 다수당과 함께 밀려올까', '걱정하는 규제의 물결을 앞지르려는 것'], WAVE = [1080, Y(7) + 330, 560, 420];
+// I: all three, and the bridge
+const LAYER_WORDS = ['경제의 기둥', '발사와 통신', '소통 생태계'], Q = ['그런데 한 당파에 이렇게 묶이는 건', '위험하지 않은가?'], STACK_I = [900, Y(8) + 690, 560], HI = 120;
+
+const rows = [
+  // A
+  ['bag', 0.3, 0.6],
+  ['title', '+0.05', W(TITLE, 8)],
+  ['ul', '+0.1', 0.42],
+  ['bagT', '+0.1', W(A_BAG)],
+  ['globe', '-0.5', 1.3],
+  ['arrA', '+0.0', 0.45],
+  ['qA', '+0.0', 0.4],
+  ['sA', '-0.2', SP],
+  ['barA', '+0.05', 0.35],
+  ['a1', '+0.05', W(A1)],
+  ['endA', '+0.2', W(A_END, 8)],
+  ['endAul', '+0.1', 0.45],
+  ['pan1', '+1.3', 1.0],
+  // B
+  ['stack', '-0.45', 2.6],
+  ['b1', '-1.8', W(B1)],
+  ['sB', '-0.2', SP],
+  ['barB', '+0.05', 0.3],
+  ['b2', '+0.0', W(B2)],
+  ['icB0', '+0.0', 0.4], ['wB0', '+0.0', W(LAYER_WORDS[0])], ['icB1', '+0.05', 0.4], ['wB1', '+0.0', W(LAYER_WORDS[1])], ['icB2', '+0.05', 0.4], ['wB2', '+0.0', W(LAYER_WORDS[2])],
+  ['pan2', '+1.5', 1.0],
+  // C
+  ['temple', '-0.45', 1.6],
+  ['rocketC', '-1.2', 0.6],
+  ['cH', '+0.05', W(C_H, 8)],
+  ['map2', '-0.1', 0.5],
+  ['c1', '+0.0', W(C1)],
+  ['carC', '+0.1', 0.5],
+  ['c2', '+0.0', W(C2)],
+  ['arrC', '+0.1', 0.3],
+  ['pig', '+0.0', 0.8],
+  ['c3', '+0.0', W(C3)],
+  ['sC', '+0.1', SP],
+  ['barC', '+0.0', 0.3],
+  ['cS', '+0.0', W(C_S)],
+  ['mark', '-1.2', 0.6],
+  ['pillarN', '+0.0', W('머스크')],
+  ['ringC', '+0.1', 0.55],
+  ['pan3', '+1.3', 1.0],
+  // D
+  ['pad', '-0.45', 0.5],
+  ['padN', '+0.25', W('바닷가 발사대의 로켓')],
+  ['padR', '-0.8', 0.55],
+  ['dH', '+0.1', W(D_H, 8)],
+  ['map3', '-0.1', 0.5],
+  ['sD', '-0.2', SP],
+  ['barD', '+0.0', 0.3],
+  ['dS', '+0.0', W(D_S)],
+  ['gate', '-0.8', 1.8],
+  ['gateR', '+0.0', 0.6],
+  ['dG', '+0.05', W(D_G)],
+  ['dP', '+0.5', W(D_P)],
+  ['dPul', '+0.1', 0.45],
+  ['pan4', '+1.3', 1.0],
+  // E
+  ['dish', '-0.45', 0.5],
+  ['sat', '+0.2', 0.7],
+  ['eH', '+0.05', W(E_H, 8)],
+  ['map4', '-0.1', 0.5],
+  ['dishN', '+0.05', W('농촌 소비자')],
+  ['beam0', '-0.5', 0.8],
+  ['trench', '+0.1', 0.5],
+  ['trenchN', '+0.25', W('전장 작전')],
+  ['beam1', '-0.4', 0.8],
+  ['e2', '+0.5', W(E2)],
+  ['e2ul', '+0.1', 0.45],
+  ['pan5', '+1.3', 1.0],
+  // F: the message layer, the Twitter purchase and the echo chamber
+  ['rally', '-0.45', 0.5],
+  ['dome', '+0.15', 2.4],
+  ['fH', '-1.7', W(F_H, 8)],
+  ['map5', '-0.1', 0.5],
+  ['rallyN', '+0.0', W('휴대폰을 든 군중')],
+  ['f1', '+0.3', W(F1)],
+  ['f2', '+0.5', W(F2)],
+  ['f3', '+0.3', W(F3)],
+  ['sF', '+0.6', SP],
+  ['barF', '+0.0', 0.3],
+  ['fS', '+0.0', W(F_S)],
+  ['domeN', '+0.3', W('반향실', 8)],
+  ['fSul', '+0.1', 0.45],
+  ['pan6', '+2.8', 1.0],
+  // G: the target, an ecosystem nobody can challenge
+  ['frame', '-0.45', 2.2],
+  ['g1', '-1.6', W(G1, 8)],
+  ['map6', '+0.0', 0.5],
+  ['frameT', 'frame+0.0', W('문제 → 해법')],
+  ['dart', '-0.4', 0.7],
+  ['sG', '-0.6', SP],
+  ['barG', '+0.0', 0.3],
+  ['gS', '+0.0', W(G_S)],
+  ['frameN', '+0.05', W('그의 틀')],
+  ['pan7', '+1.0', 1.0],
+  // H
+  ['wave', '-0.45', 1.4],
+  ['cand0', '-0.2', 0.6],
+  ['up', '+0.0', 0.35],
+  ['cand1', '+0.05', 0.6],
+  ['down', '+0.0', 0.35],
+  ['hH', '-1.2', W(H_H)],
+  ['map7', '-0.2', 0.5],
+  ['sH', '-0.5', SP],
+  ['barH', '+0.0', 0.3],
+  ['h1', '+0.0', W(H1)],
+  ['waveN', '-3.2', W('규제의 물결')],
+  ['ahead', '+0.1', 0.5],
+  ['aheadN', '+0.05', W('앞지르기')],
+  ['pan8', 'h1+1.2', 1.0],
+  // I
+  ['stackI', '-0.45', 1.6],
+];
+LAYER_WORDS.forEach((w, i) => rows.push([`wI${i}`, i ? '+0.05' : '-1.1', W(w)]));
+rows.push(['end', '+0.0', W(Q)], ['endul', '-0.3', 0.5]);
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+for (let k = 1; k <= 8; k++) { const p = T[`pan${k}`]; CAM.push([F(p.at), { at: [960, 540 + Y(k)], w: 1920 }, 'ease', F(p.dur)]); }
+const DUR = 120;   // = Math.ceil(T.endul.end + 2.0), written out so the declaration carries a literal duration; the bridge, written by T.end.end, is held 2.2 s
+
+// the small map of the slabs on screen `row`, slab k hatched
+const map = (pg, k, row) => IB.muskLayers(pg, MAP(row), { h: 44, on: [k], colors: LAYER_COLORS, ...T[`map${row}`], seed: 1620 + row });
+
+function sheet(pg, clips) {
+  // A
+  IB.muskIcon(pg, [210, 480], 'money', { s: 1.3, color: S.mustard, ...T.bag });
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, A_BAG, 320, 500, { px: 64, ...T.bagT, seed: 3 });
+  IB.globe(pg, [GLOBE_A[0], GLOBE_A[1]], { r: GLOBE_A[2], ...T.globe });
+  IB.pencilArrow(pg, [930, 470], [GLOBE_A[0] - GLOBE_A[2] - 40, 470], { bend: -20, head: 22, w: 4, ...T.arrA, seed: 5 });
+  IB.pressed(pg, '?', 1095, 420, { px: 96, align: 'center', rate: 4, ...T.qA });
+  IB.muskSpeaker(pg, [130, 690], 'slobodian', { px: 48, ...T.sA, seed: 1130 });
+  IB.muskSaidBar(pg, [148, 735, 900], 'slobodian', { ...T.barA });
+  IB.write(pg, A1, 180, 800, { px: 64, pitch: 90, ...T.a1, seed: 7 });
+  const ea = IB.pressed(pg, A_END, GLOBE_A[0], 1000, { px: 80, align: 'center', ...T.endA });
+  const es = ea.span(4, 6);
+  IB.underline(pg, es[0], es[1], ea.y + 14, { ...T.endAul });
+  // B
+  IB.muskLayers(pg, STACK_B, { h: HB, labels: MD.layers, px: 60, globe: 120, colors: LAYER_COLORS, ...T.stack });
+  IB.write(pg, B1, 120, Y(1) + 170, { px: 78, ...T.b1 });
+  IB.muskSpeaker(pg, [130, Y(1) + 330], 'slobodian', { px: 48, ...T.sB, seed: 1131 });
+  IB.muskSaidBar(pg, [148, Y(1) + 370, Y(1) + 470], 'slobodian', { ...T.barB });
+  IB.write(pg, B2, 180, Y(1) + 440, { px: 60, ...T.b2, seed: 9 });
+  LAYER_ICONS.forEach(([kind, color], i) => {
+    const [fx, fy, , fh] = IB.muskLayerFace(STACK_B, i, { h: HB });
+    IB.muskIcon(pg, [fx - 110, fy + fh / 2], kind, { s: 0.95, color, ...T[`icB${i}`], seed: 1210 + i * 20 });
+    IB.write(pg, LAYER_WORDS[i], fx - 200, fy + fh / 2 + 20, { px: 56, align: 'right', ...T[`wB${i}`], seed: 141 + i });
+  });
+  // C
+  map(pg, 0, 2);
+  IB.muskIcon(pg, [210, Y(2) + 380], 'rocket', { s: 1.05, color: S.yellow, ...T.rocketC });
+  IB.write(pg, C_H, 120, Y(2) + 170, { px: 78, rate: 8, ...T.cH });
+  IB.write(pg, C1, 310, Y(2) + 405, { px: 56, ...T.c1, seed: 11 });
+  IB.muskIcon(pg, [210, Y(2) + 600], 'car', { s: 1.05, color: S.yellow, ...T.carC, seed: 1260 });
+  IB.write(pg, C2, 310, Y(2) + 620, { px: 56, ...T.c2, seed: 13 });
+  IB.pencilArrow(pg, [210, Y(2) + 660], [215, Y(2) + 770], { head: 18, ...T.arrC, seed: 15 });
+  IB.muskPiggy(pg, [215, Y(2) + 880], { s: 0.62, ...T.pig });
+  IB.write(pg, C3, 360, Y(2) + 870, { px: 56, pitch: 76, ...T.c3, seed: 17 });
+  IB.muskPillars(pg, TEMPLE, { w: TW, label: '미국 · 세계 경제', px: 46, mark: 2, ...T.temple, markAt: T.mark });
+  const pc = IB.muskPillarAt(TEMPLE, 2, { w: TW });
+  IB.write(pg, '머스크', pc[0], Y(2) + 1042, { px: 48, align: 'center', ...T.pillarN, seed: 19 });
+  IB.muskSpeaker(pg, [1240, Y(2) + 270], 'slobodian', { px: 48, ...T.sC, seed: 1132 });
+  IB.muskSaidBar(pg, [1258, Y(2) + 310, Y(2) + 570], 'slobodian', { ...T.barC });
+  IB.write(pg, C_S, 1290, Y(2) + 350, { px: 52, pitch: 66, ...T.cS, seed: 23 });
+  IB.ring(pg, pc[0], pc[1] + 10, 42, 118, { color: S.mustard, ...T.ringC, seed: 25 });
+  // D
+  map(pg, 1, 3);
+  const pb = IB.cutout(pg, clips.launchpad, PAD[0], PAD[1], { w: PAD[2], rot: -1.6, seed: 31, ...T.pad });
+  IB.write(pg, '바닷가 발사대의 로켓', PAD[0], pb.y + pb.h + 60, { px: 46, align: 'center', ...T.padN, seed: 33 });
+  IB.ring(pg, pb.x + pb.w * 0.6, pb.y + pb.h * 0.42, 64, 170, { color: S.mustard, ...T.padR, seed: 35 });
+  IB.write(pg, D_H, 120, Y(3) + 170, { px: 78, rate: 8, ...T.dH });
+  IB.muskSpeaker(pg, [130, Y(3) + 300], 'slobodian', { px: 48, ...T.sD, seed: 1133 });
+  IB.muskSaidBar(pg, [148, Y(3) + 340, Y(3) + 470], 'slobodian', { ...T.barD });
+  IB.write(pg, D_S, 180, Y(3) + 395, { px: 56, pitch: 74, ...T.dS, seed: 37 });
+  IB.muskGate(pg, GATE, { orbit: '저궤도', px: 46, ...T.gate });
+  const gt = IB.muskGateTop(GATE);
+  IB.muskIcon(pg, [gt[0], gt[1] - 90], 'rocket', { s: 0.9, color: S.yellow, ...T.gateR, seed: 1280 });
+  IB.write(pg, D_G, GATE[0] + GATE[2] / 2, GATE[1] + GATE[3] + 90, { px: 48, align: 'center', ...T.dG, seed: 38 });
+  const dp = IB.write(pg, D_P, PAD[0] - 300, Y(3) + 920, { px: 58, pitch: 76, ...T.dP, seed: 39 });
+  const dk = dp[1].span(D_P[1].indexOf('사실상 독점'), D_P[1].indexOf('사실상 독점') + 6);
+  IB.underline(pg, dk[0], dk[1], dp[1].y + 14, { ...T.dPul });
+  // E
+  map(pg, 1, 4);
+  IB.muskIcon(pg, SAT, 'satellite', { s: 1.6, color: S.yellow, ...T.sat, seed: 1300 });
+  IB.write(pg, E_H, 120, Y(4) + 170, { px: 78, rate: 8, ...T.eH });
+  const db = IB.cutout(pg, clips.dish, DISH[0], DISH[1], { w: DISH[2], rot: 1.4, seed: 41, ...T.dish });
+  IB.write(pg, '농촌 소비자', DISH[0], db.y + db.h + 66, { px: 52, align: 'center', ...T.dishN, seed: 43 });
+  IB.muskBeam(pg, [SAT[0] - 24, SAT[1] + 40], [db.x + db.w * 0.6, db.y + db.h * 0.33], { spread: 50, ...T.beam0 });
+  const tb = IB.cutout(pg, clips.trench, TRENCH[0], TRENCH[1], { w: TRENCH[2], rot: -2.2, seed: 45, ...T.trench });
+  IB.write(pg, '전장 작전', TRENCH[0], tb.y + tb.h + 66, { px: 52, align: 'center', ...T.trenchN, seed: 47 });
+  IB.muskBeam(pg, [SAT[0] + 24, SAT[1] + 40], [tb.x + tb.w * 0.56, tb.y + tb.h * 0.5], { spread: 46, ...T.beam1, seed: 1750 });
+  const e2 = IB.write(pg, E2, 120, Y(4) + 270, { px: 60, ...T.e2, seed: 49 });
+  const e2s = e2.span(0, 5);
+  IB.underline(pg, e2s[0], e2s[1], e2.y + 14, { ...T.e2ul });
+  // F
+  map(pg, 2, 5);
+  const rb = IB.cutout(pg, clips.rally, RALLY[0], RALLY[1], { w: RALLY[2], rot: 1.2, seed: 61, ...T.rally });
+  IB.write(pg, '휴대폰을 든 군중', RALLY[0], DOME[1] + 66, { px: 46, align: 'center', ...T.rallyN, seed: 63 });
+  IB.muskEcho(pg, DOME, { n: 0, fill: null, land: [[rb.x + rb.w * 0.3, rb.y - 4], [rb.x + rb.w * 0.72, rb.y - 4]], ...T.dome });
+  IB.write(pg, F_H, 120, Y(5) + 170, { px: 78, rate: 8, ...T.fH });
+  IB.write(pg, F1, 140, Y(5) + 310, { px: 64, ...T.f1, seed: 64 });
+  IB.write(pg, F2, 140, Y(5) + 400, { px: 52, ...T.f2, seed: 65 });
+  IB.write(pg, F3, 140, Y(5) + 480, { px: 58, pitch: 76, ...T.f3, seed: 67 });
+  IB.muskSpeaker(pg, [130, Y(5) + 670], 'slobodian', { px: 48, ...T.sF, seed: 1135 });
+  IB.muskSaidBar(pg, [148, Y(5) + 710, Y(5) + 930], 'slobodian', { ...T.barF });
+  const gs = IB.write(pg, F_S, 180, Y(5) + 760, { px: 56, pitch: 76, ...T.fS, seed: 69 });
+  IB.pressed(pg, '반향실', DOME[0], DOME[1] - DOME[2] * 0.92 - 40, { px: 72, align: 'center', rate: 8, ...T.domeN });
+  const gk = gs[2].span(F_S[2].indexOf('꽤 효과적'), F_S[2].indexOf('꽤 효과적') + 5);
+  IB.underline(pg, gk[0], gk[1], gs[2].y + 14, { ...T.fSul });
+  // G
+  map(pg, 2, 6);
+  IB.muskFrame(pg, FRAME, { ...T.frame });
+  IB.write(pg, '문제 → 해법', FRAME[0] + FRAME[2] / 2, FRAME[1] + FRAME[3] / 2 + 24, { px: 68, align: 'center', ...T.frameT, seed: 53 });
+  const f1 = IB.write(pg, G1, 120, Y(6) + 170, { px: 78, rate: 8, ...T.g1 });
+  IB.dartTarget(pg, [f1.x1 + 200, Y(6) + 140], { r: 56, color: S.mint, ...T.dart, seed: 562 });
+  IB.muskSpeaker(pg, [130, Y(6) + 330], 'slobodian', { px: 48, ...T.sG, seed: 1134 });
+  IB.muskSaidBar(pg, [148, Y(6) + 370, Y(6) + 640], 'slobodian', { ...T.barG });
+  IB.write(pg, G_S, 180, Y(6) + 430, { px: 58, pitch: 90, ...T.gS, seed: 55 });
+  IB.write(pg, '그의 틀', FRAME[0] + FRAME[2] / 2, FRAME[1] + FRAME[3] + 90, { px: 56, align: 'center', ...T.frameN, seed: 57 });
+  // H
+  map(pg, 2, 7);
+  IB.doodleFace(pg, [250, Y(7) + 470], { r: 46, mood: 'smile', ...T.cand0, seed: 71 });
+  IB.pencilArrow(pg, [380, Y(7) + 560], [380, Y(7) + 360], { w: 6, head: 26, color: S.mustard, ...T.up, seed: 73 });
+  IB.doodleFace(pg, [560, Y(7) + 470], { r: 46, mood: 'puzzled', ...T.cand1, seed: 75 });
+  IB.pencilArrow(pg, [690, Y(7) + 380], [690, Y(7) + 580], { w: 6, head: 26, color: S.mustard, ...T.down, seed: 77 });
+  IB.write(pg, H_H, 120, Y(7) + 170, { px: 68, ...T.hH });
+  IB.muskSpeaker(pg, [130, Y(7) + 700], 'slobodian', { px: 48, ...T.sH, seed: 1136 });
+  IB.muskSaidBar(pg, [148, Y(7) + 740, Y(7) + 1020], 'slobodian', { ...T.barH });
+  IB.write(pg, H1, 180, Y(7) + 790, { px: 54, pitch: 72, ...T.h1, seed: 79 });
+  IB.muskWave(pg, WAVE, { ...T.wave });
+  IB.write(pg, '규제의 물결', WAVE[0] + WAVE[2] * 0.5, WAVE[1] + WAVE[3] + 70, { px: 52, align: 'center', ...T.waveN, seed: 81 });
+  IB.pencilArrow(pg, [WAVE[0] + WAVE[2] * 0.95, WAVE[1] + WAVE[3] * 0.7], [WAVE[0] + WAVE[2] + 200, WAVE[1] + WAVE[3] * 0.62], { w: 5, head: 24, ...T.ahead, seed: 83 });
+  IB.write(pg, '앞지르기', WAVE[0] + WAVE[2] + 110, WAVE[1] + WAVE[3] * 0.62 - 50, { px: 48, align: 'center', ...T.aheadN, seed: 85 });
+  // I
+  IB.muskLayers(pg, STACK_I, { h: HI, labels: MD.layers, px: 52, globe: 90, colors: LAYER_COLORS, ...T.stackI, seed: 1660 });
+  LAYER_ICONS.forEach(([kind, color], i) => {
+    const [fx, fy, fw, fh] = IB.muskLayerFace(STACK_I, i, { h: HI });
+    IB.write(pg, LAYER_WORDS[i], fx + fw + 110, fy + fh / 2 + 20, { px: 58, ...T[`wI${i}`], seed: 91 + i });
+  });
+  const e = IB.pressed(pg, Q, 960, Y(8) + 860, { px: 72, pitch: 92, align: 'center', ...T.end });
+  const ek = e[0].span(Q[0].indexOf('한 당파'), Q[0].indexOf('한 당파') + 4);
+  IB.underline(pg, ek[0], ek[1], e[0].y + 14, { ...T.endul });
+}
+
+MG.scene({
+  title: 'lecture / musk-three-dependencies',
+  duration: 120, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), clips: { launchpad: IB.clipping('launchpad'), dish: IB.clipping('dish'), trench: IB.clipping('trench-dish'), rally: IB.clipping('rally-phones') } }),
+  render(t, { ctx, clips }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, clips));
+  },
+});
+window.__T = T;
+</script>

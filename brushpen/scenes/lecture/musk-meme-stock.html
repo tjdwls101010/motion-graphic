@@ -1,0 +1,217 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-meme-stock</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-4.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 넷째 장(오바마 정부의 수혜자를 우파로 돌린 네 요인)의 뒤 절반을 종이 위 강의로 그린다: 전달하는 생각은 슬로보디언이 꼽는 네 요인 중 뒤의 둘이다. 코로나: 방역 조치는 두 방향으로 작용해 규제를 제 뜻대로 못 움직인다는 분노에 불을 붙이는 한편 방역에 반대하며 큰 인정을 얻게 했고, "코로나바이러스 공포는 멍청하다"는 그의 첫 '좋아요' 100만 트윗이 되었으며, 트럼프가 터무니없다며 프리몬트 공장을 다시 열게 하라고 호응했고, 그는 캘리포니아주의 명령을 어기고 공장을 다시 열고도 아무 탈 없이 넘어갔다. 트위터 몰입: 슬로보디언과 타르노프는 그것을 합리성의 타락이 아니라 자신을 더 부유하게 하고 권력을 넓혀 줄 흐름을 촉발하는 반복 실험으로 보며, '뇌 썩음'처럼 보이는 행동이 실은 회사 주가와 개인 순자산의 상승과 맞물릴 때가 많았고, 모두가 휴대폰을 붙들던 2021년 그는 자신을 "인간 밈 주식"으로 만들어 세계 최고 부자가 되었으며, 트위터에서 알아낸 것은 양극화가 축적 모델의 장애가 아니라 실질적 가속제라는 사실이다. 클라인은 양극화가 곧 관심을 끄는 방법이라 이 점에서 트럼프와 머스크의 심리가 매우 비슷하다고 덧붙이고, 끝은 다음 장의 물음, 그 1조 달러는 무엇의 값인가?
+   Motion notes: every time is in the IB.timeline table below; the source's year and count are IB.MUSK_TURN (kit/props/musk-4.js), the two voices IB.MUSK_SPEAKERS (kit/props/musk-1.js). The second half of chapter 4 (the first is lecture/musk-turn-right). One sheet seen as five screens: R the title and the board of the four causes (IB.musk4Causes: causes 1-2 faint, already told; 3-4 solid with their icons and ringed mustard), cause 3 under it (1.05 s down), cause 4 beside that (1.3 s across), G under cause 4 (1.05 s down) and H beside G (1.3 s across), every move 'ease' on ones. Each screen's first drawing is a picture begun 0.45 s before the camera settles (an icon or a clipping), never a heading. A cause screen: its number pressed 84 px and ringed mustard, the cause pressed 84 px, Slobodian's tag after it and a lavender rule down the left of what she explains; facts (the year, the likes) carry no tag; Musk's tweet and Trump's reply are written on post cards (IB.musk4Post), the tweet in quotation marks. Cause 3: the assembly-masks clipping (w 700, rot 2.2) is the screen's first drawing, labelled 프리몬트 공장 0.25 s after it lands; then a virus with two arrows to the two ways the rules worked on him, the tweet with its heart and 첫 '좋아요' 100만 트윗, Trump's reply under it, an arrow from the reply to what he did while a mustard ring goes round a masked worker in the clipping. Cause 4: a phone, the reading of the book (repeated experiments), then IB.musk4Twin, a sketch with no numbers of posts in bursts against a value stepping up after each burst. G: a cup with 1, 2021 and "인간 밈 주식" pressed 76 px; Slobodian's finding with two pedals, the brake struck out and the accelerator ringed. H: Musk's portrait small (h 380) and a doodled head named 트럼프 with ≈ between them, Klein's tag and remark, and the bridge to chapter 5 (pressed 80 px, centred) held over 2 s. No text under 46 px, speech blocks 52 px or more, each screen's main line 68 px; text at 10 chars/s; every written block is held at least (characters / 7) s before the camera moves, with a mark drawn inside long holds so no still stretch passes 3 s. */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, MT = IB.MUSK_TURN;
+const TAG = 1.0, SP = { px: 48, r: 24 };   // a speaker's tag after the lecture's first chapter: the doodle and the short name, never under 46 px
+// the screens' top-left corners on the sheet: R the title and board, cause 3 under it, cause 4 beside that, G under cause 4, H beside G, I (the recap) under H
+const RB = [0, 0], Q3 = [0, 1080], Q4 = [1920, 1080], G = [1920, 2160], H = [0, 2160], I = [0, 3240];
+const at = (o, x, y) => [o[0] + x, o[1] + y];
+
+// R: where this half sits among the four causes
+const TITLE = '코로나와 트위터, 양극화의 수익성', R1 = '슬로보디언이 꼽는 네 요인 중 뒤의 둘';
+// 3: Covid
+const Q3_A = '규제를 제 뜻대로 못 움직여 분노', Q3_B = '방역에 반대하며 큰 인정을 얻다';
+const Q3_POST = '"코로나바이러스 공포는 멍청하다"', Q3_LIKES = `첫 '좋아요' ${MT.likes} 트윗`, Q3_REPLY = ['터무니없다,', '프리몬트 공장을 다시 열게 하라'];
+const Q3_DONE = ['캘리포니아주의 명령을 어기고', '공장을 그대로 다시 열었다'], Q3_END = '아무 탈 없이 넘어갔다';
+// 4: Twitter
+const Q4_1 = ['합리성이 타락하는 과정이 아니라,', '더 부유해지고 권력을 넓혀 줄', '흐름을 촉발하는 반복 실험'], Q4_TOP = ["'뇌 썩음'처럼", '보이는 행동'], Q4_LOW = ['회사 주가와', '개인 순자산'], Q4_NOTE = '(개념도) 실은 자주 맞물렸다';
+// G: what Twitter taught him
+const G_1 = ['모두가 휴대폰을 붙든', `${MT.richest}년, 세계 최고 부자`], G_MEME = '"인간 밈 주식"', G_2 = ['트위터에서 알아낸 것:', '양극화는 축적 모델의', '장애가 아니라 실질적 가속제'], G_PED = ['장애', '가속제'];
+// H: Klein's remark
+const H_1 = ['양극화는 곧 관심을', '끄는 방법이기도 하다.', '이 점에서 트럼프와', '머스크의 심리는', '매우 비슷하다'];
+// I: the four causes together (the source's heading for the section), and the bridge to chapter 5
+const I_1 = ['그를 우파로 돌린 것은', '소외, 사내 저항, 코로나, 양극화의 수익성'], END = '그 1조 달러는 무엇의 값인가?';
+
+const rows = [
+  // R
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.1', 0.42],
+  ['r1', '+0.15', W(R1)],
+  ['board', '+0.15', 4.2],
+  ['ring3', '+0.1', 0.45],
+  ['ring4', '+0.05', 0.45],
+  ['pan1', `+${(R(R1) - 1.6).toFixed(2)}`, 1.05],
+  // 3
+  ['plant', '-0.45', 0.5],
+  ['plantN', '+0.25', W('프리몬트 공장')],
+  ['n3', '+0.1', 0.3],
+  ['h3', '+0.05', W(MT.causes[2], 8)],
+  ['s3', '+0.05', TAG],
+  ['bar3', '+0.05', 0.4],
+  ['virus', '+0.05', 0.55],
+  ['vA', '+0.05', 0.25],
+  ['cA', '+0.05', W(Q3_A)],
+  ['vB', '+0.05', 0.25],
+  ['cB', '+0.05', W(Q3_B)],
+  ['post', '+0.2', 0.5 + W('머스크') + W(Q3_POST) + 0.3 + W(Q3_LIKES)],
+  ['replyA', '+0.1', 0.25],
+  ['reply', '+0.05', 0.5 + W('트럼프') + W(Q3_REPLY)],
+  ['plantA', '+0.2', 0.35],
+  ['plantR', '+0.05', 0.45],
+  ['done', '+0.05', W(Q3_DONE)],
+  ['end3', '+0.2', W(Q3_END, 8)],
+  ['end3Ul', '+0.3', 0.42],
+  ['pan2', `+${(R(Q3_DONE.join('')) - 1.4).toFixed(2)}`, 1.3],
+  // 4
+  ['phone', '-0.45', 0.5],
+  ['n4', '+0.05', 0.3],
+  ['h4', '+0.05', W(MT.causes[3], 8)],
+  ['s4', '+0.05', TAG],
+  ['bar4', '+0.05', 0.4],
+  ['t1', '+0.05', W(Q4_1)],
+  ['twin', '+0.2', 1.9],
+  ['tTop', '+0.05', W(Q4_TOP)],
+  ['tLow', '+0.05', W(Q4_LOW)],
+  ['tNote', '+0.1', W(Q4_NOTE)],
+  ['pan3', `+${(R(Q4_NOTE) + 0.2).toFixed(2)}`, 1.05],
+  // G
+  ['cup', '-0.45', 0.55],
+  ['g1', '+0.05', W(G_1)],
+  ['meme', '+0.1', W(G_MEME, 8)],
+  ['memeUl', '+0.1', 0.42],
+  ['gS', '+0.2', TAG],
+  ['gBar', '+0.05', 0.35],
+  ['g2', '+0.05', W(G_2)],
+  ['ped', '+0.1', 1.1],
+  ['pedX', '+0.05', 0.35],
+  ['pedO', '+0.05', 0.55],
+  ['gUl', '+0.1', 0.42],
+  ['pan4', `+${(R(G_2.join('')) - 2.4).toFixed(2)}`, 1.3],
+  // H
+  ['muskH', '-0.45', 0.5],
+  ['muskN', '+0.25', W('머스크')],
+  ['hK', '+0.15', TAG],
+  ['hBar', '+0.05', 0.35],
+  ['h1t', '+0.05', W(H_1)],
+  ['tr', '+0.1', 0.7],
+  ['trN', '+0.05', W('트럼프')],
+  ['approx', '+0.05', 0.3],
+  ['hUl1', '+0.15', 0.42],
+  ['hUl', '+0.6', 0.42],
+  ['pan5', `+${(R(H_1.join('')) - 3.15).toFixed(2)}`, 1.05],
+  // I
+  ['recap', '-0.45', 2.4],
+  ['i1', '+0.1', W(I_1)],
+  ['iUl', '+0.1', 0.45],
+  ['end', '+0.2', W(END)],
+  ['endUl', '+0.15', 0.5],
+];
+const T = IB.timeline(rows);
+const view = (o) => [o[0] + 960, o[1] + 540];
+const CAM = [[0, { at: view(RB), w: 1920 }]];
+[[T.pan1, Q3], [T.pan2, Q4], [T.pan3, G], [T.pan4, H], [T.pan5, I]].forEach(([p, o]) => CAM.push([F(p.at), { at: view(o), w: 1920 }, 'ease', F(p.dur)]));
+
+// the head of a cause screen: its number pressed and ringed, the cause, Slobodian's tag after it and her rule down the left
+function head(pg, o, k, bar) {
+  IB.pressed(pg, String(k + 1), o[0] + 150, o[1] + 168, { px: 84, align: 'center', rate: 4, ...T[`n${k + 1}`] });
+  IB.ring(pg, o[0] + 152, o[1] + 140, 46, 54, { color: S.mustard, at: T[`h${k + 1}`].at, dur: 0.35, seed: 60 + k });
+  const h = IB.pressed(pg, MT.causes[k], o[0] + 230, o[1] + 168, { px: 84, rate: 8, ...T[`h${k + 1}`] });
+  IB.muskSpeaker(pg, [h.x1 + 60, o[1] + 160], 'slobodian', { ...SP, ...T[`s${k + 1}`], seed: 1130 + k * 10 });
+  IB.muskSaidBar(pg, [o[0] + bar[0], o[1] + bar[1], o[1] + bar[2]], 'slobodian', { ...T[`bar${k + 1}`], seed: 1160 + k });
+}
+
+function sheet(pg, clip) {
+  // R: the title and the board, the two causes of this half ringed
+  const title = IB.pressed(pg, TITLE, RB[0] + 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, R1, RB[0] + 120, 310, { px: 52, ...T.r1, seed: 3 });
+  const B = at(RB, 960, 630);
+  IB.musk4Causes(pg, B, { dx: 540, dy: 170, done: [2, 3], faint: [0, 1], ...T.board });
+  IB.ring(pg, B[0] + 540, B[1] + 200, 150, 150, { color: S.mustard, ...T.ring3, seed: 5 });
+  IB.ring(pg, B[0] - 540, B[1] + 200, 150, 150, { color: S.mustard, ...T.ring4, seed: 7 });
+
+  // 3: Covid
+  const o3 = Q3;
+  IB.musk4Icon(pg, at(o3, 250, 390), 'virus', { s: 1.35, color: S.mint, ...T.virus, seed: 1940 });
+  head(pg, o3, 2, [96, 270, 1040]);
+  IB.pencilArrow(pg, at(o3, 330, 350), at(o3, 400, 333), { head: 16, w: 3, ...T.vA, seed: 43 });
+  IB.write(pg, Q3_A, o3[0] + 420, o3[1] + 348, { px: 52, ...T.cA, seed: 45 });
+  IB.pencilArrow(pg, at(o3, 330, 420), at(o3, 400, 433), { head: 16, w: 3, ...T.vB, seed: 47 });
+  IB.write(pg, Q3_B, o3[0] + 420, o3[1] + 448, { px: 52, ...T.cB, seed: 49 });
+  IB.musk4Post(pg, [o3[0] + 140, o3[1] + 500, 840, 255], { name: '머스크', text: Q3_POST, likes: Q3_LIKES, px: 46, ...T.post });
+  IB.pencilArrow(pg, at(o3, 200, 760), at(o3, 262, 860), { bend: 14, head: 16, w: 3, ...T.replyA, seed: 51 });
+  IB.musk4Post(pg, [o3[0] + 270, o3[1] + 790, 740, 255], { name: '트럼프', text: Q3_REPLY, px: 46, color: S.yellow, ...T.reply, seed: 1830 });
+  const pb = IB.cutout(pg, clip.plant, o3[0] + 1520, o3[1] + 400, { w: 640, rot: 2.2, seed: 53, ...T.plant });
+  IB.write(pg, '프리몬트 공장', o3[0] + 1520, pb.y + pb.h + 70, { px: 50, align: 'center', ...T.plantN, seed: 55 });
+  IB.ring(pg, o3[0] + 1400, o3[1] + 420, 100, 120, { color: S.mustard, ...T.plantR, seed: 58 });
+  IB.pencilArrow(pg, at(o3, 1015, 930), at(o3, 1100, 850), { bend: 10, head: 18, ...T.plantA, seed: 57 });
+  IB.write(pg, Q3_DONE, o3[0] + 1125, o3[1] + 815, { px: 52, pitch: 66, ...T.done, seed: 59 });
+  const e3 = IB.pressed(pg, Q3_END, o3[0] + 1125, o3[1] + 1000, { px: 68, ...T.end3 });
+  IB.underline(pg, e3.x0, e3.x1, e3.y + 14, { ...T.end3Ul });
+
+  // 4: Twitter
+  const o4 = Q4;
+  IB.musk4Icon(pg, at(o4, 250, 420), 'phone', { s: 1.4, color: S.sky, ...T.phone, seed: 1970 });
+  head(pg, o4, 3, [96, 270, 1010]);
+  IB.write(pg, Q4_1, o4[0] + 400, o4[1] + 320, { px: 68, pitch: 86, ...T.t1, seed: 61 });
+  IB.musk4Twin(pg, [o4[0] + 160, o4[1] + 620, 1100, 360], { ...T.twin });
+  IB.write(pg, Q4_TOP, o4[0] + 1310, o4[1] + 650, { px: 46, pitch: 58, ...T.tTop, seed: 63 });
+  IB.write(pg, Q4_LOW, o4[0] + 1310, o4[1] + 880, { px: 46, pitch: 58, ...T.tLow, seed: 65 });
+  IB.write(pg, Q4_NOTE, o4[0] + 1300, o4[1] + 1040, { px: 46, ...T.tNote, seed: 67 });
+
+  // G: what Twitter taught him
+  IB.musk4Icon(pg, at(G, 250, 520), 'trophy', { s: 1.9, color: S.mustard, ...T.cup, seed: 2010 });
+  IB.write(pg, G_1, G[0] + 430, G[1] + 470, { px: 54, pitch: 76, ...T.g1, seed: 71 });
+  const mm = IB.pressed(pg, G_MEME, G[0] + 430, G[1] + 720, { px: 76, rate: 8, ...T.meme });
+  IB.underline(pg, mm.x0, mm.x1, mm.y + 16, { ...T.memeUl });
+  IB.muskSpeaker(pg, [G[0] + 1060, G[1] + 260], 'slobodian', { ...SP, ...T.gS, seed: 1170 });
+  IB.muskSaidBar(pg, [G[0] + 1078, G[1] + 300, G[1] + 1000], 'slobodian', { ...T.gBar, seed: 1180 });
+  const g2 = IB.write(pg, G_2, G[0] + 1110, G[1] + 370, { px: 52, pitch: 70, ...T.g2, seed: 73 });
+  IB.musk4Pedals(pg, [G[0] + 1460, G[1] + 900], { labels: G_PED, s: 0.9, ...T.ped });
+  IB.strike(pg, [G[0] + 1225, G[1] + 750, 160, 100], { w: 5, ...T.pedX });
+  IB.ring(pg, G[0] + 1580, G[1] + 860, 100, 170, { color: S.mustard, ...T.pedO, seed: 75 });
+  const gk = g2[2].span(G_2[2].indexOf('가속제'), G_2[2].indexOf('가속제') + 3);
+  IB.underline(pg, gk[0], gk[1], g2[2].y + 12, { ...T.gUl });
+
+  // H: Klein's remark
+  const mh = IB.cutout(pg, clip.musk, H[0] + 330, H[1] + 500, { h: 440, rot: -2, seed: 17, ...T.muskH });
+  IB.write(pg, '머스크', H[0] + 330, mh.y + mh.h + 56, { px: 46, align: 'center', ...T.muskN, seed: 77 });
+  IB.doodleFace(pg, at(H, 770, 430), { r: 72, mood: 'calm', ...T.tr, seed: 160 });
+  IB.write(pg, '트럼프', H[0] + 770, H[1] + 700, { px: 46, align: 'center', ...T.trN, seed: 79 });
+  IB.pressed(pg, '≈', H[0] + 555, H[1] + 540, { px: 110, align: 'center', rate: 4, ...T.approx });
+  IB.muskSpeaker(pg, [H[0] + 1010, H[1] + 280], 'klein', { ...SP, ...T.hK, seed: 1190 });
+  IB.muskSaidBar(pg, [H[0] + 1028, H[1] + 322, H[1] + 820], 'klein', { ...T.hBar, seed: 1200 });
+  const h1 = IB.write(pg, H_1, H[0] + 1060, H[1] + 410, { px: 68, pitch: 88, ...T.h1t, seed: 81 });
+  const hs = h1[4].span(0, 5);
+  IB.underline(pg, hs[0], hs[1], h1[4].y + 14, { ...T.hUl });
+  const ha = h1[0].span(H_1[0].indexOf('관심'));
+  IB.underline(pg, ha[0], ha[1], h1[0].y + 14, { color: S.sky, ...T.hUl1 });
+  // I: the four causes together, and the bridge to chapter 5
+  IB.musk4Causes(pg, at(I, 960, 590), { dx: 540, dy: 150, done: [0, 1, 2, 3], ...T.recap, seed: 2200 });
+  const i1 = IB.pressed(pg, I_1, I[0] + 120, I[1] + 150, { px: 68, pitch: 88, rate: 10, ...T.i1 });
+  const iq = i1[1].span(I_1[1].indexOf('양극화'));
+  IB.underline(pg, iq[0], iq[1], i1[1].y + 14, { ...T.iUl });
+  const e = IB.pressed(pg, END, I[0] + 960, I[1] + 1010, { px: 80, align: 'center', ...T.end });
+  const es = e.span(END.indexOf('무엇의'), END.indexOf('무엇의') + 3);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endUl });
+}
+
+MG.scene({
+  title: 'lecture / musk-meme-stock',
+  duration: 95.6, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), clip: { plant: IB.clipping('assembly-masks'), musk: IB.clipping('musk') } }),
+  render(t, { ctx, clip }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, clip));
+  },
+});
+window.__T = T;
+</script>

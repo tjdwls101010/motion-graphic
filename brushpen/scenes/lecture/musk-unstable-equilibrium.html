@@ -1,0 +1,228 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-unstable-equilibrium</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/lecture-6.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-14.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 14장 앞부분을 종이 위 강의로 그린다: 전달하는 생각은 클라인이 보기에 지금은 근본적으로 불안정한 균형이라는 것, 머스크의 회사들이 정치와 얽혀 국가를 풀어내기 어렵고 그 얽힘이 취약성을 낳아, 민주당 입장에선 우크라이나·다른 나라·동맹국·심지어 미국이 그의 맘에 안 드는 일을 할 때 스타링크를 끌 수 있는 사람에게 기대는 것이 매우 위험하며, 그가 극우와 손잡을수록 그에게 기대는 나라의 좌파·중도 승리가 그에게 위험해져 언젠가 그가 반대를 부수거나 국가가 그 위협을 봉쇄하게 된다는 것(1,000만이 아니라 4억 5천만 달러를 아무렇지 않게 던지는 사람이니), 그리고 슬로보디언이 보기에 미국인에겐 너무 가까워 합리적으로 다루지 못하고 심리적 집착(cathexis)으로 도덕화하고 심리화하고 비난하는 사이 유럽에선 《머스크주의》를 두고 세 R(규제는 유럽연합의 길, 대체는 비용이 종종 매우 높다, 재구상은 이 기술이 무엇을 위한 것인가)을 논했고, 테슬라의 옛 약속인 전기 자립이 그 뒤 사업보다 사회적으로 훨씬 유용하고 고무적이었으며, 첫 원리부터 무엇을 원하는지 묻자는 것, 그 질문을 피할 수 없게 만든 것이 그의 괴물성의 교육적 미덕이라는 것이다. 끝은 다음 장(musk-stop-button)의 물음, 그와 꿰매어진 채로 우리는 괜찮은가?
+   Motion notes: 110.3 s on one tall sheet seen as seven screens, A to G, the camera easing one screen (1080 px) down between them (1.0 s on ones); every time is in the IB.timeline table below, the source's numbers in IB.MUSK_EQUILIBRIUM (kit/props/musk-14.js), the two voices in IB.MUSK_SPEAKERS (kit/props/musk-1.js). All writing at the sheet's 10 characters a second (titles and pressed lines 8). Each screen after the first begins with a picture 0.45 s before the camera settles, never with words. (A) 0.4-10.8 s the title 불안정한 균형 (IB.pressed 112 px, mustard underline), the trench photo dropped at the right (w 820, rot -1.6; label 전장의 스타링크 0.25 s after it lands, its dish ringed mustard), Klein's tag and sky rule over 회사들이 정치와 얽혀 / 국가를 풀어내기 어렵다 (66 px) and 얽힘은 취약성을 낳는다 (pressed 74 px, 취약성 underlined). (B) 12.8-25.5 s the switch one man holds: IB.muskSwitch (s 1.6, lever thrown down to 끔) labelled 스타링크, wires sagging out to 우크라이나, 다른 나라, 동맹국, 심지어 미국 (54 px); Klein on the right: 민주당 입장에선, / 맘에 안 드는 일을 하면 / 스타링크를 끌 수 있는 사람에게 then 기대는 것이 / 매우 위험하다 (pressed 70 px). (C) 27.3-44.1 s the unstable equilibrium as a ball on a hilltop (IB.muskHill, 1240 x 270 px, 2.2 s: the hill, the mustard ball with teetering marks, an arrow off each side) with Klein's two lines over it, the valleys named 그가 반대를 부순다 / 국가가 위협을 봉쇄한다 and 어느 시점엔, 둘 중 하나 under the hill; at the top right, under a second sky rule, 1,000만 달러 struck through, 4억 5천만 달러를 pressed, 아무렇지 않게 던지는 사람. (D) 46.3-64.0 s America sewn to him: two patches stitched together (IB.muskStitch, 820 x 250) 미국 경제의 미래 / 머스크와 그 제품 with 꿰매어 붙었다 and an arrow to the seam; Slobodian's tag and lavender rule over 미국인에겐 너무 가까워 합리적으로 못 다룬다: / 심리적 집착(cathexis)으로 / 도덕화하고, 심리화하고, 쳐 내고, 비난한다; at the right the lavender book 《머스크주의》, 이 책을 두고 유럽에선 / 더 실용적인 대화, 세 개의 R (pressed 80). (E) 65.5-77.4 s the three R's in three columns 560 px apart, each an icon (gavel, price tag $$$, bulb with ?; IB.muskRIcon s 1.4, 0.8 s), its Korean name pressed 88 px, the English word (48 px, its R underlined) and what it means (54 px): 유럽연합이 가는 길 / 대체물을 만들 비용, 종종 매우 높다 / 이 기술은 무엇을 위한 것인가?; held whole 3.0 s, so the gallery poster at 0.72 (79.4 s) is the three R's. (F) 81.0-97.7 s reimagine: the old promise as mint icons 전기차 · 태양광 패널 · 배터리 and 테슬라의 옛 약속: 전기 자립 (pressed 76, mint underline), Slobodian's verdict 그 뒤의 사업보다 / 사회적으로 훨씬 유용하고 / 고무적이었다 at the left and, under a second lavender rule, 첫 원리부터 묻자: 애초에 무엇을 위해 투자하나? / 우리가 원하는 것은 무엇인가? at the right. (G) 98.8-110.3 s a big graphite question mark (lecture-6's IB.questionHook) and, under a short Slobodian tag (1.1 s, she goes on from F), 괴물성의 교육적 미덕: (pressed 84) / 무엇을 위한 기술인가, 이 질문을 피할 수 없게 했다, then the bridge to musk-stop-button, 그와 꿰매어진 채로, 우리는 괜찮은가? (pressed 80, centred), held 2.0 s. Speakers' claims carry the speaker's tag and coloured rule; facts carry none. The last line of every block is held at least (characters / 7) s before the camera moves; the longest still stretch is 3.0 s (E, for the poster). Colours per screen: mustard + sky (A), sky + mustard (B), mustard + sky (C), sky + yellow + lavender (D), yellow + mustard (E), mint + lavender + mustard (F), lavender + mustard (G). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, ME = IB.MUSK_EQUILIBRIUM;
+const SP = (who, o) => IB.muskSpeaker.time(who, o);
+const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 4320, F0 = 5400, G0 = 6480;   // the tops of views B-G, each one screen further down the sheet
+
+// A: the title, Starlink at the front, and Klein's diagnosis: entanglement
+const TITLE = '불안정한 균형', TRENCH = [1390, 560, 820], TRENCH_L = '전장의 스타링크';
+const A1 = ['회사들이 정치와 얽혀', '국가를 풀어내기 어렵다'], A2 = '얽힘은 취약성을 낳는다';
+// B: the switch one man holds
+const SW = [330, B0 + 580], SW_L = '스타링크', PLACES = ['우크라이나', '다른 나라', '동맹국', '심지어 미국'], PY = [B0 + 330, B0 + 480, B0 + 630, B0 + 780];
+const B1 = ['민주당 입장에선,', '맘에 안 드는 일을 하면', '스타링크를 끌 수 있는 사람에게'], B2 = ['기대는 것이', '매우 위험하다'];
+// C: the hilltop
+const C1 = ['극우와 손잡을수록, 그에게 기대는', '나라의 좌파·중도 승리가 그에겐 위험'];
+const HILL = [960, C0 + 790, 1240, 270], VAL = ['그가 반대를 부순다', '국가가 위협을 봉쇄한다'], C2 = '어느 시점엔, 둘 중 하나';
+const CN = [`${ME.notGift}가 아니라`, `${ME.gift}를`, '아무렇지 않게 던지는 사람'];
+// D: America moralises, Europe talks
+const STITCH = [140, D0 + 300, 820, 250], PATCH = ['미국 경제의 미래', '머스크와 그 제품'], SEWN = '꿰매어 붙었다';
+const D1 = ['미국인에겐 너무 가까워 합리적으로 못 다룬다:', '심리적 집착(cathexis)으로', '도덕화하고, 심리화하고, 쳐 내고, 비난한다'];
+const BOOK = [1330, D0 + 250, 250, 330], D2 = ['이 책을 두고 유럽에선', '더 실용적인 대화'], D3 = '세 개의 R';
+// E: the three R's
+const RX = [400, 960, 1520], RK = ['gavel', 'tag', 'bulb'], RN = [['유럽연합이', '가는 길'], ['대체물을 만들 비용,', '종종 매우 높다'], ['이 기술은', '무엇을 위한 것인가?']];
+// F: reimagine: the old promise, first principles, and the bridge to the next chapter
+const PROMISE = [['car', 520, '전기차'], ['solar', 960, '태양광 패널'], ['battery', 1400, '배터리']], F2 = '테슬라의 옛 약속: 전기 자립';
+const F3 = ['그 뒤의 사업보다', '사회적으로 훨씬 유용하고', '고무적이었다'], F4 = '첫 원리부터 묻자:', F5 = ['애초에 무엇을 위해 투자하나?', '우리가 원하는 것은 무엇인가?'];
+// G: the monster's teaching, and the bridge to musk-stop-button
+const G2 = '괴물성의 교육적 미덕:', G3 = ['무엇을 위한 기술인가,', '이 질문을 피할 수 없게 했다'];
+const HOOK = [1500, G0 + 210, 500], Q = '그와 꿰매어진 채로, 우리는 괜찮은가?';
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['trench', '+0.2', 0.5],
+  ['trL', '+0.25', W(TRENCH_L)],
+  ['trR', '+0.05', 0.6],
+  ['ak', '+0.2', SP('klein')],
+  ['akb', '+0.05', 0.35],
+  ['a1', '+0.05', W(A1)],
+  ['a2', '+0.3', W(A2)],
+  ['a2u', '+0.1', 0.42],
+  ['pan1', '+1.4', 1.0],
+  // B
+  ['sw', '-0.45', 1.8],
+  ['swL', '+0.05', W(SW_L)],
+];
+PLACES.forEach((p, i) => rows.push([`pl${i}`, '+0.05', W(p)]));
+rows.push(
+  ['bk', '+0.2', SP('klein')],
+  ['bkb', '+0.05', 0.35],
+  ['b1', '+0.05', W(B1)],
+  ['b2', '+0.2', W(B2)],
+  ['b2u', '+0.1', 0.42],
+  ['pan2', '+1.2', 1.0],
+  // C
+  ['hill', '-0.45', 2.2],
+  ['ck', '+0.1', SP('klein')],
+  ['ckb', '+0.05', 0.35],
+  ['c1', '+0.05', W(C1)],
+  ['v0', '+0.2', W(VAL[0])],
+  ['v1', '+0.2', W(VAL[1])],
+  ['c2', '+0.2', W(C2)],
+  ['ckb2', '+0.2', 0.3],
+  ['cn0', '+0.05', W(CN[0])],
+  ['cnx', '+0.05', 0.4],
+  ['cn1', '+0.1', W(CN[1], 8)],
+  ['cn2', '+0.1', W(CN[2])],
+  ['pan3', '+1.6', 1.0],
+  // D
+  ['stitch', '-0.45', 1.6],
+  ['p0', '+0.05', W(PATCH[0])],
+  ['p1', '+0.1', W(PATCH[1])],
+  ['sewn', '+0.1', W(SEWN)],
+  ['sewnA', '+0.05', 0.35],
+  ['ds', '+0.2', SP('slobodian')],
+  ['dsb', '+0.05', 0.35],
+  ['d1', '+0.05', W(D1)],
+  ['book', '+0.2', 0.8],
+  ['d2', '+0.05', W(D2)],
+  ['d3', '+0.2', W(D3, 8)],
+  ['pan4', '+0.9', 1.0],
+);
+// E
+RK.forEach((k, i) => rows.push([`ri${i}`, i ? '+0.1' : '-0.45', 0.8], [`rk${i}`, '+0.05', W(ME.threeR[i].ko, 8)], [`re${i}`, '+0.05', W(ME.threeR[i].en)], [`rn${i}`, '+0.1', W(RN[i])]));
+rows.push(['pan5', '+3.0', 1.0]);   // the three R's held whole for the gallery poster (0.72 of the length)
+// F
+PROMISE.forEach(([, , n], i) => rows.push([`pr${i}`, i ? '+0.05' : '-0.45', 0.5], [`pn${i}`, '+0.05', W(n)]));
+rows.push(
+  ['f2', '+0.1', W(F2, 8)],
+  ['f2u', '+0.05', 0.42],
+  ['fs', '+0.1', SP('slobodian')],
+  ['fsb', '+0.05', 0.35],
+  ['f3', '+0.05', W(F3)],
+  ['fsb2', '+0.15', 0.3],
+  ['f4', '+0.05', W(F4)],
+  ['f5', '+0.1', W(F5)],
+  ['f5u', '+0.1', 0.42],
+  ['pan6', '+1.2', 1.0],
+  // G
+  ['hook', '-0.45', 1.0],
+  ['gs', '+0.05', 1.1],
+  ['gsb', '+0.05', 0.35],
+  ['g2', '+0.05', W(G2, 8)],
+  ['g3', '+0.1', W(G3)],
+  ['end', '+0.1', W(Q)],
+  ['endu', '+0.1', 0.42],
+);
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0], [T.pan4, E0], [T.pan5, F0], [T.pan6, G0]].forEach(([p, y]) => CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]));
+
+// a speaker's tag and the rule down the left of what they said
+const said = (pg, who, [x, y], [y0, y1], tag, bar, seed) => {
+  IB.muskSpeaker(pg, [x, y], who, { ...tag, seed });
+  IB.muskSaidBar(pg, [x + 18, y0, y1], who, { ...bar, seed: seed + 50 });
+};
+
+function sheet(pg, trench) {
+  // A
+  const ti = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, ti.x0, ti.x1, 214, { w: 7, ...T.ul });
+  const tb = IB.cutout(pg, trench, TRENCH[0], TRENCH[1], { w: TRENCH[2], rot: -1.6, seed: 23, ...T.trench });
+  IB.write(pg, TRENCH_L, TRENCH[0], tb.y + tb.h + 80, { px: 52, align: 'center', ...T.trL, seed: 25 });
+  IB.ring(pg, tb.x + tb.w * 0.6, tb.y + tb.h * 0.5, 150, 105, { color: S.mustard, ...T.trR, seed: 27 });
+  said(pg, 'klein', [130, 390], [435, 870], T.ak, T.akb, 1100);
+  IB.write(pg, A1, 180, 520, { px: 66, pitch: 100, ...T.a1, seed: 31 });
+  const a2 = IB.pressed(pg, A2, 180, 830, { px: 74, ...T.a2 });
+  const av = a2.span(A2.indexOf('취약성'), A2.indexOf('취약성') + 3);
+  IB.underline(pg, av[0], av[1], a2.y + 14, { ...T.a2u });
+  // B
+  IB.muskSwitch(pg, SW, { s: 1.6, wires: PY.map((y) => [650, y - 16]), ...T.sw });
+  IB.write(pg, SW_L, SW[0], SW[1] - 230, { px: 60, align: 'center', ...T.swL, seed: 39 });
+  PLACES.forEach((p, i) => IB.write(pg, p, 670, PY[i], { px: 54, ...T[`pl${i}`], seed: 41 + i }));
+  said(pg, 'klein', [1130, B0 + 290], [B0 + 335, B0 + 900], T.bk, T.bkb, 1102);
+  IB.write(pg, B1, 1180, B0 + 410, { px: 58, pitch: 84, ...T.b1, seed: 47 });
+  const b2 = IB.pressed(pg, B2, 1180, B0 + 730, { px: 70, pitch: 96, ...T.b2 });
+  const bw = b2[1].span(0, B2[1].indexOf('위험') + 2);
+  IB.underline(pg, bw[0], bw[1], b2[1].y + 14, { ...T.b2u });
+  // C
+  IB.muskHill(pg, [HILL[0], HILL[1]], { w: HILL[2], h: HILL[3], ...T.hill });
+  said(pg, 'klein', [130, C0 + 180], [C0 + 225, C0 + 400], T.ck, T.ckb, 1104);
+  IB.write(pg, C1, 180, C0 + 290, { px: 56, pitch: 80, ...T.c1, seed: 51 });
+  VAL.forEach((v, i) => IB.write(pg, v, HILL[0] + (i ? 1 : -1) * HILL[2] * 0.4, HILL[1] + 110, { px: 56, align: 'center', ...T[`v${i}`], seed: 53 + i }));
+  IB.write(pg, C2, HILL[0], HILL[1] + 210, { px: 52, align: 'center', ...T.c2, seed: 55 });
+  IB.muskSaidBar(pg, [1272, C0 + 150, C0 + 376], 'klein', { ...T.ckb2, seed: 1158 });
+  const cn0 = IB.write(pg, CN[0], 1300, C0 + 190, { px: 52, ...T.cn0, seed: 57 });
+  const cs = cn0.span(0, [...ME.notGift].length);
+  IB.strike(pg, [cs[0], C0 + 150, cs[1] - cs[0], 52], { one: true, lw: 4, ...T.cnx });
+  IB.pressed(pg, CN[1], 1300, C0 + 282, { px: 66, rate: 8, ...T.cn1 });
+  IB.write(pg, CN[2], 1300, C0 + 356, { px: 52, ...T.cn2, seed: 59 });
+  // D
+  IB.muskStitch(pg, STITCH, { ...T.stitch });
+  IB.write(pg, PATCH[0], STITCH[0] + STITCH[2] * 0.25, STITCH[1] + 145, { px: 48, align: 'center', ...T.p0, seed: 61 });
+  IB.write(pg, PATCH[1], STITCH[0] + STITCH[2] * 0.75, STITCH[1] + 145, { px: 48, align: 'center', ...T.p1, seed: 62 });
+  const sw = IB.write(pg, SEWN, STITCH[0] + STITCH[2] * 0.5 + 40, STITCH[1] - 90, { px: 50, ...T.sewn, seed: 64 });
+  IB.pencilArrow(pg, [sw.x0 - 14, sw.y - 16], [STITCH[0] + STITCH[2] * 0.5 + 6, STITCH[1] + 22], { bend: 24, head: 20, ...T.sewnA, seed: 66 });
+  said(pg, 'slobodian', [130, D0 + 690], [D0 + 735, D0 + 1000], T.ds, T.dsb, 1120);
+  IB.write(pg, D1, 180, D0 + 800, { px: 52, pitch: 74, ...T.d1, seed: 63 });
+  IB.muskBook(pg, BOOK, { title: ['《머스크', '주의》'], color: S.lavender, px: 50, ...T.book, seed: 1540 });
+  IB.write(pg, D2, 1240, D0 + 720, { px: 56, pitch: 80, ...T.d2, seed: 65 });
+  IB.pressed(pg, D3, 1240, D0 + 920, { px: 80, rate: 8, ...T.d3 });
+  // E
+  RK.forEach((k, i) => {
+    const x = RX[i], r = ME.threeR[i];
+    IB.muskRIcon(pg, [x, E0 + 330], k, { s: 1.4, color: i === 1 ? S.mustard : S.yellow, ...T[`ri${i}`], seed: 1760 + i * 30 });
+    IB.pressed(pg, r.ko, x, E0 + 600, { px: 88, rate: 8, align: 'center', ...T[`rk${i}`] });
+    const re = IB.write(pg, r.en, x, E0 + 675, { px: 48, align: 'center', ...T[`re${i}`], seed: 71 + i });
+    IB.underline(pg, re.x0, re.span(0, 1)[1], re.y + 10, { w: 5, at: T[`re${i}`].at + 0.1, dur: 0.25, seed: 75 + i });
+    IB.write(pg, RN[i], x, E0 + 800, { px: 54, pitch: 76, align: 'center', ...T[`rn${i}`], seed: 77 + i });
+  });
+  // F
+  PROMISE.forEach(([k, x, n], i) => {
+    if (k === 'car') IB.muskIcon(pg, [x, F0 + 300], 'car', { s: 1.4, color: S.mint, ...T[`pr${i}`], seed: 1240 });
+    else IB.muskRIcon(pg, [x, F0 + 300], k, { s: 1.1, color: S.mint, ...T[`pr${i}`], seed: 1860 + i * 30 });
+    IB.write(pg, n, x, F0 + 450, { px: 48, align: 'center', ...T[`pn${i}`], seed: 81 + i });
+  });
+  const f2 = IB.pressed(pg, F2, 960, F0 + 580, { px: 76, rate: 8, align: 'center', ...T.f2 });
+  const fz = f2.span(F2.indexOf('전기 자립'));
+  IB.underline(pg, fz[0], fz[1], f2.y + 16, { color: S.mint, w: 7, ...T.f2u, seed: 83 });
+  said(pg, 'slobodian', [130, F0 + 690], [F0 + 735, F0 + 930], T.fs, T.fsb, 1122);
+  IB.write(pg, F3, 180, F0 + 785, { px: 52, pitch: 66, ...T.f3, seed: 85 });
+  IB.muskSaidBar(pg, [1010, F0 + 685, F0 + 890], 'slobodian', { ...T.fsb2, seed: 1172 });
+  IB.write(pg, F4, 1040, F0 + 730, { px: 54, ...T.f4, seed: 87 });
+  const f5 = IB.write(pg, F5, 1040, F0 + 810, { px: 54, pitch: 66, ...T.f5, seed: 88 });
+  const fw = f5[1].span(F5[1].indexOf('원하는'), F5[1].indexOf('원하는') + 3);
+  IB.underline(pg, fw[0], fw[1], f5[1].y + 12, { ...T.f5u });
+
+  // G
+  IB.questionHook(pg, [HOOK[0], HOOK[1]], { h: HOOK[2], color: LEAD, ...T.hook, seed: 610 });
+  said(pg, 'slobodian', [130, G0 + 200], [G0 + 245, G0 + 760], T.gs, T.gsb, 1124);   // a short tag (1.1 s): Slobodian goes on from view F
+  const g2 = IB.pressed(pg, G2, 180, G0 + 370, { px: 84, rate: 8, ...T.g2 });
+  IB.underline(pg, g2.span(0, 3)[0], g2.span(0, 3)[1], g2.y + 16, { color: S.lavender, w: 7, at: T.g2.end, dur: 0.3, seed: 93 });
+  IB.write(pg, G3, 180, G0 + 540, { px: 64, pitch: 96, ...T.g3, seed: 97 });
+  const e = IB.pressed(pg, Q, 960, G0 + 1000, { px: 80, align: 'center', ...T.end });
+  const es = e.span(Q.indexOf('괜찮은가'), Q.indexOf('괜찮은가') + 4);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endu });
+}
+
+MG.scene({
+  title: 'lecture / musk-unstable-equilibrium',
+  duration: 110.3, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), trench: IB.clipping('trench-dish') }),
+  render(t, { ctx, trench }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, trench));
+  },
+});
+window.__T = T;
+</script>

@@ -1,0 +1,220 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-mind-virus</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-8.js"></script>
+<script src="../../kit/props/musk-9.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 아홉째 장 앞 절을 종이 위 강의로 그린다: 전달하는 생각은 무적의 인상 뒤에서 머스크가 싸우는 것이 법과 그 아래의 믿음이라는 것이다. 슬로보디언이 보기에 머스크주의에서 놓치지 말아야 할 것은 실상과 다른 무적의 인상을 만들어 내야 한다는 필요가 그를 몰아간다는 점이고, 스페이스X 투자설명서의 위험 요인 1번은 국가 입법이며, 그가 목표로 몰고 가는 탱크의 궤도에 각국 정부가 뿌리는 모래가 그의 잠을 실제로 빼앗고, 무적의 인상은 그 자체로 정치 프로젝트의 일부다. 클라인은 입법이라는 기제 아래에 사람들이 세상과 머스크에 대해 무엇을 믿고 원하느냐가 깔려 있고 거기서 그의 단기 집착과 장기 집착이 만나며, 그 접점이 워크 정신 바이러스이고 이 은유는 사람들이 생각하는 것보다 컴퓨터 바이러스에 가깝다(흔히 생각하는 워크와는 조금 다른 개념)고 본다. '정신의 바이러스'는 1990년대 초 리처드 도킨스(슬로보디언의 표현으로 존경받으면서도 다소 선동적인 보수 진화생물학자)가 만든 말이고, 그는 우연찮게도 1976년 《이기적 유전자》에서 '밈'을 만든 사람이다. 밈과 정신 바이러스는 함께 작동하는 논변으로, 이데올로기와 믿음을 개인 사이를 오가는 개별 단위로 보고 1990년대에 이르면 네트워크 기술이 그 이동을 매개한다고 보며, 도킨스는 컴퓨터 바이러스와 종교적 믿음을 직접 유비했다. 끝은 다음 장면의 물음, 머스크는 이 관념으로 무엇을 하는가?
+   Motion notes: see the IB.timeline table below. One tall sheet seen as seven screens, A to G, the camera easing one screen (1080 px) down between them in 1.0 s; each screen's first drawing begins 0.45 s before the camera settles and is a picture (the tank, the prospectus, the two layers of ground, the computer, the timeline, the network, the believer). Speakers as in chapter 1: Slobodian's reading (A, B, his description of Dawkins on E) carries his lavender tag and rule, Klein's (C, D) his sky ones; facts (the prospectus, the years, the books) carry none. Writing at IB.SHEET.rate (10 characters a second), the title at 8. No clippings: every picture here is a pencil drawing (kit/props/musk-9.js, the virus from musk-8.js). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead;
+const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 4320, F0 = 5400, G0 = 6480;
+
+// A: the title, and the impression of invincibility
+const TITLE = '법, 그리고 그 아래의 믿음', SUB = '무적의 인상 뒤에서 머스크가 싸우는 것';
+const A1 = ['머스크주의에서', '놓치지 말아야 할 것:', '실상과 다른 무적의 인상을', '만들어 내야 한다는 필요가', '그를 몰아간다'], TANK_A = [1290, 880, 1.25], A_TAG = '무적의 인상';
+// B: the prospectus and the sand
+const B_HEAD = '스페이스X 투자설명서의 위험 요인, 1번은 국가 입법', PRO = [150, B0 + 270, 420, 540];
+const TANK_B = [1330, B0 + 690, 1.0], B_GOV = '각국 정부';
+const B1 = ['그가 목표로 몰고 가는 탱크의 궤도에', '각국 정부가 뿌리는 모래가', '그의 잠을 실제로 빼앗는다'], B2 = '무적의 인상은 그 자체로 정치 프로젝트의 일부';
+// C: under the law, what people believe
+const C1 = ['입법이라는 기제 아래에는', '사람들이 세상과 머스크에 대해', '무엇을 믿고 무엇을 원하느냐가', '깔려 있다.', '여기서 그의 단기 집착과', '장기 집착이 만난다'];
+const STRATA = [930, C0 + 300, 900, 560], C_LAW = '입법', C_BELIEF = '믿음과 바람', C_ARMS = ['단기 집착', '장기 집착'], C2 = '그 접점이 워크 정신 바이러스';
+// D: a metaphor closer to a computer virus
+const D1 = ['머스크가 쓰는 이 은유는', '사람들이 생각하는 것보다', '컴퓨터 바이러스에 가깝다.', '흔히 생각하는 워크와는', '조금 다른 개념이다'], D_MON = [1420, D0 + 500, 1.3];
+// E: where the phrase comes from
+const E_NAME = '리처드 도킨스', E_WHO = '존경받으면서도 다소 선동적인 보수 진화생물학자';
+const E_TICKS = [[480, '1976'], [1300, '1990년대 초']], E_BOOK = [380, E0 + 470, 200, 270], E_MEME = "'밈'이라는 말을 만든 책";
+const E_VIRUS = "'정신의 바이러스'", E_EN = '(viruses of the mind)', E_COIN = '이 말도 도킨스가 만들었다', E2 = '밈과 정신 바이러스는 함께 작동하는 논변';
+// F: what the argument says
+const F1 = ['둘 다 이데올로기와 믿음을', '개인 사이를 오가는', '개별 단위로 본다.', '1990년대에 이르면', '네트워크 기술이', '그 이동을 매개한다'];
+const NODES = [[1060, F0 + 330, 'person'], [1300, F0 + 270, 'machine'], [1560, F0 + 340, 'person'], [1790, F0 + 280, 'person'], [1140, F0 + 560, 'machine'], [1400, F0 + 540, 'person'], [1680, F0 + 590, 'machine'], [1280, F0 + 760, 'person'], [1560, F0 + 790, 'person']];
+const LINKS = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 2], [5, 6], [6, 3], [4, 7], [7, 5], [5, 8], [8, 6], [1, 5]], F_NET = '네트워크가 매개하는 이동';
+// G: Dawkins' analogy, and the bridge
+const G_HEAD = '도킨스는 컴퓨터 바이러스와 종교적 믿음을 직접 유비했다', G_L = ['종교적 믿음', '컴퓨터 바이러스'];
+const Q = '머스크는 이 관념으로 무엇을 하는가?';
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['tankA', '+0.1', 1.8],
+  ['sub', '+0.1', W(SUB)],
+  ['as', '+0.2', IB.muskSpeaker.time('slobodian')],
+  ['abar', '+0.05', 0.35],
+  ['a1', '+0.05', W(A1)],
+  ['aRing', '+0.2', 0.7],
+  ['aTag', '+0.05', W(A_TAG)],
+  ['aul', '+0.1', 0.45],
+  ['pan1', '+1.4', 1.0],
+  // B
+  ['pro', '-0.45', 1.8],
+  ['bHead', '+0.05', W(B_HEAD)],
+  ['tankB', '+0.2', 1.4],
+  ['sand', '+0.1', 1.2],
+  ['bGov', '+0.05', W(B_GOV)],
+  ['bs', '+0.2', IB.muskSpeaker.time('slobodian')],
+  ['bbar', '+0.05', 0.35],
+  ['b1', '+0.05', W(B1)],
+  ['b2', '+0.2', W(B2)],
+  ['bul', '+0.1', 0.45],
+  ['pan2', '+2.0', 1.0],
+  // C
+  ['strata', '-0.45', 1.4],
+  ['ck', '+0.05', IB.muskSpeaker.time('klein')],
+  ['cbar', '+0.05', 0.35],
+  ['c1', '+0.05', W(C1)],
+  ['cLaw', '+0.2', W(C_LAW, 8)],
+  ['cBel', '+0.1', W(C_BELIEF)],
+  ['cArm0', '+0.2', 0.4 + W(C_ARMS[0])],
+  ['cArm1', '+0.1', 0.4 + W(C_ARMS[1])],
+  ['cVirus', '+0.1', 0.8],
+  ['c2', '+0.1', W(C2)],
+  ['cul', '+0.1', 0.45],
+  ['pan3', '+1.8', 1.0],
+  // D
+  ['mon', '-0.45', 1.8],
+  ['dk', '+0.05', IB.muskSpeaker.time('klein')],
+  ['dbar', '+0.05', 0.35],
+  ['d1', '+0.05', W(D1)],
+  ['dLab', '+0.1', W(G_L[1])],
+  ['dul', '+0.1', 0.45],
+  ['pan4', '+1.8', 1.0],
+  // E
+  ['tl', '-0.45', 1.2],
+  ['dawkins', '+0.05', 0.9],
+  ['eName', '+0.05', W(E_NAME, 8)],
+  ['es', '+0.2', IB.muskSpeaker.time('slobodian')],
+  ['eWho', '+0.05', W(E_WHO)],
+  ['book', '+0.2', 1.0],
+  ['eMeme', '+0.05', W(E_MEME)],
+  ['eVirus', '+0.2', W(E_VIRUS, 8)],
+  ['eEn', '+0.05', W(E_EN)],
+  ['eVir', '+0.1', 0.7],
+  ['eCoin', '+0.05', W(E_COIN)],
+  ['pan5', '+2.0', 1.0],
+  // F
+  ['net', '-0.45', 4.0],
+  ['fHead', '+0.1', W(E2)],
+  ['f1', '+0.2', W(F1)],
+  ['fNet', '+0.1', W(F_NET)],
+  ['ful', '+0.1', 0.45],
+  ['pan6', '+2.6', 1.0],
+  // G
+  ['think', '-0.45', 2.6],
+  ['gHead', '+0.05', W(G_HEAD)],
+  ['gL0', '+0.1', W(G_L[0])],
+  ['approx', '+0.1', 0.45],
+  ['gMon', '+0.1', 2.0],
+  ['gL1', '+0.05', W(G_L[1])],
+  ['end', '+1.0', W(Q)],
+  ['endul', '+0.15', 0.5],
+];
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0], [T.pan4, E0], [T.pan5, F0], [T.pan6, G0]].forEach(([p, y]) => CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]));
+
+function sheet(pg) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.muskTank(pg, [TANK_A[0], TANK_A[1]], { s: TANK_A[2], ...T.tankA });
+  IB.write(pg, SUB, 140, 305, { px: 60, ...T.sub });
+  IB.muskSpeaker(pg, [130, 440], 'slobodian', { ...T.as, seed: 1130 });
+  IB.muskSaidBar(pg, [148, 485, 880], 'slobodian', { ...T.abar, seed: 1160 });
+  const a1 = IB.write(pg, A1, 180, 555, { px: 54, pitch: 76, ...T.a1, seed: 21 });
+  IB.ring(pg, TANK_A[0] + 40, TANK_A[1] - 110, 400, 220, { color: S.mustard, w: 5, ...T.aRing });
+  IB.pressed(pg, A_TAG, TANK_A[0] + 330, TANK_A[1] - 330, { px: 60, align: 'center', ...T.aTag });
+  const au = a1[2].span(0, 6);
+  IB.underline(pg, au[0], au[1], a1[2].y + 14, { ...T.aul });
+  // B
+  IB.muskProspectus(pg, PRO, { title: '위험 요인', first: '1. 국가 입법', rows: 6, px: 58, ...T.pro });
+  IB.write(pg, B_HEAD, 120, B0 + 170, { px: 68, ...T.bHead });
+  IB.muskTank(pg, [TANK_B[0], TANK_B[1]], { s: TANK_B[2], ...T.tankB, seed: 2320 });
+  IB.muskSand(pg, [1660, B0 + 450], { fall: 210, ...T.sand });
+  IB.write(pg, B_GOV, 1500, B0 + 360, { px: 48, align: 'center', ...T.bGov, seed: 31 });
+  IB.muskSpeaker(pg, [660, B0 + 765], 'slobodian', { ...T.bs, seed: 1135 });
+  IB.muskSaidBar(pg, [678, B0 + 805, B0 + 1050], 'slobodian', { ...T.bbar, seed: 1165 });
+  IB.write(pg, B1, 710, B0 + 840, { px: 52, pitch: 62, ...T.b1, seed: 33 });
+  const b2 = IB.pressed(pg, B2, 710, B0 + 1040, { px: 56, ...T.b2 });
+  const bp = b2.span(B2.indexOf('정치 프로젝트'), B2.indexOf('정치 프로젝트') + 7);
+  IB.underline(pg, bp[0], bp[1], b2.y + 14, { ...T.bul });
+  // C
+  IB.muskStrata(pg, STRATA, { split: 0.36, ...T.strata });
+  IB.muskSpeaker(pg, [130, C0 + 200], 'klein', { ...T.ck });
+  IB.muskSaidBar(pg, [148, C0 + 245, C0 + 700], 'klein', { ...T.cbar });
+  IB.write(pg, C1, 180, C0 + 310, { px: 52, pitch: 76, ...T.c1, seed: 41 });
+  const sx = STRATA[0] + STRATA[2] / 2;
+  IB.pressed(pg, C_LAW, sx, C0 + 440, { px: 72, align: 'center', rate: 8, ...T.cLaw });
+  IB.write(pg, C_BELIEF, sx, C0 + 610, { px: 52, align: 'center', ...T.cBel, seed: 43 });
+  const vy = C0 + 760;
+  [[STRATA[0] + 70, sx - 70], [STRATA[0] + STRATA[2] - 70, sx + 70]].forEach(([x0, x1], i) => {
+    const r = T[`cArm${i}`];
+    IB.pencilArrow(pg, [x0, vy], [x1, vy], { head: 22, w: 5, color: S.mustard, at: r.at, dur: 0.4, seed: 44 + i });
+    IB.write(pg, C_ARMS[i], (x0 + x1) / 2, vy - 30, { px: 48, align: 'center', at: r.at + 0.4, seed: 46 + i });
+  });
+  IB.muskVirus(pg, [sx, vy], { r: 42, ...T.cVirus });
+  const c2 = IB.pressed(pg, C2, sx, C0 + 990, { px: 64, align: 'center', ...T.c2 });
+  const cv = c2.span(C2.indexOf('워크'), C2.length);
+  IB.underline(pg, cv[0], cv[1], c2.y + 14, { ...T.cul });
+  // D
+  IB.muskMonitor(pg, [D_MON[0], D_MON[1]], { s: D_MON[2], ...T.mon });
+  IB.muskSpeaker(pg, [130, D0 + 230], 'klein', { ...T.dk, seed: 1170 });
+  IB.muskSaidBar(pg, [148, D0 + 275, D0 + 700], 'klein', { ...T.dbar, seed: 1175 });
+  const d1 = IB.write(pg, D1, 180, D0 + 350, { px: 56, pitch: 82, ...T.d1, seed: 51 });
+  IB.write(pg, G_L[1], D_MON[0], D0 + 880, { px: 52, align: 'center', ...T.dLab, seed: 53 });
+  IB.underline(pg, d1[2].x0, d1[2].x1 - 20, d1[2].y + 14, { ...T.dul });
+  // E
+  IB.muskTimeline(pg, [120, 1820, E0 + 400], { ticks: E_TICKS, head: true, ...T.tl, seed: 2030 });
+  IB.doodleFace(pg, [200, E0 + 200], { r: 46, mood: 'calm', look: 1, ...T.dawkins, seed: 190 });
+  IB.pressed(pg, E_NAME, 290, E0 + 215, { px: 64, rate: 8, ...T.eName });
+  IB.muskSpeaker(pg, [820, E0 + 190], 'slobodian', { ...T.es, seed: 1140 });
+  IB.write(pg, E_WHO, 820, E0 + 270, { px: 48, ...T.eWho, seed: 61 });
+  IB.muskBook(pg, E_BOOK, { title: ['《이기적', '유전자》'], color: S.yellow, px: 46, ...T.book, seed: 1580 });
+  IB.write(pg, E_MEME, E_TICKS[0][0], E0 + 820, { px: 46, align: 'center', ...T.eMeme, seed: 63 });
+  IB.pressed(pg, E_VIRUS, E_TICKS[1][0], E0 + 530, { px: 72, align: 'center', rate: 8, ...T.eVirus });
+  IB.write(pg, E_EN, E_TICKS[1][0], E0 + 600, { px: 46, align: 'center', ...T.eEn, seed: 65 });
+  IB.muskVirus(pg, [E_TICKS[1][0], E0 + 710], { r: 46, ...T.eVir, seed: 2060 });
+  IB.write(pg, E_COIN, E_TICKS[1][0], E0 + 840, { px: 46, align: 'center', ...T.eCoin, seed: 66 });
+  // F
+  IB.muskNetwork(pg, NODES, LINKS, { viruses: [[1, 0.5], [4, 0.45], [6, 0.5], [10, 0.5]], ...T.net });
+  IB.pressed(pg, E2, 120, F0 + 175, { px: 64, ...T.fHead });
+  const f1 = IB.write(pg, F1, 130, F0 + 320, { px: 68, pitch: 90, ...T.f1, seed: 71 });
+  IB.write(pg, F_NET, 1420, F0 + 920, { px: 48, align: 'center', ...T.fNet, seed: 73 });
+  const fu = f1[2].span(0, 5);
+  IB.underline(pg, fu[0], fu[1], f1[2].y + 14, { ...T.ful });
+  // G
+  IB.muskThinker(pg, [400, G0 + 640], { r: 60, ...T.think });
+  IB.write(pg, G_HEAD, 120, G0 + 170, { px: 68, ...T.gHead });
+  IB.write(pg, G_L[0], 400, G0 + 860, { px: 52, align: 'center', ...T.gL0, seed: 81 });
+  IB.pressed(pg, '≈', 960, G0 + 560, { px: 150, align: 'center', rate: 4, ...T.approx });
+  IB.muskMonitor(pg, [1440, G0 + 470], { s: 1.0, ...T.gMon, seed: 2470 });
+  IB.write(pg, G_L[1], 1440, G0 + 860, { px: 52, align: 'center', ...T.gL1, seed: 83 });
+  const e = IB.pressed(pg, Q, 960, G0 + 1010, { px: 80, align: 'center', ...T.end });
+  const es = e.span(Q.indexOf('무엇을'), Q.indexOf('무엇을') + 3);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endul });
+}
+
+MG.scene({
+  title: 'lecture / musk-mind-virus',
+  duration: 126.6, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage) }),
+  render(t, { ctx }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg));
+  },
+});
+window.__T = T;
+</script>

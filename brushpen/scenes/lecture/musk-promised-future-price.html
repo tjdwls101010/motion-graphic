@@ -1,0 +1,264 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-promised-future-price</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-3.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-5.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 다섯째 장(1조 달러는 이익이 아니라 약속된 미래의 가격이다)을 종이 위 강의로 그린다: 전달하는 생각은 추정치로 2020년 머스크의 재산 390억 달러가 지금의 4%에 불과하고 6년 만에 1조 달러가 되었는데, 그 사이 회사들이 막대한 돈을 번 것이 아니며(이익이 없지는 않았지만 이익이 순자산을 그렇게 움직인 것은 아니다) 클라인 자신도 이 속도를 실감하지 못했다는 것, 머스크 회사들의 주가수익비율은 경쟁사보다 터무니없이 높고 슬로보디언과 타르노프는 이를 현재의 펀더멘털이 아니라 어쩌면 무한할지 모를 미래 수익의 약속을 투사하는 '금융 허구주의'라 부르며 머스크가 그 가장 상징적인 사례라는 것, 테슬라는 자동차화의 미래, 나아가 휴머노이드 로봇의 미래로 자신을 내세울 수 있고, 스페이스X는 궤도 운송비를 90% 넘게 낮추고 위성 1만 1천 기 넘게, 가입자 1,200만 명 넘게의 인터넷을 만들었으며 우크라이나 같은 곳에서 전쟁에 이기는 능력을 바꾸었다는 것, 그것들이 이 사람에게 걸겠다고 스스로를 설득할 때 가리킬 실물이라는 것이다. 끝은 다음 장의 물음, 그렇다면 그 성취는 진짜인가?
+   Motion notes: every time is in the IB.timeline table below; the source's numbers are IB.MUSK_PRICE (kit/props/musk-5.js), the two voices IB.MUSK_SPEAKERS (kit/props/musk-1.js). One sheet seen as six screens, A to F (A, then B under it, C beside B, D under C, E beside D, F under E), the camera easing between them on ones (1.05 s down, 1.3 s across). Each screen's first drawing is a picture begun 0.45 s before the camera settles, never a heading. (A) the title (IB.pressed 112 px), then the jump drawn to one scale (in 100 million dollars): the 2020 bar (390, sky, thick 150) is a sliver of the now bar (10,000, yellow) that grows to 630 px over 1.4 s, a mustard arrow 6년 만에 between their tops, and a 10 x 10 waffle with four cells hatched: 390억 is 4 % of now. (B) what did not lift it: a short stack of coins (the companies' profits) with an arrow to the tall worth bar struck out, the source's statement and its hedge, then Klein's tag and his remark. (C) price-to-earnings drawn as two balances whose left pans (price) sink against the right (earnings), a little for the rivals and far for Musk's companies (a picture of the claim, no numbers in the source), then 경쟁사에 비해 터무니없이 높다 pressed. (D) Slobodian and Tarnoff's 'financial fabulism': a thought cloud (the promised future) with Tesla's two futures in it (a car, an arrow, a humanoid robot), the definition at the left under her tag, and a price tag 1조 달러 hanging from the cloud: 약속된 미래의 가격. Complete at 0.72 for the gallery poster. (E) SpaceX: the satellite-stack clipping (h 680) labelled 0.25 s after it lands and ringed, the launch cost as two bars (before, now) with 90% 넘게 낮췄다, a satellite and a doodled subscriber braced as 인터넷, and Ukraine. (F) a hand pointing at the real things (rocket, satellite, car, robot), the bet as the source words it (no quotation marks: the source paraphrases), and the bridge to chapter 6 (pressed 80 px, centred) held over 2 s. No text under 46 px, speech blocks 52 px or more, each screen's main line 64-68 px, quotation marks only for the source's own; text at 10 chars/s; every written block is held at least (characters / 7) s before the camera moves, with a mark drawn inside long holds so no still stretch passes 3 s. Colours per screen: sky + yellow + mustard (A), mustard + yellow + sky (B), mint + yellow + mustard (C), sky + yellow + lavender (D), mustard + yellow + lavender (E), sky + yellow + mustard (F). */
+const W = IB.writeTime, R = IB.readTime;
+const F_ = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, MP = IB.MUSK_PRICE;
+const TAG = 1.0, SP = { px: 48, r: 24 };   // a speaker's tag after the lecture's first chapter: the doodle and the short name, never under 46 px
+// the screens' top-left corners on the sheet
+const A = [0, 0], B = [0, 1080], C = [1920, 1080], D = [1920, 2160], E = [0, 2160], F = [0, 3240];
+const at = (o, x, y) => [o[0] + x, o[1] + y];
+
+// A: the jump, to scale
+const TITLE = '1조 달러는 약속된 미래의 가격';
+const SA = IB.chartScale([0, MP.worthNow], [A[1] + 950, A[1] + 320]), LANES = [440, 900];
+const A_YEARS = ['2020년 (추정치)', '6년 뒤, 지금'], A_JUMP = `${MP.years}년 만에`, A_W = [`${MP.worth2020Label}는`, `지금 재산의 ${MP.share}%`];
+const WAF = [1330, A[1] + 330, 44];
+// B: not the profits
+const SB = IB.chartScale([0, MP.worthNow], [B[1] + 900, B[1] + 330]);
+const B1 = ['그 사이 회사들이', '막대한 돈을 번 것이 아니다'], B2 = ['이익이 전혀 없진 않았지만,', '스페이스X·테슬라의 이익이', '순자산을 움직인 건 아니다'], B3 = ['클라인 자신도 이 속도를', '제대로 실감하지 못했다'];
+// C: price-to-earnings
+const C_H = '주가수익비율', C_H2 = '= 주가 ÷ 이익', C_EXP = '주가가 이익의 몇 배인가', C_END = '경쟁사에 비해 터무니없이 높다', C_NOTE = '(그림은 개념도)';
+// D: financial fabulism
+const D_TERM = "'금융 허구주의'", D_EN = 'financial fabulism', D_BOOK = '타르노프와 《머스크주의》에서';
+const D1 = ['현재의 펀더멘털·수익 모델이', '아니라, 어쩌면 무한할지 모를', '미래 수익을 열어 보이겠다는', '약속을 투사하는 일'], D_CASE = '가장 상징적인 사례 = 머스크';
+const D_TESLA = '테슬라가 내세우는 미래', D_CAR = '자동차화의 미래', D_BOT = ['더 나아가 휴머노이드', '로봇의 미래'], D_PRICE = '약속된 미래의 가격';
+// E: SpaceX
+const SE = IB.chartScale([0, 100], [E[0] + 900, E[0] + 1560]);
+const E_CUT = `궤도 운송비 ${MP.costCut} 낮췄다`, E_SAT = `위성 ${MP.satellites}가 넘고`, E_SUB = [`가입자 ${MP.subscribers}이 넘는`, '인터넷을 만들었다'], E_WAR = ['우크라이나 같은 곳에서', '전쟁에 이기는 능력을 바꿨다'];
+// F: what to point at, and the bridge to chapter 6
+const F1 = '어딘가에 돈을 걸어야 한다면', F2 = '이 사람에게 걸겠다고', F3 = '스스로를 설득할 때 가리킬 실물들', END = '그렇다면 그 성취는 진짜인가?';
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.1', 0.42],
+  ['axis', '+0.1', 0.4],
+  ['bar0', '+0.05', 0.35],
+  ['lab0', '+0.05', W(A_YEARS[0])],
+  ['bar1', '+0.1', 1.4],
+  ['lab1', '+0.05', W(A_YEARS[1])],
+  ['jump', '+0.1', 0.5],
+  ['jumpT', '+0.05', W(A_JUMP, 8)],
+  ['waf', '+0.2', 0.6],
+  ['wafF', '+0.05', 0.6],
+  ['aW', '+0.05', W(A_W)],
+  ['aUl', '+0.15', 0.42],
+  ['aRing', '+0.1', 0.5],
+  ['pan1', `+${(R(A_W.join('')) - 0.6).toFixed(2)}`, 1.05],
+  // B
+  ['coins', '-0.45', 0.6],
+  ['coinsN', '+0.05', W('회사들의 이익')],
+  ['worth', '+0.1', 0.9],
+  ['worthN', '+0.05', W('순자산')],
+  ['lift', '+0.1', 0.35],
+  ['liftX', '+0.05', 0.35],
+  ['b1', '+0.1', W(B1)],
+  ['b1Ul', '+0.1', 0.42],
+  ['b2', '+0.2', W(B2)],
+  ['bK', '+0.2', TAG],
+  ['bBar', '+0.05', 0.35],
+  ['b3', '+0.05', W(B3)],
+  ['bUl', '+0.4', 0.42],
+  ['pan2', `+${(R(B3.join('')) - 0.9).toFixed(2)}`, 1.3],
+  // C
+  ['bal0', '-0.45', 1.0],
+  ['bal0N', '+0.05', W('경쟁사')],
+  ['bal1', '+0.1', 1.0],
+  ['bal1N', '+0.05', W('머스크의 회사들')],
+  ['cH', '+0.15', W(C_H, 8)],
+  ['cH2', '+0.05', W(C_H2)],
+  ['cExp', '+0.1', W(C_EXP)],
+  ['cNote', '+0.1', W(C_NOTE, 14)],
+  ['cEnd', '+0.25', W(C_END)],
+  ['cUl', '+0.15', 0.42],
+  ['cRing', '+0.1', 0.5],
+  ['pan3', `+${(R(C_END) - 0.4).toFixed(2)}`, 1.05],
+  // D
+  ['cloud', '-0.45', 1.0],
+  ['dS', '+0.05', TAG],
+  ['dBook', '+0.05', W(D_BOOK, 12)],
+  ['dBar', '+0.05', 0.4],
+  ['dTerm', '+0.05', W(D_TERM, 8)],
+  ['dEn', '+0.05', W(D_EN, 14)],
+  ['d1', '+0.1', W(D1)],
+  ['dCase', '+0.2', W(D_CASE)],
+  ['dCaseUl', '+0.1', 0.42],
+  ['dTesla', '+0.2', W(D_TESLA, 12)],
+  ['car', '+0.05', 0.6],
+  ['carN', '+0.05', W(D_CAR)],
+  ['carA', '+0.05', 0.3],
+  ['bot', '+0.05', 0.7],
+  ['botN', '+0.05', W(D_BOT)],
+  ['tag', '+0.2', 0.9],
+  ['price', '+0.1', W(D_PRICE, 8)],
+  ['priceUl', '+0.1', 0.45],
+  ['tagRing', '+0.1', 0.5],
+  ['pan4', `+${(R(D_PRICE) + 1.15).toFixed(2)}`, 1.3],
+  // E
+  ['stack', '-0.45', 0.5],
+  ['stackN', '+0.25', W('카드처럼 쌓인 평판 위성', 12)],
+  ['stackR', '+0.05', 0.4],
+  ['eH', '+0.1', W('스페이스X', 8)],
+  ['eS', '+0.05', TAG],
+  ['eBar', '+0.05', 0.4],
+  ['eNames', '+0.05', 0.3],
+  ['eB0', '+0.05', 0.45],
+  ['eB1', '+0.1', 0.3],
+  ['eCut', '+0.1', W(E_CUT)],
+  ['sat', '+0.1', 0.4],
+  ['eSat', '+0.05', W(E_SAT)],
+  ['eSub', '+0.05', W(E_SUB)],
+  ['eWar', '+0.1', W(E_WAR[0])],
+  ['eWar2', '+0.15', W(E_WAR[1])],
+  ['eUl', '+0.1', 0.42],
+  ['pan5', `+${(R(E_WAR[1]) - 0.48).toFixed(2)}`, 1.0],
+  // F
+  ['things', '-0.45', 0.95],
+  ['hand', '+0.05', 0.35],
+  ['f1', '+0.05', W(F1)],
+  ['f2', '+0.05', W(F2)],
+  ['f3', '+0.1', W(F3)],
+  ['end', '+0.1', W(END)],
+  ['endUl', '+0.15', 0.5],
+];
+const T = IB.timeline(rows);
+const view = (o) => [o[0] + 960, o[1] + 540];
+const CAM = [[0, { at: view(A), w: 1920 }]];
+[[T.pan1, B], [T.pan2, C], [T.pan3, D], [T.pan4, E], [T.pan5, F]].forEach(([p, o]) => CAM.push([F_(p.at), { at: view(o), w: 1920 }, 'ease', F_(p.dur)]));
+
+function sheet(pg, clip) {
+  // A: the jump, to scale
+  const title = IB.pressed(pg, TITLE, A[0] + 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.chartAxis(pg, IB.chartScale([0, 1], [A[0] + 230, A[0] + 1110]), { side: 'x', cross: SA(0), ticks: [], ext: 0, ...T.axis });
+  IB.chartBar(pg, SA, [A[0] + LANES[0], 0, MP.worth2020], { dir: 'v', thick: 150, color: S.sky, label: MP.worth2020Label, px: 46, ...T.bar0 });
+  IB.chartLabels(pg, [A_YEARS[0]], [A[0] + LANES[0]], { dir: 'v', y: SA(0) + 62, px: 46, ...T.lab0 });
+  IB.chartBar(pg, SA, [A[0] + LANES[1], 0, MP.worthNow], { dir: 'v', thick: 150, color: S.yellow, label: MP.worthNowLabel, px: 52, ...T.bar1, seed: 760 });
+  IB.chartLabels(pg, [A_YEARS[1]], [A[0] + LANES[1]], { dir: 'v', y: SA(0) + 62, px: 46, ...T.lab1, seed: 730 });
+  IB.pencilArrow(pg, [A[0] + 500, SA(MP.worth2020) - 80], [A[0] + 800, SA(MP.worthNow) + 40], { bend: -70, head: 24, w: 5, color: S.mustard, ...T.jump, seed: 11 });
+  IB.pressed(pg, A_JUMP, A[0] + 555, A[1] + 760, { px: 60, rate: 8, ...T.jumpT });
+  IB.waffle(pg, WAF, { ...T.waf });
+  IB.waffleFill(pg, WAF, MP.share, { color: S.sky, ...T.wafF });
+  const aw = IB.write(pg, A_W, A[0] + 1330, A[1] + 880, { px: 68, pitch: 86, ...T.aW, seed: 13 });
+  const a4 = aw[1].span(A_W[1].indexOf(`${MP.share}%`));
+  IB.underline(pg, a4[0], a4[1], aw[1].y + 14, { ...T.aUl });
+  IB.ring(pg, A[0] + LANES[0], SA(MP.worth2020) - 6, 115, 45, { color: S.mustard, ...T.aRing, seed: 15 });
+
+  // B: not the profits
+  IB.musk5Coins(pg, at(B, 300, 900), { ...T.coins });
+  IB.write(pg, '회사들의 이익', B[0] + 300, B[1] + 975, { px: 46, align: 'center', ...T.coinsN, seed: 21 });
+  IB.chartBar(pg, SB, [B[0] + 700, 0, MP.worthNow], { dir: 'v', thick: 150, color: S.yellow, label: false, ...T.worth, seed: 770 });
+  IB.write(pg, '순자산', B[0] + 700, B[1] + 975, { px: 46, align: 'center', ...T.worthN, seed: 23 });
+  IB.pencilArrow(pg, at(B, 370, 790), at(B, 600, 560), { bend: -30, head: 22, w: 4, color: S.mustard, ...T.lift, seed: 25 });
+  IB.strike(pg, [B[0] + 430, B[1] + 610, 110, 110], { w: 5, ...T.liftX });
+  const b1 = IB.write(pg, B1, B[0] + 980, B[1] + 290, { px: 68, pitch: 88, ...T.b1, seed: 27 });
+  const bm = b1[1].span(0, B1[1].indexOf('번') + 1);
+  IB.underline(pg, bm[0], bm[1], b1[1].y + 14, { ...T.b1Ul });
+  IB.write(pg, B2, B[0] + 980, B[1] + 500, { px: 52, pitch: 68, ...T.b2, seed: 29 });
+  IB.muskSpeaker(pg, [B[0] + 980, B[1] + 765], 'klein', { ...SP, ...T.bK, seed: 1190 });
+  IB.muskSaidBar(pg, [B[0] + 998, B[1] + 808, B[1] + 990], 'klein', { ...T.bBar, seed: 1200 });
+  const b3 = IB.write(pg, B3, B[0] + 1035, B[1] + 870, { px: 52, pitch: 70, ...T.b3, seed: 31 });
+  const bs = b3[0].span(B3[0].indexOf('속도'), B3[0].indexOf('속도') + 2);
+  IB.underline(pg, bs[0], bs[1], b3[0].y + 12, { color: S.sky, ...T.bUl });
+
+  // C: price-to-earnings, as two balances (a picture of the claim)
+  IB.balance(pg, at(C, 520, 860), { s: 0.8, px: 58, tilt: -0.12, color: S.mint, labels: ['주가', '이익'], ...T.bal0 });
+  IB.write(pg, '경쟁사', C[0] + 520, C[1] + 400, { px: 56, align: 'center', ...T.bal0N, seed: 33 });
+  IB.balance(pg, at(C, 1400, 860), { s: 0.8, px: 58, tilt: -0.42, color: S.yellow, labels: ['주가', '이익'], ...T.bal1, seed: 320 });
+  IB.write(pg, '머스크의 회사들', C[0] + 1400, C[1] + 400, { px: 56, align: 'center', ...T.bal1N, seed: 35 });
+  const ch = IB.pressed(pg, C_H, C[0] + 120, C[1] + 170, { px: 84, rate: 8, ...T.cH });
+  IB.write(pg, C_H2, ch.x1 + 30, C[1] + 170, { px: 60, ...T.cH2, seed: 37 });
+  IB.write(pg, C_EXP, C[0] + 124, C[1] + 262, { px: 48, ...T.cExp, seed: 40 });
+  IB.write(pg, C_NOTE, C[0] + 1800, C[1] + 170, { px: 46, align: 'right', rate: 14, ...T.cNote, seed: 39 });
+  const ce = IB.pressed(pg, C_END, C[0] + 960, C[1] + 1010, { px: 68, align: 'center', ...T.cEnd });
+  const cs = ce.span(C_END.indexOf('터무니없이'), C_END.indexOf('터무니없이') + 5);
+  IB.underline(pg, cs[0], cs[1], ce.y + 14, { ...T.cUl });
+  IB.ring(pg, C[0] + 1190, C[1] + 790, 120, 90, { color: S.mustard, ...T.cRing, seed: 41 });
+
+  // D: financial fabulism: a promised future with a price tag
+  const cl = [D[0] + 1000, D[1] + 220, 840, 470];
+  IB.musk5Cloud(pg, cl, { tail: [D[0] + 960, D[1] + 760], ...T.cloud });
+  IB.muskSpeaker(pg, [D[0] + 130, D[1] + 190], 'slobodian', { ...SP, ...T.dS, seed: 1170 });
+  IB.write(pg, D_BOOK, D[0] + 450, D[1] + 190, { px: 46, rate: 12, ...T.dBook, seed: 43 });
+  IB.muskSaidBar(pg, [D[0] + 148, D[1] + 230, D[1] + 920], 'slobodian', { ...T.dBar, seed: 1180 });
+  IB.pressed(pg, D_TERM, D[0] + 190, D[1] + 330, { px: 76, rate: 8, ...T.dTerm });
+  IB.write(pg, D_EN, D[0] + 200, D[1] + 400, { px: 46, rate: 14, ...T.dEn, seed: 45 });
+  IB.write(pg, D1, D[0] + 190, D[1] + 500, { px: 52, pitch: 68, ...T.d1, seed: 47 });
+  const dc = IB.pressed(pg, D_CASE, D[0] + 190, D[1] + 860, { px: 60, ...T.dCase });
+  const dm = dc.span(D_CASE.indexOf('머스크'));
+  IB.underline(pg, dm[0], dm[1], dc.y + 14, { ...T.dCaseUl });
+  IB.write(pg, D_TESLA, cl[0] + cl[2] / 2, cl[1] - 40, { px: 48, align: 'center', rate: 12, ...T.dTesla, seed: 49 });
+  IB.muskIcon(pg, at(D, 1210, 420), 'car', { s: 1.25, color: S.yellow, ...T.car, seed: 1240 });
+  IB.write(pg, D_CAR, D[0] + 1210, D[1] + 548, { px: 46, align: 'center', ...T.carN, seed: 51 });
+  IB.pencilArrow(pg, at(D, 1340, 420), at(D, 1500, 420), { head: 20, w: 4, ...T.carA, seed: 53 });
+  IB.musk5Robot(pg, at(D, 1570, 405), { s: 0.7, ...T.bot });
+  IB.write(pg, D_BOT, D[0] + 1545, D[1] + 560, { px: 46, pitch: 54, align: 'center', ...T.botN, seed: 55 });
+  const tg = IB.musk5Tag(pg, [cl[0] + cl[2] / 2, cl[1] + cl[3] - 24], { drop: 70, w: 340, h: 130, text: MP.worthNowLabel, px: 62, ...T.tag });
+  IB.ring(pg, tg.x + tg.w / 2, tg.y + tg.h * 0.55, tg.w * 0.62, tg.h * 0.62, { color: S.mustard, ...T.tagRing, seed: 54 });
+  const pr = IB.pressed(pg, D_PRICE, cl[0] + cl[2] / 2, D[1] + 1010, { px: 68, align: 'center', rate: 8, ...T.price });
+  const pu = pr.span(D_PRICE.indexOf('약속된'), D_PRICE.indexOf('약속된') + 3);
+  IB.underline(pg, pu[0], pu[1], pr.y + 14, { ...T.priceUl });
+
+  // E: SpaceX
+  const sb = IB.cutout(pg, clip.stack, E[0] + 400, E[1] + 560, { h: 680, rot: -2, seed: 57, ...T.stack });
+  IB.write(pg, '카드처럼 쌓인 평판 위성', E[0] + 400, sb.y + sb.h + 64, { px: 46, align: 'center', rate: 12, ...T.stackN, seed: 59 });
+  IB.ring(pg, E[0] + 440, E[1] + 470, 150, 230, { color: S.mustard, ...T.stackR, seed: 61 });
+  const eh = IB.pressed(pg, '스페이스X', E[0] + 790, E[1] + 170, { px: 84, rate: 8, ...T.eH });
+  IB.muskSpeaker(pg, [eh.x1 + 60, E[1] + 160], 'slobodian', { ...SP, ...T.eS, seed: 1210 });
+  IB.muskSaidBar(pg, [E[0] + 760, E[1] + 260, E[1] + 1010], 'slobodian', { ...T.eBar, seed: 1220 });
+  IB.chartLabels(pg, ['예전', '지금'], [E[1] + 340, E[1] + 420], { x: E[0] + 880, px: 48, ...T.eNames });
+  IB.chartBar(pg, SE, [E[1] + 340, 0, 100], { thick: 48, color: S.yellow, label: false, ...T.eB0, seed: 780 });
+  IB.chartBar(pg, SE, [E[1] + 420, 0, 8], { thick: 48, color: S.yellow, label: false, ...T.eB1, seed: 790 });
+  IB.pressed(pg, E_CUT, E[0] + 1010, E[1] + 442, { px: 60, rate: 10, ...T.eCut });
+  IB.muskIcon(pg, at(E, 880, 575), 'satellite', { s: 0.8, color: S.yellow, ...T.sat, seed: 1250 });
+  IB.pressed(pg, E_SAT, E[0] + 1000, E[1] + 598, { px: 64, rate: 10, ...T.eSat });
+  IB.pressed(pg, E_SUB, E[0] + 1000, E[1] + 690, { px: 64, pitch: 78, rate: 10, ...T.eSub });
+  IB.write(pg, E_WAR[0], E[0] + 800, E[1] + 895, { px: 52, ...T.eWar, seed: 67 });
+  const ew = IB.write(pg, E_WAR[1], E[0] + 800, E[1] + 965, { px: 52, ...T.eWar2, seed: 98 });
+  const eu = ew.span(0, E_WAR[1].indexOf('능력') + 2);
+  IB.underline(pg, eu[0], eu[1], ew.y + 12, { ...T.eUl });
+
+  // F: what to point at, and the bridge to chapter 6
+  IB.musk5Hand(pg, at(F, 600, 580), { s: 1.2, ...T.hand });
+  IB.write(pg, F1, F[0] + 140, F[1] + 200, { px: 60, ...T.f1, seed: 69 });
+  IB.pressed(pg, F2, F[0] + 140, F[1] + 300, { px: 72, rate: 10, ...T.f2 });
+  const th = T.things, k = th.dur / 4;
+  IB.muskIcon(pg, at(F, 770, 540), 'rocket', { s: 1.1, color: S.yellow, at: th.at, dur: k * 0.9, seed: 1260 });
+  IB.muskIcon(pg, at(F, 1040, 560), 'satellite', { s: 1.0, color: S.yellow, at: th.at + k, dur: k * 0.9, seed: 1280 });
+  IB.muskIcon(pg, at(F, 1330, 580), 'car', { s: 1.0, color: S.yellow, at: th.at + 2 * k, dur: k * 0.9, seed: 1300 });
+  IB.musk5Robot(pg, at(F, 1600, 560), { s: 0.7, at: th.at + 3 * k, dur: k * 0.9, seed: 2640 });
+  IB.write(pg, F3, F[0] + 1180, F[1] + 795, { px: 56, align: 'center', ...T.f3, seed: 71 });
+  const e = IB.pressed(pg, END, F[0] + 960, F[1] + 980, { px: 80, align: 'center', ...T.end });
+  const es = e.span(END.indexOf('진짜'), END.indexOf('진짜') + 2);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endUl });
+}
+
+MG.scene({
+  title: 'lecture / musk-promised-future-price',
+  duration: 98.7, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), clip: { stack: IB.clipping('satellite-stack') } }),
+  render(t, { ctx, clip }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, clip));
+  },
+});
+window.__T = T;
+</script>

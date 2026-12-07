@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-8</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-8.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 8장의 그림 견본: 기분이 바뀌는 AI 칩(차분, 즐거움, 지루함, 화남), 사람이나 세상이 비치는 옛 텔레비전과 팝콘, 사람이 있고 없는 작은 행성, 낙서 외계인과 전원 버튼이 있는 리모컨, 종이 클립 더미, 브레이크 페달, 반은 칩인 인간-기계 공생체, 해를 건너뛰는 연표, 삼각모를 쓴 세 사람의 액자 그림, 선반 위 상품 상자와 가격표, 바이러스. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-8',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-8.js — moods of a bot, a show on TV, worlds, paperclips, a brake, a symbiote, a timeline, a shelf, a virus');
+    const c = SAMPLE.grid(9, 3), V = [0, 0, 880, 440], at = 0.2, S = IB.SHEET.pencil;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      ['calm', 'delight', 'bored', 'cross'].forEach((mood, i) => IB.muskChatBot(pg, [110 + i * 210, 200], { size: 130, mood, label: mood, color: mood === 'cross' ? IB.SHEET.lead : S.mint, at: at + i * 0.9, dur: 0.8, seed: 1600 + i * 20 }));
+    }, 'IB.muskChatBot mood: calm, delight, bored, cross');
+    cell(1, (pg) => {
+      IB.muskTV(pg, [70, 110, 420, 290], { at, dur: 2.2 });
+      IB.muskChatBot(pg, [640, 300], { size: 120, mood: 'delight', look: -1, at: at + 2.4, dur: 0.8 });
+      IB.muskPopcorn(pg, [790, 400], { s: 0.8, at: at + 3.3, dur: 0.9 });
+    }, "IB.muskTV inside 'people', IB.muskPopcorn");
+    cell(2, (pg) => {
+      IB.muskWorld(pg, [210, 250, 150], { at, dur: 1.2 });
+      IB.muskWorld(pg, [640, 250, 150], { people: 5, at: at + 1.4, dur: 2.2, seed: 1660 });
+    }, 'IB.muskWorld people 0 · 5');
+    cell(3, (pg) => {
+      IB.muskTV(pg, [60, 110, 400, 290], { inside: 'world', at, dur: 2.2, seed: 1700 });
+      IB.muskAlien(pg, [600, 170], { r: 50, shirt: S.mint, at: at + 2.4, dur: 1.2 });
+      IB.muskRemote(pg, [790, 290], { s: 0.8, at: at + 3.8, dur: 0.9 });
+    }, "IB.muskTV inside 'world', IB.muskAlien, IB.muskRemote");
+    cell(4, (pg) => {
+      IB.muskClips(pg, [140, 220], { at, dur: 0.5 });
+      IB.muskClips(pg, [560, 330], { n: 14, len: 90, at: at + 0.8, dur: 2.4 });
+    }, 'IB.muskClips n 1 · 14');
+    cell(5, (pg) => {
+      IB.muskBrake(pg, [250, 290], { at, dur: 1.4 });
+      IB.muskCyborg(pg, [650, 160], { r: 60, at: at + 1.6, dur: 1.8 });
+    }, 'IB.muskBrake, IB.muskCyborg');
+    cell(6, (pg) => {
+      IB.muskTimeline(pg, [40, 840, 260], { skip: [520], head: true, ticks: [[180, '2014'], [380, '2015'], [690, '2022.11']], at, dur: 2.4 });
+    }, 'IB.muskTimeline skip, head, ticks');
+    cell(7, (pg) => {
+      IB.muskFramePic(pg, [180, 40, 520, 370], { at, dur: 3 });
+    }, 'IB.muskFramePic');
+    cell(8, (pg) => {
+      IB.muskShelf(pg, [60, 330, 760], { at, dur: 0.6 });
+      IB.muskProduct(pg, [170, 330, 190, 200], { name: '오픈AI', virus: true, at: at + 0.7, dur: 1 });
+      IB.muskProduct(pg, [480, 330, 190, 200], { name: '그록', color: S.yellow, tag: '진리 추구', at: at + 1.9, dur: 1.8 });
+      IB.muskVirus(pg, [760, 120], { r: 46, at: at + 3.9, dur: 1 });
+    }, 'IB.muskShelf, IB.muskProduct virus · tag, IB.muskVirus');
+  },
+});
+</script>

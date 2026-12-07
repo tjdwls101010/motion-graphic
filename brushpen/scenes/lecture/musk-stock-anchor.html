@@ -1,0 +1,235 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-stock-anchor</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-14.js"></script>
+<script src="../../kit/props/musk-15.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 15장을 종이 위 강의로 그린다: 전달하는 생각은 슬로보디언이 대화의 출발점인 금융 의존으로 돌아가 보면 진짜 닻은 주식시장이라는 것, 스페이스X는 주가지수 상위 10위 안이고 미국인의 50% 넘게 어떤 형태로든 주식을 가지며 그 대부분은 주로 패시브 펀드를 통해 간접적으로 머스크 사업의 건강과 이어져, 슬로보디언의 어림으로 미국인의 20–30%가 간접 이해관계를 가진다는 것, 머스크가 모든 미국 어린이에게 자동으로 열리는 '트럼프 계좌'로 스페이스X 한 주씩을 주자고 제안했고 그러면 그 몫이 약 50%가 된다는 것, 슬로보디언에겐 이것이 주식시장을 떠받치는 나를 벌해서 너와 네 자녀를 해칠 셈이냐고 되물으며 크루그먼의 계획 같은 것에서 미국 대중을 떼어 내는 협박에 가깝다는 것, 10대 투자자에는 온타리오 교원연금(스페이스X 주식 대량 보유), 트럼프 행정부와 머스크의 주된 교육계 표적인 하버드대학교(대량 보유), 노스캐롤라이나대학교가 있다는 것, 전장의 드론 연결을 켜고 끄는 눈에 띄고 충격적인 순간은 쐐기의 날카로운 끝일 뿐이고 실리콘밸리 디지털 부문의 지배력을 실제로 고정하는 밑동은 주식시장 자체이며, 그가 내놓은 사회계약은 없다고 했지만 사회계약은 이 경로로 그의 손에 돌아온다는 것(원문의 인용 그대로), 그리고 클라인도 의존이 양방향이지만 실재한다는 데 동의한다는 것이다. 끝은 16장의 물음, 이 권력의 주인은 세상을 어떻게 보는가?
+   Motion notes: 129.1 s on one tall sheet seen as eight screens, A to H, the camera easing down between them (1.0 s on ones): one screen (1080 px) each time but from B to C only 560 px, so B's chart stays at the top of C while the children's share grows on it; every time is in the IB.timeline table below, the numbers in IB.MUSK_ANCHOR (kit/props/musk-15.js), the voices in IB.MUSK_SPEAKERS (kit/props/musk-1.js). All writing at 10 characters a second (titles and pressed lines 8); each screen after the first begins with a picture 0.45 s before the camera settles. (A) 0.4-12.0 s the title 진짜 닻은 주식시장 (pressed 112, mustard underline), the trading-floor photo dropped at the right (w 720, rot -1.5; 주식시장, its wall of screens ringed mustard), Slobodian's tag over 대화의 출발점, / 금융 의존으로 돌아가자 and the fact 스페이스X는 / 주가지수 상위 10위 안 (pressed 76, 상위 10위 ringed). (B) 13.9-30.7 s a passive fund as a basket of tickets with one hatched (IB.muskFund, 패시브 펀드), Slobodian over 미국인의 50% 넘게 어떤 형태로든 주식을 갖고, / 그 대부분은 주로 패시브 펀드를 통해 / 간접적으로 머스크 사업의 건강과 이어진다 (54 px), then the chart of shares of Americans (pencil-charts, 0-100 % over 900 px, 25 % ticks at 46 px): 주식 보유, a sky bar to 50 labelled 50% 넘게 (0.45 s), and 머스크 사업에 걸림 as a mustard range 20–30% with (슬로보디언의 어림) under it. (C) 32.7-41.0 s, the camera 560 px down: a share certificate 스페이스X 한 주 (IB.muskCertificate) and three children's doodles, 머스크의 제안: / 모든 미국 어린이에게 한 주씩, / 자동으로 열리는 '트럼프 계좌'로 (60 px), then the mustard range grows on from 30 to 약 50% (a lighter bar, 0.45 s) and is ringed. (D) 43.0-56.0 s Krugman's page 스타링크 국유화 (340 x 380, title 46 px) and three doodles of the public cut apart from it by a mustard line, Slobodian: 협박에 가깝다 (pressed 92), 주식시장을 떠받치는 나를 벌해서 / 너와 네 자녀를 해칠 셈이냐고 되묻는다 (60 px; the source reports it indirectly, so no quotation marks), 크루그먼의 계획 같은 것에서 / 미국 대중을 떼어 낸다. (E) 58.0-70.5 s 10대 투자자를 들여다보면 over three institutions as small classical buildings (IB.muskHall), Harvard with a mustard target over it: 온타리오 교원연금 (스페이스X 주식 대량 보유), 하버드대학교 (트럼프 행정부와 머스크의 주된 교육계 표적, 대량 보유), 노스캐롤라이나대학교 (도 주주다). (F) 72.4-90.6 s the wedge (IB.muskWedge, 1220 x 400 px, its tip mustard, its butt hatched graphite) with Slobodian's tag, 날카로운 끝: 전장의 드론 연결을 / 켜고 끄는, 눈에 띄고 충격적인 순간 with an arrow to the tip, 밑동: 주식시장 자체 (pressed 66) / 실리콘밸리 디지털 부문의 / 지배력을 실제로 고정한다, an anchor (IB.muskAnchor) beside the butt, and under her rule 그가 내놓은 사회계약은 없다고 했지만, / 사회계약은 이 경로로 그의 손에 돌아온다 (그의 손에 underlined); held whole 2.95 s, so the gallery poster at 0.72 (93.0 s) is the wedge. (G) 94.1-113.8 s the pension fund as a mint jar on a post with money in and out (IB.muskPensionJar, 2.0 s, 연기금), Slobodian's whole quote in quotation marks in seven lines (58 px), 떠받치는 사람 under the post with an arrow from the quote's 떠받치는 사람이야말로. (H) 116.0-129.1 s Musk's portrait small (h 340, 머스크), three doodles 미국의 주주들 and an arrow each way between them, Klein's 의존은 양방향이지만, 실재한다 (pressed 80, 실재한다 underlined sky), and the bridge to chapter 16, 이 권력의 주인은 세상을 어떻게 보는가? (pressed 80, centred) held 2.1 s. No writing is under 46 px and speakers' blocks are 52 px or more; the quotation marks are only round Slobodian's quoted passage. Clippings: trading-floor (A), musk (H, small). The last line of every block is held at least (characters / 7) s before the camera moves; the longest still stretch is 2.95 s. Colours per screen: mustard + lavender (A), mustard + sky + lavender (B), mustard + sky (C), sky + mustard + lavender (D), yellow + mustard (E), mustard + lavender (F), mint + mustard + lavender (G), sky + mustard (H). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, MA = IB.MUSK_ANCHOR;
+const SP = (who, o) => IB.muskSpeaker.time(who, o);
+// the tops of the views; C is only 560 px under B, so B's chart stays on screen while the children's share is added to it
+const B0 = 1080, C0 = B0 + 560, D0 = C0 + 1080, E0 = D0 + 1080, F0 = E0 + 1080, G0 = F0 + 1080, H0 = G0 + 1080;
+
+// A: the title, the trading floor, back to financial dependence
+const TITLE = '진짜 닻은 주식시장', FLOOR = [1460, 560, 720], FLOOR_L = '주식시장';
+const A1 = ['대화의 출발점,', '금융 의존으로 돌아가자'], A2 = ['스페이스X는', `주가지수 상위 ${MA.indexTop}위 안`];
+// B: who holds a stake (% of Americans)
+const B1 = ['미국인의 50% 넘게 어떤 형태로든 주식을 갖고,', '그 대부분은 주로 패시브 펀드를 통해', '간접적으로 머스크 사업의 건강과 이어진다'];
+const SX = IB.chartScale([0, 100], [560, 1460]), LANE = [B0 + 650, B0 + 810], NAMES = ['주식 보유', '머스크 사업에 걸림'];
+// C: one share for every child
+const CERT = [140, C0 + 470, 580, 300], C1 = ['머스크의 제안:', '모든 미국 어린이에게 한 주씩,', "자동으로 열리는 '트럼프 계좌'로"], KIDS = [250, 380, 510];
+// D: Slobodian: close to a threat
+const D1 = '협박에 가깝다', D2 = ['주식시장을 떠받치는 나를 벌해서', '너와 네 자녀를 해칠 셈이냐고 되묻는다'], D3 = ['크루그먼의 계획 같은 것에서', '미국 대중을 떼어 낸다'];
+const NEWS = [1340, D0 + 230, 340, 380];
+// E: the top-10 investors
+const E1 = '10대 투자자를 들여다보면', HX = [380, 960, 1540], HNOTE = [['스페이스X 주식', '대량 보유'], ['트럼프 행정부와 머스크의', '주된 교육계 표적, 대량 보유'], ['도 주주다']];
+// F: the wedge
+const WEDGE = [300, F0 + 260, 1220, 400], F1 = ['날카로운 끝: 전장의 드론 연결을', '켜고 끄는, 눈에 띄고 충격적인 순간'], F2 = '밑동: 주식시장 자체', F3 = ['실리콘밸리 디지털 부문의', '지배력을 실제로 고정한다'];
+const F4 = ['그가 내놓은 사회계약은 없다고 했지만,', '사회계약은 이 경로로 그의 손에 돌아온다'];
+// G: the quote
+const G1 = ['"우리는 재분배를 이런 식으로 하고', '사회계약을 이런 식으로 맺는다.', '시장이 결정하는 연기금에 돈을 넣으면', '거기서 돈을 받아 가는 식이다.', '그렇다면 그것을 떠받치는 사람이야말로', '사회계약의 모양을 정하는', '진짜 권력을 쥐고 있다고 할 만하다."'];
+const JAR = [1580, G0 + 220];
+// H: Klein, and the bridge to chapter 16
+const H1 = ['의존은 양방향이지만,', '실재한다'], Q = '이 권력의 주인은 세상을 어떻게 보는가?';
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['floor', '+0.2', 0.5],
+  ['flL', '+0.25', W(FLOOR_L)],
+  ['flR', '+0.05', 0.6],
+  ['as', '+0.2', SP('slobodian')],
+  ['asb', '+0.05', 0.35],
+  ['a1', '+0.05', W(A1)],
+  ['a2', '+0.3', W(A2, 8)],
+  ['a2r', '+0.1', 0.5],
+  ['pan1', '+1.3', 1.0],
+  // B
+  ['fund', '-0.45', 1.6],
+  ['fundL', '+0.05', W('패시브 펀드')],
+  ['bs', '+0.1', SP('slobodian')],
+  ['bsb', '+0.05', 0.35],
+  ['b1', '+0.05', W(B1)],
+  ['axis', '+0.3', 0.9],
+  ['names', '+0.05', W(NAMES)],
+  ['bar0', '+0.1', 0.45],
+  ['band', '+0.3', 0.6],
+  ['bandN', '+0.1', W('(슬로보디언의 어림)')],
+  ['pan2', '+1.4', 1.0],
+  // C
+  ['cert', '-0.45', 1.2],
+  ['kids', '+0.05', 1.0],
+  ['c1', '+0.1', W(C1)],
+  ['grow', '+0.3', 0.45],
+  ['growR', '+0.1', 0.6],
+  ['pan3', '+1.4', 1.0],
+  // D
+  ['news', '-0.45', 1.0],
+  ['ds', '+0.05', SP('slobodian')],
+  ['dsb', '+0.05', 0.35],
+  ['d1', '+0.05', W(D1, 8)],
+  ['d2', '+0.15', W(D2)],
+  ['dpub', '+0.2', 0.9],
+  ['dpubL', '+0.05', W('미국 대중')],
+  ['dcut', '+0.1', 0.5],
+  ['d3', '+0.05', W(D3)],
+  ['pan4', '+1.4', 1.0],
+  // E
+  ['hall0', '-0.45', 0.9],
+  ['e1', '+0.05', W(E1)],
+];
+HX.forEach((_, i) => { if (i) rows.push([`hall${i}`, '+0.1', i === 1 ? 1.5 : 0.9]); rows.push([`hn${i}`, '+0.05', W(MA.investors[i])], [`hm${i}`, '+0.05', W(HNOTE[i])]); });
+rows.push(
+  ['pan5', '+1.4', 1.0],
+  // F
+  ['wedge', '-0.45', 1.4],
+  ['fs', '+0.05', SP('slobodian')],
+  ['f1', '+0.05', W(F1)],
+  ['f1a', '+0.05', 0.35],
+  ['f2', '+0.2', W(F2, 8)],
+  ['f3', '+0.05', W(F3)],
+  ['anchor', '+0.1', 1.2],
+  ['fsb', '+0.2', 0.35],
+  ['f4', '+0.05', W(F4)],
+  ['f4u', '+0.1', 0.42],
+  ['pan6', '+2.95', 1.0],   // the wedge held whole for the gallery poster (0.72 of the length)
+  // G
+  ['jar', '-0.45', 2.0],
+  ['jarL', '+0.05', W('연기금')],
+  ['gs', '+0.05', SP('slobodian')],
+  ['gsb', '+0.05', 0.35],
+  ['g1', '+0.05', W(G1)],
+  ['post', '+0.2', W('떠받치는 사람')],
+  ['gu', '+0.1', 0.42],
+  ['guA', '+0.05', 0.4],
+  ['pan7', '+1.6', 1.0],
+  // H
+  ['muskH', '-0.45', 0.5],
+  ['mhN', '+0.25', W('머스크')],
+  ['pub', '+0.1', 0.75],
+  ['pubL', '+0.05', W('미국의 주주들')],
+  ['two', '+0.1', 0.9],
+  ['hk', '+0.05', SP('klein')],
+  ['hkb', '+0.05', 0.35],
+  ['h1', '+0.05', W(H1.join(' '), 8)],
+  ['h1u', '+0.1', 0.42],
+  ['end', '+0.3', W(Q)],
+  ['endu', '+0.1', 0.42],
+);
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[B0, C0, D0, E0, F0, G0, H0].forEach((y, i) => { const p = T[`pan${i + 1}`]; CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]); });
+
+// a speaker's tag and the rule down the left of what they said
+const said = (pg, who, [x, y], [y0, y1], tag, bar, seed) => {
+  IB.muskSpeaker(pg, [x, y], who, { ...tag, seed });
+  IB.muskSaidBar(pg, [x + 18, y0, y1], who, { ...bar, seed: seed + 50 });
+};
+
+function sheet(pg, floor, musk) {
+  // A
+  const ti = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, ti.x0, ti.x1, 214, { w: 7, ...T.ul });
+  const fb = IB.cutout(pg, floor, FLOOR[0], FLOOR[1], { w: FLOOR[2], rot: -1.5, seed: 23, ...T.floor });
+  IB.write(pg, FLOOR_L, FLOOR[0], fb.y + fb.h + 76, { px: 52, align: 'center', ...T.flL, seed: 25 });
+  IB.ring(pg, fb.x + fb.w * 0.62, fb.y + fb.h * 0.26, 290, 120, { color: S.mustard, ...T.flR, seed: 27 });
+  said(pg, 'slobodian', [130, 380], [425, 640], T.as, T.asb, 1120);
+  IB.write(pg, A1, 180, 500, { px: 62, pitch: 90, ...T.a1, seed: 31 });
+  const a2 = IB.pressed(pg, A2, 140, 790, { px: 76, pitch: 104, rate: 8, ...T.a2 });
+  const at = a2[1].span(A2[1].indexOf('상위'), A2[1].indexOf('위 안') + 1);
+  IB.ring(pg, (at[0] + at[1]) / 2, a2[1].y - 26, (at[1] - at[0]) / 2 + 26, 52, { color: S.mustard, ...T.a2r, seed: 29 });
+  // B
+  IB.muskFund(pg, [1640, B0 + 250], { s: 0.8, ...T.fund });
+  IB.write(pg, '패시브 펀드', 1640, B0 + 420, { px: 46, align: 'center', ...T.fundL, seed: 33 });
+  said(pg, 'slobodian', [130, B0 + 170], [B0 + 215, B0 + 880], T.bs, T.bsb, 1122);
+  IB.write(pg, B1, 180, B0 + 280, { px: 54, pitch: 74, ...T.b1, seed: 35 });
+  IB.chartAxis(pg, SX, { cross: LANE[1] + 110, ticks: [0, 25, 50, 75, 100], unit: '%', grid: 0, px: 46, ...T.axis, seed: 700 });
+  IB.chartLabels(pg, NAMES, LANE, { x: SX(0) - 24, px: 46, ...T.names, seed: 720 });
+  IB.chartBar(pg, SX, [LANE[0], 0, MA.holders.v], { color: S.sky, thick: 56, label: MA.holders.text, px: 46, ...T.bar0, seed: 740 });
+  IB.rangeBand(pg, SX, [LANE[1], MA.stake.lo, MA.stake.hi], { color: S.mustard, h: 44, labels: [`${MA.stake.lo}–${MA.stake.hi}%`, null], px: 46, ...T.band, seed: 860 });
+  IB.write(pg, '(슬로보디언의 어림)', SX(MA.stake.lo), LANE[1] + 66, { px: 46, ...T.bandN, seed: 37 });
+  // C
+  IB.muskCertificate(pg, CERT, { title: `스페이스X ${MA.perChild}`, px: 48, ...T.cert });
+  KIDS.forEach((x, i) => IB.groupDoodle(pg, [x, C0 + 860], 'kid', { r: 30 + (i % 2) * 4, color: S.sky, seed: 2130 + i * 10, ...(T.kids.at == null ? {} : { at: T.kids.at + i * T.kids.dur / 3, dur: T.kids.dur / 3 }) }));
+  IB.write(pg, C1, 960, C0 + 540, { px: 60, pitch: 88, ...T.c1, seed: 41 });
+  IB.chartBar(pg, SX, [LANE[1], MA.stake.hi, MA.afterPlan.v], { color: S.mustard, thick: 44, alpha: 0.5, gap: 8, label: MA.afterPlan.text, px: 46, ...T.grow, seed: 750 });
+  IB.ring(pg, (SX(MA.stake.hi) + SX(MA.afterPlan.v)) / 2, LANE[1] - 4, (SX(MA.afterPlan.v) - SX(MA.stake.hi)) / 2 + 16, 36, { color: S.mustard, ...T.growR, seed: 43 });
+  // D
+  IB.muskNewsletter(pg, NEWS, { title: '스타링크 국유화', px: 46, ...T.news, seed: 1820 });
+  said(pg, 'slobodian', [130, D0 + 190], [D0 + 235, D0 + 900], T.ds, T.dsb, 1124);
+  IB.pressed(pg, D1, 180, D0 + 350, { px: 92, rate: 8, ...T.d1 });
+  IB.write(pg, D2, 180, D0 + 500, { px: 60, pitch: 86, ...T.d2, seed: 51 });
+  [1430, 1540, 1650].forEach((x, i) => IB.groupDoodle(pg, [x, D0 + 740], 'public', { r: 26, color: S.sky, seed: 2160 + i * 10, ...(T.dpub.at == null ? {} : { at: T.dpub.at + i * T.dpub.dur / 3, dur: T.dpub.dur / 3 }) }));
+  IB.write(pg, '미국 대중', 1540, D0 + 880, { px: 46, align: 'center', ...T.dpubL, seed: 54 });
+  IB.strike(pg, [NEWS[0] - 40, NEWS[1] + NEWS[3] + 34, NEWS[2] + 80, 20], { one: true, color: S.mustard, lw: 6, ...T.dcut, seed: 55 });
+  IB.write(pg, D3, 180, D0 + 800, { px: 56, pitch: 78, ...T.d3, seed: 57 });
+  // E
+  HX.forEach((x, i) => {
+    IB.muskHall(pg, [x, E0 + 600], { s: 1.05, target: i === 1, ...T[`hall${i}`], seed: 2040 + i * 30 });
+    IB.write(pg, MA.investors[i], x, E0 + 690, { px: 50, align: 'center', ...T[`hn${i}`], seed: 61 + i });
+    IB.write(pg, HNOTE[i], x, E0 + 770, { px: 46, pitch: 60, align: 'center', ...T[`hm${i}`], seed: 65 + i });
+  });
+  IB.write(pg, E1, 120, E0 + 170, { px: 64, ...T.e1, seed: 69 });
+  // F
+  IB.muskWedge(pg, WEDGE, { ...T.wedge });
+  IB.muskSpeaker(pg, [130, F0 + 150], 'slobodian', { ...T.fs, seed: 1126 });
+  const f1 = IB.write(pg, F1, 180, F0 + 580, { px: 52, pitch: 68, ...T.f1, seed: 71 });
+  IB.pencilArrow(pg, [f1[0].x0 + 120, f1[0].y - 48], [WEDGE[0] + 70, WEDGE[1] + WEDGE[3] / 2 + 12], { bend: -24, head: 20, ...T.f1a, seed: 73 });
+  IB.pressed(pg, F2, 1020, F0 + 710, { px: 66, rate: 8, ...T.f2 });
+  IB.write(pg, F3, 1020, F0 + 785, { px: 52, pitch: 66, ...T.f3, seed: 75 });
+  IB.muskAnchor(pg, [1720, F0 + 230], { s: 0.62, ...T.anchor, seed: 1960 });
+  IB.muskSaidBar(pg, [148, F0 + 890, F0 + 1030], 'slobodian', { ...T.fsb, seed: 1176 });
+  const f4 = IB.write(pg, F4, 180, F0 + 940, { px: 52, pitch: 70, ...T.f4, seed: 77 });
+  const fw = f4[1].span(F4[1].indexOf('그의 손에'), F4[1].indexOf('그의 손에') + 5);
+  IB.underline(pg, fw[0], fw[1], f4[1].y + 12, { ...T.f4u });
+  // G
+  IB.muskPensionJar(pg, JAR, { s: 1.0, ...T.jar });
+  IB.write(pg, '연기금', JAR[0] + 40, JAR[1] - 70, { px: 48, align: 'center', ...T.jarL, seed: 81 });
+  said(pg, 'slobodian', [130, G0 + 150], [G0 + 195, G0 + 820], T.gs, T.gsb, 1128);
+  const g1 = IB.write(pg, G1, 180, G0 + 280, { px: 58, pitch: 86, ...T.g1, seed: 83 });
+  IB.write(pg, '떠받치는 사람', JAR[0], JAR[1] + 460 + 76, { px: 48, align: 'center', ...T.post, seed: 85 });
+  const gw = g1[4].span(G1[4].indexOf('떠받치는'), G1[4].indexOf('떠받치는') + 7);
+  IB.underline(pg, gw[0], gw[1], g1[4].y + 12, { ...T.gu });
+  IB.pencilArrow(pg, [g1[4].x1 + 24, g1[4].y - 20], [JAR[0] - 70, JAR[1] + 330], { bend: -30, head: 22, ...T.guA, seed: 87 });
+  // H
+  IB.pencilArrow(pg, [760, H0 + 560], [1200, H0 + 560], { bend: -30, head: 26, w: 4, ...(T.two.at == null ? {} : { at: T.two.at, dur: T.two.dur * 0.5 }), seed: 91 });
+  IB.pencilArrow(pg, [1200, H0 + 650], [760, H0 + 650], { bend: -30, head: 26, w: 4, ...(T.two.at == null ? {} : { at: T.two.at + T.two.dur * 0.5, dur: T.two.dur * 0.5 }), seed: 94 });
+  const mh = IB.cutout(pg, musk, 500, H0 + 600, { h: 340, rot: -2, seed: 31, ...T.muskH });
+  IB.write(pg, '머스크', 500, mh.y + mh.h + 56, { px: 46, align: 'center', ...T.mhN, seed: 97 });
+  [1320, 1440, 1560].forEach((x, i) => IB.groupDoodle(pg, [x, H0 + 560], 'public', { r: 30, color: S.sky, seed: 2190 + i * 10, ...(T.pub.at == null ? {} : { at: T.pub.at + i * T.pub.dur / 3, dur: T.pub.dur / 3 }) }));
+  IB.write(pg, '미국의 주주들', 1440, H0 + 720, { px: 50, align: 'center', ...T.pubL, seed: 98 });
+  said(pg, 'klein', [130, H0 + 190], [H0 + 235, H0 + 400], T.hk, T.hkb, 1110);
+  const h1 = IB.pressed(pg, H1.join(' '), 180, H0 + 340, { px: 80, rate: 8, ...T.h1 });
+  const hw = h1.span(H1.join(' ').indexOf('실재'), H1.join(' ').indexOf('실재') + 4);
+  IB.underline(pg, hw[0], hw[1], h1.y + 16, { color: S.sky, w: 7, ...T.h1u, seed: 99 });
+  const e = IB.pressed(pg, Q, 960, H0 + 980, { px: 80, align: 'center', ...T.end });
+  const es = e.span(Q.indexOf('세상'), Q.indexOf('세상') + 2);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endu });
+}
+
+MG.scene({
+  title: 'lecture / musk-stock-anchor',
+  duration: 129.1, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), floor: IB.clipping('trading-floor'), musk: IB.clipping('musk') }),
+  render(t, { ctx, floor, musk }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, floor, musk));
+  },
+});
+window.__T = T;
+</script>

@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-10</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/musk-10.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 10장(과도기와 공감 버그)의 그림 견본: 모서리가 깨지고 금 간 기둥(그가 말하는 서구 문명), 바이러스, 함께 돌리는 두 손잡이(합리성과 변연계 본능), 가운데가 다리로 이어진 길(넘겨주는 과도기), 칩이 올라선 높은 단과 사람이 선 낮은 단(초지능 아래 침팬지의 자리), 하나로 합쳐지는 두 갈래, 열린 자물쇠(보안 취약점), 벌레, 번호 붙은 핵심 코드 한 장, 짧은 틈을 건너는 해석의 도약, 플레이어 말 하나와 얼굴 없는 NPC 말들, 물음 카드, 그리고 머스크의 조 로건 방송 발언(원문 그대로). 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-10',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-10.js — a chipped column, a virus, two dials, a handoff, two strands, an open lock, a bug, core code, a leap, pawns, cards');
+    const c = SAMPLE.grid(12, 4), V = [0, 0, 880, 520], at = 0.2, S = IB.SHEET.pencil, ME = IB.MUSK_EMPATHY;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => { IB.civColumn(pg, [260, 490], { at, dur: 2.2 }); IB.wokeVirus(pg, [620, 220], { at: at + 2.4, dur: 1.2 }); }, 'IB.civColumn, IB.wokeVirus');
+    cell(1, (pg) => IB.twoDials(pg, [440, 220], { labels: ['합리성', '변연계 본능'], at, dur: 2.4 }), 'IB.twoDials');
+    cell(2, (pg) => IB.handoffSpan(pg, [60, 820, 260], { from: '인류 역사', mid: '과도기', to: '포스트휴먼', at, dur: 2.4 }), 'IB.handoffSpan');
+    cell(3, (pg) => IB.twoStrands(pg, [80, 140, 800, 380], { labels: ['포스트휴먼 전환', '당장의 정치'], merged: '하나로', at, dur: 2.2 }), 'IB.twoStrands');
+    cell(4, (pg) => { IB.openLock(pg, [280, 300], { at, dur: 1.4 }); IB.codeBug(pg, [640, 280], { s: 1.6, rot: 0.4, at: at + 1.6, dur: 1.4 }); }, 'IB.openLock, IB.codeBug');
+    cell(5, (pg) => {
+      const box = [80, 30, 720, 460];
+      IB.coreCode(pg, box, { title: `지난 ${ME.years}년`, lines: ME.legacy, color: S.sky, px: 46, at, dur: 3 });
+      IB.codeBug(pg, IB.coreCodeRow(box, ME.legacy.length, 3).map((v, k) => v + (k ? -14 : 540)), { s: 0.7, rot: -1.2, at: at + 3.4, dur: 0.8 });
+    }, 'IB.coreCode, IB.coreCodeRow');
+    cell(6, (pg) => IB.leapGap(pg, [440, 330, 130], { label: '해석의 도약', at, dur: 2 }), 'IB.leapGap');
+    cell(7, (pg) => IB.pawnRow(pg, [120, 430], { labels: ['플레이어', 'NPC'], at, dur: 2.8 }), 'IB.pawnRow');
+    cell(8, (pg) => IB.askCards(pg, [40, 190], { texts: ['인민주권?', '민족자결?'], at, dur: 1.6 }), 'IB.askCards');
+    cell(9, (pg) => { IB.askCards(pg, [40, 60], { texts: ['이웃 간 돌봄?'], tone: 0.4, at, dur: 1 }); IB.rankSteps(pg, [300, 500], { labels: ['침팬지의 자리', '초지능'], at: at + 1.2, dur: 2 }); }, 'IB.askCards tone 0.4, IB.rankSteps');
+    cell(10, (pg) => IB.write(pg, ME.quote, 30, 90, { px: 40, pitch: 74, at, rate: 14 }), 'IB.MUSK_EMPATHY.quote');
+    cell(11, (pg) => IB.write(pg, `'${ME.rogan}'`, 60, 260, { px: 64, at }), 'IB.MUSK_EMPATHY.rogan');
+  },
+});
+</script>

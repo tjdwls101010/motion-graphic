@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-11</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/musk-11.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 11장(포드에겐 타협이, 카네기에겐 도서관이)의 그림과 수치 견본: 포드주의가 떠올리게 하는 네 가지(한 탁자의 단체교섭, 세대 간 상향 이동, 가장 한 명이 꾸리는 집, 모두를 덮는 우산), 두 쪽이 서명한 사회계약, 의무 지출 5%가 비어 있는 재단 자산 막대, 작은 학교 건물. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-11',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-11.js — what Fordism meant, a social contract, a payout left blank, a school house');
+    const c = SAMPLE.grid(6, 3), V = [0, 0, 880, 520], at = 0.2, MC = IB.MUSK_CONTRACT;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => { IB.fordGain(pg, [240, 260], 'bargain', { at, dur: 1.6 }); IB.fordGain(pg, [640, 260], 'climb', { at: at + 1.8, dur: 1.4, seed: 1920 }); }, 'IB.fordGain bargain, climb');
+    cell(1, (pg) => { IB.fordGain(pg, [220, 260], 'earner', { at, dur: 1.6, seed: 1940 }); IB.fordGain(pg, [640, 260], 'welfare', { at: at + 1.8, dur: 1.6, seed: 1960 }); }, 'IB.fordGain earner, welfare');
+    cell(2, (pg) => IB.write(pg, MC.fordism, 60, 120, { px: 52, pitch: 90, at }), 'IB.MUSK_CONTRACT.fordism');
+    cell(3, (pg) => IB.contractSheet(pg, [260, 40, 360, 440], { title: '사회계약', parties: ['공장', '사람들'], at, dur: 2.6 }), 'IB.contractSheet');
+    cell(4, (pg) => IB.payoutBar(pg, [60, 220, 760, 90], MC.payout, { label: '의무 5%', name: `재단 자산 (${MC.law})`, at, dur: 2 }), 'IB.payoutBar (IB.MUSK_CONTRACT)');
+    cell(5, (pg) => { IB.schoolHouse(pg, [220, 460], { w: 300, at, dur: 2 }); IB.contractSheet(pg, [560, 60, 280, 400], { title: '?', parties: ['', ''], signed: [false, false], px: 44, at: at + 2.2, dur: 1.2, seed: 1950 }); }, 'IB.schoolHouse, IB.contractSheet unsigned');
+  },
+});
+</script>

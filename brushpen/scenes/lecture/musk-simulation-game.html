@@ -1,0 +1,217 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-simulation-game</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-2.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-16.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」 16장의 앞 장면을 종이 위 강의로 그린다: 전달하는 생각은 슬로보디언이 미국의 논의가 머스크를 심리화한다고 꼬집어도 클라인은 그의 심리가 정말 중요하다고 보며, 그 중심의 시뮬레이션 가설(시뮬레이션을 잔뜩 만들 문명이라면 기저 현실에 산다고 가정할 수 없다)을 머스크는 물리학자 0%, 컴퓨터과학자 100% 사이에서 50%로 두고 "현실 같지가 않다"고 말하며, 있을 법하지 않은 삶과 종교 없는 정신, 시뮬레이션에 대한 끌림, 평생 게이머라는 이력이 한 사람 안에서 이건 게임이고 자기 역할은 큰 수를 두는 것이라는 의심으로 합쳐진다는 것, 슬로보디언이 보기에 시뮬레이션 이론의 두 판본(모두가 미래 문명 게임의 인공물 / 대부분은 그림자 인간이고 소수만 플레이어) 가운데 그를 가장 강하게 이끄는 것은 뒤쪽이라는 것이다. 끝은 다음 장면의 물음, 이것이 사실이라면 어떻게 처신해야 할까?
+   Motion notes: 114.3 s on one tall sheet seen as five screens, A to E, the camera easing one screen (1080 px) down between them (1.0 s on ones); every time is in the IB.timeline table below, the source's numbers in IB.MUSK_SIM (kit/props/musk-16.js) and the two voices in IB.MUSK_SPEAKERS (kit/props/musk-1.js). All writing goes at the sheet's 10 characters a second (the title 8); speaker marks take IB.muskSpeaker.time. Each screen's first drawing begins 0.45 s before the camera settles and is a picture: the globe (B), the rocket to the moon and Mars (C), the gamer clipping (D), an empty screen (E). Speakers' claims carry the speaker's tag and coloured rule (Klein sky, Slobodian lavender); Musk's words are in quotation marks; the dinner's answers carry none. (A) 0.4-17.9 s the chapter title 세상이 게임일지 모른다 (IB.pressed 112 px, mustard underline), Musk's portrait (h 520, rot 2.5, 머스크 under it) with a thought bubble (IB.muskThoughtBubble) holding a game pad (IB.muskGamepad) and 이건 게임?, then Slobodian's tag and two lines (the American debate psychologises Musk) and Klein's tag and two lines (his psychology really matters), 심리 underlined. (B) 18.5-36.9 s the simulation hypothesis: the globe (IB.globe r 105) named 기저 현실, the heading with (보스트롬), five lines of the argument with six screens holding small worlds (IB.muskScreen world, 0.5 s each, 0.32 s apart) drawn beside the first three, 기저 현실 underlined, 우리는? with arrows to a screen and to the globe, and 머스크는 이를 계속, 오히려 더 강한 어조로 말해 왔다. (C) 37.5-62.0 s Isaacson's question: the rocket, moon and Mars (IB.muskMoonMars, s 1.4, k 1.15) drawn first on the right, then the 0-100 % axis, the question and how it was asked, a physicist (0 %) and a computer scientist (100 %) as mint-shirted doodles with mint bars (64 px thick), Musk's own 50 % in mustard with “특히 내가 되어 보면 그렇다” beside it, and the quotation “이런 일들이 정말 일어나도 되나? … 현실 같지가 않다.” across the foot. (D) 62.6-91.8 s Klein on an improbable life: the gamer clipping (w 700, rot -2.2) named 평생 게이머 with its game pad ringed mustard, Klein's tag and a sky rule down the whole left, 정말 있을 법하지 않은 삶 and its four facts (spaceships, world politics, about 250 million X followers, the first trillionaire), 종교 같은 다른 존재론이 없는 정신, 시뮬레이션 가설에 끌림, an arrow from the clipping into the list and a mustard arrow down; Musk's portrait again small (h 330) as 이만한 권력자가 의심한다 is written with an arrow to him, then 이건 게임이고, 내 역할은 큰 수를 두는 것 (pressed 64 px, 게임 and 큰 수 underlined). It is complete at 81.6 s and still for 2.6 s while it is read, so the gallery poster at 0.72 (82.3 s) is this screen; then Klein's remark that it is hard to name but we are all now deeply exposed to it. (E) 92.4-114.3 s Slobodian's two versions: a screen in which five plain figures stand (IB.muskFigures, everyone an artefact of a future civilisation's game) and a row of seven in which five are shadow people hatched in graphite and two are players in mustard with a pointer over their heads (IB.muskFigures shadow, one stroke a figure), ringed mustard, 머스크를 가장 강하게 이끄는 쪽 (pressed 56 px), and the bridge to the next scene, 이것이 사실이라면, 어떻게 처신해야 할까? (pressed 76 px, centred, 처신 underlined), held 2.9 s. Colours per screen: mustard + sky + lavender (A), mint (B), mint + mustard + yellow (C), sky + mustard (D), lavender + mustard (E). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, SIM = IB.MUSK_SIM;
+const TAG = { px: 48, r: 24 };   // speaker marks, at the lecture's smallest size
+const SPK = (who, o) => IB.muskSpeaker.time(who, { ...TAG, ...o });
+const REL = (name, g) => `${name}${g < 0 ? '-' : '+'}${Math.abs(g).toFixed(2)}`;   // a timeline start g s after the row `name` ends
+const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 4320;   // the tops of views B-E, each one screen further down the sheet
+
+// A: the chapter's title, the owner of this power and his suspicion, and the two voices on his psychology
+const TITLE = '세상이 게임일지 모른다', MUSK_A = [1570, 730, 520], BUB = [960, 250, 480, 290];
+const A_S = ['미국의 논의는 머스크를', '심리화하는 데 치우친다'], A_K = ['그래도 머스크의 심리는', '실제로 매우 중요하다'];
+// B: the simulation hypothesis
+const B1 = '시뮬레이션 가설', B1N = '(보스트롬)', B2 = ['우리가 비디오게임을 만들듯', '발전한 사회가 시뮬레이션을', '잔뜩 만들 것이라면,', '우리가 기저 현실에 산다고', '가정해서는 안 된다'], B3 = ['머스크는 이를 계속,', '오히려 더 강한 어조로 말해 왔다'];
+const GLOBE = [1420, B0 + 770, 105], SCREENS = [[1110, B0 + 260], [1340, B0 + 260], [1570, B0 + 260], [1110, B0 + 450], [1340, B0 + 450], [1570, B0 + 450]];
+// C: Isaacson's question and the dinner's answers, 0 / 100 / 50 %
+const C1 = '시뮬레이션 안에 있을 확률은?', C1N = '아이작슨의 방송에서 받은 물음, 머스크 집 저녁 자리의 두 지도자는 동시에 답했다';
+const SC = IB.chartScale([0, 100], [500, 1150]), LANES = [C0 + 400, C0 + 545, C0 + 690];
+const CQ1 = '“특히 내가 되어 보면 그렇다”', CQ2 = ['“이런 일들이 정말 일어나도 되나? 내가 정말 달과 화성에 갈', '우주선을 만들고 있어도 되나? 현실 같지가 않다.”'];
+// D: Klein: an improbable life, and what joins in one man
+const D1 = '정말 있을 법하지 않은 삶', D1S = ['우주선을 만들고, 세계 정치에 영향을 미치고,', `X 팔로워 ${SIM.followers}, ${SIM.trillionaire}`];
+const D2 = '종교 같은 다른 존재론이 없는 정신', D3 = '시뮬레이션 가설에 끌림', GAMER = [1420, D0 + 350, 700], MUSK_D = [1665, D0 + 810, 330], D4 = '평생 게이머';
+const D5 = '이만한 권력자가 의심한다:', D6 = '이건 게임이고, 내 역할은 큰 수를 두는 것', D7 = ['어떻게 규정할지 모르겠지만,', '우리 모두가 이제 깊이 노출된 독특한 상황'];
+// E: Slobodian: two versions of the simulation theory
+const E1 = '시뮬레이션 이론의 두 판본', E2 = ['모두가 미래 문명의', '비디오게임이 만든 인공물'], E3 = ['대부분은 그림자 인간,', '소수만 진짜 플레이어'], E4 = '머스크를 가장 강하게 이끄는 쪽';
+const Q = '이것이 사실이라면, 어떻게 처신해야 할까?';   // the bridge to the next chapter, which opens on Robin Hanson's answer
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.1', 0.42],
+  ['musk', '+0.05', 0.5],
+  ['muskN', '+0.25', W('머스크')],
+  ['bub', '+0.05', 0.6],
+  ['pad', '+0.05', 0.7],
+  ['padQ', '+0.05', W('이건 게임?')],
+  ['as', '+0.25', SPK('slobodian')],
+  ['asb', '+0.05', 0.3],
+  ['as1', '+0.05', W(A_S)],
+  ['ak', '+0.25', SPK('klein')],
+  ['akb', '+0.05', 0.3],
+  ['ak1', '+0.05', W(A_K)],
+  ['akul', '+0.1', 0.42],
+  ['pan1', REL('', R(A_K) - 0.4), 1.0],
+  // B
+  ['globe', '-0.45', 1.3],
+  ['globeN', '+0.05', W('기저 현실')],
+  ['b1', '+0.1', W(B1 + B1N)],
+  ['b2a', '+0.15', W(B2.slice(0, 3))],
+];
+SCREENS.forEach((_, i) => rows.push([`sc${i}`, REL('b2a', -W(B2.slice(0, 3)) + 1.2 + i * 0.32), 0.5]));
+rows.push(
+  ['scN', 'b2a+0.05', W('시뮬레이션들')],
+  ['b2b', '+0.15', W(B2.slice(3))],
+  ['bring', '+0.1', 0.42],
+  ['we', '+0.1', W('우리는?')],
+  ['weA', '+0.05', 0.6],
+  ['b3', '+0.2', W(B3)],
+  ['pan2', REL('', R(B3) - 0.3), 1.0],
+  // C
+  ['rocket', '-0.45', 1.5],
+  ['axis', '-0.9', 0.6],
+  ['c1', '+0.05', W(C1)],
+  ['c1n', '+0.05', W(C1N)],
+  ['lg0', '+0.15', 0.9], ['bar0', '+0.05', 0.3],
+  ['lg1', '+0.1', 1.1], ['bar1', '+0.05', 0.45],
+  ['lgM', '+0.15', W('머스크')], ['bar2', '+0.05', 0.4],
+  ['cq1', '+0.15', W(CQ1)],
+  ['cq2', '+0.3', W(CQ2)],
+  ['pan3', REL('cq2', R(CQ2) - 0.6), 1.0],
+  // D
+  ['gamer', '-0.45', 0.75],
+  ['gamerN', '+0.25', W(D4)],
+  ['gamerR', '+0.05', 0.5],
+  ['dk', '+0.05', SPK('klein')],
+  ['dkb', '+0.05', 0.3],
+  ['d1', '+0.05', W(D1)],
+  ['d1s', '+0.05', W(D1S)],
+  ['d2', '+0.1', W(D2)],
+  ['d3', '+0.1', W(D3)],
+  ['dArrow', '+0.05', 0.45],
+  ['dbrace', '-0.25', 0.4],
+  ['dMusk', '+0.05', 0.5],
+  ['dMuskN', '+0.25', W('머스크')],
+  ['d5', '+0.05', W(D5)],
+  ['d5A', '-0.05', 0.4],
+  ['d6', '+0.1', W(D6)],
+  ['d6ul', '+0.05', 0.42],
+  ['d7', '+2.6', W(D7)],   // D6 is read in the 2.6 s before Klein's remark, and the gallery poster (0.72 of the length) falls in it
+  ['pan4', REL('', R(D7) - 0.3), 1.0],
+  // E
+  ['eScreen', '-0.45', 0.8],
+  ['es', '+0.05', SPK('slobodian')],
+  ['e1', '+0.05', W(E1)],
+  ['eFig1', '+0.1', 1.2],
+  ['e2', '+0.3', W(E2)],
+  ['eFig2', '+0.2', 1.9],
+  ['e3', '+0.3', W(E3)],
+  ['eRing', '+0.15', 0.6],
+  ['e4', '+0.05', W(E4)],
+  ['end', REL('', R(E3) - 1.4), W(Q)],
+  ['endul', '+0.15', 0.45],
+);
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0], [T.pan4, E0]].forEach(([p, y]) => CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]));
+
+function sheet(pg, musk, gamer) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.cutout(pg, musk, MUSK_A[0], MUSK_A[1], { h: MUSK_A[2], rot: 2.5, ...T.musk });
+  IB.write(pg, '머스크', MUSK_A[0], MUSK_A[1] + MUSK_A[2] / 2 + 70, { px: 48, align: 'center', ...T.muskN, seed: 5 });
+  IB.muskThoughtBubble(pg, BUB, { tail: [MUSK_A[0] - 110, MUSK_A[1] - 205], ...T.bub });
+  IB.muskGamepad(pg, [BUB[0] + BUB[2] / 2, BUB[1] + 120], { s: 1.05, ...T.pad });
+  IB.write(pg, '이건 게임?', BUB[0] + BUB[2] / 2, BUB[1] + 228, { px: 52, align: 'center', ...T.padQ, seed: 7 });
+  IB.muskSpeaker(pg, [130, 400], 'slobodian', { ...TAG, ...T.as, seed: 1120 });
+  IB.muskSaidBar(pg, [148, 440, 600], 'slobodian', { ...T.asb });
+  IB.write(pg, A_S, 190, 500, { px: 60, pitch: 84, ...T.as1, seed: 11 });
+  IB.muskSpeaker(pg, [130, 720], 'klein', { ...TAG, ...T.ak });
+  IB.muskSaidBar(pg, [148, 765, 925], 'klein', { ...T.akb, seed: 1152 });
+  const ak = IB.write(pg, A_K, 190, 825, { px: 60, pitch: 84, ...T.ak1, seed: 13 });
+  const ps = ak[0].span(A_K[0].indexOf('심리'), A_K[0].indexOf('심리') + 2);
+  IB.underline(pg, ps[0], ps[1], ak[0].y + 14, { ...T.akul });
+  // B
+  IB.globe(pg, [GLOBE[0], GLOBE[1]], { r: GLOBE[2], ...T.globe });
+  IB.write(pg, '기저 현실', GLOBE[0] - GLOBE[2] - 50, GLOBE[1] + 20, { px: 48, align: 'right', ...T.globeN, seed: 21 });
+  const b1 = IB.write(pg, B1, 120, B0 + 175, { px: 78, ...T.b1 });
+  IB.write(pg, B1N, b1.x1 + 20, B0 + 175, { px: 48, at: T.b1.at + W(B1), seed: 23 });
+  IB.write(pg, B2.slice(0, 3), 120, B0 + 330, { px: 68, pitch: 88, ...T.b2a, seed: 25 });
+  const b2 = IB.write(pg, B2.slice(3), 120, B0 + 330 + 88 * 3 + 30, { px: 68, pitch: 88, ...T.b2b, seed: 26 });
+  SCREENS.forEach(([x, y], i) => IB.muskScreen(pg, [x, y, 190], { world: true, ...T[`sc${i}`], seed: 1640 + i * 30 }));
+  IB.write(pg, '시뮬레이션들', 1435, B0 + 215, { px: 48, align: 'center', ...T.scN, seed: 27 });
+  const br = b2[0].span(B2[3].indexOf('기저 현실'), B2[3].indexOf('기저 현실') + 5);
+  IB.underline(pg, br[0], br[1], b2[0].y + 14, { ...T.bring });
+  IB.write(pg, '우리는?', 1790, B0 + 660, { px: 48, align: 'center', ...T.we, seed: 29 });
+  IB.pencilArrow(pg, [1730, B0 + 625], [1680, B0 + 590], { head: 16, w: 3, at: T.weA.at, dur: 0.3, seed: 31 });
+  IB.pencilArrow(pg, [1740, B0 + 680], [1545, B0 + 750], { head: 16, w: 3, bend: -10, at: T.weA.at + 0.35, dur: 0.35, seed: 33 });
+  IB.write(pg, B3, 120, B0 + 900, { px: 52, pitch: 66, ...T.b3, seed: 35 });
+  // C
+  IB.chartAxis(pg, SC, { cross: C0 + 800, ticks: [0, 50, 100], unit: '%', px: 46, ...T.axis });
+  IB.write(pg, C1, 120, C0 + 170, { px: 68, ...T.c1 });
+  IB.write(pg, C1N, 120, C0 + 250, { px: 48, ...T.c1n, seed: 41 });
+  [0, 1].forEach((k) => {
+    IB.chartLegend(pg, [110, LANES[k] + 14], [{ key: `sci${k}`, name: SIM.answers[k][0], color: S.mint }], { px: 46, r: 22, ...T[`lg${k}`], seed: 920 + k * 30 });
+    IB.chartBar(pg, SC, [LANES[k], 0, SIM.answers[k][1]], { color: S.mint, thick: 64, unit: '%', px: 48, ...T[`bar${k}`], seed: 760 + k * 9 });
+  });
+  IB.write(pg, SIM.answers[2][0], 192, LANES[2] + 16, { px: 50, ...T.lgM, seed: 43 });
+  IB.chartBar(pg, SC, [LANES[2], 0, SIM.answers[2][1]], { color: S.mustard, thick: 64, unit: '%', px: 48, ...T.bar2, seed: 790 });
+  IB.write(pg, CQ1, SC(50) + 150, LANES[2] + 16, { px: 52, ...T.cq1, seed: 45 });
+  IB.muskMoonMars(pg, [1330, C0 + 520], { s: 1.4, k: 1.15, r: 58, px: 46, ...T.rocket });
+  IB.write(pg, CQ2, 120, C0 + 930, { px: 52, pitch: 72, ...T.cq2, seed: 47 });
+  // D
+  const gb = IB.cutout(pg, gamer, GAMER[0], GAMER[1], { w: GAMER[2], rot: -2.2, seed: 19, ...T.gamer });
+  IB.write(pg, D4, GAMER[0] - 140, gb.y + gb.h + 75, { px: 52, align: 'center', ...T.gamerN, seed: 51 });
+  IB.ring(pg, GAMER[0] - GAMER[2] * 0.355, GAMER[1] + 82, 82, 58, { color: S.mustard, ...T.gamerR });
+  IB.muskSpeaker(pg, [130, D0 + 165], 'klein', { ...TAG, ...T.dk });
+  IB.muskSaidBar(pg, [148, D0 + 205, D0 + 1020], 'klein', { ...T.dkb });
+  IB.write(pg, D1, 190, D0 + 285, { px: 62, ...T.d1, seed: 53 });
+  IB.write(pg, D1S, 210, D0 + 360, { px: 48, pitch: 60, ...T.d1s, seed: 55 });
+  IB.write(pg, D2, 190, D0 + 525, { px: 56, ...T.d2, seed: 57 });
+  const d3 = IB.write(pg, D3, 190, D0 + 605, { px: 56, ...T.d3, seed: 59 });
+  IB.pencilArrow(pg, [GAMER[0] - 290, gb.y + gb.h + 58], [d3.x1 + 30, d3.y - 18], { head: 18, w: 3, bend: -30, ...T.dArrow, seed: 61 });
+  IB.pencilArrow(pg, [560, D0 + 635], [560, D0 + 695], { head: 20, w: 5, color: S.mustard, ...T.dbrace, seed: 63 });
+  IB.cutout(pg, musk, MUSK_D[0], MUSK_D[1], { h: MUSK_D[2], rot: -2, seed: 23, ...T.dMusk });
+  IB.write(pg, '머스크', MUSK_D[0], MUSK_D[1] + MUSK_D[2] / 2 + 62, { px: 48, align: 'center', ...T.dMuskN, seed: 69 });
+  const d5 = IB.write(pg, D5, 190, D0 + 752, { px: 52, ...T.d5, seed: 67 });
+  IB.pencilArrow(pg, [d5.x1 + 20, d5.y - 16], [MUSK_D[0] - 150, MUSK_D[1] - 60], { head: 18, w: 3, bend: -14, ...T.d5A, seed: 71 });
+  const d6 = IB.pressed(pg, D6, 190, D0 + 840, { px: 64, ...T.d6 });
+  const dg = d6.span(D6.indexOf('게임'), D6.indexOf('게임') + 2), dq = d6.span(D6.indexOf('큰 수'), D6.indexOf('큰 수') + 3);
+  IB.underline(pg, dg[0], dg[1], d6.y + 14, { ...T.d6ul });
+  IB.underline(pg, dq[0], dq[1], d6.y + 14, { at: T.d6ul.at + 0.2, dur: 0.3, seed: 15 });
+  IB.write(pg, D7, 190, D0 + 940, { px: 52, pitch: 62, ...T.d7, seed: 65 });
+  // E
+  IB.muskScreen(pg, [160, E0 + 250, 600], { ...T.eScreen });
+  IB.muskSpeaker(pg, [130, E0 + 160], 'slobodian', { ...TAG, ...T.es, seed: 1124 });
+  IB.write(pg, E1, 480, E0 + 165, { px: 66, ...T.e1, seed: 71 });
+  IB.muskFigures(pg, [250, E0 + 575, 420], { n: 5, h: 220, ...T.eFig1 });
+  IB.write(pg, E2, 460, E0 + 765, { px: 52, pitch: 66, align: 'center', ...T.e2, seed: 73 });
+  IB.muskFigures(pg, [1030, E0 + 600, 740], { n: 7, h: 250, shadow: true, players: [2, 5], ...T.eFig2, seed: 1720 });
+  IB.write(pg, E3, 1400, E0 + 765, { px: 52, pitch: 66, align: 'center', ...T.e3, seed: 75 });
+  IB.ring(pg, 1400, E0 + 455, 460, 235, { color: S.mustard, w: 5, ...T.eRing });
+  IB.pressed(pg, E4, 1400, E0 + 905, { px: 56, align: 'center', ...T.e4 });
+  const e = IB.pressed(pg, Q, 960, E0 + 1005, { px: 76, align: 'center', ...T.end });
+  const eq = e.span(Q.indexOf('처신'), Q.indexOf('처신') + 2);
+  IB.underline(pg, eq[0], eq[1], e.y + 14, { ...T.endul });
+}
+
+MG.scene({
+  title: 'lecture / musk-simulation-game',
+  duration: 114.3, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), musk: IB.clipping('musk'), gamer: IB.clipping('gamer') }),
+  render(t, { ctx, musk, gamer }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, musk, gamer));
+  },
+});
+window.__T = T;
+</script>

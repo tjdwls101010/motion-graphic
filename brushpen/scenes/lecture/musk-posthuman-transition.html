@@ -1,0 +1,163 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-posthuman-transition</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-10.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 열째 장 앞 절(머스크는 자신을 인류 역사를 포스트휴먼에게 넘기는 과도기로 여긴다)을 종이 위 강의로 그린다: 전달하는 생각은 머스크가 요즘 자주 꺼내는 서구 문명과 워크 정신 바이러스를 슬로보디언이 SF라는 뒷문으로 풀어 보면, 아이 이름까지 셀던으로 지은 그가 《파운데이션》의 심리역사학처럼 합리성과 대중 감정('변연계 본능')을 함께 다루려 하고(소셜 네트워크에 대한 그 판단이 완전히 틀린 것은 아니다), 스스로를 인류 역사를 포스트휴먼에게 넘기는 과도기적 기능으로 여기며, 클라인이 보기에 그토록 주체적인 사람이 이 주제에선 주체성을 내려놓으면서도 당장의 정치에 관심이 커서 두 집착이 합쳐진다는 것이다. 끝은 다음 장면의 물음, 두 집착은 어디서 만나는가?
+   Motion notes: 96 s, the first of the two scenes of chapter 10 (the second is musk-empathy-bug), on one tall sheet seen as five screens, A to E, the camera easing one screen (1080 px) down between them (1.0 s on ones) and at the end only 345 px, so the merged strands stay above the closing question; every time is in the IB.timeline table below, the drawings in kit/props/musk-10.js. All writing goes at the sheet's 10 characters a second (titles and closing lines 8); speaker marks are musk-1.js's (IB.muskSpeaker sized by IB.muskSpeaker.time, IB.muskSaidBar), Slobodian lavender, Klein sky; Musk's own view as the source reports it is written 그가 보기에, without a speaker mark. Each screen's first drawing begins 0.45 s before the camera settles and is a picture: the column (A, after the title), the book (B), the dials (C), the bridge (D), the strands (E). (A) 0.4-14.6 s title 포스트휴먼으로 넘기는 과도기 (IB.pressed 112 px, mustard underline), a chipped Ionic column (h 620, hatched yellow) named 서구 문명, 그가 보기에 워크 정신 바이러스는 ... 타락한 서구 문명의 산물 (64 px) with a virus (r 56, mint) and an arrow from the column to it, 타락한 underlined. (B) 15.2-34.4 s the back door: 《파운데이션》 (cover 340 x 470, yellow), Slobodian's tag and rule beside six lines (58 px, pitch 108): SF, the child named Seldon, Hari Seldon's psychohistory, reason + mass emotion (underlined), the Mule; 아이작 아시모프 written under the book last. (C) 35.0-53.0 s reason and the limbic instinct as two dials (r 96, gap 440, yellow and mustard hubs) turned together (an arc arrow over both), Slobodian's 완전히 틀린 것은 아니다 underlined (the hedge, as the source puts it). (D) 53.6-69.8 s the handoff: a road from 인류 역사 to 포스트휴먼 역사 bridged in its middle third (과도기적 기능, hatched yellow), Slobodian's three lines (60 px), two steps (IB.rankSteps: 초지능 on the high one, a head on 침팬지의 자리) drawn while the second line is written, then the bridge ringed mustard and 과도기 underlined; complete at 67.4 s and still until 69.75 s, so the gallery poster at 0.72 (69.1 s) is the handoff. (E) 70.3-91.5 s Slobodian's 때로 거슬리고 낯설다, then Klein's 또 하나 낯선 점 (four lines, 56 px) beside two coloured strands (포스트휴먼 전환 yellow, 당장의 정치 mint) merging into one graphite arrow, 두 집착이 합쳐진다 (pressed 72 px); the camera moves 345 px down and the bridge to the next scene, 두 집착은 어디서 만나는가? (pressed 80 px, centred, 어디서 underlined), is held 2.8 s. Every written block is held at least (characters / 7) s before the camera moves; the longest still stretch is 2.4 s. Colours per screen: yellow + mint + mustard (A), lavender + yellow + mustard (B), lavender + yellow + mustard (C), lavender + yellow + mustard (D), lavender + sky + yellow + mint (E, two of them the speakers' marks). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil;
+const Y = (k) => k * 1080;   // the top of screen k (A = 0 ... E = 4) on one tall sheet
+const SP = (who, o) => IB.muskSpeaker.time(who, o);
+
+// A: Western civilisation as he speaks of it
+const TITLE = '포스트휴먼으로 넘기는 과도기', A1 = '요즘 그가 자주 꺼내는 말,', A_COL = '서구 문명';
+const A2 = ['그가 보기에 워크 정신 바이러스는', '진리 추구를 위협하고,', '가치를 일부 잃은', '타락한 서구 문명의 산물'];
+// B: the back door, science fiction
+const B_BOOK = [140, Y(1) + 250, 340, 470], B_BOOKT = '《파운데이션》', B_AUTH = '아이작 아시모프';
+const B1 = ['뒷문으로 들어가면: 그의 SF 집착', '가장 최근 낳은 아이 이름도 셀던', '작중 수학자 해리 셀던의 심리역사학', '= 현재를 조작해 문명의 생존을 보장', '합리성 + 대중 감정(군중·폭도), 그와 통하는 점', "걸림돌은 감정을 더 잘 다루는 '뮬'"];
+// C: reason and the limbic instinct
+const C1 = '그의 소통관도 두 세계를 묶는다', C2 = "'변연계 본능' = 동물적 충동";
+const C3 = ['소셜 네트워크가 성공한 까닭이', '이 둘을 함께 쓰는 데 있다는 판단,', '완전히 틀린 것은 아니다'], C4 = ['자기 개입도 둘을', '동시에 조작하는 일로 여긴다'];
+const DIALS = [1400, Y(2) + 420];
+// D: a transition handed on
+const D1 = ['세계 최고 부자가 스스로를 이 과도기로 여긴다', '초지능이 우리를 침팬지 처지로 끌어내릴 전망,', '받아들이라고 대중을 설득한 이는 없었다'];
+// E: two obsessions joined, and the question that leads on
+const E0 = ['그래서 진리·호기심·감정을 다루는 방식이', '때로 거슬리고 낯설다'];
+const E1 = ['또 하나 낯선 점: 강한 주체성으로 움직이는 사람이', '이 주제에선 주체성을 내려놓는다', '그렇다면 일상 정치엔 관심 없을 법한데,', '그렇지 않다'], E_END = '두 집착이 합쳐진다';
+const Q = '두 집착은 어디서 만나는가?';
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['col', '+0.1', 2.0],
+  ['a1', '-1.2', W(A1)],
+  ['colN', '+0.2', W(A_COL)],
+  ['a2', '+0.3', W(A2)],
+  ['virus', 'a2+0.0', 1.0],
+  ['va', '+0.1', 0.4],
+  ['pan1', '+1.6', 1.0],
+  // B
+  ['book', '-0.45', 0.9],
+  ['bookT', '+0.05', W(B_BOOKT)],
+  ['bs', '+0.1', SP('slobodian')],
+  ['bbar', '+0.05', 0.35],
+  ['b1', '+0.05', W(B1)],
+  ['bul', '+0.1', 0.45],
+  ['auth', '+0.1', W(B_AUTH)],
+  ['pan2', '+1.3', 1.0],
+  // C
+  ['dials', '-0.45', 2.0],
+  ['c1', '+0.05', W(C1)],
+  ['c2', '+0.1', W(C2)],
+  ['cs', '+0.2', SP('slobodian')],
+  ['cbar', '+0.05', 0.35],
+  ['c3', '+0.05', W(C3)],
+  ['cul', '+0.1', 0.45],
+  ['carc', '+0.2', 0.6],
+  ['c4', '+0.05', W(C4)],
+  ['pan3', '+1.6', 1.0],
+  // D
+  ['span', '-0.45', 2.2],
+  ['ds', '+0.05', SP('slobodian')],
+  ['dbar', '+0.05', 0.35],
+  ['d1', '+0.05', W(D1)],
+  ['dring', '+0.2', 0.7],
+  ['dul', '+1.0', 0.45],
+  ['pan4', '+2.35', 1.0],
+  // E
+  ['strands', '-0.45', 1.6],
+  ['es', '+0.05', SP('slobodian')],
+  ['esbar', '+0.05', 0.3],
+  ['e0', '+0.05', W(E0)],
+  ['ek', '+0.3', SP('klein')],
+  ['ebar', '+0.05', 0.35],
+  ['e1', '+0.05', W(E1)],
+  ['eEnd', '+0.2', W(E_END, 8)],
+  ['eul', '+0.1', 0.45],
+  ['pan5', '+1.3', 1.0],
+  ['end', '+0.0', W(Q, 8)],
+  ['endul', '+0.15', 0.5],
+];
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+for (let k = 1; k <= 4; k++) CAM.push([F(T[`pan${k}`].at), { at: [960, 540 + Y(k)], w: 1920 }, 'ease', F(T[`pan${k}`].dur)]);
+CAM.push([F(T.pan5.at), { at: [960, 540 + Y(4) + 345], w: 1920 }, 'ease', F(T.pan5.dur)]);
+
+// a speaker's tag and the coloured rule down the left of what they said
+const voice = (pg, who, [x, y, y1], tag, bar, seed) => { IB.muskSpeaker(pg, [x, y], who, { ...T[tag], seed }); IB.muskSaidBar(pg, [x + 18, y + 50, y1], who, { ...T[bar] }); };
+
+function sheet(pg) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.civColumn(pg, [1500, 930], { h: 620, ...T.col });
+  IB.write(pg, A1, 140, 360, { px: 60, ...T.a1, seed: 3 });
+  IB.write(pg, A_COL, 1500, 1010, { px: 56, align: 'center', ...T.colN, seed: 5 });
+  const a2 = IB.write(pg, A2, 140, 500, { px: 64, pitch: 96, ...T.a2, seed: 7 });
+  IB.wokeVirus(pg, [1130, 470], { r: 56, ...T.virus });
+  IB.pencilArrow(pg, [1390, 400], [1220, 450], { bend: 14, head: 18, ...T.va, seed: 11 });
+  const tw = a2[3].span(0, 3);
+  IB.underline(pg, tw[0], tw[1], a2[3].y + 14, { ...T.va, at: T.va.end + 0.1 });
+  // B
+  IB.muskBook(pg, B_BOOK, { color: S.yellow, ...T.book, seed: 1510 });
+  IB.write(pg, B_BOOKT, B_BOOK[0] + B_BOOK[2] * 0.55, B_BOOK[1] + B_BOOK[3] / 2 + 16, { px: 52, align: 'center', ...T.bookT, seed: 13 });
+  IB.write(pg, B_AUTH, B_BOOK[0] + B_BOOK[2] / 2, B_BOOK[1] + B_BOOK[3] + 90, { px: 48, align: 'center', ...T.auth, seed: 15 });
+  voice(pg, 'slobodian', [600, Y(1) + 200, Y(1) + 900], 'bs', 'bbar', 1120);
+  const b1 = IB.write(pg, B1, 650, Y(1) + 330, { px: 58, pitch: 108, ...T.b1, seed: 17 });
+  const bt = b1[4].span(0, B1[4].indexOf('('));
+  IB.underline(pg, bt[0], bt[1], b1[4].y + 14, { ...T.bul });
+  // C
+  IB.twoDials(pg, DIALS, { gap: 440, r: 96, labels: ['합리성', '변연계 본능'], px: 52, colors: [S.yellow, S.mustard], ...T.dials });
+  IB.write(pg, C1, 140, Y(2) + 200, { px: 64, ...T.c1, seed: 19 });
+  IB.write(pg, C2, 140, Y(2) + 300, { px: 52, ...T.c2, seed: 21 });
+  voice(pg, 'slobodian', [140, Y(2) + 470, Y(2) + 790], 'cs', 'cbar', 1130);
+  const c3 = IB.write(pg, C3, 190, Y(2) + 580, { px: 58, pitch: 86, ...T.c3, seed: 23 });
+  const cw = c3[2].span(0, 9);
+  IB.underline(pg, cw[0], cw[1], c3[2].y + 14, { ...T.cul });
+  IB.pencilArrow(pg, [DIALS[0] - 200, DIALS[1] - 170], [DIALS[0] + 200, DIALS[1] - 170], { bend: -60, head: 20, ...T.carc, seed: 25 });
+  IB.write(pg, C4, DIALS[0], Y(2) + 790, { px: 52, pitch: 72, align: 'center', ...T.c4, seed: 27 });
+  // D
+  IB.handoffSpan(pg, [160, 1760, Y(3) + 280], { from: '인류 역사', mid: '과도기적 기능', to: '포스트휴먼 역사', px: 52, color: S.yellow, ...T.span });
+  voice(pg, 'slobodian', [140, Y(3) + 540, Y(3) + 900], 'ds', 'dbar', 1140);
+  const d1 = IB.write(pg, D1, 190, Y(3) + 650, { px: 60, pitch: 100, ...T.d1, seed: 29 });
+  IB.rankSteps(pg, [1180, Y(3) + 1000], { labels: ['침팬지의 자리', '초지능'], at: T.d1.at + W(D1[0]) + 0.3, dur: 2.0 });
+  IB.ring(pg, 960, Y(3) + 250, 210, 120, { color: S.mustard, ...T.dring, seed: 30 });
+  const dt = d1[0].span(D1[0].indexOf('과도기'), D1[0].indexOf('과도기') + 3);
+  IB.underline(pg, dt[0], dt[1], d1[0].y + 14, { ...T.dul });
+  // E
+  IB.twoStrands(pg, [1160, Y(4) + 420, 1780, Y(4) + 740], { labels: ['포스트휴먼 전환', '당장의 정치'], colors: [S.yellow, S.mint], px: 50, ...T.strands });
+  voice(pg, 'slobodian', [130, Y(4) + 160, Y(4) + 336], 'es', 'esbar', 1145);
+  IB.write(pg, E0, 180, Y(4) + 250, { px: 56, pitch: 76, ...T.e0, seed: 30 });
+  voice(pg, 'klein', [130, Y(4) + 480, Y(4) + 860], 'ek', 'ebar', 1150);
+  IB.write(pg, E1, 180, Y(4) + 590, { px: 56, pitch: 86, ...T.e1, seed: 31 });
+  const ee = IB.pressed(pg, E_END, 1780, Y(4) + 980, { px: 72, align: 'right', rate: 8, ...T.eEnd });
+  IB.underline(pg, ee.x0, ee.x1, ee.y + 16, { ...T.eul });
+  const e = IB.pressed(pg, Q, 960, Y(4) + 1320, { px: 80, align: 'center', rate: 8, ...T.end });
+  const es = e.span(Q.indexOf('어디서'), Q.indexOf('어디서') + 3);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endul });
+}
+
+MG.scene({
+  title: 'lecture / musk-posthuman-transition',
+  duration: 96, ref: null, fps: 24,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, sheet);
+  },
+});
+window.__T = T;
+</script>

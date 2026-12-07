@@ -32,7 +32,7 @@
     return o.at == null ? 0 : o.at + dur;
   };
 
-  /* muskSwitch(pg, [x, y], opts) — a wall switch centred on [x, y], about 150 x 230 px at opts.s = 1: its plate (hatched lightly in opts.color, sky), the slot, the lever thrown down to 끔 (off) with 켬 written over the slot and 끔 under it (36 px), and with opts.wires ([[x, y], ...]) a wire from its right edge sagging to each of those points, the places that run on it. Window opts.at, opts.dur (default 1.6 s): plate and lever 0.6, wires the rest. */
+  /* muskSwitch(pg, [x, y], opts) — a wall switch centred on [x, y], about 150 x 230 px at opts.s = 1: its plate (hatched lightly in opts.color, sky), the slot, the lever thrown down to 끔 (off) with 켬 written over the slot and 끔 under it (36 px a unit of s, never under 46 px), and with opts.wires ([[x, y], ...]) a wire from its right edge sagging to each of those points, the places that run on it. Window opts.at, opts.dur (default 1.6 s): plate and lever 0.6, wires the rest. */
   IB.muskSwitch = (pg, [x, y], o = {}) => {
     const { s = 1, color = P().sky, wires = [], seed = 1720 } = o, dur = o.dur || 1.6, win = { ...o, dur };
     const pw = 150 * s, ph = 230 * s, plate = IB.rect(x - pw / 2, y - ph / 2, pw, ph), slot = IB.rect(x - 14 * s, y - 50 * s, 28 * s, 100 * s);
@@ -44,8 +44,8 @@
       { pts: [[x, y], tip], w: 5 * s, smooth: false, seed: seed + 3, cost: 40 },
       { pts: knob, closed: true, w: 3.4, seed: seed + 4, cost: 40 },
       { hatch: knob, color: IB.SHEET.lead, gap: 4, alpha: 0.7, seed: seed + 7, cost: 20 },
-      { text: '켬', x, y: y - 66 * s, px: 36 * s, align: 'center', seed: seed + 5 },
-      { text: '끔', x, y: y + ph / 2 + 44 * s, px: 36 * s, align: 'center', seed: seed + 6 },
+      { text: '켬', x, y: y - 66 * s, px: Math.max(46, 36 * s), align: 'center', seed: seed + 5 },
+      { text: '끔', x, y: y + ph / 2 + 44 * s, px: Math.max(46, 36 * s), align: 'center', seed: seed + 6 },
     ], { seed, ...sub(win, 0, wires.length ? 0.6 : 1) });
     if (wires.length) {
       const items = wires.map(([wx, wy], i) => {

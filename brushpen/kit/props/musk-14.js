@@ -1,4 +1,4 @@
-/* musk-14.js — the numbers and the explaining pictures of the fourteenth chapter of the "Elon Musk's endgame" lecture (lecture/musk-unstable-equilibrium), drawn in pencil on paper: a ball balanced on a hilltop that can only roll off one side or the other (the unstable equilibrium), a switch wired to the places that rely on it (Starlink that one man can turn off), two patches stitched together (an economy's future sewn to one man and his products), the three R's as small pictures (a gavel, a price tag, a light bulb) and the old promise of electric self-reliance (a solar panel, a battery), a big stop button, a newsletter page, and a row of falling dominoes (a chain reaction). Needs ink.js and pencil.js. */
+/* musk-14.js — the numbers and the explaining pictures of the fourteenth chapter of the "Elon Musk's endgame" lecture (lecture/musk-unstable-equilibrium), drawn in pencil on paper: a ball balanced on a hilltop that can only roll off one side or the other (the unstable equilibrium), a switch wired to the places that rely on it (Starlink that one man can turn off), two patches stitched together (an economy's future sewn to one man and his products), the three R's as small pictures (a gavel, a price tag, a light bulb) and the old promise of electric self-reliance (a solar panel, a battery), a big stop button, a newsletter page, a row of falling dominoes (a chain reaction), and a long arrow to a star with a second arrow peeling off it (the course he set and the first step off it). Needs ink.js and pencil.js. */
 (function (g) {
   const MG = g.MG, IB = g.IB;
   const P = () => IB.SHEET.pencil;
@@ -174,5 +174,18 @@
     items.push({ pts: [[x + 10, ah + 30], [(x + end) / 2, ah - 22], [end - 6, ah + 26]], w: 3, seed: seed + 21 },
       { pts: [[end - 30, ah + 8], [end - 4, ah + 28], [end + 2, ah - 2]], w: 3, smooth: false, seed: seed + 22, cost: 30 });
     return IB.sketch(pg, items, { seed, ...o });
+  };
+
+  /* muskVector(pg, [x0, y0], [x1, y1], opts) — a course set for us and a way off it: a long arrow from [x0, y0] bowing up to a five-pointed star at [x1, y1] (hatched in opts.color, yellow; the "cosmic vector"), then from opts.branch (0.22) of the way along it a second, shorter arrow curving away to opts.off ([x, y], below the end by default): the first step off that course. Window opts.at, opts.dur (default 2 s): the course 0.42, the star 0.26, the way off the rest. */
+  IB.muskVector = (pg, [x0, y0], [x1, y1], o = {}) => {
+    const { color = P().yellow, branch = 0.22, off = [x0 + (x1 - x0) * 0.62, y0 - (y0 - y1) * 0.05], r = 46, seed = 1880 } = o, dur = o.dur || 2, win = { ...o, dur };
+    const tip = [x1 - r * 1.1, y1 + r * 0.7];
+    IB.pencilArrow(pg, [x0, y0], tip, { bend: -90, head: 26, w: 3.8, seed, ...sub(win, 0, 0.42) });
+    const star = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, k = i % 2 ? 0.42 : 1; return [x1 + Math.cos(a) * r * k, y1 + Math.sin(a) * r * k]; });
+    IB.sketch(pg, [{ pts: star, closed: true, smooth: false, w: 3.4, seed: seed + 3 }, { hatch: star, color, gap: 5, seed: seed + 4 }], { seed: seed + 3, ...sub(win, 0.42, 0.68) });
+    // the branch leaves the course's chord at `branch` of the way, a little above it (the course bows up)
+    const bx = x0 + (x1 - x0) * branch, by = y0 + (y1 - y0) * branch - 40;
+    IB.pencilArrow(pg, [bx, by], off, { bend: 70, head: 26, w: 4.4, color: P().mustard, seed: seed + 6, ...sub(win, 0.68, 1) });
+    return o.at == null ? 0 : o.at + dur;
   };
 })(window);

@@ -11,15 +11,15 @@
 <script src="../../kit/props/musk-14.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 「일론 머스크의 엔드게임」 14장의 그림과 수치 견본: 언덕 꼭대기에 선 공(어느 쪽으로든 굴러떨어질 수밖에 없는 불안정한 균형), 여러 곳으로 전선이 뻗은 스위치(한 사람이 끌 수 있는 스타링크), 꿰매어 붙은 천 두 장(한 사람과 그 제품에 꿰매어 붙은 경제의 미래), 세 R의 작은 그림(의사봉, 가격표, 물음표 전구)과 전기 자립의 옛 약속(태양광 패널, 배터리), 커다란 정지 버튼, 뉴스레터 한 쪽, 넘어지는 도미노(연쇄 효과). 6초마다 처음부터 다시 그려진다. */
+/* 「일론 머스크의 엔드게임」 14장의 그림과 수치 견본: 언덕 꼭대기에 선 공(어느 쪽으로든 굴러떨어질 수밖에 없는 불안정한 균형), 여러 곳으로 전선이 뻗은 스위치(한 사람이 끌 수 있는 스타링크), 꿰매어 붙은 천 두 장(한 사람과 그 제품에 꿰매어 붙은 경제의 미래), 세 R의 작은 그림(의사봉, 가격표, 물음표 전구)과 전기 자립의 옛 약속(태양광 패널, 배터리), 커다란 정지 버튼, 뉴스레터 한 쪽, 넘어지는 도미노(연쇄 효과), 별로 가는 긴 화살표에서 갈라져 나오는 겨자색 화살표(정해 둔 궤도와 거기서 벗어나는 첫걸음). 6초마다 처음부터 다시 그려진다. */
 MG.scene({
   title: 'props / musk-14',
   duration: 6, ref: null, fps: 24, loop: true,
   setup: (stage) => MG.canvas(stage),
   render(t, ctx) {
     IB.bg(ctx);
-    SAMPLE.title(ctx, 'musk-14.js — a hilltop ball, a switch, stitched patches, the three R icons, a stop button, a newsletter, dominoes');
-    const c = SAMPLE.grid(6, 3), V = [0, 0, 880, 440], at = 0.2, S = IB.SHEET.pencil, ME = IB.MUSK_EQUILIBRIUM;
+    SAMPLE.title(ctx, 'musk-14.js — a hilltop ball, a switch, stitched patches, the three R icons, a stop button, a newsletter, dominoes, a course and a way off it');
+    const c = SAMPLE.grid(7, 3), V = [0, 0, 880, 440], at = 0.2, S = IB.SHEET.pencil, ME = IB.MUSK_EQUILIBRIUM;
     const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
     cell(0, (pg) => {
       IB.muskHill(pg, [440, 400], { w: 760, h: 220, at, dur: 2.2 });
@@ -44,6 +44,9 @@ MG.scene({
     cell(5, (pg) => {
       IB.muskDominoes(pg, [120, 340], { at, dur: 1.6 });
     }, 'IB.muskDominoes');
+    cell(6, (pg) => {
+      IB.muskVector(pg, [120, 400], [760, 90], { off: [520, 410], at, dur: 2 });
+    }, 'IB.muskVector');
   },
 });
 </script>

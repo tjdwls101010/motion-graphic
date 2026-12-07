@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-15</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/musk-15.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 15장의 그림과 수치 견본: 닻, 표 한 장만 칠한 인덱스 펀드 바구니(고르지 않고 갖게 된 지분), 주식 증서, 작은 고전풍 건물로 그린 기관(표적을 겹친 것은 공격받는 기관), 날카로운 끝은 모두가 보고 넓은 밑동이 버티는 쐐기, 돈이 들어가고 나오는 항아리로 그린 연기금과 그것을 떠받친 기둥. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-15',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-15.js — an anchor, a fund basket, a share certificate, an institution (targeted), a wedge, a pension jar on a post');
+    const c = SAMPLE.grid(6, 3), V = [0, 0, 880, 440], at = 0.2, MA = IB.MUSK_ANCHOR;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.muskAnchor(pg, [440, 70], { s: 1.0, at, dur: 1.6 });
+    }, 'IB.muskAnchor');
+    cell(1, (pg) => {
+      IB.muskFund(pg, [440, 220], { label: '패시브 펀드', at, dur: 1.8 });
+    }, 'IB.muskFund');
+    cell(2, (pg) => {
+      IB.muskCertificate(pg, [160, 80, 560, 300], { title: `스페이스X ${MA.perChild}`, at, dur: 1.4 });
+    }, 'IB.muskCertificate (IB.MUSK_ANCHOR)');
+    cell(3, (pg) => {
+      IB.muskHall(pg, [230, 380], { s: 1.0, at, dur: 1.2 });
+      IB.muskHall(pg, [640, 380], { s: 1.0, target: true, at: at + 1.6, dur: 1.6, seed: 2060 });
+    }, 'IB.muskHall, with target');
+    cell(4, (pg) => {
+      IB.muskWedge(pg, [80, 90, 720, 260], { at, dur: 1.4 });
+    }, 'IB.muskWedge');
+    cell(5, (pg) => {
+      IB.muskPensionJar(pg, [440, 60], { s: 0.75, at, dur: 2.2 });
+    }, 'IB.muskPensionJar');
+  },
+});
+</script>

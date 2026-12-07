@@ -1,0 +1,222 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-state-sized</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-2.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」(에즈라 클라인 쇼, 퀸 슬로보디언과의 대담)의 첫 장을 종이 위 강의로 그린다: 전달하는 생각은 클라인이 보기에 이번 중간선거에서 공화당이 선전한다면 그 몫의 상당 부분은 트럼프가 아니라 머스크이고, 머스크가 공화당 쪽에 낸 약 4억 5천만 달러는 한 선거 주기 한 사람의 기부로 역대 최대이자 공화당이 받은 기부 전체의 1/4이지만, 순자산 약 1조 달러인 그에게 3억–4억 달러는 미국 중위 가구의 100달러와 같은 몫이어서 그에겐 아무것도 아닌 돈이 모두의 현실을 뒤틀며, 돈은 X, 스타링크, 스페이스X, 뉴럴링크, 테슬라와 나란한 권력의 한 갈래일 뿐이라 초강대국 통치자(트럼프, 시진핑)를 빼면 부·관심·핵심 기반시설의 권력을 이만큼 모은 사람은 없었고, 국가는 아니지만 거의 국가인 그것이 그의 변덕을 따른다는 것이다. 이 힘을 《머스크주의》(벤 타르노프와 함께)로 파고든 보스턴대 국제사 교수 퀸 슬로보디언을 소개하고, 끝은 다음 장의 물음, 그는 이 힘으로 무엇을 하려는가?
+   Motion notes: 90 s on one tall sheet seen as seven screens, A to G, the camera easing one screen (1080 px) down between them (1.0 s on ones); every time is in the IB.timeline table below, the source's numbers in IB.MUSK_POWER and the two voices in IB.MUSK_SPEAKERS (kit/props/musk-1.js). Each screen's first drawing begins 0.45 s before the camera settles and is a picture, never a heading: a clipping dropped (B, E), the money bag (C), the bars' outlines (D), the dashed border (F), the book (G). Clippings (kit/collage.js): a clipping is the first beat of its beat, 0.5 s drop (+0.25 s tape for a news photo), its label begins 0.25 s after it lands, then a pencil mark points at it (an arrow from the label, a mustard ring round its subject). (A) 0.4-10.7 s the lecture's title (IB.pressed 112 px, 8 chars/s, mustard underline), the source's subtitle 국가만 한 개인은 / 무엇을 사려 하는가 (68 px), Musk's engraved portrait dropped at the right (h 680, first appearance: the main subject of its screen, full name written beside it at 64 px with an arrow to him), then 대담 and the two voices introduced once for the whole lecture: a doodled head with its shirt hatched in that speaker's pencil, full name 52 px and role 37 px (Klein sky, Slobodian lavender). (B) 12.8-21.8 s the capitol photo (w 820, rot 1.8) with 미국 의회 · 이번 중간선거 and its dome ringed mustard; Klein's claim on the right: his tag (doodle + 클라인, 44 px), a sky rule down the left of the four lines he said (64 px, 12 chars/s), 머스크 underlined. (C) 24.0-35.3 s the gift: money bag, 약 4억 5천만 달러 pressed 104 px, 역대 최대 double-underlined, and a quarter of a disc (r 240) hatched mustard with 1/4 pressed in it and 머스크 pointing at it. (D) 37.3-49.4 s to scale: two bars of the same length (1180 px), his net worth (yellow) and the median household's wealth (mint); the gift, 0.03-0.04 % of either bar, would be under a pixel, so each bar's tip is ringed and enlarged in a call-out (r 104) whose dark end is the gift, 3억–4억 달러 and 100달러 written over the tips with arrows to the slivers and = between the call-outs; closed by 그에겐 아무것도 아닌 돈이 모두의 현실을 뒤튼다 (pressed 62 px). (E) 52.3-63.4 s 돈은 권력의 한 갈래일 뿐: the portrait again small (h 440) at the hub, 머스크 under it, six branches out to pencil icons (no logos) with their names, money (mustard arrow, w 5) then X, 뉴럴링크, 스페이스X, 스타링크, 테슬라 (0.25 s arrow, 0.55 s icon, name), the money bag ringed and 한 갈래 underlined; complete at 63.4 s and still until 65.75 s, so the gallery poster at 0.72 (64.8 s) is the hub. (F) 66.3-78.1 s Klein's assessment: a dashed border with a flag (640 x 520, dashes walked round in 0.87 s, hatched yellow) with 머스크 in it, his tag and sky rule beside three lines (60 px), then 국가는 아니지만 거의 국가, / 전적으로 그의 변덕을 따른다 (pressed 72 px), 변덕 underlined. (G) 80.0-88.5 s the book 《머스크주의》 (lavender cover 300 x 400) drawn first, 그 힘을 책으로 파고든 사람 (78 px), Slobodian's tag with role, 벤 타르노프와 함께, 앞서 쓴 책 over 《글로벌리스트》 and 《하이에크의 사생아들》, and the bridge to chapter 2, 그는 이 힘으로 무엇을 하려는가? (pressed 80 px, centred, 무엇을 underlined), held 2.2 s. Speakers' claims carry the speaker's tag and coloured rule; facts (sums, shares) carry none. Every written block is held at least (characters / 7) s before the camera moves; the longest still stretch is 2.4 s. Colours per screen: mustard + sky + lavender (A), mustard + sky (B), mustard (C), yellow + mint (D), mustard + yellow (E), sky + yellow + mustard (F), lavender + mustard (G). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, MP = IB.MUSK_POWER;
+const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 4320, F0 = 5400, G0 = 6480;   // the tops of views B-G, each one screen further down the sheet
+
+// A: the lecture's title, Musk, and the two voices
+const TITLE = '일론 머스크의 엔드게임', SUB = ['국가만 한 개인은', '무엇을 사려 하는가'], NAME = '일론 머스크', TALK = '대담';
+const MUSK_A = [1450, 590, 680];   // the portrait's centre and height
+// B: the midterms, in Klein's words
+const CAP = [560, B0 + 540, 820], CAP_NOTE = '미국 의회 · 이번 중간선거';
+const K1 = ['공화당이 상원을 지키고', '하원에서 선전한다면,', '그 몫의 상당 부분은', '트럼프가 아니라 머스크'];
+// C: the gift
+const C1 = '머스크가 공화당 쪽에 쏟아부은 돈', C2 = ['한 선거 주기, 한 사람의 기부로', '역대 최대'], C3 = ['이번 주기 공화당이 받은', '기부 전체의 1/4'];
+const DISC = [1490, C0 + 600, 240];
+// D: the same gift against his wealth, drawn to scale
+const D1 = '그에게 이 돈은 얼마만 한가', D1N = '(두 막대는 같은 비율)', DR = [`머스크의 순자산 ${MP.netWorth}`, '미국 중위 가구의 재산'], DL = [D0 + 380, D0 + 680];
+const SD = IB.chartScale([0, 1], [200, 1380]), ZX = 1640, ZR = 104;
+const D_SUM = '그에겐 아무것도 아닌 돈이 모두의 현실을 뒤튼다';
+// E: money is one branch of his power
+const E1 = '돈은 권력의 한 갈래일 뿐', MUSK_E = [960, E0 + 610, 440];
+const HOLD = [['money', '돈', 360, E0 + 330, S.mustard, 128], ['megaphone', 'X', 310, E0 + 600, S.yellow, 112], ['brain', '뉴럴링크', 360, E0 + 860, S.yellow, 112], ['rocket', '스페이스X', 1560, E0 + 330, S.yellow, 132], ['satellite', '스타링크', 1610, E0 + 600, S.yellow, 92], ['car', '테슬라', 1560, E0 + 860, S.yellow, 100]];
+// F: Klein's assessment: almost a state
+const F1 = [`초강대국 통치자(${MP.rulers.join(', ')})를 빼면`, '부·관심·핵심 기반시설의 권력을', '이만큼 모은 사람은 없었다'];
+const F2 = ['국가는 아니지만 거의 국가,', '전적으로 그의 변덕을 따른다'];
+const BORDER = [1160, F0 + 360, 640, 520], INSIDE = '머스크';
+// G: the question, who wrote the book on it, and the bridge to chapter 2
+const Q = '그는 이 힘으로 무엇을 하려는가?', G1 = '그 힘을 책으로 파고든 사람', G2 = `${MP.books.coauthor}와 함께`, G3 = '앞서 쓴 책';
+const BOOKS = [[800, G0 + 300, 300, 400], [1230, G0 + 360, 240, 320], [1520, G0 + 360, 240, 320]];
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['sub', '+0.3', W(SUB, 12)],
+  ['musk', '+0.3', 0.5],
+  ['name', '+0.25', W(NAME)],
+  ['nameA', '+0.05', 0.45],
+  ['talk', '+0.3', W(TALK, 12)],
+  ['spK', '+0.05', 1.7],
+  ['spS', '+0.15', 1.9],
+  ['pan1', '+1.5', 1.0],
+  // B
+  ['cap', '-0.45', 0.5],
+  ['capN', '+0.25', W(CAP_NOTE, 14)],
+  ['capR', '+0.05', 0.6],
+  ['k', '+0.3', 0.9],
+  ['kbar', '+0.05', 0.35],
+  ['k1', '+0.05', W(K1, 12)],
+  ['kul', '+0.1', 0.45],
+  ['pan2', '+1.6', 1.0],
+  // C
+  ['coin', '-0.45', 0.6],
+  ['num', '+0.05', W(MP.donation, 8)],
+  ['c1', '+0.1', W(C1, 14)],
+  ['c2', '+0.25', W(C2, 12)],
+  ['c2ul', '+0.1', 0.45],
+  ['c3', '+0.25', W(C3, 12)],
+  ['disc', '+0.1', 1.0],
+  ['discM', '+0.1', W('1/4', 8)],
+  ['discW', '+0.1', W('머스크')],
+  ['discA', '+0.05', 0.35],
+  ['discL', '+0.1', W('공화당이 받은 기부 전체', 14)],
+  ['pan3', '+1.4', 1.0],
+  // D
+  ['bar0', '-0.45', 0.6],
+  ['d1', '+0.05', W(D1, 12)],
+  ['d1n', '+0.05', W(D1N, 16)],
+  ['dr0', '+0.1', W(DR[0], 14)],
+  ['bar1', '+0.3', 0.6],
+  ['dr1', '+0.05', W(DR[1], 14)],
+  ['z0', '+0.3', 1.0],
+  ['z1', '+0.2', 1.0],
+  ['eq', '+0.1', 0.9],
+  ['dsum', '+0.3', W(D_SUM)],
+  ['dul', '+0.1', 0.45],
+  ['pan4', `+${(R(D_SUM) - 0.6).toFixed(2)}`, 1.0],
+  // E
+  ['muskE', '-0.45', 0.5],
+  ['meName', '+0.25', W('머스크', 12)],
+  ['e1', '+0.1', W(E1, 12)],
+];
+HOLD.forEach((_, i) => rows.push([`br${i}`, '+0.05', 0.25], [`ic${i}`, '+0.05', 0.55], [`hn${i}`, '+0.05', W(HOLD[i][1], 12)]));
+rows.push(
+  ['eRing', '+0.2', 0.8],
+  ['eul', '+0.1', 0.45],
+  ['pan5', '+2.4', 1.0],
+  // F
+  ['border', '-0.45', 1.4],
+  ['fk', '+0.1', 0.8],
+  ['fbar', '+0.05', 0.4],
+  ['f1', '+0.05', W(F1, 12)],
+  ['inside', '+0.2', W(INSIDE)],
+);
+rows.push(
+  ['f2', '+0.3', W(F2)],
+  ['ful', '+0.1', 0.45],
+  ['pan6', '+1.3', 1.0],
+  // G
+  ['bk0', '-0.45', 0.9],
+  ['g1', '+0.05', W(G1, 12)],
+  ['gs', '+0.1', 1.3],
+  ['g2', '+0.1', W(G2, 16)],
+  ['g3', '+0.15', W(G3, 14)],
+  ['bk1', '+0.05', 0.6], ['bk2', '+0.1', 0.6],
+  ['end', '+0.3', W(Q)],
+  ['endul', '+0.15', 0.5],
+);
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0], [T.pan4, E0], [T.pan5, F0], [T.pan6, G0]].forEach(([p, y]) => CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]));
+
+function sheet(pg, musk, capitol) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, SUB, 140, 345, { px: 68, pitch: 92, rate: 12, ...T.sub });
+  const ma = IB.cutout(pg, musk, MUSK_A[0], MUSK_A[1], { h: MUSK_A[2], rot: -2.5, ...T.musk });
+  const nm = IB.write(pg, NAME, ma.x - 60, 640, { px: 64, align: 'right', ...T.name, seed: 7 });
+  IB.pencilArrow(pg, [nm.x1 + 14, 618], [ma.x + 70, 560], { bend: -16, head: 20, ...T.nameA, seed: 41 });
+  IB.write(pg, TALK, 140, 690, { px: 48, rate: 12, ...T.talk, seed: 9 });
+  IB.muskSpeaker(pg, [150, 800], 'klein', { full: true, role: true, px: 52, r: 28, ...T.spK });
+  IB.muskSpeaker(pg, [150, 945], 'slobodian', { full: true, role: true, px: 52, r: 28, ...T.spS, seed: 1120 });
+  // B
+  const cb = IB.cutout(pg, capitol, CAP[0], CAP[1], { w: CAP[2], rot: 1.8, seed: 13, ...T.cap });
+  IB.write(pg, CAP_NOTE, CAP[0], cb.y + cb.h + 70, { px: 50, align: 'center', rate: 14, ...T.capN, seed: 11 });
+  IB.ring(pg, CAP[0] + 12, CAP[1] - 100, 120, 150, { color: S.mustard, ...T.capR });
+  IB.muskSpeaker(pg, [1070, B0 + 250], 'klein', { ...T.k });
+  IB.muskSaidBar(pg, [1088, B0 + 300, B0 + 680], 'klein', { ...T.kbar });
+  const k1 = IB.write(pg, K1, 1120, B0 + 370, { px: 64, pitch: 96, rate: 12, ...T.k1, seed: 21 });
+  const km = k1[3].span(K1[3].length - 3);
+  IB.underline(pg, km[0], km[1], k1[3].y + 14, { ...T.kul });
+  // C
+  IB.muskIcon(pg, [220, C0 + 360], 'money', { s: 1.5, color: S.mustard, ...T.coin });
+  IB.pressed(pg, MP.donation, 340, C0 + 410, { px: 104, rate: 8, ...T.num });
+  IB.write(pg, C1, 140, C0 + 175, { px: 64, rate: 14, ...T.c1, seed: 31 });
+  const c2 = IB.write(pg, C2, 140, C0 + 590, { px: 60, pitch: 82, rate: 12, ...T.c2, seed: 33 });
+  IB.underline(pg, c2[1].x0, c2[1].x1, c2[1].y + 14, { double: true, ...T.c2ul });
+  IB.write(pg, C3, 140, C0 + 830, { px: 60, pitch: 82, rate: 12, ...T.c3, seed: 35 });
+  IB.shareDisc(pg, DISC, MP.gopShare, { color: S.mustard, ...T.disc });
+  IB.pressed(pg, '1/4', DISC[0] + DISC[2] * 0.44, DISC[1] - DISC[2] * 0.34, { px: 72, align: 'center', rate: 8, ...T.discM });
+  const dw = IB.write(pg, '머스크', DISC[0] + DISC[2] * 0.95, DISC[1] - DISC[2] - 20, { px: 52, ...T.discW, seed: 37 });
+  IB.pencilArrow(pg, [dw.x0 - 12, dw.y - 14], [DISC[0] + DISC[2] * 0.62, DISC[1] - DISC[2] * 0.72], { bend: -14, head: 18, ...T.discA, seed: 43 });
+  IB.write(pg, '공화당이 받은 기부 전체', DISC[0], DISC[1] + DISC[2] + 80, { px: 44, align: 'center', rate: 14, ...T.discL, seed: 39 });
+  // D
+  IB.write(pg, D1, 120, D0 + 170, { px: 78, rate: 12, ...T.d1 });
+  IB.write(pg, D1N, 1040, D0 + 170, { px: 44, rate: 16, ...T.d1n, seed: 43 });
+  [0, 1].forEach((k) => {
+    IB.chartBar(pg, SD, [DL[k], 0, 1], { color: k ? S.mint : S.yellow, thick: 64, label: false, ...T[`bar${k}`], seed: 740 + k * 9 });
+    IB.write(pg, DR[k], 200, DL[k] - 64, { px: 52, rate: 14, ...T[`dr${k}`], seed: 45 + k });
+    IB.muskZoom(pg, [SD(1), DL[k]], [ZX, DL[k], ZR], { bar: k ? S.mint : S.yellow, ...T[`z${k}`], seed: 1300 + k * 20 });
+    const zl = T[`z${k}`];
+    const lb = IB.write(pg, k ? MP.household : MP.gift, SD(1) + 10, DL[k] - 64, { px: 52, align: 'right', at: zl.at + zl.dur * 0.72, rate: 14, seed: 47 + k });
+    IB.pencilArrow(pg, [lb.x1 + 14, lb.y - 22], [ZX + ZR * 0.34, DL[k] - ZR * 0.46], { bend: -22, head: 18, w: 3, at: T.eq.at + k * 0.3, dur: 0.3, seed: 44 + k });
+  });
+  IB.pressed(pg, '=', ZX, (DL[0] + DL[1]) / 2 + 36, { px: 140, align: 'center', at: T.eq.at + 0.6, dur: 0.3, rate: 4 });
+  const ds = IB.pressed(pg, D_SUM, 200, D0 + 990, { px: 62, ...T.dsum });
+  const dx = ds.span(D_SUM.indexOf('현실'));
+  IB.underline(pg, dx[0], dx[1], ds.y + 14, { ...T.dul });
+  // E
+  const me = IB.cutout(pg, musk, MUSK_E[0], MUSK_E[1], { h: MUSK_E[2], rot: 2, seed: 17, ...T.muskE });
+  const e1 = IB.write(pg, E1, 120, E0 + 170, { px: 78, rate: 12, ...T.e1 });
+  IB.write(pg, '머스크', MUSK_E[0], MUSK_E[1] + MUSK_E[2] / 2 + 70, { px: 48, align: 'center', rate: 12, ...T.meName, seed: 59 });
+  HOLD.forEach(([kind, name, x, y, color, dy], i) => {
+    const left = x < 960, from = [left ? me.x + 30 : me.x + me.w - 30, MUSK_E[1] - 40 + (y - MUSK_E[1]) * 0.35], to = [left ? x + 125 : x - 135, y];
+    IB.pencilArrow(pg, from, to, { head: 20, w: i ? 3.4 : 5, color: i ? LEAD : S.mustard, bend: (left ? 1 : -1) * (y < MUSK_E[1] ? 18 : -18), ...T[`br${i}`], seed: 50 + i });
+    IB.muskIcon(pg, [x, y], kind, { s: 1.3, color, ...T[`ic${i}`], seed: 1200 + i * 20 });
+    IB.write(pg, name, x, y + dy, { px: 50, align: 'center', rate: 12, ...T[`hn${i}`], seed: 60 + i });
+  });
+  IB.ring(pg, HOLD[0][2], HOLD[0][3] + 40, 120, 140, { color: S.mustard, ...T.eRing, seed: 71 });
+  const eg = e1.span(E1.indexOf('한 갈래'), E1.indexOf('한 갈래') + 4);
+  IB.underline(pg, eg[0], eg[1], e1.y + 14, { ...T.eul });
+  // F
+  IB.muskBorder(pg, BORDER, { dashed: true, fill: S.yellow, ...T.border });
+  IB.muskSpeaker(pg, [130, F0 + 230], 'klein', { ...T.fk });
+  IB.muskSaidBar(pg, [148, F0 + 275, F0 + 880], 'klein', { ...T.fbar });
+  IB.write(pg, F1, 180, F0 + 350, { px: 60, pitch: 84, rate: 12, ...T.f1, seed: 81 });
+  IB.write(pg, INSIDE, BORDER[0] + BORDER[2] / 2, BORDER[1] + BORDER[3] / 2 + 30, { px: 60, align: 'center', ...T.inside, seed: 90 });
+  const f2 = IB.pressed(pg, F2, 180, F0 + 720, { px: 72, pitch: 100, ...T.f2 });
+  const fv = f2[1].span(F2[1].indexOf('변덕'), F2[1].indexOf('변덕') + 2);
+  IB.underline(pg, fv[0], fv[1], f2[1].y + 14, { ...T.ful });
+  // G
+  IB.muskBook(pg, BOOKS[0], { title: ['《머스크', '주의》'], color: S.lavender, px: 60, ...T.bk0 });
+  IB.write(pg, G1, 120, G0 + 170, { px: 78, rate: 12, ...T.g1 });
+  IB.muskSpeaker(pg, [140, G0 + 520], 'slobodian', { full: true, role: true, px: 60, r: 34, ...T.gs, seed: 1140 });
+  IB.write(pg, G2, BOOKS[0][0] + BOOKS[0][2] / 2, BOOKS[0][1] + BOOKS[0][3] + 80, { px: 44, align: 'center', rate: 16, ...T.g2, seed: 103 });
+  IB.write(pg, G3, (BOOKS[1][0] + BOOKS[2][0] + BOOKS[2][2] + 14) / 2, BOOKS[1][1] - 40, { px: 44, align: 'center', rate: 14, ...T.g3, seed: 105 });
+  IB.muskBook(pg, BOOKS[1], { title: ['《글로벌', '리스트》'], px: 44, ...T.bk1, seed: 1520 });
+  IB.muskBook(pg, BOOKS[2], { title: ['《하이에크의', '사생아들》'], px: 40, ...T.bk2, seed: 1540 });
+  const e = IB.pressed(pg, Q, 960, G0 + 1010, { px: 80, align: 'center', ...T.end });
+  const es = e.span(9, 12);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endul });
+}
+
+MG.scene({
+  title: 'lecture / musk-state-sized',
+  duration: 90, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), musk: IB.clipping('musk'), capitol: IB.clipping('capitol') }),
+  render(t, { ctx, musk, capitol }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, musk, capitol));
+  },
+});
+window.__T = T;
+</script>

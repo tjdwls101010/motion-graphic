@@ -186,9 +186,9 @@
   /* muskRoad.rowY(box, rows, k) — the y of course line k of the road in the box (0 its far end, rows its near end), to place labels by. */
   IB.muskRoad.rowY = ([, y, , h], rows, k) => y + h * Math.pow(k / rows, 1.35);
 
-  /* muskBell(pg, [cx, base, sd], opts) — a bell curve of a population: the baseline, the curve opts.h (300) tall with sd px per standard deviation out to opts.reach (3.2) each side, and with opts.tail (a z) the top tail from z on hatched in opts.color (yellow) behind a dashed cut line. opts.only: 'curve' draws the baseline and curve, 'tail' the cut and its hatching (so a later tail can be drawn on a curve already standing); both by default. */
+  /* muskBell(pg, [cx, base, sd], opts) — a bell curve of a population: the baseline, the curve opts.h (300) tall with sd px per standard deviation out to opts.reach (3.2) each side, and with opts.tail (a z) the top tail from z on hatched in opts.color (yellow, opts.alpha 1) behind a dashed cut line. opts.only: 'curve' draws the baseline and curve, 'tail' the cut and its hatching (so a later tail can be drawn on a curve already standing); both by default. */
   IB.muskBell = (pg, [cx, base, sd], o = {}) => {
-    const { h = 300, reach = 3.2, tail = null, color = P().yellow, only = null, seed = 2200 } = o;
+    const { h = 300, reach = 3.2, tail = null, color = P().yellow, alpha = 1, only = null, seed = 2200 } = o;
     const f = (v) => base - h * Math.exp(-v * v / 2), n = 48, curve = Array.from({ length: n + 1 }, (_, i) => { const v = -reach + (2 * reach * i) / n; return [cx + v * sd, f(v)]; });
     const items = [];
     if (only !== 'tail') items.push({ pts: [[cx - (reach + 0.25) * sd, base], [cx + (reach + 0.25) * sd, base]], w: 3, smooth: false, seed }, { pts: curve, w: 3.8, seed: seed + 1 });
@@ -198,7 +198,7 @@
       poly.push([cx + reach * sd, base]);
       const dash = []; for (let yy = base; yy > f(tail) - 60; yy -= 26) dash.push([[tx, yy], [tx, Math.max(f(tail) - 60, yy - 14)]]);
       dash.forEach((d, i) => items.push({ pts: d, w: 2.6, smooth: false, seed: seed + 10 + i, cost: 4 }));
-      items.push({ hatch: poly, color, gap: 5, seed: seed + 30, cost: 50 });
+      items.push({ hatch: poly, color, alpha, gap: 5, seed: seed + 30, cost: 50 });
     }
     return IB.sketch(pg, items, { seed, ...o });
   };
@@ -254,7 +254,7 @@
     const star = (sx, sy, s, k) => ({ pts: [[sx, sy - s], [sx + s * 0.25, sy - s * 0.25], [sx + s, sy], [sx + s * 0.25, sy + s * 0.25], [sx, sy + s], [sx - s * 0.25, sy + s * 0.25], [sx - s, sy], [sx - s * 0.25, sy - s * 0.25]], closed: true, smooth: false, w: 2.4, seed: seed + k, cost: 14 });
     const items = [
       { pts: IB.ellipse(x, y, r, r, 14), closed: true, w: 3.4, seed },
-      { pts: [[x - r * 0.6, y - r * 0.3], [x - r * 0.1, y - r * 0.5], [x + r * 0.2, y - r * 0.1], [x - r * 0.3, y + r * 0.3]], w: 2.4, seed: seed + 1, cost: 20 },
+      { pts: [[x - r * 0.62, y - r * 0.2], [x - r * 0.2, y - r * 0.55], [x + r * 0.18, y - r * 0.3], [x + r * 0.05, y + r * 0.05], [x - r * 0.35, y + r * 0.32], [x - r * 0.6, y + r * 0.1]], closed: true, w: 2.4, seed: seed + 1, cost: 20 },
       { pts: [a, ea], w: 3, smooth: false, seed: seed + 2 }, { pts: [b, eb], w: 3, smooth: false, seed: seed + 3 },
       star(x + len * 0.62, y - len * 0.12, 16, 4), star(x + len * 0.82, y + len * 0.1, 20, 5), star(x + len * 0.92, y - len * 0.2, 13, 6), star(x + len * 0.7, y + len * 0.2, 12, 7), star(x + len * 0.5, y + len * 0.02, 11, 8),
       { hatch: [a, ea, eb, b], color, gap: 10, alpha: 0.4, seed: seed + 10 }, { hatch: IB.ellipse(x, y, r - 4, r - 4, 14), color: P().sky, gap: 6, seed: seed + 11 },

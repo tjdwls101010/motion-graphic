@@ -1,0 +1,200 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-protagonist</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-4.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-12.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」(에즈라 클라인 쇼, 퀸 슬로보디언과의 대담)의 열두째 장 뒤쪽, AI가 먹어 치운 IQ와 주인공 자격을 종이 위 강의로 그린다: 전달하는 생각은 1990년대의 논의가 지금 갱신되는 곳이 IQ라는 것, 곧 1994년 찰스 머리와 리처드 헌스타인의 《벨 커브》가 지식경제에서는 IQ가 경제적 성공을 갈수록 결정하고 낮은 끝의 사람들은 일하기 어려워진다고 주장했고, 불을 지른 대목은 인종 간 지능에 집단 차이가 있어 바닥 끝에 흑인이 불균형하게 많으리라는 주장이었으며, 그 시대가 대량 투옥과 징벌적 치안의 시대라 누가 준비됐나에 겹쳐 읽으면 잘 읽히는데, 지금 기술계 지도자들은 지식 일자리 거의 전부의 자동화를 가정하니 IQ가 예측하던 상위 10%가 0.1%로 줄고 AI가 IQ를 먹어 치운 셈이라 '인지 엘리트'는 극소수의 인지 초귀족이 된다는 것(슬로보디언), 클라인에게 수수께끼 같던 모순(인류 의식의 빛원뿔을 별까지 넓히자던 사람이 AI의 우월성 앞에 무릎 꿇는 듯하고, 출생률 하락을 걱정하면서 대외 원조를 부수고 이민에 반대한다)이 세계관의 바탕이 인지 위계라면 불편하지만 일관되며, 그 기준은 인종과도 실리콘 대 살과도 일대일로 맞지 않고 누가, 무엇이 이 공연의 주인공 자격을 갖는가에 대한 비전이라는 것(클라인), 그리고 이 비전에 가장 가까운 기존 이념은 외할아버지 조슈아 홀더먼이 1930년대 캐나다에서 매우 적극적인 회원이던 테크노크라시 주식회사(기존 가격 체계와 민주주의 자체의 해체, 화폐 대신 한 사람이 평생 낼 수 있는 에너지 단위 에르그, 극소수 엘리트 엔지니어의 배분)이지만 머스크 본인이 영향을 받았다는 증거는 없다는 것(슬로보디언)이다. 끝은 다음 장의 물음, 필터를 통과할 사람이 극소수라면 이 미래를 어떻게 팔 것인가?
+   Motion notes: 127 s on one tall sheet seen as five screens, A to E, the camera easing one screen (1080 px) down between them and then 520 px further for the bridge line, so E's lower half stays in sight above it (1.0 s on ones); every time is in the IB.timeline table below, the source's names and numbers in IB.MUSK_LINEAGE (kit/props/musk-12.js) and the two voices in IB.MUSK_SPEAKERS (kit/props/musk-1.js). It follows musk-hierarchy-lineage, whose last line (1990년대의 이 논의는 지금 어디서 되살아나는가?) this scene's title answers. All writing goes at the sheet's 10 characters a second (titles, years and the pressed AI line at 8); a speaker mark takes IB.muskSpeaker.time. No clippings. Each screen after A begins with a picture 0.45 s before the camera settles: the bell (B), the light cone (C), the stage (D), the engineers (E). (A) 0.4-22.4 s the title IQ의 갱신 (IB.pressed 112 px, mustard underline), the book 《벨 커브》 (240 x 320, graphite), 1994 (pressed 88 px), its two authors with their posts and 대형 베스트셀러 (46 px), a bell curve (IB.muskBell, 126 px a sd, 290 tall) with 낮은 끝, IQ and 높은 끝 under it, then 책의 두 주장 and the two claims written as the book's (52 px, two lines each; the second begins 불을 지른 대목: and ends 주장). No mark of a speaker: these are what the book says. (B) 25.3-52.0 s Slobodian: a larger bell (158 px a sd) and its top 10 % hatched yellow behind a dashed cut (상위 10%), his rule down the left beside the era it was read in, what tech leaders now assume and whose work goes to LLMs and agents; an AI chip with an arrow into the tail, the tail from 1.28 to 3.09 sd hatched over in graphite at 0.35 (eaten), the last 0.1 % (from 3.09 sd) hatched mustard and enlarged in a call-out (IB.muskTailZoom, r 140, 1.0 s); his lines at 52 px labelled 0.1%, then AI가 IQ를 먹어 치운 셈 (pressed 76 px) and 인지 엘리트 → 인지 초귀족 (underlined). (C) 54.4-72.5 s Klein: the light cone from the Earth to the stars (IB.muskCone) first, then his mark and 수수께끼 같던 모순, two rows each split by a jagged spark (IB.clashZag): 빛원뿔을 별까지 against a plain stick figure kneeling to an AI chip (no one in particular), 출생률 하락을 크게 걱정 (a swaddled baby) against an aid crate and a closed gate; then 인류를 믿는 사람과 AI로의 교체를 가속하는 사람이 / 어떻게 같은 사람일 수 있나? (pressed 72 px, centred). (D) 74.3-90.8 s Klein: an empty stage under a spotlight (IB.muskStage 660 x 620, 1.8 s) beside his rule and the two blocks (the cognitive hierarchy; not one-to-one with race, nor with silicon against flesh), then 누가, 무엇이 이 공연의 / 주인공 자격을 갖는가 (pressed 72 px, 주인공 자격 underlined) and a pressed ? in the pool of light. The poster (0.72 x 127 = 91.4 s) is this screen complete (0.61 s after its last mark, 0.56 s before the camera moves). (E) 92.6-118.8 s Slobodian, every line in his rule at 52 px or more: three engineers in hard hats (IB.muskSymbol 'engineer') first; the caveat as he gives it, 다만 머스크 본인이 영향을 받았다는 증거는 없다, double-underlined; 조슈아 홀더먼 (pressed 68 px) with 1930년대 캐나다, 테크노크라시 주식회사의 매우 적극적인 회원; a price tag and a ballot box struck through (기존 가격 체계와 민주주의 자체의 해체), the energy note (화폐 대신 에르그: 한 사람이 평생 낼 수 있는 에너지) with an arrow from the engineers (극소수 엘리트 엔지니어가 배분), and his hedged judgement 매우 허황되지만 급진적인 이 구상이 / 그가 그리는 듯한 세계에 아마 가장 가깝다. Bridge 120.3-124.2 s: 필터를 통과할 사람이 극소수라면, / 이 미래를 어떻게 팔 것인가? (pressed 76 px, centred, 팔 것인가 underlined), held 2.8 s. No text is under 46 px. The last line before each move is held 1.3-2.3 s (2.3 s after the book's second claim); the longest still stretch is 2.3 s. Colours per screen: mustard (A), lavender + yellow + mustard (B), sky + yellow (C), sky + mustard + yellow (D), lavender + mustard + yellow (E). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, ML = IB.MUSK_LINEAGE;
+const SPK = (who, o) => IB.muskSpeaker.time(who, o);
+const V = [0, 1080, 2160, 3240, 4320, 4840];   // the tops of the views A..E, and the last: E moved down only so far that its lower half stays above the bridge line
+
+// A: The Bell Curve, 1994
+const TITLE = 'IQ의 갱신';
+const BOOK = [140, 300, 240, 320], BT = '《벨 커브》', YEAR = ML.bellCurve.year;
+const AU = ['찰스 머리 (싱크탱크)', '리처드 헌스타인 (하버드 심리학자)', '대형 베스트셀러'];
+const BELL_A = [1440, 640, 126, 290];   // centre x, baseline y, px per sd, height
+const A1 = '책의 두 주장', A2 = ['① 지식경제에서는 IQ가 경제적 성공을 갈수록 결정하고,', '낮은 끝의 사람들은 일하기 어려워져 사회 문제가 된다'];
+const A3 = ['② 불을 지른 대목: 인종 간 지능에 집단 차이가 있어', '바닥 끝에 흑인이 불균형하게 많으리라는 주장'];
+// B: now: AI eats IQ
+const BELL = [1320, V[1] + 560, 158, 300];
+const ZOOM = [1640, V[1] + 830, 140];
+const B1 = ['그 시대는 대량 투옥과 징벌적 치안의 시대,', '누가 준비됐나에 겹쳐 읽으면 잘 읽힌다'], B2 = ['지금 기술계 지도자들은', '지식 일자리 거의 전부의 자동화를 가정한다'];
+const B3 = ['코더, 프로젝트 매니저, 카피라이터,', '테크니컬 라이터의 일을 LLM과 에이전트가'], B4 = 'AI가 IQ를 먹어 치운 셈', B5 = ['헌스타인과 머리의 \'인지 엘리트\'는', '극소수의 인지 초귀족으로'];
+// C: Klein's riddle
+const C_ROWS = [V[2] + 380, V[2] + 720];
+const CL = [['인류 의식의 빛원뿔을 별까지', '이제 AI의 우월성 앞에 무릎'], ['출생률 하락을 크게 걱정', '대외 원조를 부수고 이민에 반대']];
+const C0 = '수수께끼 같던 모순', CQ0 = '인류를 믿는 사람과 AI로의 교체를 가속하는 사람이', CQ = '어떻게 같은 사람일 수 있나?';
+// D: the key: who gets to be the protagonist
+const STAGE = [1140, V[3] + 170, 660, 620];
+const D1 = ['세계관의 바탕이 인지 위계이고', 'AI와 여러 문화가 그 어디에 선다는', '견해라면, 모순은 불편하지만 일관된다'];
+const D2 = ['그 기준은 인종과도,', '실리콘 대 살과도 일대일로 맞지 않는다'], D3 = ['누가, 무엇이 이 공연의', '주인공 자격을 갖는가'];
+// E: the grandfather, with the caveat
+const GF = ML.grandfather;
+const E1 = ['가장 가까운 기존 이념은 외할아버지 쪽에 있다,', '다만 머스크 본인이 영향을 받았다는 증거는 없다'];
+const EN = GF.name, EN2 = `${GF.when} ${GF.where}, ${GF.group}의 매우 적극적인 회원`;
+const EP = ['기존 가격 체계와', '민주주의 자체의 해체'], EE = ['화폐 대신 에르그:', '한 사람이 평생 낼 수 있는 에너지'], EG = ['극소수 엘리트', '엔지니어가 배분'];
+const EZ = ['매우 허황되지만 급진적인 이 구상이', '그가 그리는 듯한 세계에 아마 가장 가깝다'];
+const Q = ['필터를 통과할 사람이 극소수라면,', '이 미래를 어떻게 팔 것인가?'];
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)], ['ul', '+0.15', 0.42],
+  ['bk', '+0.15', 0.6], ['bt', '+0.05', W(BT)], ['year', '+0.1', W(YEAR, 8)], ['au', '+0.1', W(AU)],
+  ['bellA', '+0.1', 1.2], ['ends', '+0.05', W(['낮은 끝', 'IQ', '높은 끝'])],
+  ['a1', '+0.1', W(A1)], ['a2', '+0.1', W(A2)], ['a3', '+0.15', W(A3)],
+  ['pan1', '+2.3', 1.0],
+  // B
+  ['bell', '-0.45', 1.2], ['t10', '+0.05', 0.6], ['t10l', '+0.05', W(ML.topLabel[0])],
+  ['bs', '+0.1', SPK('slobodian')], ['bsBar', '+0.05', 0.35], ['b1', '+0.05', W(B1)],
+  ['b2', '+0.2', W(B2)], ['b3', '+0.1', W(B3)],
+  ['chip', '+0.1', 0.6], ['chipA', '+0.05', 0.35], ['eat', '+0.05', 0.8],
+  ['t01', '+0.1', 0.4], ['zoom', '+0.05', 1.0], ['t01l', '+0.05', W(ML.topLabel[1])],
+  ['b4', '+0.1', W(B4, 8)], ['b5', '+0.1', W(B5)], ['b5U', '+0.1', 0.42],
+  ['pan2', '+1.8', 1.0],
+  // C
+  ['cone', '-0.45', 1.2], ['ck', '+0.05', SPK('klein')], ['c0', '+0.05', W(C0)], ['cl00', '+0.1', W(CL[0][0])],
+  ['zag0', '+0.1', 0.35], ['kneel', '+0.05', 0.8], ['chipC', '+0.05', 0.6], ['cl01', '+0.05', W(CL[0][1])],
+  ['baby', '+0.2', 0.6], ['cl10', '+0.05', W(CL[1][0])],
+  ['zag1', '+0.1', 0.35], ['aid', '+0.05', 0.6], ['gate', '+0.05', 0.6], ['cl11', '+0.05', W(CL[1][1])],
+  ['cq0', '+0.1', W(CQ0)], ['cq', '+0.1', W(CQ)],
+  ['pan3', '+1.3', 1.0],
+  // D
+  ['stage', '-0.45', 1.8],
+  ['dk', '+0.1', SPK('klein')], ['dkBar', '+0.05', 0.35], ['d1', '+0.05', W(D1)], ['d2', '+0.15', W(D2)],
+  ['d3', '+0.15', W(D3)], ['dU', '+0.1', 0.42], ['dQ', '+0.05', W('?', 4)],
+  ['pan4', '+1.2', 1.0],
+  // E
+  ['eng', '-0.45', 1.0],
+  ['es', '+0.05', SPK('slobodian')], ['esBar', '+0.05', 0.35], ['e1', '+0.05', W(E1)], ['e1U', '+0.1', 0.42],
+  ['en', '+0.1', W(EN)], ['en2', '+0.05', W(EN2)],
+  ['tag', '+0.15', 0.45], ['ballot', '+0.05', 0.45], ['strike', '+0.05', 0.4], ['ep', '+0.05', W(EP)],
+  ['erg', '+0.15', 0.6], ['ee', '+0.05', W(EE)], ['eg', '+0.1', W(EG)], ['egA', '+0.05', 0.35],
+  ['ez', '+0.1', W(EZ)],
+  ['pan5', '+0.8', 1.0],
+  ['end', '-0.45', W(Q)], ['endU', '+0.15', 0.45],
+];
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+V.slice(1).forEach((y, i) => { const p = T[`pan${i + 1}`]; CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]); });
+const win = (row, k, n) => (row.at == null ? {} : { at: row.at + (k * row.dur) / n, dur: row.dur / n });
+
+function sheet(pg) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.muskBook(pg, BOOK, { ...T.bk, seed: 1560 });
+  IB.write(pg, BT, BOOK[0] + BOOK[2] * 0.55, BOOK[1] + BOOK[3] / 2 + 16, { px: 52, align: 'center', ...T.bt, seed: 3 });
+  IB.pressed(pg, YEAR, 450, 400, { px: 88, rate: 8, ...T.year });
+  IB.write(pg, AU, 450, 480, { px: 46, pitch: 58, ...T.au, seed: 5 });
+  IB.muskBell(pg, [BELL_A[0], BELL_A[1], BELL_A[2]], { h: BELL_A[3], ...T.bellA });
+  IB.write(pg, '낮은 끝', BELL_A[0] - 2.6 * BELL_A[2], BELL_A[1] + 62, { px: 46, align: 'center', ...win(T.ends, 0, 3), seed: 7 });
+  IB.write(pg, 'IQ', BELL_A[0], BELL_A[1] + 62, { px: 52, align: 'center', ...win(T.ends, 1, 3), seed: 8 });
+  IB.write(pg, '높은 끝', BELL_A[0] + 2.6 * BELL_A[2], BELL_A[1] + 62, { px: 46, align: 'center', ...win(T.ends, 2, 3), seed: 9 });
+  IB.write(pg, A1, 140, 740, { px: 56, ...T.a1, seed: 11 });
+  IB.write(pg, A2, 140, 826, { px: 52, pitch: 66, ...T.a2, seed: 13 });
+  IB.write(pg, A3, 140, 976, { px: 52, pitch: 66, ...T.a3, seed: 15 });
+
+  // B
+  const B = V[1];
+  IB.muskBell(pg, [BELL[0], BELL[1], BELL[2]], { h: BELL[3], only: 'curve', ...T.bell, seed: 2240 });
+  IB.muskBell(pg, [BELL[0], BELL[1], BELL[2]], { h: BELL[3], tail: 1.28, only: 'tail', ...T.t10, seed: 2210 });
+  IB.write(pg, ML.topLabel[0], BELL[0] + 1.75 * BELL[2], BELL[1] - 120, { px: 46, ...T.t10l, seed: 17 });
+  IB.muskSpeaker(pg, [130, B + 170], 'slobodian', { ...T.bs });
+  IB.muskSaidBar(pg, [148, B + 210, B + 1010], 'slobodian', { ...T.bsBar });
+  IB.write(pg, B1, 180, B + 260, { px: 52, pitch: 70, ...T.b1, seed: 19 });
+  IB.write(pg, B2, 180, B + 440, { px: 52, pitch: 70, ...T.b2, seed: 21 });
+  IB.write(pg, B3, 180, B + 620, { px: 52, pitch: 70, ...T.b3, seed: 23 });
+  IB.aiChip(pg, [BELL[0] - 0.4 * BELL[2], BELL[1] + 170], { r: 52, ...T.chip });
+  IB.pencilArrow(pg, [BELL[0] - 0.4 * BELL[2] + 62, BELL[1] + 120], [BELL[0] + 1.75 * BELL[2], BELL[1] - 22], { bend: 14, head: 18, ...T.chipA, seed: 29 });
+  IB.muskBell(pg, [BELL[0], BELL[1], BELL[2]], { h: BELL[3], tail: 1.28, only: 'tail', color: LEAD, alpha: 0.35, ...T.eat, seed: 2260 });
+  IB.muskBell(pg, [BELL[0], BELL[1], BELL[2]], { h: BELL[3], tail: 3.09, only: 'tail', color: S.mustard, ...T.t01, seed: 2280 });
+  IB.muskTailZoom(pg, BELL, 3.09, ZOOM, { ...T.zoom });
+  IB.write(pg, ML.topLabel[1], ZOOM[0] - ZOOM[2] - 30, ZOOM[1] + 20, { px: 56, align: 'right', ...T.t01l, seed: 25 });
+  IB.pressed(pg, B4, 180, B + 810, { px: 76, rate: 8, ...T.b4 });
+  const b5 = IB.write(pg, B5, 180, B + 900, { px: 52, pitch: 70, ...T.b5, seed: 27 });
+  const bx = b5[1].span(B5[1].indexOf('인지 초귀족'), B5[1].indexOf('인지 초귀족') + 6);
+  IB.underline(pg, bx[0], bx[1], b5[1].y + 14, { ...T.b5U });
+
+  // C
+  const C = V[2];
+  IB.muskCone(pg, [220, C_ROWS[0] - 40], { len: 400, ...T.cone });
+  IB.write(pg, CL[0][0], 420, C_ROWS[0] + 170, { px: 52, align: 'center', ...T.cl00, seed: 31 });
+  IB.clashZag(pg, [960, C_ROWS[0] - 30], { h: 130, ...T.zag0 });
+  IB.muskKneel(pg, [1300, C_ROWS[0] + 70], { ...T.kneel });
+  IB.aiChip(pg, [1580, C_ROWS[0] - 30], { r: 80, ...T.chipC, seed: 1240 });
+  IB.write(pg, CL[0][1], 1430, C_ROWS[0] + 170, { px: 52, align: 'center', ...T.cl01, seed: 33 });
+  IB.muskSymbol(pg, [420, C_ROWS[1] - 30], 'baby', { s: 1.3, ...T.baby });
+  IB.write(pg, CL[1][0], 420, C_ROWS[1] + 110, { px: 52, align: 'center', ...T.cl10, seed: 35 });
+  IB.clashZag(pg, [960, C_ROWS[1] - 30], { h: 130, ...T.zag1, seed: 150 });
+  IB.muskSymbol(pg, [1300, C_ROWS[1] - 30], 'aid', { s: 1.1, ...T.aid, seed: 1860 });
+  IB.muskSymbol(pg, [1560, C_ROWS[1] - 30], 'gate', { s: 1.1, ...T.gate, seed: 1880 });
+  IB.write(pg, CL[1][1], 1430, C_ROWS[1] + 110, { px: 52, align: 'center', ...T.cl11, seed: 37 });
+  IB.muskSpeaker(pg, [130, C + 170], 'klein', { ...T.ck });
+  IB.write(pg, C0, 400, C + 170, { px: 52, ...T.c0, seed: 39 });
+  IB.write(pg, CQ0, 960, C + 920, { px: 52, align: 'center', ...T.cq0, seed: 41 });
+  IB.pressed(pg, CQ, 960, C + 1010, { px: 72, align: 'center', ...T.cq });
+
+  // D
+  const D = V[3];
+  IB.muskStage(pg, STAGE, { ...T.stage });
+  IB.muskSpeaker(pg, [130, D + 180], 'klein', { ...T.dk });
+  IB.muskSaidBar(pg, [148, D + 220, D + 1000], 'klein', { ...T.dkBar });
+  IB.write(pg, D1, 180, D + 290, { px: 56, pitch: 76, ...T.d1, seed: 43 });
+  IB.write(pg, D2, 180, D + 590, { px: 56, pitch: 76, ...T.d2, seed: 45 });
+  const d3 = IB.pressed(pg, D3, 180, D + 840, { px: 72, pitch: 100, ...T.d3 });
+  const dj = d3[1].span(0, 6);
+  IB.underline(pg, dj[0], dj[1], d3[1].y + 14, { ...T.dU });
+  const [spx, spy] = IB.muskStage.spot(STAGE);
+  IB.pressed(pg, '?', spx, spy - 40, { px: 110, align: 'center', rate: 4, ...T.dQ });
+
+  // E
+  const E = V[4];
+  [[1480, E + 560], [1640, E + 540], [1800, E + 560]].forEach((p, i) => IB.muskSymbol(pg, p, 'engineer', { s: 1.1, ...win(T.eng, i, 3), seed: 1900 + i * 20 }));
+  IB.muskSpeaker(pg, [130, E + 170], 'slobodian', { ...T.es });
+  IB.muskSaidBar(pg, [148, E + 210, E + 1010], 'slobodian', { ...T.esBar });
+  const e1 = IB.write(pg, E1, 180, E + 280, { px: 56, pitch: 78, ...T.e1, seed: 51 });
+  const eq = e1[1].span(E1[1].indexOf('증거는 없다'), E1[1].length);
+  IB.underline(pg, eq[0], eq[1], e1[1].y + 14, { double: true, ...T.e1U });
+  IB.pressed(pg, EN, 180, E + 470, { px: 68, ...T.en });
+  IB.write(pg, EN2, 180, E + 545, { px: 52, ...T.en2, seed: 53 });
+  IB.muskSymbol(pg, [260, E + 690], 'pricetag', { s: 1, ...T.tag });
+  IB.muskSymbol(pg, [420, E + 690], 'ballot', { s: 1, ...T.ballot, seed: 1830 });
+  IB.strike(pg, [190, E + 630, 300, 130], { ...T.strike });
+  IB.write(pg, EP, 540, E + 680, { px: 52, pitch: 66, ...T.ep, seed: 55 });
+  IB.muskSymbol(pg, [1260, E + 720], 'erg', { s: 1.2, ...T.erg });
+  IB.write(pg, EE, 1250, E + 830, { px: 52, pitch: 66, align: 'center', ...T.ee, seed: 57 });
+  IB.write(pg, EG, 1660, E + 690, { px: 52, pitch: 62, align: 'center', ...T.eg, seed: 59 });
+  IB.pencilArrow(pg, [1440, E + 612], [1370, E + 676], { bend: 6, head: 16, ...T.egA, seed: 61 });
+  IB.write(pg, EZ, 180, E + 930, { px: 52, pitch: 70, ...T.ez, seed: 63 });
+  const e = IB.pressed(pg, Q, 960, V[5] + 680, { px: 76, pitch: 100, align: 'center', ...T.end });
+  const eu = e[1].span(Q[1].indexOf('팔 것인가'), Q[1].indexOf('팔 것인가') + 5);
+  IB.underline(pg, eu[0], eu[1], e[1].y + 14, { ...T.endU });
+}
+
+const DUR = Math.ceil(T.endU.end + 2.3);
+MG.scene({
+  title: 'lecture / musk-protagonist',
+  duration: DUR, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage) }),
+  render(t, { ctx }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg));
+  },
+});
+window.__T = T;
+</script>

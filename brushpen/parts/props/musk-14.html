@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-14</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/musk-14.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 14장의 그림과 수치 견본: 언덕 꼭대기에 선 공(어느 쪽으로든 굴러떨어질 수밖에 없는 불안정한 균형), 여러 곳으로 전선이 뻗은 스위치(한 사람이 끌 수 있는 스타링크), 꿰매어 붙은 천 두 장(한 사람과 그 제품에 꿰매어 붙은 경제의 미래), 세 R의 작은 그림(의사봉, 가격표, 물음표 전구)과 전기 자립의 옛 약속(태양광 패널, 배터리), 커다란 정지 버튼, 뉴스레터 한 쪽, 넘어지는 도미노(연쇄 효과). 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-14',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-14.js — a hilltop ball, a switch, stitched patches, the three R icons, a stop button, a newsletter, dominoes');
+    const c = SAMPLE.grid(6, 3), V = [0, 0, 880, 440], at = 0.2, S = IB.SHEET.pencil, ME = IB.MUSK_EQUILIBRIUM;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.muskHill(pg, [440, 400], { w: 760, h: 220, at, dur: 2.2 });
+    }, 'IB.muskHill');
+    cell(1, (pg) => {
+      IB.muskSwitch(pg, [150, 210], { wires: [[560, 90], [600, 200], [560, 310]], at, dur: 1.8 });
+      ['우크라이나', '동맹국', '미국'].forEach((n, i) => IB.write(pg, n, [575, 615, 575][i], [90, 200, 310][i] + 14, { px: 40, at: at + 2 + i * 0.5 }));
+    }, 'IB.muskSwitch with wires');
+    cell(2, (pg) => {
+      IB.muskStitch(pg, [80, 60, 640, 260], { at, dur: 1.6 });
+      IB.write(pg, '미국 경제의 미래', 110, 200, { px: 40, at: at + 2 });
+      IB.write(pg, '머스크와 그 제품', 440, 200, { px: 40, at: at + 3 });
+    }, 'IB.muskStitch');
+    cell(3, (pg) => {
+      ['gavel', 'tag', 'bulb', 'solar', 'battery'].forEach((k, i) => IB.muskRIcon(pg, [100 + i * 170, 190], k, { s: 0.8, color: [S.yellow, S.mustard, S.yellow, S.sky, S.mint][i], at: at + i * 0.85, dur: 0.75, seed: 1760 + i * 30 }));
+      IB.write(pg, ME.threeR.map((r) => r.ko).join(' · '), 100, 380, { px: 40, at: at + 4.3 });
+    }, 'IB.muskRIcon, IB.MUSK_EQUILIBRIUM.threeR');
+    cell(4, (pg) => {
+      IB.muskStopButton(pg, [230, 360], { label: '정지', at, dur: 1.4 });
+      IB.muskNewsletter(pg, [520, 60, 280, 340], { title: '스타링크 국유화', at: at + 1.6, dur: 1.6 });
+    }, 'IB.muskStopButton, IB.muskNewsletter');
+    cell(5, (pg) => {
+      IB.muskDominoes(pg, [120, 340], { at, dur: 1.6 });
+    }, 'IB.muskDominoes');
+  },
+});
+</script>

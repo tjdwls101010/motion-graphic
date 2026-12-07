@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>look / collage</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 오려 붙인 자료 견본: 연필로는 알아보게 그릴 수 없는 실제 장소는 신문 사진 오림(IB.CLIPS의 news), 실존 인물은 동판화 초상(engraving, 흰 오림 여백)으로 종이 위에 떨어뜨려 붙이고(IB.cutout: 조금 떠서 커진 채 그림자가 넓게 지다가 내려앉아 6% 넘었다 돌아오고, 그림자가 얇게 닫힌다. 신문 사진은 그 뒤 테이프 두 줄을 위 귀퉁이에 누르고, 윤곽대로 오린 초상은 테이프 없이 붙는다), 그 위로 연필 글씨와 동그라미를 긋는다. 연필은 늘 오림 위에 온다. 마지막에 사진 한 장을 다시 떼어 낸다(out). 아래 띠는 내려앉는 곡선(IB.dropEase)과 테이프 한 줄(IB.tape)만 따로 보인다. */
+const T = IB.timeline([
+  ['musk', 0.3, 0.5],
+  ['name', '+0.4', IB.writeTime('일론 머스크')],
+  ['dc', '+0.3', 0.5],
+  ['cap', '+0.4', IB.writeTime('데이터센터')],
+  ['ring', '+0.2', 0.8],
+  ['off', '+1.6', 0.4],
+]);
+MG.scene({
+  title: 'look / collage',
+  duration: 9, ref: null, fps: 24, loop: true,
+  setup: (stage) => ({ ctx: MG.canvas(stage), musk: IB.clipping('musk'), dc: IB.clipping('datacentre') }),
+  render(t, { ctx, musk, dc }) {
+    IB.onPaper(ctx, null, t, (pg) => {
+      const a = IB.cutout(pg, musk, 470, 470, { h: 680, rot: -3, ...T.musk });
+      IB.write(pg, '일론 머스크', a.x + 60, a.y + a.h + 70, { px: 68, ...T.name });
+      IB.cutout(pg, dc, 1300, 420, { w: 820, rot: 2.5, seed: 11, ...T.dc, out: { at: T.off.at, dur: T.off.dur } });
+      const rest = IB.cutoutBox(dc, 1300, 420, { w: 820 });   // where it lies once down, for the caption under it
+      IB.write(pg, '데이터센터', 1120, rest.y + rest.h + 50, { px: 68, ...T.cap });
+      IB.ring(pg, 1310, 470, 120, 150, { color: IB.SHEET.pencil.mustard, ...T.ring });
+      // the drop curve and one strip of tape on their own
+      const pts = Array.from({ length: 49 }, (_, i) => [1000 + i * 12, 1010 - 70 * IB.dropEase(i / 48)]);
+      IB.lead(pg, pts, { w: 2.4, seed: 5 });
+      IB.tape(pg, 1720, 960, 150, -0.2, MG.clamp((t % 3) / 0.5), 3);
+    });
+    SAMPLE.caption(ctx, `${Object.keys(IB.CLIPS).length} clippings in IB.CLIPS · IB.cutout drop ${T.musk.at.toFixed(2)} / ${T.dc.at.toFixed(2)} s (0.5 s) + tape 0.25 s · lift off ${T.off.at.toFixed(2)} s · IB.dropEase · IB.tape`);
+  },
+});
+</script>

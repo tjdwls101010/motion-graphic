@@ -35,6 +35,7 @@ camera.js  카메라: 무대를 한 번 세우고 샷 목록으로 찍는다(IB.
 solid.js   입체로 도는 사물: 3D 좌표를 투영해 붓펜으로 그린다(IB.space, IB.cast, 미터 단위의 넓은 공간과 렌즈 높이 IB.world), 휘는 종이(IB.bend, IB.rim), 틈의 흑연(IB.crease, IB.clip)
 figure3d.js 3D 선수: figure.js의 비율과 유니폼을 미터 단위 뼈대로 세워 어느 각도에서도 그린다(IB.player3d, 관절 풀이 IB.joints3d, 선 자세 IB.stand3d, 걷기·달리기 IB.stride3d와 IB.strideLen, 사이 그림 IB.mix3d)
 pencil.js  종이 위 연필 강의: 종이 바탕(IB.onPaper), 그려지는 연필 획과 색연필 해칭, 한 글자씩 쓰이는 손글씨(IB.write), 밑줄·동그라미·형광 칠·화살표, 지우개(IB.erase), 쪽 넘김(IB.turnPage), 그림 조립(IB.sketch), 비트 표(IB.timeline, IB.writeTime), 눌러 쓴 제목(IB.pressed)
+collage.js 강의 종이에 오려 붙이는 자료: 생성한 신문 사진 오림과 동판화 초상의 목록(IB.CLIPS, 파일은 kit/collage/*.webp), 불러오기(IB.clipping), 떨어뜨려 붙이기와 떼기(IB.cutout, 놓일 자리 IB.cutoutBox, 내려앉는 곡선 IB.dropEase), 마스킹 테이프(IB.tape)
 cast/      캐릭터. 그림 함수와 함께 이름 붙은 포즈(POSE)와 동작(MOVE: 그 동작의 첫 그림부터 센 [프레임, 포즈] 목록)을 내보낸다
   people.js   IB.figure에 입히는 고정 출연진(IB.PEOPLE: chopper, lifter, walker, climber, neighbour, searcher, kid, passenger, trader, typist, lounger; 일상 장면의 clerk, designer, boss, teacher, jogger, commuter와 아이 pupil, pupil2, pupil3)과 군중(IB.PASSERSBY)
   paper.js    폴더와 서류(IB.folder, IB.doc, 무대 높이 IB.PAPER), 둘의 팔(IB.paperArm, 서로 찾아가는 두 팔 IB.paperReach, 맞잡은 손 IB.paperClasp), 숨는 서류(IB.hidingDoc, IB.docEyes)

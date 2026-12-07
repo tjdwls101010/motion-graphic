@@ -10,6 +10,7 @@ require('../brushpen/kit/props/lecture-5.js');
 require('../brushpen/kit/props/pencil-charts.js');
 require('../brushpen/kit/props/gap-3.js');
 require('../brushpen/kit/props/gap-8.js');
+require('../brushpen/kit/collage.js');
 const IB = global.IB;
 let failed = 0;
 const round = (v) => (Array.isArray(v) ? v.map(round) : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, round(x)])) : v);
@@ -122,6 +123,13 @@ check('waffleCells of a 5 x 5 waffle (a cell is 4 %)', IB.waffleCells(42, 5), [[
 check('doublingYears at 17.1 %', IB.doublingYears(17.1), 4.390951);
 check('doublingYears at 100 % is one year', IB.doublingYears(100), 1);
 check('doublingYears at 0 % is never', IB.doublingYears(0), Infinity);
+
+// dropEase(u): a clipping coming down onto the sheet, an ease out (1 - (1 - v)^2, v = u / 0.66) scaled to 1.06, then back to 1 over the last 0.34 by a smoothstep: halfway down (u 0.33, v 0.5) it has come 1.06 * 0.75 = 0.795; at 0.66 it is 6 % past; halfway back (u 0.83) 1.06 - 0.06 * 0.5 = 1.03; it lands on 1
+check('dropEase at its start', IB.dropEase(0), 0);
+check('dropEase halfway down', IB.dropEase(0.33), 0.795);
+check('dropEase at its overshoot', IB.dropEase(0.66), 1.06);
+check('dropEase halfway back', IB.dropEase(0.83), 1.03);
+check('dropEase lands on 1 and clamps', [IB.dropEase(1), IB.dropEase(-1), IB.dropEase(2)], [1, 0, 1]);
 
 console.log(failed ? `${failed} failed` : 'ok');
 process.exit(failed ? 1 : 0);

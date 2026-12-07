@@ -2,7 +2,7 @@
 
    A scene is a table of what is drawn when (IB.timeline), and every part takes its window from it: { at, dur } in seconds. A drawing's strokes share that window by length with a lift of 2-6 frames between them (IB.strokeClock); each stroke shows on twos, speeding up briefly, running evenly and slowing into its end (IB.strokeEase); writing goes at IB.SHEET.rate characters a second on twos, each character wiped on from the left (IB.written). Leave `at` out and a part is drawn whole. Contract of the timing and geometry: tools/test_pencil.js.
 
-   IB.onPaper(ctx, cam, t, draw) paints one frame: the paper under the camera (cam from IB.shot, or null to draw under ctx's own transform, as the part samples do), then draw(pg) with pg = { t, lead, tint, ... }; the parts draw into pg's layers, and onPaper grains and lays them down when draw returns. Parts never draw on ctx directly. */
+   IB.onPaper(ctx, cam, t, draw) paints one frame: the paper under the camera (cam from IB.shot, or null to draw under ctx's own transform, as the part samples do), then draw(pg) with pg = { t, lead, tint, paste, ... }; the parts draw into pg's layers, and onPaper grains and lays them down when draw returns. Parts never draw on ctx directly. */
 (function (g) {
   const MG = g.MG, IB = g.IB, C = IB.C;
   const W = () => MG.W || 1920, H = () => MG.H || 1080;
@@ -154,7 +154,7 @@
   function layers() {
     if (LAYERS) return LAYERS;
     const make = () => { const c = document.createElement('canvas'); c.width = W(); c.height = H(); return c.getContext('2d'); };
-    return (LAYERS = { lead: make(), tint: make(), page: make() });
+    return (LAYERS = { lead: make(), tint: make(), paste: make(), page: make() });
   }
   /* the stage rectangle the screen shows under transform m, with a margin */
   const seen = (m) => {
@@ -171,7 +171,7 @@
     c.restore();
   };
 
-  /* onPaper(ctx, cam, t, draw, opts) — one frame on paper: the ground, then draw(pg), then the pencil layers grained by the paper's tooth and multiplied on. pg: { t (scene time), lead (graphite layer), tint (coloured-pencil layer), m (stage-to-screen transform) }. opts.ground: the paper colour. */
+  /* onPaper(ctx, cam, t, draw, opts) — one frame on paper: the ground, then draw(pg), then the pencil layers grained by the paper's tooth and multiplied on. pg: { t (scene time), lead (graphite layer), tint (coloured-pencil layer), paste (clippings stuck on the paper, laid under both pencils: collage.js), m (stage-to-screen transform) }. opts.ground: the paper colour. */
   IB.onPaper = (ctx, cam, t, draw, o = {}) => {
     const inner = (c) => {
       const m = c.getTransform(), L = layers(), T = texture();
@@ -181,18 +181,19 @@
       c.fillRect(0, 0, W(), H());
       c.restore();
       fillTile(c, T.ground, m);
-      for (const l of [L.lead, L.tint]) {
+      for (const l of [L.lead, L.tint, L.paste]) {
         l.setTransform(1, 0, 0, 1, 0, 0);
         l.globalAlpha = 1; l.globalCompositeOperation = 'source-over';
         l.clearRect(0, 0, W(), H());
         l.setTransform(m);
       }
-      draw({ t, lead: L.lead, tint: L.tint, m });
+      draw({ t, lead: L.lead, tint: L.tint, paste: L.paste, m });
       for (const [l, k] of [[L.tint, 0.95], [L.lead, 0.95]]) {
         l.save(); l.globalCompositeOperation = 'destination-out'; fillTile(l, T.tooth, m, k); l.restore();
       }
       c.save();
       c.setTransform(1, 0, 0, 1, 0, 0);
+      c.drawImage(L.paste.canvas, 0, 0);   // clippings lie on the paper, under every pencil mark
       c.globalCompositeOperation = 'multiply';
       c.drawImage(L.tint.canvas, 0, 0);
       c.drawImage(L.lead.canvas, 0, 0);

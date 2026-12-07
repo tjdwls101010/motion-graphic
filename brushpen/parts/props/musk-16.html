@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-16</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-16.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 16장(게임이라는 의심, 처신법과 세 권)의 그림과 수치 견본: 게임 패드와 생각 풍선(세상이 게임이라는 의심), 작은 세계가 든 화면(시뮬레이션 가설), 달과 화성으로 가는 로켓, 그림자 인간과 플레이어의 줄, 버팀목에 얹힌 플레이어(망상을 떠받치는 유인), 땅·클라우드·앱의 스택, 강의 전체를 되짚는 판의 그림 기호와 칸. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-16',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-16.js — a game, simulations, players, props, the stack, the recap');
+    const c = SAMPLE.grid(9, 3), V = [0, 0, 880, 440], at = 0.2, SIM = IB.MUSK_SIM;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.muskThought(pg, [40, 40, 420, 260], { tail: [520, 380], at, dur: 0.7 });
+      IB.muskGamepad(pg, [250, 150], { at: at + 0.8, dur: 0.8 });
+      IB.muskGamepad(pg, [700, 200], { s: 1.4, color: IB.SHEET.pencil.yellow, at: at + 1.8, dur: 0.9, seed: 1610 });
+    }, 'IB.muskThought, IB.muskGamepad');
+    cell(1, (pg) => {
+      [[40, 60], [300, 60], [560, 60]].forEach(([x, y], i) => IB.muskScreen(pg, [x, y, 240], { world: i < 2, at: at + i * 0.6, dur: 0.6, seed: 1640 + i * 30 }));
+      IB.write(pg, `${SIM.answers.map(([who, v]) => `${who} ${v}%`).join(' · ')}`, 40, 380, { px: 36, at: at + 2 });
+    }, 'IB.muskScreen world, empty (IB.MUSK_SIM)');
+    cell(2, (pg) => {
+      IB.muskMoonMars(pg, [140, 330], { at, dur: 2 });
+      IB.muskMoonMars(pg, [600, 400], { s: 0.6, k: 0.7, r: 32, px: 32, at: at + 2.2, dur: 1.6, seed: 1680 });
+    }, 'IB.muskMoonMars k 1, 0.7');
+    cell(3, (pg) => {
+      IB.muskFigures(pg, [60, 380, 300], { n: 4, h: 200, at, dur: 1 });
+      IB.muskFigures(pg, [460, 400, 380], { n: 5, h: 230, shadow: true, players: [1, 4], at: at + 1.2, dur: 1.8, seed: 1720 });
+    }, 'IB.muskFigures plain, shadow + players');
+    const cellW = (i, draw, label) => SAMPLE.cell(ctx, c[i], [0, 0, 1100, 550], () => IB.onPaper(ctx, null, t, draw), label);
+    cellW(4, (pg) => {
+      IB.muskPropped(pg, [550, 530], { at, dur: 1.9 });
+      IB.muskPropped(pg, [550, 530], { labels: ['유인', '유인', '유인'], only: 'labels', at: at + 2.1, dur: 0.9 });
+    }, 'IB.muskPropped, then only: labels');
+    cell(5, (pg) => {
+      IB.muskStack(pg, [120, 20, 520, 420], { at, dur: 3 });
+      IB.write(pg, IB.MUSK_BOOKS.map((b) => b.title).join(' '), 40, 430, { px: 28, at: at + 3.2 });
+    }, 'IB.muskStack, the whole stack (IB.MUSK_BOOKS)');
+    cell(6, (pg) => {
+      ['border', 'layers', 'dice', 'compass', 'tag', 'gear', 'bot', 'margin', 'question', 'check', 'virus'].forEach((k, i) => IB.muskGlyph(pg, [70 + (i % 6) * 148, 110 + Math.floor(i / 6) * 220], k, { s: 0.8, at: at + i * 0.4, dur: 0.38, seed: 1900 + i * 30 }));
+    }, 'IB.muskGlyph 1/2');
+    cell(7, (pg) => {
+      ['hourglass', 'bug', 'contract', 'ladder', 'bell', 'megaphone', 'tilt', 'button', 'dome', 'anchor', 'pad', 'money'].forEach((k, i) => IB.muskGlyph(pg, [70 + (i % 6) * 148, 110 + Math.floor(i / 6) * 220], k, { s: 0.8, at: at + i * 0.4, dur: 0.38, seed: 2300 + i * 30 }));
+    }, 'IB.muskGlyph 2/2');
+    cell(8, (pg) => {
+      IB.MUSK_RECAP.slice(0, 6).forEach((it, i) => IB.muskRecapTile(pg, [20 + (i % 3) * 290, 20 + Math.floor(i / 3) * 210, 270, 190], it, { px: 34, s: 0.55, at: at + i * 0.8, dur: 0.5 + IB.writeTime(it.lines) }));
+    }, 'IB.muskRecapTile (IB.MUSK_RECAP)');
+  },
+});
+</script>

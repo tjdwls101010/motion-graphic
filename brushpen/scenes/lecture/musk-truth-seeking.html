@@ -1,0 +1,262 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-truth-seeking</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-8.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 여덟째 장 뒤 절('진리 추구')을 종이 위 강의로 그린다: 전달하는 생각은 '진리 추구'의 뜻이 지난 10년 사이 머스크의 AI관이 어떻게 바뀌었는지를 따라가야 보인다는 것이다. 2015년 그는 샘 올트먼과 오픈AI를 시작했고, 한 해 전에 나온 스웨덴 철학자 닉 보스트롬의 《슈퍼인텔리전스》 이후 압도적 위협은 통제를 벗어난 디지털 초지능(프롬프트를 잘못 받아 우리 모두를 종이 클립으로 바꿀 수도 있는)이었으며, 그의 큰 메시지는 브레이크를 밟아 속도를 늦추고 AI의 가치를 우리의 가치에 맞추자는 것이었다. 같은 시기 그는 뉴럴링크를 시작해(올트먼에게 직접 말한 것을 비롯해 여러 자리에서 밝힌 목적) 우리와 네트워크 기술의 융합을 가속해 '인간-기계 공생체'가 스카이넷 같은 디지털 초지능을 앞질러 나가게 하려 했다: 인간 의식을 증강해 악한 AI에 맞설 더 나은 판본을 가속하자는 첫 단계, 클라인의 표현으로 "로봇에게 파괴당하지 않으려면 우리가 로봇이 되자". 2022년 11월 챗GPT 출시와 함께 태도는 거의 하룻밤 사이에 바뀐다. 머스크와 실리콘밸리 기업가·지도층 전체가 LLM과 생성형 AI가 수년간 찾아 헤맨 새로운 성장 서사임을 깨달았고, 걱정거리는 흑인 목숨도 소중하다, 트랜스 아이들을 지켜라, 미투 시대의 진보적 게시물과 인터넷 담론으로 학습된 '워크 LLM'으로 옮겨 갔다. 구글 제미나이가 생성한 흑인 건국의 아버지들 이미지는 머스크와 앤드리슨 같은 이들에게 새 단계 AI의 위험을 상징했고, 머스크는 AI가 자기를 유색인 여성으로 바꿔 놓을까 두렵다는 가장 기억에 남을 표현을 내놓았다. 두려움이 그것이라면 대응은 안티 워크 AI이고 xAI와 그록이 정확히 그것이며, '진리 추구'는 그가 '워크 정신 바이러스'에 속속들이 오염되었다고 묘사하는 오픈AI와 앤트로픽의 모델에 맞선 시장 제안이다(슬로보디언). 끝은 다음 장의 물음, 무적의 인상 뒤에서 그는 무엇과 싸우는가?
+   Motion notes: see the IB.timeline table below. The camera does not move: the lecture's timeline stays across the top of the sheet the whole time (title, then IB.muskTimeline at y 320 with ticks 2014, 2015, a skip and 2022년 11월) and the board below it (y 440-1080) holds one stage at a time, drawn, held, and rubbed out with the eraser (1 s, keep 0.015) before the next. When a stage is told, its cell on the timeline is written under the line (graphite, 44 px): 브레이크를 밟자 (2015), 공생체로 앞지르자 (the same years), '워크 LLM' 공포 (from 2022년 11월); the third cell closes the fifth board, so the gallery poster at 0.72 is the whole timeline filled in over the 'woke LLM' board, and the last cell, 안티 워크 AI, is written at the arrow's head as the answer. Seven boards: the origin (2014 book, 2015 the pair who started OpenAI), the threat and his message (a cross chip, three people, a heap of paperclips, a brake pedal), Neuralink (a cross chip outrun by the half-chip symbiote, Klein's phrase with his sky tag), November 2022 (the data-centre clipping, w 680, with a mustard growth arrow over it), the worry moved (the old chip struck out, the yellow 'woke LLM' chip fed by three speech bubbles), Gemini's picture and Musk's fear (a gilt frame of three tricorn hats, Musk's portrait small, h 380, his words in a bubble), and the answer (a shelf: xAI·그록 with its price tag 진리 추구, 오픈AI and 앤트로픽 with virus stickers, Slobodian's reading with his lavender tag). Clippings leave with out when their board is rubbed out. Writing at IB.SHEET.rate (10 characters a second), the title at 8. */
+const W = IB.writeTime, R = IB.readTime;
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead;
+const TLY = 320, BOARD = [-40, 400, 2000, 720], RUB = 120;   // the timeline's height, the board under it that each stage is drawn on and rubbed off (run past the sheet's edges so no corner is missed; the band is drawn after it), and the eraser's width
+
+// the band: title and timeline
+const TITLE = "'진리 추구': 안티 워크 상품";
+const TICKS = [[220, '2014'], [480, '2015'], [1180, '2022년 11월']], SKIP = 960, SAME = [740, '같은 시기'];
+const CELLS = [[350, '브레이크를 밟자'], [760, '공생체로 앞지르자'], [1340, "'워크 LLM' 공포"], [1700, '안티 워크 AI']];
+// 1: the origin
+const BOOK = [150, 490, 250, 330], O_NAMES = ['닉 보스트롬', '스웨덴 철학자', '한 해 전에 나온 책'];
+const PAIR = [[1180, '머스크'], [1440, '샘 올트먼']], O_OPEN = '2015년, 함께 오픈AI를 시작', O_INF = '보스트롬의 영향이 컸다';
+// 2: the threat then and his message
+const T_PRE = '《슈퍼인텔리전스》 이후 압도적인 위협:', T_HEAD = '통제를 벗어난 디지털 초지능';
+const T_BOT = ['프롬프트를 잘못 받은', '초지능이'], T_CLIP = ['우리 모두를', '종이 클립으로 바꿀 수도'];
+const T_MSG = ['그때 그의 큰 메시지:', '브레이크를 밟아', '속도를 늦추고,', 'AI의 가치를', '우리의 가치에 맞추자'];
+// 3: Neuralink at the same time
+const N_HEAD = '그런데 같은 시기에 뉴럴링크를 시작했다', N_NOTE = '올트먼에게 직접 말한 것을 비롯해 여러 자리에서 밝힌 목적:';
+const N_RACE = [['스카이넷 같은', '디지털 초지능'], "'인간-기계 공생체'"], N_AHEAD = '앞질러 나가게';
+const N1 = ['우리와 네트워크 기술의', '융합을 가속해'], N2 = ['첫 단계: 인간 의식을 증강해', '악한 AI에 맞설', '더 나은 판본을 가속'];
+const N_Q = '"로봇에게 파괴당하지 않으려면, 우리가 로봇이 되자"';
+// 4: November 2022
+const G_GPT = '챗GPT 출시', G_NIGHT = '태도가 거의 하룻밤 사이에 바뀐다';
+const G1 = ['머스크와 실리콘밸리', '기업가·지도층 전체가 깨달았다:'], G2 = ['LLM과 생성형 AI야말로', '수년간 찾아 헤맨', '새로운 성장 서사'];
+const DC = [1380, 730, 660];
+// 5: the worry moves to 'woke LLM'
+const L_HEAD = "걱정거리는 디지털 초지능에서 '워크 LLM'으로 옮겨 갔다", L_OLD = '디지털 초지능', L_NEW = "'워크 LLM'";
+const L_POSTS = ['흑인 목숨도 소중하다', '트랜스 아이들을 지켜라', '미투'], L_LEARN = '미투 시대의 진보적 게시물과 인터넷 담론으로 학습된 LLM';
+// 6: Gemini's picture and Musk's fear
+const F_HEAD = '구글 제미나이가 생성한 흑인 건국의 아버지들 이미지', F_SYM = ['머스크와 앤드리슨 같은 이들에게', '새 단계 AI의 위험을 상징했다'];
+const F_Q = ['AI가 자기를 유색인 여성으로', '바꿔 놓을까 두렵다는', '가장 기억에 남을 표현'], MUSK_F = [1620, 740, 380];
+// 7: the answer, and what 'truth-seeking' is
+const A_HEAD = '두려움이 그것이라면, 대응은 안티 워크 AI를 만드는 일', A_GROK = 'xAI와 그록이 정확히 그것';
+const A_VIRUS = ["그가 '워크 정신 바이러스'에", '속속들이 오염되었다고 묘사하는'], A1 = ["'진리 추구'는", '그 모델들에 맞선', '시장 제안이다'];
+// the bridge to chapter 9
+const Q = '무적의 인상 뒤에서, 그는 무엇과 싸우는가?';
+
+const rows = [
+  // the band
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['tl', '+0.1', 1.8],
+  // 1
+  ['book', '+0.2', 1.2],
+  ['oNames', '+0.05', W(O_NAMES)],
+  ['pair', '+0.2', 1.2],
+  ['oPair', '+0.05', W(PAIR.map((p) => p[1]).join(' '))],
+  ['oOpen', '+0.1', W(O_OPEN)],
+  ['oArr', '+0.2', 0.6],
+  ['oInf', '+0.05', W(O_INF)],
+  ['er1', '+2.0', 0.8],
+  // 2
+  ['tBot', '+0.05', 0.8],
+  ['tPre', '+0.05', W(T_PRE)],
+  ['tHead', '+0.05', W(T_HEAD)],
+  ['tBotL', '+0.15', W(T_BOT)],
+  ['tArr0', '+0.1', 0.35],
+  ['folk', '+0.05', 0.9],
+  ['tArr1', '+0.05', 0.35],
+  ['clips', '+0.05', 1.2],
+  ['tClipL', '+0.05', W(T_CLIP)],
+  ['brake', '+0.3', 1.0],
+  ['tMsg', '+0.05', W(T_MSG)],
+  ['cell0', '+0.3', W(CELLS[0][1])],
+  ['er2', '+1.8', 0.8],
+  // 3
+  ['sky', '+0.05', 0.9],
+  ['nHead', '+0.05', W(N_HEAD)],
+  ['brain', '+0.05', 0.7],
+  ['nNote', '+0.05', W(N_NOTE)],
+  ['nL0', '+0.15', W(N_RACE[0])],
+  ['cyb', '+0.1', 1.2],
+  ['nL1', '+0.05', W(N_RACE[1])],
+  ['nArr', '+0.05', 0.6],
+  ['nAhead', '+0.05', W(N_AHEAD)],
+  ['n1', '+0.2', W(N1)],
+  ['n2', '+0.2', W(N2)],
+  ['nk', '+0.25', IB.muskSpeaker.time('klein')],
+  ['nq', '+0.05', W(N_Q)],
+  ['cell1', '+0.3', W(CELLS[1][1])],
+  ['er3', '+2.9', 0.8],
+  // 4
+  ['dc', '+0.05', 0.75],
+  ['gGpt', '+0.1', W(G_GPT)],
+  ['gNight', '+0.05', W(G_NIGHT)],
+  ['g1', '+0.2', W(G1)],
+  ['g2', '+0.1', W(G2)],
+  ['gArr', '+0.15', 0.8],
+  ['gLab', '+0.05', W('데이터센터')],
+  ['er4', '+2.0', 0.8],
+  // 5
+  ['lOld', '+0.05', 1.0],
+  ['lOldL', '+0.05', W(L_OLD)],
+  ['lHead', '+0.1', W(L_HEAD)],
+  ['lStrike', '+0.1', 0.4],
+  ['lArr', '+0.05', 0.4],
+  ['lNew', '+0.05', 1.1],
+  ['lNewL', '+0.05', W(L_NEW)],
+];
+L_POSTS.forEach((p, i) => rows.push([`post${i}`, '+0.1', 0.5 + W(p)], [`pArr${i}`, '+0.0', 0.3]));
+rows.push(
+  ['lLearn', '+0.15', W(L_LEARN)],
+  ['cell2', '+0.3', W(CELLS[2][1])],
+  ['recap', '+0.3', 0.8],
+  ['er5', '+2.6', 0.7],
+  // 6
+  ['muskF', '+0.05', 0.5],
+  ['fName', '+0.15', W('머스크')],
+  ['frame', '+0.1', 0.9],
+  ['fHead', '+0.05', W(F_HEAD)],
+  ['fSym', '+0.15', W(F_SYM)],
+  ['fQ', '+0.1', W(F_Q)],
+  ['fArr', '+0.05', 0.4],
+  ['er6', '+1.3', 0.7],
+  // 7
+  ['shelf', '+0.05', 0.4],
+  ['aHead', '+0.05', W(A_HEAD)],
+  ['p0', '+0.1', 1.0],
+  ['aGrok', '+0.05', W(A_GROK)],
+  ['p1', '+0.2', 0.6], ['p2', '+0.1', 0.7],
+  ['aVirus', '+0.1', W(A_VIRUS)],
+  ['as', '+0.15', IB.muskSpeaker.time('slobodian')],
+  ['aBar', '+0.05', 0.3],
+  ['a1', '+0.05', W(A1)],
+  ['aRing', '+0.1', 0.5],
+  ['cell3', '+0.1', W(CELLS[3][1])],
+  // the bridge
+  ['end', '+0.3', W(Q)],
+  ['endul', '+0.15', 0.5],
+);
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+
+// the band is drawn after the boards: the eraser's passes reach a little above the board and would rub out the cells
+function band(pg) {
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.muskTimeline(pg, [120, 1820, TLY], { skip: [SKIP], head: true, ticks: TICKS, px: 52, ...T.tl });
+  IB.write(pg, SAME[1], SAME[0], TLY - 42, { px: 46, align: 'center', at: T.tl.end - 0.4, seed: 5 });
+  CELLS.forEach(([x, text], i) => IB.write(pg, text, x, TLY + 72, { px: 48, align: 'center', ...T[`cell${i}`], seed: 7 + i }));
+  IB.underline(pg, 170, 1530, TLY + 92, { w: 6, ...T.recap });
+}
+
+function boards(pg, musk, dc) {
+  const rub = (k) => IB.erase(pg, BOARD, { keep: 0.015, size: RUB, ...T[`er${k}`] });
+  // 1: the origin
+  IB.muskBook(pg, BOOK, { title: ['《슈퍼인텔', '리전스》'], color: S.yellow, px: 46, ...T.book, seed: 1560 });
+  IB.write(pg, O_NAMES, BOOK[0] + BOOK[2] + 50, 590, { px: 48, pitch: 70, ...T.oNames, seed: 51 });
+  PAIR.forEach(([x], k) => IB.doodleFace(pg, [x, 610], { r: 48, mood: 'smile', look: k ? -1 : 1, at: T.pair.at + k * T.pair.dur * 0.52, dur: T.pair.dur * 0.48, seed: 160 + k * 10 }));
+  PAIR.forEach(([x, name], k) => IB.write(pg, name, x, 790, { px: 46, align: 'center', at: T.oPair.at + (k ? W(PAIR[0][1]) + 0.1 : 0), seed: 53 + k }));
+  IB.pressed(pg, O_OPEN, 1310, 930, { px: 68, align: 'center', ...T.oOpen });
+  IB.pencilArrow(pg, [470, 800], [1040, 720], { bend: 40, head: 22, color: S.mustard, w: 5, ...T.oArr, seed: 55 });
+  IB.write(pg, O_INF, 740, 880, { px: 48, align: 'center', ...T.oInf, seed: 56 });
+  rub(1);
+  // 2: the threat then and his message
+  IB.muskBot(pg, [300, 750], { size: 140, mood: 'cross', color: LEAD, ...T.tBot, seed: 1700 });
+  IB.write(pg, T_PRE, 120, 515, { px: 50, ...T.tPre, seed: 60 });
+  IB.pressed(pg, T_HEAD, 120, 605, { px: 68, ...T.tHead });
+  IB.write(pg, T_BOT, 300, 890, { px: 46, pitch: 56, align: 'center', ...T.tBotL, seed: 61 });
+  IB.pencilArrow(pg, [430, 750], [560, 750], { head: 18, ...T.tArr0, seed: 62 });
+  [0, 1, 2].forEach((k) => IB.doodleFace(pg, [640 + k * 92, 720], { r: 30, mood: 'calm', at: T.folk.at + k * T.folk.dur / 3, dur: T.folk.dur / 3, seed: 180 + k * 10 }));
+  IB.pencilArrow(pg, [890, 750], [990, 750], { head: 18, ...T.tArr1, seed: 63 });
+  IB.muskClips(pg, [1130, 800], { n: 12, len: 84, ...T.clips });
+  IB.write(pg, T_CLIP, 1130, 890, { px: 46, pitch: 56, align: 'center', ...T.tClipL, seed: 64 });
+  IB.muskBrake(pg, [1640, 590], { s: 0.85, ...T.brake });
+  const tm = IB.write(pg, T_MSG, 1420, 755, { px: 52, pitch: 64, ...T.tMsg, seed: 65 });
+  rub(2);
+  // 3: Neuralink at the same time
+  IB.muskBot(pg, [250, 760], { size: 130, mood: 'cross', color: LEAD, ...T.sky, seed: 1720 });
+  IB.write(pg, N_HEAD, 120, 525, { px: 68, ...T.nHead });
+  IB.muskIcon(pg, [1460, 495], 'brain', { s: 1.0, color: S.mint, ...T.brain });
+  IB.write(pg, N_NOTE, 120, 600, { px: 48, ...T.nNote, seed: 71 });
+  IB.write(pg, N_RACE[0], 250, 895, { px: 46, pitch: 54, align: 'center', ...T.nL0, seed: 72 });
+  IB.muskCyborg(pg, [640, 735], { r: 46, shirt: null, ...T.cyb });
+  IB.write(pg, N_RACE[1], 640, 895, { px: 46, align: 'center', ...T.nL1, seed: 73 });
+  IB.pencilArrow(pg, [760, 780], [980, 780], { head: 24, w: 6, color: S.mustard, ...T.nArr, seed: 74 });
+  IB.write(pg, N_AHEAD, 870, 745, { px: 46, align: 'center', ...T.nAhead, seed: 75 });
+  IB.write(pg, N1, 1080, 690, { px: 52, pitch: 62, ...T.n1, seed: 76 });
+  IB.pressed(pg, N2, 1080, 820, { px: 54, pitch: 62, ...T.n2 });
+  IB.muskSpeaker(pg, [130, 1040], 'klein', { ...T.nk, seed: 1170 });
+  IB.pressed(pg, N_Q, 330, 1040, { px: 52, ...T.nq });
+  rub(3);
+  // 4: November 2022
+  IB.cutout(pg, dc, DC[0], DC[1], { w: DC[2], rot: -1.6, seed: 19, ...T.dc, out: { at: T.er4.at, dur: 0.5 } });
+  IB.pressed(pg, G_GPT, 120, 545, { px: 72, ...T.gGpt });
+  IB.write(pg, G_NIGHT, 120, 620, { px: 52, ...T.gNight, seed: 81 });
+  IB.write(pg, G1, 120, 715, { px: 52, pitch: 64, ...T.g1, seed: 82 });
+  IB.pressed(pg, G2, 120, 885, { px: 58, pitch: 70, ...T.g2 });
+  IB.pencilArrow(pg, [DC[0] - 240, 920], [DC[0] + 230, 560], { bend: 30, head: 30, w: 7, color: S.mustard, ...T.gArr, seed: 83 });
+  IB.write(pg, '데이터센터', DC[0], 1050, { px: 48, align: 'center', ...T.gLab, seed: 84 });
+  rub(4);
+  // 5: the worry moves to 'woke LLM'
+  IB.muskBot(pg, [250, 720], { size: 120, mood: 'cross', color: LEAD, ...T.lOld, seed: 1740 });
+  IB.write(pg, L_OLD, 250, 865, { px: 46, align: 'center', ...T.lOldL, seed: 91 });
+  IB.write(pg, L_HEAD, 120, 525, { px: 68, ...T.lHead });
+  IB.strike(pg, [160, 630, 180, 180], { ...T.lStrike });
+  IB.pencilArrow(pg, [380, 720], [500, 720], { head: 20, w: 4, ...T.lArr, seed: 92 });
+  IB.muskBot(pg, [640, 720], { size: 170, mood: 'calm', color: S.yellow, ...T.lNew, seed: 1760 });
+  IB.write(pg, L_NEW, 640, 900, { px: 50, align: 'center', ...T.lNewL, seed: 93 });
+  L_POSTS.forEach((p, i) => {
+    const y = 590 + i * 130, w = Math.max(200, [...p].length * 48 + 80), x0 = 1000;
+    IB.speech(pg, [x0, y, w, 100], { text: [p], px: 46, tail: [x0 + 30, y + 118], ...T[`post${i}`], seed: 200 + i * 40 });
+    IB.pencilArrow(pg, [x0 - 20, y + 46], [760, 700 + (i - 1) * 36], { head: 16, w: 3, ...T[`pArr${i}`], seed: 94 + i });
+  });
+  IB.write(pg, L_LEARN, 120, 1040, { px: 52, ...T.lLearn, seed: 98 });
+  rub(5);
+  // 6: Gemini's picture and Musk's fear
+  IB.muskFramePic(pg, [120, 580, 460, 310], { ...T.frame });
+  IB.write(pg, F_HEAD, 120, 525, { px: 68, ...T.fHead });
+  IB.write(pg, F_SYM, 120, 970, { px: 52, pitch: 66, ...T.fSym, seed: 101 });
+  IB.cutout(pg, musk, MUSK_F[0], MUSK_F[1], { h: MUSK_F[2], rot: 2.2, seed: 17, ...T.muskF, out: { at: T.er6.at, dur: 0.5 } });
+  IB.write(pg, '머스크', MUSK_F[0], MUSK_F[1] + MUSK_F[2] / 2 + 70, { px: 48, align: 'center', ...T.fName, seed: 103 });
+  const fq = IB.write(pg, F_Q, 640, 680, { px: 54, pitch: 70, ...T.fQ, seed: 105 });
+  IB.pencilArrow(pg, [fq[0].x1 + 20, 660], [MUSK_F[0] - 150, 640], { head: 20, bend: -14, ...T.fArr, seed: 106 });
+  rub(6);
+  // 7: the answer
+  IB.muskShelf(pg, [100, 880, 1250], { color: null, ...T.shelf });
+  IB.write(pg, A_HEAD, 120, 525, { px: 68, ...T.aHead });
+  IB.muskProduct(pg, [290, 880, 250, 220], { name: 'xAI·그록', px: 46, color: S.yellow, tag: '진리 추구', tagPx: 46, ...T.p0, seed: 2200 });
+  IB.write(pg, A_GROK, 290, 615, { px: 46, align: 'center', ...T.aGrok, seed: 110 });
+  IB.muskProduct(pg, [910, 880, 220, 165], { name: '오픈AI', px: 46, virus: true, ...T.p1 });
+  IB.muskProduct(pg, [1170, 880, 240, 165], { name: '앤트로픽', px: 46, virus: true, ...T.p2, seed: 2160 });
+  IB.write(pg, A_VIRUS, 1040, 605, { px: 46, pitch: 52, align: 'center', ...T.aVirus, seed: 111 });
+  IB.muskSpeaker(pg, [1400, 700], 'slobodian', { ...T.as, seed: 1190 });
+  IB.muskSaidBar(pg, [1418, 745, 960], 'slobodian', { ...T.aBar, seed: 1195 });
+  IB.pressed(pg, A1, 1450, 810, { px: 54, pitch: 70, ...T.a1 });
+  IB.ring(pg, 290, 775, 155, 125, { color: LEAD, w: 4, ...T.aRing });
+  // the bridge, under the shelf
+  const e = IB.pressed(pg, Q, 960, 1045, { px: 72, align: 'center', ...T.end });
+  const es = e.span(Q.indexOf('무엇과'), Q.indexOf('무엇과') + 3);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endul });
+}
+
+MG.scene({
+  title: 'lecture / musk-truth-seeking',
+  duration: 140, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), musk: IB.clipping('musk'), dc: IB.clipping('datacentre') }),
+  render(t, { ctx, musk, dc }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => { boards(pg, musk, dc); band(pg); });
+  },
+});
+window.__T = T;
+</script>

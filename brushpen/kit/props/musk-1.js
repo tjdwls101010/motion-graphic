@@ -19,13 +19,28 @@
     books: { muskism: '머스크주의', coauthor: '벤 타르노프', before: ['글로벌리스트', '하이에크의 사생아들'] },
   };
 
-  /* muskSpeaker(pg, [x, y], who, opts) — who is speaking: the doodled head of IB.chartLegend with its shirt hatched in the speaker's pencil and the name after it (`y` the name's baseline; opts.px 44, opts.r 22), the short name ('클라인') or with opts.full the full one; opts.role writes the role under the name (opts.role true: the one in IB.MUSK_SPEAKERS; 0.72 of px). who: 'klein' | 'slobodian'. Window opts.at, opts.dur (default 0.9 s, 1.6 s with a role). */
+  /* muskSpeaker(pg, [x, y], who, opts) — who is speaking: the doodled head of IB.chartLegend with its shirt hatched in the speaker's pencil and the name after it (`y` the name's baseline; opts.px 44, opts.r 22), the short name ('클라인') or with opts.full the full one; opts.role writes the role under the name (opts.role true: the one in IB.MUSK_SPEAKERS; 0.72 of px). who: 'klein' | 'slobodian'. Window opts.at, opts.dur (default IB.muskSpeaker.time: the role is written at the sheet's pace at the window's end, the doodle and name before it). */
   IB.muskSpeaker = (pg, [x, y], who, o = {}) => {
     const sp = IB.MUSK_SPEAKERS[who], { px = 44, r = 22, full = false, role = false, seed = 1100 } = o;
-    const roleText = role === true ? sp.role : role, dur = o.dur || (roleText ? 1.6 : 0.9), w = { ...o, dur };
-    IB.chartLegend(pg, [x, y], [{ key: who, name: full ? sp.full : sp.name, color: IB.groupColor(sp.pencil) }], { px, r, seed, ...sub(w, 0, roleText ? 0.62 : 1) });
-    if (roleText) IB.write(pg, roleText, x + r * 3.6 + 14, y + px * 0.98, { px: px * 0.72, seed: seed + 50, ...(o.at == null ? {} : { at: o.at + dur * 0.64, rate: [...roleText].length / (dur * 0.36) }) });
+    const roleText = role === true ? sp.role : role, rt = roleText ? IB.writeTime(roleText) : 0, dur = o.dur || IB.muskSpeaker.time(who, o), w = { ...o, dur };
+    IB.chartLegend(pg, [x, y], [{ key: who, name: full ? sp.full : sp.name, color: IB.groupColor(sp.pencil) }], { px, r, seed, ...sub(w, 0, roleText ? (dur - rt - 0.1) / dur : 1) });
+    if (roleText) IB.write(pg, roleText, x + r * 3.6 + 14, y + px * 0.98, { px: px * 0.72, seed: seed + 50, ...(o.at == null ? {} : { at: o.at + dur - rt }) });
     return o.at == null ? 0 : o.at + dur;
+  };
+  /* muskSpeaker.time(who, opts) — the window a speaker mark needs with the same opts, so its name and role are written at IB.SHEET.rate: the doodle (1.3 s) and the name (0.1 s a character), then the role at the sheet's pace. */
+  IB.muskSpeaker.time = (who, o = {}) => {
+    const sp = IB.MUSK_SPEAKERS[who], roleText = o.role === true ? sp.role : o.role;
+    return 1.3 + [...(o.full ? sp.full : sp.name)].length * 0.1 + (roleText ? 0.1 + IB.writeTime(roleText) : 0);
+  };
+  /* muskPie(pg, [cx, cy, r], share, opts) — a whole drawn as a disc and a share of it coloured in, in two steps so the whole can stand on the page before its share is known: opts.only 'rim' draws just the rim (graphite, w 3.8), 'slice' just the two radii of the slice from twelve o'clock clockwise and its hatching (opts.color, mustard, hatched twice across); neither draws both. lecture-2's IB.shareDisc draws the two in one window. */
+  IB.muskPie = (pg, [cx, cy, r], share, o = {}) => {
+    const { only = 'rim', color = P().mustard, seed = 1600 } = o, a0 = -Math.PI / 2, a1 = a0 + share * Math.PI * 2;
+    const items = only === 'rim' ? [{ pts: IB.ellipse(cx, cy, r, r, 32), closed: true, w: 3.8, seed }] : [
+      { pts: [[cx, cy], [cx + Math.cos(a0) * r, cy + Math.sin(a0) * r]], w: 3.4, smooth: false, seed: seed + 1 },
+      { pts: [[cx, cy], [cx + Math.cos(a1) * r, cy + Math.sin(a1) * r]], w: 3.4, smooth: false, seed: seed + 2 },
+      { hatch: [[cx, cy], ...IB.ellipse(cx, cy, r - 4, r - 4, Math.max(4, Math.ceil(share * 32)), a0, a1)], color, seed: seed + 3, cross: true, gap: 6 },
+    ];
+    return IB.sketch(pg, items, { seed, ...o });
   };
   /* muskSaidBar(pg, [x, y0, y1], who, opts) — the rule down the left of a block of what one speaker said: a coloured-pencil line in the speaker's pencil from y0 to y1 at x, drawn downward, w 7. Window opts.at, opts.dur (0.35 s). */
   IB.muskSaidBar = (pg, [x, y0, y1], who, o = {}) => {
@@ -33,7 +48,7 @@
     return IB.sketch(pg, [{ pts: [[x + 2, y0], [x - 1, (y0 * 2 + y1) / 3], [x + 1, (y0 + y1 * 2) / 3], [x - 2, y1]], w, color, tone: 0.95, wob: 0.8, seed }], { ...o, dur: o.at == null ? null : o.dur || 0.35 });
   };
 
-  /* muskIcon(pg, [x, y], kind, opts) — one of the things Musk holds as a small pencil picture centred on [x, y], about 140 px across at opts.s = 1, its body hatched in opts.color (yellow): 'rocket' (SpaceX), 'satellite' (Starlink), 'car' (Tesla), 'brain' (Neuralink: a brain wired to a chip), 'megaphone' (X: a voice that reaches everyone), 'money' (a money bag with a $). No logos. Strokes: outlines, then the hatching. */
+  /* muskIcon(pg, [x, y], kind, opts) — one of the things Musk holds as a small pencil picture centred on [x, y], about 140 px across at opts.s = 1, its body hatched in opts.color (yellow): 'rocket' (SpaceX), 'satellite' (Starlink), 'car' (Tesla), 'brain' (Neuralink: a brain's two hemispheres, folded, wired to a small chip), 'megaphone' (X: a voice that reaches everyone), 'money' (a money bag with a $). No logos. Strokes: outlines, then the hatching. */
   IB.muskIcon = (pg, [x, y], kind, o = {}) => {
     const { s = 1, color = P().yellow, seed = 1200 } = o, u = 70 * s, q = (a, b) => [x + a * u, y + b * u];
     const ln = (pts, k, extra = {}) => ({ pts, w: 3.2, seed: seed + k, ...extra });
@@ -60,17 +75,19 @@
         ln(glass, 5, { closed: true, smooth: false, w: 2.6 }), ln([q(-0.03, -0.38), q(-0.03, -0.18)], 6, { w: 2.4, cost: 10 }),
         { hatch: [...body, q(1.0, 0.22)], color, alpha: 0.6, gap: 7, seed: seed + 7 });
     } else if (kind === 'brain') {
-      // seen from the side: a domed outline with a flatter base, folds as wavy lines across it, the stem and the small cerebellum under its back, and a chip wired to it
-      const outline = Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * Math.PI * 2, r = 1 + 0.025 * Math.sin(a * 5 + 0.5); return [x - 0.14 * u + Math.cos(a) * 0.74 * u * r, y - 0.1 * u + Math.sin(a) * (Math.sin(a) > 0 ? 0.4 : 0.56) * u * r]; });
-      const wave = (a, b, c, d, amp, n, k) => ln(Array.from({ length: n * 4 + 1 }, (_, i) => { const v = i / (n * 4); return q(a + (c - a) * v + Math.sin(v * n * Math.PI * 2) * amp * 0.3, b + (d - b) * v + Math.sin(v * n * Math.PI * 2) * amp); }), k, { w: 2.6, tone: 0.8, cost: 30 });
-      const chip = IB.rect(x + 0.6 * u, y + 0.34 * u, 0.32 * u, 0.32 * u);
-      items.push(ln(outline, 0, { closed: true }),
-        ln([q(0.14, 0.28), q(0.18, 0.62)], 1, { w: 3, cost: 14 }), ln([q(0.32, 0.26), q(0.3, 0.62)], 2, { w: 3, cost: 14 }),
-        ln(IB.ellipse(x + 0.42 * u, y + 0.26 * u, 0.2 * u, 0.13 * u, 10, -0.3, Math.PI + 0.6), 3, { w: 2.8, cost: 20 }),
-        wave(-0.66, -0.3, 0.4, -0.42, 0.06, 3, 4), wave(-0.76, -0.04, 0.5, -0.14, 0.06, 3, 5), wave(-0.62, 0.18, 0.06, 0.14, 0.05, 2, 6),
-        ln(chip, 7, { closed: true, smooth: false, w: 2.8 }), ln([q(0.52, 0.06), q(0.66, 0.2), q(0.74, 0.34)], 8, { w: 2.6, cost: 14 }));
-      [0.42, 0.5, 0.58].forEach((b, i) => items.push(ln([q(0.92, b), q(1.04, b)], 9 + i, { w: 2.2, smooth: false, cost: 8 })));
-      items.push({ hatch: outline, color, alpha: 0.5, gap: 8, seed: seed + 12 }, { hatch: chip, color: IB.SHEET.lead, alpha: 0.5, gap: 5, seed: seed + 13 });
+      // from the front and a little above: two hemispheres side by side with the fissure between them, folds in each, the stem under the middle, and a chip wired to the right one
+      const half = (sx) => Array.from({ length: 19 }, (_, i) => { const a = -Math.PI / 2 - sx * (i / 18) * Math.PI, r = 1 + 0.045 * Math.sin(i * 1.9); return [x - sx * 0.03 * u + Math.cos(a) * 0.52 * u * r, y - 0.06 * u + Math.sin(a) * 0.5 * u * r]; });   // sx 1: the left one, its flat side on the fissure
+      const L = half(1), R = half(-1);
+      const wave = (a, b, c, d, k) => ln(Array.from({ length: 9 }, (_, i) => { const v = i / 8; return q(a + (c - a) * v, b + (d - b) * v + Math.sin(v * Math.PI * 4) * 0.045); }), k, { w: 2.6, tone: 0.8, cost: 26 });
+      const chip = IB.rect(x + 0.66 * u, y + 0.4 * u, 0.3 * u, 0.3 * u);
+      items.push(ln(L, 0, { closed: true }), ln(R, 1, { closed: true }));
+      [[-0.4, -0.38, -0.12, -0.42], [-0.46, -0.08, -0.1, -0.12], [-0.38, 0.22, -0.12, 0.2]].forEach(([a, b, c, d], k) => {
+        items.push(wave(a, b, c, d, 2 + k * 2), wave(-a, b + 0.02, -c, d + 0.02, 3 + k * 2));
+      });
+      items.push(ln([q(-0.07, 0.48), q(-0.05, 0.76)], 8, { w: 3, cost: 14 }), ln([q(0.07, 0.48), q(0.05, 0.76)], 9, { w: 3, cost: 14 }),
+        ln(chip, 10, { closed: true, smooth: false, w: 2.8 }), ln([q(0.42, 0.26), q(0.58, 0.34), q(0.7, 0.42)], 11, { w: 2.6, cost: 14 }));
+      [0.47, 0.55, 0.63].forEach((b, i) => items.push(ln([q(0.96, b), q(1.08, b)], 12 + i, { w: 2.2, smooth: false, cost: 8 })));
+      items.push({ hatch: L, color, alpha: 0.5, gap: 8, seed: seed + 16 }, { hatch: R, color, alpha: 0.5, gap: 8, seed: seed + 17 }, { hatch: chip, color: IB.SHEET.lead, alpha: 0.5, gap: 5, seed: seed + 18 });
     } else if (kind === 'megaphone') {
       const cone = [q(-0.5, -0.18), q(0.42, -0.62), q(0.42, 0.62), q(-0.5, 0.18)];
       items.push(ln(cone, 0, { closed: true, smooth: false }), ln(IB.ellipse(x + 0.42 * u, y, 0.13 * u, 0.62 * u, 14), 1, { closed: true, w: 2.8 }),

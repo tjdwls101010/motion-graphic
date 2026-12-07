@@ -14,7 +14,7 @@
 <script src="../../kit/props/musk-1.js"></script>
 <script src="../sample.js"></script>
 <script>
-/* 「일론 머스크의 엔드게임」 1장의 그림과 수치 견본, 그리고 이 강의의 모든 장이 같이 쓰는 표지: 말의 주인(클라인은 하늘, 슬로보디언은 라벤더 셔츠의 낙서 얼굴과 이름, 역할을 단 첫 소개)과 그 사람이 한 말의 왼쪽에 긋는 색연필 줄, 로고 없이 연필로 그린 회사들(로켓, 위성, 자동차, 칩을 단 뇌, 확성기, 돈주머니), 막대 끝의 보이지 않는 조각을 크게 보여 주는 확대 원, 점선 국경(거의 국가)과 실선 국경, 책 한 권. 6초마다 처음부터 다시 그려진다. */
+/* 「일론 머스크의 엔드게임」 1장의 그림과 수치 견본, 그리고 이 강의의 모든 장이 같이 쓰는 표지: 말의 주인(클라인은 하늘, 슬로보디언은 라벤더 셔츠의 낙서 얼굴과 이름, 역할을 단 첫 소개)과 그 사람이 한 말의 왼쪽에 긋는 색연필 줄, 로고 없이 연필로 그린 회사들(로켓, 위성, 자동차, 칩을 단 뇌, 확성기, 돈주머니), 막대 끝의 보이지 않는 조각을 크게 보여 주는 확대 원, 점선 국경(거의 국가)과 실선 국경, 책 한 권. 한 몫을 칠하기 전에 전체부터 세워 두는 원판(테두리, 그다음 조각), 크게 그린 뇌(좌우 반구와 주름, 칩). 6초마다 처음부터 다시 그려진다. */
 MG.scene({
   title: 'props / musk-1',
   duration: 6, ref: null, fps: 24, loop: true,
@@ -22,36 +22,43 @@ MG.scene({
   render(t, ctx) {
     IB.bg(ctx);
     SAMPLE.title(ctx, 'musk-1.js — speakers, the companies as icons, a zoom on a sliver, an almost-state, a book');
-    const c = SAMPLE.grid(6, 3), V = [0, 0, 880, 440], at = 0.2, MP = IB.MUSK_POWER;
+    const c = SAMPLE.grid(8, 4), V = [0, 0, 880, 440], at = 0.2, MP = IB.MUSK_POWER;
     const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
     cell(0, (pg) => {
-      IB.muskSpeaker(pg, [40, 110], 'klein', { full: true, role: true, px: 48, r: 26, at, dur: 1.6 });
-      IB.muskSpeaker(pg, [40, 270], 'slobodian', { full: true, role: true, px: 48, r: 26, at: at + 1.8, dur: 1.6, seed: 1120 });
-    }, `IB.muskSpeaker full, role: ${Object.keys(IB.MUSK_SPEAKERS).join(', ')}`);
+      IB.muskSpeaker(pg, [40, 110], 'klein', { full: true, role: true, px: 48, r: 26, at });
+      IB.muskSpeaker(pg, [40, 270], 'slobodian', { full: true, role: true, px: 48, r: 26, at: at + 2.1, seed: 1120 });
+    }, `muskSpeaker: ${Object.keys(IB.MUSK_SPEAKERS).join(', ')}`);
     cell(1, (pg) => {
       IB.muskSpeaker(pg, [40, 80], 'klein', { at });
       IB.muskSaidBar(pg, [60, 120, 270], 'klein', { at: at + 1 });
       IB.write(pg, ['그 몫의 상당 부분은', '트럼프가 아니라 머스크'], 90, 170, { px: 52, pitch: 70, at: at + 1.4 });
       IB.muskSpeaker(pg, [520, 80], 'slobodian', { at: at + 3.6, seed: 1130 });
       IB.muskSaidBar(pg, [540, 120, 200], 'slobodian', { at: at + 4.5, seed: 1160 });
-    }, 'IB.muskSpeaker, IB.muskSaidBar');
+    }, 'muskSpeaker, muskSaidBar');
     cell(2, (pg) => {
       ['rocket', 'satellite', 'car', 'brain', 'megaphone', 'money'].forEach((k, i) => IB.muskIcon(pg, [150 + (i % 3) * 290, 120 + Math.floor(i / 3) * 210], k, { at: at + i * 0.8, dur: 0.7, seed: 1200 + i * 20, color: k === 'money' ? IB.SHEET.pencil.mustard : IB.SHEET.pencil.yellow }));
-    }, 'IB.muskIcon: six kinds');
+    }, 'muskIcon: six kinds');
     cell(3, (pg) => {
       const s = IB.chartScale([0, 1], [40, 600]);
       IB.chartBar(pg, s, [200, 0, 1], { color: IB.SHEET.pencil.yellow, thick: 56, label: false, at, dur: 0.6 });
       IB.muskZoom(pg, [600, 200], [740, 200, 110], { label: MP.gift, at: at + 0.8, dur: 1.6 });
       IB.write(pg, `순자산 ${MP.netWorth}`, 40, 140, { px: 44, at: at + 2.6 });
-    }, 'IB.muskZoom on an IB.chartBar (IB.MUSK_POWER)');
+    }, 'muskZoom (MUSK_POWER)');
     cell(4, (pg) => {
       IB.muskBorder(pg, [40, 120, 360, 260], { at, dur: 1.6 });
       IB.muskBorder(pg, [470, 120, 360, 260], { dashed: true, fill: IB.SHEET.pencil.yellow, at: at + 1.8, dur: 1.8, seed: 1420 });
-    }, 'IB.muskBorder solid, dashed with fill');
+    }, 'muskBorder solid, dashed');
     cell(5, (pg) => {
       IB.muskBook(pg, [120, 40, 270, 360], { title: ['《머스크', '주의》'], color: IB.SHEET.pencil.lavender, px: 48, at, dur: 1.4 });
       IB.muskBook(pg, [500, 80, 240, 320], { title: ['《하이에크의', '사생아들》'], at: at + 1.6, dur: 1.4, seed: 1520 });
-    }, 'IB.muskBook');
+    }, 'muskBook');
+    cell(6, (pg) => {
+      IB.muskPie(pg, [440, 230, 180], IB.MUSK_POWER.gopShare, { only: 'rim', at, dur: 0.8 });
+      IB.muskPie(pg, [440, 230, 180], IB.MUSK_POWER.gopShare, { only: 'slice', at: at + 2, dur: 1 });
+    }, 'muskPie rim, slice');
+    cell(7, (pg) => {
+      IB.muskIcon(pg, [440, 210], 'brain', { s: 2.2, at, dur: 2 });
+    }, 'muskIcon brain');
   },
 });
 </script>

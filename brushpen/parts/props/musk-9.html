@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-9</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-8.js"></script>
+<script src="../../kit/props/musk-9.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 9장의 그림 견본: 깃발을 향해 가는 탱크와 그 궤도에 쏟아지는 모래, 첫 항목에 동그라미를 친 투자설명서의 위험 요인 쪽, 위층(법)과 아래층(믿음)으로 자른 땅, 화면에 바이러스가 뜬 컴퓨터, 생각 풍선 속 바이러스, 사람과 기계를 잇는 선 위를 오가는 바이러스, 문을 잠근 사일로, 파운드 동전 더미, 올리고 내리는 슬라이더, 소셜 피드의 글 카드, 벽돌 벽, 신문 지면. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-9',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-9.js — a tank and sand, a prospectus, law over belief, a computer virus, a network, a silo, coins, a slider');
+    const c = SAMPLE.grid(12, 4), V = [0, 0, 880, 440], at = 0.2, S = IB.SHEET.pencil;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.muskTank(pg, [330, 380], { s: 0.9, at, dur: 1.8 });
+      IB.muskSand(pg, [640, 150], { fall: 170, at: at + 2, dur: 1.4 });
+    }, 'IB.muskTank, IB.muskSand');
+    cell(1, (pg) => {
+      IB.muskProspectus(pg, [260, 30, 360, 390], { title: '위험 요인', first: '1. 국가 입법', at, dur: 2.6 });
+    }, 'IB.muskProspectus');
+    cell(2, (pg) => {
+      IB.muskStrata(pg, [60, 120, 760, 300], { at, dur: 2 });
+    }, 'IB.muskStrata');
+    cell(3, (pg) => {
+      IB.muskMonitor(pg, [440, 170], { s: 1, at, dur: 2.4 });
+    }, 'IB.muskMonitor');
+    cell(4, (pg) => {
+      IB.muskThinker(pg, [260, 300], { r: 50, at, dur: 2.4 });
+    }, 'IB.muskThinker');
+    cell(5, (pg) => {
+      const nodes = [[120, 120, 'person'], [330, 80, 'machine'], [560, 140, 'person'], [760, 90, 'machine'], [220, 320, 'machine'], [450, 330, 'person'], [700, 320, 'person']];
+      IB.muskNetwork(pg, nodes, [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 2], [5, 6], [6, 3], [1, 5]], { viruses: [[1, 0.5], [4, 0.5], [6, 0.5]], at, dur: 3 });
+    }, 'IB.muskNetwork with viruses');
+    cell(6, (pg) => {
+      IB.muskSilo(pg, [300, 420], { w: 200, h: 380, at, dur: 2 });
+      IB.muskSilo(pg, [620, 420], { w: 200, h: 380, sealed: false, color: S.yellow, at: at + 2.2, dur: 1.6, seed: 2620 });
+    }, 'IB.muskSilo sealed · open');
+    cell(7, (pg) => {
+      IB.muskCoins(pg, [300, 360], { at, dur: 1.4 });
+      IB.muskSlider(pg, [480, 800, 220], 0.8, { at: at + 1.6, dur: 1.2 });
+    }, 'IB.muskCoins, IB.muskSlider');
+    cell(8, (pg) => {
+      IB.muskVirus(pg, [440, 220], { r: 90, at, dur: 1.4 });
+    }, 'IB.muskVirus (musk-8) at r 90');
+    cell(9, (pg) => {
+      IB.muskPost(pg, [140, 70, 600, 300], { name: '어느 계정', text: ['글 한 줄'], px: 46, at, dur: 2 });
+    }, 'IB.muskPost');
+    cell(10, (pg) => {
+      IB.muskWall(pg, [200, 400, 480, 300], { at, dur: 2.4 });
+    }, 'IB.muskWall');
+    cell(11, (pg) => {
+      IB.muskPaper(pg, [220, 30, 440, 390], { head: ['후속 보도'], px: 48, at, dur: 2 });
+    }, 'IB.muskPaper');
+  },
+});
+</script>

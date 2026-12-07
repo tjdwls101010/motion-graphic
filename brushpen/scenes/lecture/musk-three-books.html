@@ -1,0 +1,148 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-three-books</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-2.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-16.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」 16장의 끝 장면이자 강의의 맺음을 종이 위 강의로 그린다: 전달하는 생각은 세상이 게임이고 대부분이 그림자 인간이라면 어떻게 처신하느냐는 물음에 로빈 핸슨이 남에게 신경 쓰지 말고(대외 원조와 복지국가는 가치가 없다) 최대한 재미있게, 부를 쌓고, 주변 세계를 조직하라고 답했고, 슬로보디언은 이것을 과대망상을 허무주의적으로 재확인할 때만 가능한 사회적 책임의 급진적 파기라 부르며 그 망상을 떠받치는 버팀목(유인)을 치우고 바깥에서 설득해야 한다고 본다는 것, 그리고 슬로보디언이 기술 정치경제를 읽을 세 권을 스택을 따라 땅 밑에서 클라우드와 앱으로 올라가며 꼽는다는 것이다(리오프랑코스 《추출》, 서르닉 《실리콘 제국》, 탄·레드와인 《테크 과두제에 맞서》). 끝으로 강의의 앞선 스물세 장면의 핵심어를 한 판에 되짚고 멈춘다.
+   Motion notes: 119.9 s on one sheet in two columns and a third: A and B down the left, then the camera moves right onto the ground (1.2 s) and climbs the technology stack one screen at a time (1.0 s each), ground, cloud, apps, then moves right onto the recap board (1.2 s); every time is in the IB.timeline table below, the books in IB.MUSK_BOOKS and the board in IB.MUSK_RECAP (kit/props/musk-16.js). All writing goes at the sheet's 10 characters a second (title and closing line 8); pictures are drawn alongside the writing they explain (the figures as Hanson's name is written, each rule's icon as the rule is), so no half of a screen stays bare. Each screen's first drawing begins 0.45 s before the camera settles and is a picture. (A) 0.4-19.0 s the title 처신법과 세 권 (IB.pressed 112 px), a row of three shadow people and a player (IB.muskFigures h 330), Robin Hanson, who he is and his question, and his four rules, the first with its consequence struck through (대외 원조, 복지국가는 시간 들일 가치가 없다) and the other three each with a glyph drawn as it is written (game pad, money bag, gear). (B) 19.6-44.2 s the player on a plank held up by three props (IB.muskPropped) drawn first, then Slobodian's tag and lavender rule down the whole left: his verdict (사회적 책임의 급진적 파기, pressed 72 px, underlined), his question how to take away the props that hold the delusion up, the props then named 유인 and one pulled out by a lavender arrow, and that the delusion is not true, he has to be persuaded from outside, and as long as the incentive lasts he will never be asked to be otherwise. (Ground, cloud, apps) 44.9-100.8 s the stack as one column 620 px wide on the right, a band a screen tall starting 200 px below each screen's top (IB.muskStack layer 0, 1, 2): the ground with a data centre standing on its surface fed by a dotted path from a vein of ore, the cloud with a server rack, a phone with app tiles; on the left of each screen the book (IB.muskBook, mustard, sky, lavender), its title (62 px), subtitle and authors, and three lines of what the source says of it (44 px), then a lavender arrow up the stack's right edge to the next band. Slobodian's tag and the heading 기술 정치경제를 읽는 최근의 세 권 open the ground screen. The apps screen draws a row of six workers under its book and then holds 2.7 s, so the gallery poster at 0.72 (86.3 s) has the book, the phone and the workers whole and still, before its lines are written. (Board) 102.0-119.9 s 되짚기: 그는 이 힘으로 무엇을 하려는가 (chapter 1's question) over 23 tiles in six columns (IB.muskRecapTile, 270 x 172 px: chapter number, a glyph, one or two keywords 36 px), one per earlier scene of the lecture from 국가만 한 개인 to 게임이라는 의심, each begun while the one before is still being written (about 0.45 s apart), then Slobodian's tag and the closing line 불가피성은 없다, 선택지가 있다 (pressed 76 px, 선택지 underlined; his words in chapter 14), held 2.4 s, the end of the lecture. Colours per screen: mustard (A), lavender + mustard (B), lavender + mustard (ground), sky + lavender (cloud), lavender + mustard (apps), mustard + lavender (board). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, BOOKS = IB.MUSK_BOOKS, RECAP = IB.MUSK_RECAP;
+const SPK = (who, o) => IB.muskSpeaker.time(who, o);
+const REL = (name, g) => `${name}${g < 0 ? '-' : '+'}${Math.abs(g).toFixed(2)}`;   // a timeline start g s after the row `name` ends
+// the views' top-left corners on the sheet: A and B down the left, the stack climbed from the ground (right of B) up in a second column, the recap board right of its top
+const VA = [0, 0], VB = [0, 1080], VK = [[1920, 1080], [1920, 0], [1920, -1080]], VR = [3840, -1080];
+
+// A: Robin Hanson's answer, beside a row of shadow people and a player
+const TITLE = '처신법과 세 권', A1 = '로빈 핸슨(조지메이슨대 경제학자)', A1N = '자유지상주의 공동체에서 이 문제를 깊이 따져 온 사람', A2 = '이것이 사실이라면 어떻게 처신할까?';
+const RULES = ['① 다른 사람에게 전혀 신경 쓰지 말라', '② 최대한 재미있게 굴고', '③ 최대한 부를 쌓고', '④ 주변 세계를 성공적으로 조직하라'], RULE1N = '대외 원조, 복지국가는 시간 들일 가치가 없다';
+const RULE_Y = [570, 720, 795, 870], ICONS = [[null], ['pad', 1290, 380], ['money', 1520, 330], ['gear', 1750, 380]];
+// B: Slobodian's verdict and the props under the delusion
+const B0 = VB[1], PROP = [1480, B0 + 880];
+const B1 = ['자기 과대망상을 허무주의적으로', '재확인할 때에만 가능한,'], B2 = '사회적 책임의 급진적 파기';
+const B3 = ['그렇다면 이 망상 속에 그를 떠받치는', '버팀목과 지지대를 어떻게 치울까?'], B4 = ['이 망상은 사실이 아니다.', '그는 바깥에서 설득당해야 한다.'], B5 = ['그런 사고에 빠질 유인이 계속되는 한,', '달라지라는 요구는 끝내 받지 않는다'];
+// the stack: one band a screen tall, each starting 200 px below its screen's top (the apps' band at -880), so the ground's surface is on the ground's screen and the ground runs on below it
+const KX = 1920, STACK = [KX + 1220, -880, 620, 3240], K1 = '기술 정치경제를 읽는 최근의 세 권', K1N = '스택을 따라 땅 밑에서 클라우드와 앱으로';
+// the recap board
+const RX = VR[0], H1 = '되짚기: 그는 이 힘으로 무엇을 하려는가', H2 = '불가피성은 없다, 선택지가 있다';
+const POSTER_GAP = 2.7;   // the apps screen holds after its book's title and authors, so the gallery poster (0.72 of the length) shows it whole and still
+const TILE = (i) => { const row = Math.floor(i / 6), inRow = row < 3 ? 6 : RECAP.length - 18, col = i - row * 6; return [RX + 110 + (6 - inRow) * 142.5 + col * 285, VR[1] + 200 + row * 182, 270, 172]; };
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.1', 0.42],
+  ['figs', '+0.05', 1.4],
+  ['a1', '-1.0', W(A1)],   // the figures are still being drawn on the right as Hanson's name is written
+  ['a1n', '+0.05', W(A1N)],
+  ['a2', '+0.15', W(A2)],
+  ['r0', '+0.2', W(RULES[0])],
+  ['r0n', '+0.05', W(RULE1N)],
+  ['r0s', '+0.05', 0.35],
+];
+[1, 2, 3].forEach((i) => rows.push([`r${i}`, i > 1 ? `r${i - 1}+0.15` : 'r0s+0.1', W(RULES[i])], [`ic${i}`, REL(`r${i}`, -W(RULES[i]) + 0.1), 0.6]));   // each icon is drawn as its rule is written
+rows.push(
+  ['pan1', REL('r3', R(RULES[3]) - 0.4), 1.0],
+  // B
+  ['prop', '-0.45', 1.9],
+  ['bs', '-0.9', SPK('slobodian')],
+  ['bsb', '+0.05', 0.35],
+  ['b1', '+0.05', W(B1)],
+  ['b2', '+0.1', W(B2, 8)],
+  ['b2ul', '+0.1', 0.42],
+  ['b3', '+0.3', W(B3)],
+  ['bLab', '+0.1', 0.9],
+  ['bPull', '+0.05', 0.45],
+  ['b4', '-0.3', W(B4)],
+  ['b5', '+0.2', W(B5)],
+  ['pan2', REL('', R(B5) - 0.7), 1.2],
+);
+BOOKS.forEach((b, i) => {
+  const lead = i ? [] : [['ks', '+0.05', SPK('slobodian')], ['k1', '+0.05', W(K1)], ['k1n', '+0.05', W(K1N)]];
+  rows.push([`st${i}`, '-0.45', 1.1], ...lead, [`bk${i}`, i ? '-0.5' : '+0.1', 0.6], [`bt${i}`, '-0.2', W(b.title)]);
+  if (b.sub) rows.push([`bs${i}`, '+0.05', W(b.sub)]);
+  rows.push([`ba${i}`, '+0.05', W(b.authors)], ...(i === 2 ? [['work', '+0.0', 0.8]] : []), [`bl${i}`, i === 2 ? REL(`ba${i}`, POSTER_GAP) : '+0.15', W(b.lines)], [`bA${i}`, '+0.05', 0.45], [`pan${3 + i}`, REL('', R(b.lines[2]) - 0.7), i < 2 ? 1.0 : 1.2]);
+});
+RECAP.forEach((it, i) => rows.push([`t${i}`, i ? REL(`t${i - 1}`, -W(RECAP[i - 1].lines) * 0.7 - 0.35) : '-0.45', 0.5 + W(it.lines)]));
+rows.splice(rows.findIndex((r) => r[0] === 't1'), 0, ['h1', '+0.05', W(H1)]);
+rows.push(
+  ['hs', `t${RECAP.length - 1}+0.25`, SPK('slobodian')],
+  ['h2', '+0.05', W(H2, 8)],
+  ['h2ul', '+0.1', 0.45],
+);
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[[T.pan1, VB], [T.pan2, VK[0]], [T.pan3, VK[1]], [T.pan4, VK[2]], [T.pan5, VR]].forEach(([p, [x, y]]) => CAM.push([F(p.at), { at: [x + 960, y + 540], w: 1920 }, 'ease', F(p.dur)]));
+
+function sheet(pg) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.muskFigures(pg, [1240, 880, 480], { n: 4, h: 330, shadow: true, players: [3], ...T.figs });
+  IB.write(pg, A1, 120, 330, { px: 56, ...T.a1, seed: 11 });
+  IB.write(pg, A1N, 120, 395, { px: 40, ...T.a1n, seed: 13 });
+  IB.write(pg, A2, 120, 480, { px: 54, ...T.a2, seed: 15 });
+  RULES.forEach((r, i) => IB.write(pg, r, 150, RULE_Y[i], { px: 50, ...T[`r${i}`], seed: 17 + i * 2 }));
+  const rn = IB.write(pg, RULE1N, 210, 635, { px: 40, ...T.r0n, seed: 27 });
+  IB.strike(pg, [rn.x0 - 6, rn.y - 22, rn.span(0, RULE1N.indexOf('는'))[1] - rn.x0 + 12, 4], { one: true, w: 3.4, ...T.r0s });
+  [1, 2, 3].forEach((i) => { const [kind, x, y] = ICONS[i]; IB.muskGlyph(pg, [x, y], kind, { s: 1.1, ...T[`ic${i}`] }); });
+  // B
+  IB.muskPropped(pg, PROP, { ...T.prop });
+  IB.muskSpeaker(pg, [130, B0 + 170], 'slobodian', { ...T.bs, seed: 1126 });
+  IB.muskSaidBar(pg, [148, B0 + 210, B0 + 1010], 'slobodian', { ...T.bsb, seed: 1154 });
+  IB.write(pg, B1, 190, B0 + 280, { px: 54, pitch: 74, ...T.b1, seed: 31 });
+  const b2 = IB.pressed(pg, B2, 190, B0 + 440, { px: 72, rate: 8, ...T.b2 });
+  const bx = b2.span(B2.indexOf('급진적 파기'), B2.length);
+  IB.underline(pg, bx[0], bx[1], b2.y + 14, { ...T.b2ul });
+  IB.write(pg, B3, 190, B0 + 590, { px: 50, pitch: 68, ...T.b3, seed: 33 });
+  IB.muskPropped(pg, PROP, { labels: ['유인', '유인', '유인'], only: 'labels', ...T.bLab });
+  IB.pencilArrow(pg, [PROP[0] + 270, PROP[1] - 100], [PROP[0] + 380, PROP[1] - 150], { head: 18, color: S.lavender, w: 4, ...T.bPull, seed: 35 });
+  IB.write(pg, B4, 190, B0 + 790, { px: 50, pitch: 68, ...T.b4, seed: 37 });
+  IB.write(pg, B5, 190, B0 + 950, { px: 44, pitch: 60, ...T.b5, seed: 39 });
+  // the stack, ground first
+  BOOKS.forEach((b, i) => {
+    const [vx, vy] = VK[i], cy = vy + (i ? 0 : 130);
+    IB.muskStack(pg, STACK, { layer: i, px: 52, ...T[`st${i}`], seed: 1800 });
+    IB.muskBook(pg, [vx + 120, cy + 300, 180, 240], { color: [S.mustard, S.sky, S.lavender][i], ...T[`bk${i}`], seed: 1560 + i * 20 });
+    IB.write(pg, b.title, vx + 350, cy + 360, { px: 62, ...T[`bt${i}`], seed: 41 + i * 6 });
+    if (b.sub) IB.write(pg, b.sub, vx + 350, cy + 425, { px: 42, ...T[`bs${i}`], seed: 42 + i * 6 });
+    IB.write(pg, b.authors, vx + 350, cy + (b.sub ? 500 : 440), { px: 46, ...T[`ba${i}`], seed: 43 + i * 6 });
+    IB.write(pg, b.lines, vx + 120, cy + 650, { px: 44, pitch: 72, ...T[`bl${i}`], seed: 44 + i * 6 });
+    if (i === 2) IB.muskFigures(pg, [vx + 200, vy + 1040, 640], { n: 6, h: 150, ...T.work, seed: 1740 });   // the people who work inside the tech firms, under the lines about organising them
+    IB.pencilArrow(pg, [STACK[0] + STACK[2] + 30, vy + 1020], [STACK[0] + STACK[2] + 30, vy + 140], { head: 22, color: S.lavender, w: 4, ...T[`bA${i}`], seed: 47 + i * 6 });
+  });
+  IB.muskSpeaker(pg, [KX + 130, VK[0][1] + 170], 'slobodian', { ...T.ks, seed: 1128 });
+  IB.write(pg, K1, KX + 470, VK[0][1] + 175, { px: 60, ...T.k1, seed: 61 });
+  IB.write(pg, K1N, KX + 120, VK[0][1] + 255, { px: 46, ...T.k1n, seed: 63 });
+  // the recap board
+  RECAP.forEach((it, i) => IB.muskRecapTile(pg, TILE(i), it, { px: 36, s: 0.68, ...T[`t${i}`] }));
+  IB.write(pg, H1, RX + 120, VR[1] + 140, { px: 60, ...T.h1, seed: 71 });
+  IB.muskSpeaker(pg, [RX + 330, VR[1] + 1000], 'slobodian', { ...T.hs, seed: 1130 });
+  const h2 = IB.pressed(pg, H2, RX + 690, VR[1] + 1000, { px: 76, rate: 8, ...T.h2 });
+  const hx = h2.span(H2.indexOf('선택지'), H2.indexOf('선택지') + 3);
+  IB.underline(pg, hx[0], hx[1], h2.y + 14, { ...T.h2ul });
+}
+
+MG.scene({
+  title: 'lecture / musk-three-books',
+  duration: 119.9, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage) }),
+  render(t, { ctx }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg));
+  },
+});
+window.__T = T;
+</script>

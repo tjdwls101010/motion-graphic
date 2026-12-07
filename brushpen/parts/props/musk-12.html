@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-12</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-4.js"></script>
+<script src="../../kit/props/musk-12.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 12장(위계의 계보)의 그림과 수치 견본: 무너진 벽돌담(베를린 장벽), 신자유주의자들이 새로 두려워한 것들의 작은 표지(지구온난화, 동일 임금, 요구의 팻말)와 모순·테크노크라시의 표지(아기, 원조 상자, 닫힌 문, 가격표, 투표함, 에너지 지폐, 안전모 쓴 엔지니어), 하나로 합쳐지는 두 흐름(동맹), 사다리(위계), 옛 벽돌을 새 벽돌로 바꿔 까는 길(노예의 길), 위 꼬리가 줄어드는 벨 곡선과 그 꼬리를 키운 확대 원, 조명이 비추는 빈 무대(주인공 자격), 지구에서 별로 넓어지는 빛원뿔, 칩 앞에 무릎 꿇은 사람. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-12',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    const ML = IB.MUSK_LINEAGE, S = IB.SHEET.pencil;
+    SAMPLE.title(ctx, `musk-12.js — the lineage of hierarchy: ${ML.named}, ${ML.bellCurve.year}, ${ML.topLabel.join(' → ')}`);
+    const c = SAMPLE.grid(9, 3), V = [0, 0, 1040, 560], at = 0.2;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => { IB.muskWall(pg, [100, 120, 700, 330], { at, dur: 2 }); }, 'IB.muskWall (×0.54)');
+    cell(1, (pg) => {
+      ['thermo', 'equal', 'placard', 'baby', 'aid', 'gate', 'pricetag', 'ballot', 'erg', 'engineer'].forEach((k, i) => IB.muskSymbol(pg, [110 + (i % 5) * 205, 150 + Math.floor(i / 5) * 260], k, { at: at + i * 0.5, dur: 0.45, seed: 1800 + i * 20, color: k === 'thermo' ? S.mint : S.yellow }));
+    }, 'IB.muskSymbol: ten kinds');
+    cell(2, (pg) => { IB.muskStreams(pg, [[60, 130], [60, 430]], [620, 280], [900, 280], { at, dur: 2.2 }); }, 'IB.muskStreams');
+    cell(3, (pg) => { IB.muskLadder(pg, [300, 40, 220, 480], { labels: [[0, 'IQ'], [2, '문화'], [4, '적합도']], people: [[0, 1], [2, 2], [5, 3]], at, dur: 2.2 }); }, 'IB.muskLadder with people');
+    cell(4, (pg) => {
+      const box = [380, 60, 560, 460];
+      IB.muskRoad(pg, box, { sign: '노예의 길', at, dur: 2.6 });
+      IB.write(pg, '붉은 벽돌', 960, IB.muskRoad.rowY(box, 6, 1.5), { px: 40, at: at + 3, dur: 0.6 });
+    }, 'IB.muskRoad, IB.muskRoad.rowY');
+    cell(5, (pg) => {
+      const bell = [470, 470, 120, 300];
+      IB.muskBell(pg, [bell[0], bell[1], bell[2]], { h: bell[3], tail: 1.28, at, dur: 1.4 });
+      IB.muskBell(pg, [bell[0], bell[1], bell[2]], { h: bell[3], tail: 3.09, only: 'tail', color: S.mustard, at: at + 1.8, dur: 0.5, seed: 2250 });
+      IB.muskTailZoom(pg, bell, 3.09, [880, 200, 140], { at: at + 2.5, dur: 1.4 });
+    }, 'IB.muskBell tail 1.28 then 3.09, IB.muskTailZoom');
+    cell(6, (pg) => { const box = [200, 40, 640, 480]; IB.muskStage(pg, box, { at, dur: 2 }); const [sx, sy] = IB.muskStage.spot(box); IB.write(pg, '?', sx, sy - 40, { px: 80, align: 'center', at: at + 2.2 }); }, 'IB.muskStage, IB.muskStage.spot');
+    cell(7, (pg) => { IB.muskCone(pg, [150, 280], { at, dur: 1.6 }); IB.muskKneel(pg, [700, 440], { at: at + 2, dur: 1 }); IB.aiChip(pg, [900, 330], { r: 80, at: at + 3.2, dur: 0.8 }); }, 'IB.muskCone, IB.muskKneel');
+    cell(8, (pg) => { IB.write(pg, ML.subtitle, 60, 200, { px: 52, at }); IB.write(pg, `${ML.grandfather.when} ${ML.grandfather.where} · ${ML.grandfather.group} · ${ML.grandfather.unit}`, 60, 320, { px: 44, at: at + 2.2 }); IB.write(pg, `${ML.names.join(' ')} · ${ML.patrons.join('·')} · ${ML.paleo.join('+')} · ${ML.afd} · ${ML.book} · ${ML.bellCurve.title} ${ML.bellCurve.authors.join('·')} · ${ML.top.join('→')}`, 60, 420, { px: 30, at: at + 4 }); }, 'IB.MUSK_LINEAGE');
+  },
+});
+</script>

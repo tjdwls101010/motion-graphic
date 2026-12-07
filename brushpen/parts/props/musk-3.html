@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-3</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-3.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 3장의 그림 견본: 판돈의 주사위와 쌓은 칩, 당파의 깃대, 손발을 묶는 밧줄, 판자를 받친 지렛목, 손잡기, 둘로 갈라지는 사람들, 좌석 덩어리로 그린 의회(변방에서 솟은 덩어리), 시장 접근권의 열쇠, 막 뒤에서 일하는 사람들이 숨은 무대. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-3',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-3.js — a die, chips, a party pole, a rope, a fulcrum, a handshake, a split, seats, a key, a curtain');
+    const c = SAMPLE.grid(10, 5), V = [0, 0, 342, 430], at = 0.2, S = IB.SHEET.pencil, MR = IB.MUSK_RISK;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => IB.muskDice(pg, [171, 215], { s: 1.3, at, dur: 1.4 }), 'IB.muskDice');
+    cell(1, (pg) => IB.muskChips(pg, [171, 340], { n: 5, r: 90, at, dur: 1.6 }), 'IB.muskChips');
+    cell(2, (pg) => {
+      IB.muskPost(pg, [85, 330], { h: 260, label: '한쪽', px: 46, at, dur: 1 });
+      IB.muskPost(pg, [257, 330], { h: 260, label: '다른', px: 46, at: at + 1.2, dur: 1, seed: 1990 });
+    }, 'IB.muskPost');
+    cell(3, (pg) => {
+      IB.doodleFace(pg, [171, 150], { r: 60, mood: 'puzzled', at, dur: 1 });
+      IB.muskRope(pg, [171, 310], { w: 230, at: at + 1.2, dur: 1 });
+    }, 'IB.doodleFace + IB.muskRope');
+    cell(4, (pg) => IB.muskFulcrum(pg, [171, 340], { w: 310, label: '주식시장', px: 46, at, dur: 1.4 }), 'IB.muskFulcrum');
+    cell(5, (pg) => IB.muskHandshake(pg, [171, 215], { s: 0.85, at, dur: 1.6 }), 'IB.muskHandshake');
+    cell(6, (pg) => IB.muskPolar(pg, [171, 170, 330], { n: 2, at, dur: 2 }), 'IB.muskPolar');
+    cell(7, (pg) => {
+      const ring = [150, 340, 125], blocks = [{ share: 0.08, color: IB.SHEET.lead, alpha: 0.3 }, { share: 0.4, color: IB.SHEET.lead, alpha: 0.3 }, { share: 0.42, color: IB.SHEET.lead, alpha: 0.3 }, { share: 0.1, color: S.yellow, raise: 40 }];
+      IB.muskSeats(pg, ring, blocks, { at, dur: 1.8 });
+      const p = IB.muskSeatAt(ring, blocks, 3);
+      IB.pencilArrow(pg, [p.mid[0] + 10, p.mid[1] + 60], p.out, { at: at + 2, dur: 0.4 });
+    }, 'IB.muskSeats, IB.muskSeatAt');
+    cell(8, (pg) => IB.muskKey(pg, [60, 215], { at, dur: 1.2 }), 'IB.muskKey');
+    cell(9, (pg) => IB.muskCurtain(pg, [20, 60, 300, 320], { at, dur: 2.4 }), `IB.muskCurtain (${MR.year})`);
+  },
+});
+</script>

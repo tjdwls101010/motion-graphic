@@ -187,10 +187,10 @@ function sheet(pg) {
   IB.underline(pg, eu[0], eu[1], e[1].y + 14, { ...T.endU });
 }
 
-const DUR = Math.ceil(T.endU.end + 2.3);
+const DUR = 127;   // = Math.ceil(T.endU.end + 2.3), written out so the declaration carries a literal duration
 MG.scene({
   title: 'lecture / musk-protagonist',
-  duration: DUR, ref: null, fps: 24,
+  duration: 127, ref: null, fps: 24,
   setup: (stage) => ({ ctx: MG.canvas(stage) }),
   render(t, { ctx }) {
     IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg));

@@ -177,7 +177,7 @@ const rows = [
 const T = IB.timeline(rows);
 const CAM = [[0, { at: [960, 540], w: 1920 }]];
 for (let k = 1; k <= 9; k++) { const p = T[`pan${k}`]; CAM.push([F(p.at), { at: [960, 540 + Y(k)], w: 1920 }, 'ease', F(p.dur)]); }
-const DUR = Math.ceil(T.endul.end + 2.6);   // the bridge, written by T.end.end, is held at least 2.8 s
+const DUR = 139;   // = Math.ceil(T.endul.end + 2.6), written out so the declaration carries a literal duration; the bridge, written by T.end.end, is held at least 2.8 s
 
 function sheet(pg, clips) {
   // A
@@ -309,7 +309,7 @@ function sheet(pg, clips) {
 
 MG.scene({
   title: 'lecture / musk-why-the-risk',
-  duration: DUR, ref: null, fps: 24,
+  duration: 139, ref: null, fps: 24,
   setup: (stage) => ({ ctx: MG.canvas(stage), clips: { musk: IB.clipping('musk'), hemicycle: IB.clipping('hemicycle') } }),
   render(t, { ctx, clips }) {
     IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, clips));

@@ -166,7 +166,7 @@ rows.push(['end', '+0.0', W(Q)], ['endul', '-0.3', 0.5]);
 const T = IB.timeline(rows);
 const CAM = [[0, { at: [960, 540], w: 1920 }]];
 for (let k = 1; k <= 8; k++) { const p = T[`pan${k}`]; CAM.push([F(p.at), { at: [960, 540 + Y(k)], w: 1920 }, 'ease', F(p.dur)]); }
-const DUR = Math.ceil(T.endul.end + 2.0);   // the bridge, written by T.end.end, is held 2.2 s
+const DUR = 120;   // = Math.ceil(T.endul.end + 2.0), written out so the declaration carries a literal duration; the bridge, written by T.end.end, is held 2.2 s
 
 // the small map of the slabs on screen `row`, slab k hatched
 const map = (pg, k, row) => IB.muskLayers(pg, MAP(row), { h: 44, on: [k], colors: LAYER_COLORS, ...T[`map${row}`], seed: 1620 + row });
@@ -295,7 +295,7 @@ function sheet(pg, clips) {
 
 MG.scene({
   title: 'lecture / musk-three-dependencies',
-  duration: DUR, ref: null, fps: 24,
+  duration: 120, ref: null, fps: 24,
   setup: (stage) => ({ ctx: MG.canvas(stage), clips: { launchpad: IB.clipping('launchpad'), dish: IB.clipping('dish'), trench: IB.clipping('trench-dish'), rally: IB.clipping('rally-phones') } }),
   render(t, { ctx, clips }) {
     IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, clips));

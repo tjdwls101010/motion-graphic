@@ -231,7 +231,7 @@ function sheet(pg, musk, horse) {
 const DUR = 140;   // the bridge line held from its underline to here (2.0-3.0 s)
 MG.scene({
   title: 'lecture / musk-selling-transition',
-  duration: DUR, ref: null, fps: 24,
+  duration: 140, ref: null, fps: 24,
   setup: (stage) => ({ ctx: MG.canvas(stage), musk: IB.clipping('musk'), horse: IB.clipping('equestrian') }),
   render(t, { ctx, musk, horse }) {
     IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, musk, horse));

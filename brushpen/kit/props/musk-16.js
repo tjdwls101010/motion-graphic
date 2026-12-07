@@ -10,14 +10,14 @@
     answers: [['물리학자', 0], ['컴퓨터과학자', 100], ['머스크', 50]],
     followers: '약 2억 5천만', trillionaire: '최초의 조만장자',
   };
-  /* MUSK_BOOKS — the section "땅속에서 앱까지, 기술 정치경제를 읽는 세 권": Slobodian's three recent books, in the order he gives them, up the stack from under the ground to the cloud and the apps. lines: what the source says of each, cut to three short lines (Extraction: the climate challenge, a world still run by the price mechanism and where the state stands in it; no machine and above all no data centre runs unless raw material is dug out of the ground somewhere, and the book draws the compromises, tensions and struggles that come of it. Silicon Empires: corrects the blur of tech talk, in which chips become frontier labs become neoclouds and data centres, though these markets run on very different dynamics; the best walk up the stack to what AI is as a built thing. Against Tech Oligarchy: two organisers from inside Silicon Valley firms, Redwine who led Kickstarter's successful organising and both of whom tried to organise Twitter's staff when Musk bought it; class struggle and class politics inside the tech companies, and union recognition is not always the way, since it can slow the drive that draws people into a movement). */
+  /* MUSK_BOOKS — the section "땅속에서 앱까지, 기술 정치경제를 읽는 세 권": Slobodian's three recent books, in the order he gives them, up the stack from under the ground to the cloud and the apps. lines: what the source says of each, cut to short lines (four or five, each short enough to be written at 52 px beside the stack) (Extraction: the climate challenge, a world still run by the price mechanism and where the state stands in it; no machine and above all no data centre runs unless raw material is dug out of the ground somewhere, and the book draws the compromises, tensions and struggles that come of it. Silicon Empires: corrects the blur of tech talk, in which chips become frontier labs become neoclouds and data centres, though these markets run on very different dynamics; the best walk up the stack to what AI is as a built thing. Against Tech Oligarchy: two organisers from inside Silicon Valley firms, Redwine who led Kickstarter's successful organising and both of whom tried to organise Twitter's staff when Musk bought it; class struggle and class politics inside the tech companies, and union recognition is not always the way, since it can slow the drive that draws people into a movement). */
   IB.MUSK_BOOKS = [
     { layer: '땅', title: '《추출》', sub: '녹색 자본주의의 프런티어', authors: '테아 리오프랑코스',
-      lines: ['18개월쯤 밀려나 있던 기후의 도전, 가격 메커니즘의 세계, 국가의 자리', '어떤 데이터센터도 땅에서 캐낸 원자재 없이는 돌지 않는다', '그 과정의 정치적 타협과 긴장, 투쟁'] },
+      lines: ['18개월쯤 밀려나 있던 기후의 도전,', '가격 메커니즘으로 도는 세계와 국가의 자리', '어떤 데이터센터도 땅에서 캐낸 원자재 없이는 돌지 않는다', '그 과정의 정치적 타협과 긴장, 투쟁'] },
     { layer: '클라우드', title: '《실리콘 제국》', sub: '', authors: '닉 서르닉',
-      lines: ['반도체, 프런티어 연구소, 네오클라우드, 데이터센터는', '한 이야기로 뒤섞이지만 실제로는 매우 다른 역학으로 움직인다', 'AI가 구축된 실체로서 무엇인지, 스택을 따라 차분히'] },
+      lines: ['반도체, 프런티어 연구소, 네오클라우드, 데이터센터는', '한 이야기로 뒤섞이지만 실제로는', '매우 다른 역학으로 움직인다', 'AI가 구축된 실체로서 무엇인지, 스택을 따라 차분히'] },
     { layer: '앱', title: '《테크 과두제에 맞서》', sub: '', authors: 'J. S. 탄 · 클라리사 레드와인',
-      lines: ['킥스타터 조직화를 이끌고, 머스크 인수 때 트위터 직원을 조직하려 한 내부자', '기술 기업 안에도 계급투쟁과 계급 정치가 있다', '노조 인정이 늘 길은 아니다: 사람들을 운동으로 끄는 힘을 늦출 수 있다'] },
+      lines: ['킥스타터 조직화를 이끌고, 머스크 인수 때', '트위터 직원을 조직하려 한 내부자', '기술 기업 안에도 계급투쟁과 계급 정치가 있다', '노조 인정이 늘 길은 아니다:', '사람들을 운동으로 끄는 힘을 늦출 수 있다'] },
   ];
   /* MUSK_RECAP — the recap board: the lecture's scenes in order, each as its chapter number, a keyword or two cut from its heading (lines, written under the glyph) and the glyph that stands for it (IB.muskGlyph). Chapters 7, 8, 9, 10, 12 and 16 are two scenes each and chapter 14 three; the last scene (the three books) is the board itself and has no tile. */
   IB.MUSK_RECAP = [
@@ -141,9 +141,9 @@
     return IB.sketch(pg, items, { seed, ...o });
   };
 
-  /* muskPropped(pg, [x, b], opts) — something held up only by props: a player figure (as in IB.muskFigures, hatched opts.color, mustard, with its pointer) standing on a plank about 300 px above the ground line at b, the plank resting on three slanting props; opts.labels (one per prop, left to right, 40 px) are written beside the props; opts.only 'labels' draws just those, so they can be written in a later beat than the drawing. About 560 px wide and 520 px tall. Strokes: the ground, the props, the plank, the figure, its colour, the labels. */
+  /* muskPropped(pg, [x, b], opts) — something held up only by props: a player figure (as in IB.muskFigures, hatched opts.color, mustard, with its pointer) standing on a plank about 300 px above the ground line at b, the plank resting on three slanting props; opts.labels (one per prop, left to right, 48 px) are written beside the props; opts.only 'labels' draws just those, so they can be written in a later beat than the drawing. About 560 px wide and 520 px tall. Strokes: the ground, the props, the plank, the figure, its colour, the labels. */
   IB.muskPropped = (pg, [x, b], o = {}) => {
-    const { color = P().mustard, labels = [], px = 40, only = null, seed = 1760 } = o, top = b - 300;
+    const { color = P().mustard, labels = [], px = 48, only = null, seed = 1760 } = o, top = b - 300;
     const props = [[[x - 230, b], [x - 130, top + 26]], [[x + 8, b], [x - 4, top + 26]], [[x + 230, b], [x + 130, top + 26]]];
     const plank = [[x - 190, top], [x + 190, top - 4], [x + 192, top + 24], [x - 188, top + 26]];
     const f = figure(x, top, 190), t = f.top - 16, tri = [[x - 16, t - 26], [x + 16, t - 26], [x, t]];
@@ -292,13 +292,13 @@
     return IB.sketch(pg, items, { seed, ...o });
   };
 
-  /* muskRecapTile(pg, [x, y, w, h], item, opts) — one scene on the recap board: its chapter number ('2장', 28 px, light) at the tile's top left, item's glyph (IB.muskGlyph, item.glyph, opts.s 0.8) in the middle of its upper part and item.lines written under it, centred (opts.px 38, 1.15 px apart). Window opts.at, opts.dur: the number and the glyph take the first opts.dur - the lines' writing time (at least 0.4 s), the lines are written at the usual rate after. */
+  /* muskRecapTile(pg, [x, y, w, h], item, opts) — one scene on the recap board: with opts.number its chapter number ('2장', 46 px, light) at the tile's top left, item's glyph (IB.muskGlyph, item.glyph, opts.s 0.8) in the middle of its upper part and item.lines written under it, centred (opts.px 46, 1.1 px apart). Window opts.at, opts.dur: the number and the glyph take the first opts.dur - the lines' writing time (at least 0.4 s), the lines are written at the usual rate after. */
   IB.muskRecapTile = (pg, [x, y, w, h], item, o = {}) => {
-    const { color = P().mustard, px = 38, s = 0.8, seed = 2000 + item.ch * 30 + item.lines[0].length } = o, wt = IB.writeTime(item.lines), at = o.at, body = at == null ? 0 : Math.max(0.4, (o.dur || 1.3) - wt);
-    const ly = y + h - (item.lines.length - 1) * px * 1.15 - px * 0.35;
-    IB.write(pg, `${item.ch}장`, x + 6, y + 28, { px: 28, tone: 0.55, seed: seed + 1, ...(at == null ? {} : { at }) });
+    const { color = P().mustard, px = 46, s = 0.8, number = false, seed = 2000 + item.ch * 30 + item.lines[0].length } = o, wt = IB.writeTime(item.lines), at = o.at, body = at == null ? 0 : Math.max(0.4, (o.dur || 1.3) - wt);
+    const ly = y + h - (item.lines.length - 1) * px * 1.1 - px * 0.3;
+    if (number) IB.write(pg, `${item.ch}장`, x + 6, y + 40, { px: 46, tone: 0.55, seed: seed + 1, ...(at == null ? {} : { at }) });
     IB.muskGlyph(pg, [x + w / 2, y + (ly - px - y) / 2 + 8], item.glyph, { s, color, seed, ...(at == null ? {} : { at: at + 0.1, dur: body - 0.1 }) });
-    IB.write(pg, item.lines, x + w / 2, ly, { px, pitch: px * 1.15, align: 'center', seed: seed + 2, ...(at == null ? {} : { at: at + body }) });
+    IB.write(pg, item.lines, x + w / 2, ly, { px, pitch: px * 1.1, align: 'center', seed: seed + 2, ...(at == null ? {} : { at: at + body }) });
     return at == null ? 0 : at + body + wt;
   };
 })(window);

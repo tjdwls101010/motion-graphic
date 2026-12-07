@@ -21,7 +21,8 @@
 const W = IB.writeTime, R = IB.readTime;
 const F = (s) => Math.round(s * 24);
 const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, SIM = IB.MUSK_SIM;
-const SPK = (who, o) => IB.muskSpeaker.time(who, o);
+const TAG = { px: 48, r: 24 };   // speaker marks, at the lecture's smallest size
+const SPK = (who, o) => IB.muskSpeaker.time(who, { ...TAG, ...o });
 const REL = (name, g) => `${name}${g < 0 ? '-' : '+'}${Math.abs(g).toFixed(2)}`;   // a timeline start g s after the row `name` ends
 const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 4320;   // the tops of views B-E, each one screen further down the sheet
 
@@ -132,10 +133,10 @@ function sheet(pg, musk, gamer) {
   IB.muskThought(pg, BUB, { tail: [MUSK_A[0] - 110, MUSK_A[1] - 205], ...T.bub });
   IB.muskGamepad(pg, [BUB[0] + BUB[2] / 2, BUB[1] + 120], { s: 1.05, ...T.pad });
   IB.write(pg, '이건 게임?', BUB[0] + BUB[2] / 2, BUB[1] + 228, { px: 52, align: 'center', ...T.padQ, seed: 7 });
-  IB.muskSpeaker(pg, [130, 400], 'slobodian', { ...T.as, seed: 1120 });
+  IB.muskSpeaker(pg, [130, 400], 'slobodian', { ...TAG, ...T.as, seed: 1120 });
   IB.muskSaidBar(pg, [148, 440, 600], 'slobodian', { ...T.asb });
   IB.write(pg, A_S, 190, 500, { px: 60, pitch: 84, ...T.as1, seed: 11 });
-  IB.muskSpeaker(pg, [130, 720], 'klein', { ...T.ak });
+  IB.muskSpeaker(pg, [130, 720], 'klein', { ...TAG, ...T.ak });
   IB.muskSaidBar(pg, [148, 765, 925], 'klein', { ...T.akb, seed: 1152 });
   const ak = IB.write(pg, A_K, 190, 825, { px: 60, pitch: 84, ...T.ak1, seed: 13 });
   const ps = ak[0].span(A_K[0].indexOf('심리'), A_K[0].indexOf('심리') + 2);
@@ -145,58 +146,58 @@ function sheet(pg, musk, gamer) {
   IB.write(pg, '기저 현실', GLOBE[0] - GLOBE[2] - 50, GLOBE[1] + 20, { px: 48, align: 'right', ...T.globeN, seed: 21 });
   const b1 = IB.write(pg, B1, 120, B0 + 175, { px: 78, ...T.b1 });
   IB.write(pg, B1N, b1.x1 + 20, B0 + 175, { px: 48, at: T.b1.at + W(B1), seed: 23 });
-  IB.write(pg, B2.slice(0, 2), 120, B0 + 360, { px: 60, pitch: 84, ...T.b2a, seed: 25 });
-  const b2 = IB.write(pg, B2.slice(2), 120, B0 + 360 + 84 * 2 + 30, { px: 60, pitch: 84, ...T.b2b, seed: 26 });
+  IB.write(pg, B2.slice(0, 3), 120, B0 + 330, { px: 68, pitch: 88, ...T.b2a, seed: 25 });
+  const b2 = IB.write(pg, B2.slice(3), 120, B0 + 330 + 88 * 3 + 30, { px: 68, pitch: 88, ...T.b2b, seed: 26 });
   SCREENS.forEach(([x, y], i) => IB.muskScreen(pg, [x, y, 190], { world: true, ...T[`sc${i}`], seed: 1640 + i * 30 }));
-  IB.write(pg, '시뮬레이션들', 1435, B0 + 215, { px: 44, align: 'center', ...T.scN, seed: 27 });
-  const br = b2[0].span(B2[2].indexOf('기저 현실'), B2[2].indexOf('기저 현실') + 5);
+  IB.write(pg, '시뮬레이션들', 1435, B0 + 215, { px: 48, align: 'center', ...T.scN, seed: 27 });
+  const br = b2[0].span(B2[3].indexOf('기저 현실'), B2[3].indexOf('기저 현실') + 5);
   IB.underline(pg, br[0], br[1], b2[0].y + 14, { ...T.bring });
   IB.write(pg, '우리는?', 1790, B0 + 660, { px: 48, align: 'center', ...T.we, seed: 29 });
   IB.pencilArrow(pg, [1730, B0 + 625], [1680, B0 + 590], { head: 16, w: 3, at: T.weA.at, dur: 0.3, seed: 31 });
   IB.pencilArrow(pg, [1740, B0 + 680], [1545, B0 + 750], { head: 16, w: 3, bend: -10, at: T.weA.at + 0.35, dur: 0.35, seed: 33 });
-  IB.write(pg, B3, 120, B0 + 860, { px: 50, pitch: 68, ...T.b3, seed: 35 });
+  IB.write(pg, B3, 120, B0 + 900, { px: 52, pitch: 66, ...T.b3, seed: 35 });
   // C
-  IB.chartAxis(pg, SC, { cross: C0 + 800, ticks: [0, 50, 100], unit: '%', px: 40, ...T.axis });
+  IB.chartAxis(pg, SC, { cross: C0 + 800, ticks: [0, 50, 100], unit: '%', px: 46, ...T.axis });
   IB.write(pg, C1, 120, C0 + 170, { px: 68, ...T.c1 });
-  IB.write(pg, C1N, 120, C0 + 245, { px: 44, ...T.c1n, seed: 41 });
+  IB.write(pg, C1N, 120, C0 + 250, { px: 48, ...T.c1n, seed: 41 });
   [0, 1].forEach((k) => {
     IB.chartLegend(pg, [110, LANES[k] + 14], [{ key: `sci${k}`, name: SIM.answers[k][0], color: S.mint }], { px: 46, r: 22, ...T[`lg${k}`], seed: 920 + k * 30 });
-    IB.chartBar(pg, SC, [LANES[k], 0, SIM.answers[k][1]], { color: S.mint, thick: 64, unit: '%', px: 44, ...T[`bar${k}`], seed: 760 + k * 9 });
+    IB.chartBar(pg, SC, [LANES[k], 0, SIM.answers[k][1]], { color: S.mint, thick: 64, unit: '%', px: 48, ...T[`bar${k}`], seed: 760 + k * 9 });
   });
   IB.write(pg, SIM.answers[2][0], 192, LANES[2] + 16, { px: 50, ...T.lgM, seed: 43 });
-  IB.chartBar(pg, SC, [LANES[2], 0, SIM.answers[2][1]], { color: S.mustard, thick: 64, unit: '%', px: 44, ...T.bar2, seed: 790 });
-  IB.write(pg, CQ1, SC(50) + 140, LANES[2] + 16, { px: 46, ...T.cq1, seed: 45 });
+  IB.chartBar(pg, SC, [LANES[2], 0, SIM.answers[2][1]], { color: S.mustard, thick: 64, unit: '%', px: 48, ...T.bar2, seed: 790 });
+  IB.write(pg, CQ1, SC(50) + 150, LANES[2] + 16, { px: 52, ...T.cq1, seed: 45 });
   IB.muskMoonMars(pg, [1330, C0 + 520], { s: 1.4, k: 1.15, r: 58, px: 46, ...T.rocket });
-  IB.write(pg, CQ2, 120, C0 + 935, { px: 50, pitch: 70, ...T.cq2, seed: 47 });
+  IB.write(pg, CQ2, 120, C0 + 930, { px: 52, pitch: 72, ...T.cq2, seed: 47 });
   // D
   const gb = IB.cutout(pg, gamer, GAMER[0], GAMER[1], { w: GAMER[2], rot: -2.2, seed: 19, ...T.gamer });
   IB.write(pg, D4, GAMER[0] - 140, gb.y + gb.h + 75, { px: 52, align: 'center', ...T.gamerN, seed: 51 });
   IB.ring(pg, GAMER[0] - GAMER[2] * 0.355, GAMER[1] + 82, 82, 58, { color: S.mustard, ...T.gamerR });
-  IB.muskSpeaker(pg, [130, D0 + 165], 'klein', { ...T.dk });
-  IB.muskSaidBar(pg, [148, D0 + 205, D0 + 1010], 'klein', { ...T.dkb });
+  IB.muskSpeaker(pg, [130, D0 + 165], 'klein', { ...TAG, ...T.dk });
+  IB.muskSaidBar(pg, [148, D0 + 205, D0 + 1020], 'klein', { ...T.dkb });
   IB.write(pg, D1, 190, D0 + 285, { px: 62, ...T.d1, seed: 53 });
-  IB.write(pg, D1S, 210, D0 + 360, { px: 42, pitch: 56, ...T.d1s, seed: 55 });
-  IB.write(pg, D2, 190, D0 + 510, { px: 56, ...T.d2, seed: 57 });
-  const d3 = IB.write(pg, D3, 190, D0 + 590, { px: 56, ...T.d3, seed: 59 });
-  IB.pencilArrow(pg, [GAMER[0] - 290, gb.y + gb.h + 58], [600, D0 + 645], { head: 18, w: 3, bend: -40, ...T.dArrow, seed: 61 });
-  IB.pencilArrow(pg, [560, D0 + 620], [560, D0 + 690], { head: 20, w: 5, color: S.mustard, ...T.dbrace, seed: 63 });
+  IB.write(pg, D1S, 210, D0 + 360, { px: 48, pitch: 60, ...T.d1s, seed: 55 });
+  IB.write(pg, D2, 190, D0 + 525, { px: 56, ...T.d2, seed: 57 });
+  const d3 = IB.write(pg, D3, 190, D0 + 605, { px: 56, ...T.d3, seed: 59 });
+  IB.pencilArrow(pg, [GAMER[0] - 290, gb.y + gb.h + 58], [d3.x1 + 30, d3.y - 18], { head: 18, w: 3, bend: -30, ...T.dArrow, seed: 61 });
+  IB.pencilArrow(pg, [560, D0 + 635], [560, D0 + 695], { head: 20, w: 5, color: S.mustard, ...T.dbrace, seed: 63 });
   IB.cutout(pg, musk, MUSK_D[0], MUSK_D[1], { h: MUSK_D[2], rot: -2, seed: 23, ...T.dMusk });
-  IB.write(pg, '머스크', MUSK_D[0], MUSK_D[1] + MUSK_D[2] / 2 + 62, { px: 44, align: 'center', ...T.dMuskN, seed: 69 });
-  const d5 = IB.write(pg, D5, 190, D0 + 735, { px: 46, ...T.d5, seed: 67 });
+  IB.write(pg, '머스크', MUSK_D[0], MUSK_D[1] + MUSK_D[2] / 2 + 62, { px: 48, align: 'center', ...T.dMuskN, seed: 69 });
+  const d5 = IB.write(pg, D5, 190, D0 + 752, { px: 52, ...T.d5, seed: 67 });
   IB.pencilArrow(pg, [d5.x1 + 20, d5.y - 16], [MUSK_D[0] - 150, MUSK_D[1] - 60], { head: 18, w: 3, bend: -14, ...T.d5A, seed: 71 });
-  const d6 = IB.pressed(pg, D6, 190, D0 + 825, { px: 64, ...T.d6 });
+  const d6 = IB.pressed(pg, D6, 190, D0 + 840, { px: 64, ...T.d6 });
   const dg = d6.span(D6.indexOf('게임'), D6.indexOf('게임') + 2), dq = d6.span(D6.indexOf('큰 수'), D6.indexOf('큰 수') + 3);
   IB.underline(pg, dg[0], dg[1], d6.y + 14, { ...T.d6ul });
   IB.underline(pg, dq[0], dq[1], d6.y + 14, { at: T.d6ul.at + 0.2, dur: 0.3, seed: 15 });
-  IB.write(pg, D7, 190, D0 + 920, { px: 44, pitch: 58, ...T.d7, seed: 65 });
+  IB.write(pg, D7, 190, D0 + 940, { px: 52, pitch: 62, ...T.d7, seed: 65 });
   // E
   IB.muskScreen(pg, [160, E0 + 250, 600], { ...T.eScreen });
-  IB.muskSpeaker(pg, [130, E0 + 160], 'slobodian', { ...T.es, seed: 1124 });
+  IB.muskSpeaker(pg, [130, E0 + 160], 'slobodian', { ...TAG, ...T.es, seed: 1124 });
   IB.write(pg, E1, 480, E0 + 165, { px: 66, ...T.e1, seed: 71 });
   IB.muskFigures(pg, [250, E0 + 575, 420], { n: 5, h: 220, ...T.eFig1 });
-  IB.write(pg, E2, 460, E0 + 765, { px: 48, pitch: 66, align: 'center', ...T.e2, seed: 73 });
+  IB.write(pg, E2, 460, E0 + 765, { px: 52, pitch: 66, align: 'center', ...T.e2, seed: 73 });
   IB.muskFigures(pg, [1030, E0 + 600, 740], { n: 7, h: 250, shadow: true, players: [2, 5], ...T.eFig2, seed: 1720 });
-  IB.write(pg, E3, 1400, E0 + 765, { px: 48, pitch: 66, align: 'center', ...T.e3, seed: 75 });
+  IB.write(pg, E3, 1400, E0 + 765, { px: 52, pitch: 66, align: 'center', ...T.e3, seed: 75 });
   IB.ring(pg, 1400, E0 + 455, 460, 235, { color: S.mustard, w: 5, ...T.eRing });
   IB.pressed(pg, E4, 1400, E0 + 905, { px: 56, align: 'center', ...T.e4 });
   const e = IB.pressed(pg, Q, 960, E0 + 1005, { px: 76, align: 'center', ...T.end });

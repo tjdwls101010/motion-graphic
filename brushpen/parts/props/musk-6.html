@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-6</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-6.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 6장(그래도 성취는 진짜다)의 그림과 수치 견본: 싫어하는 사람이 대단하지 않기를 바라는 생각 구름, 내려간 가격표, 공장과 부품 상자, 톱니 지붕 하나 아래 모은 공급망(배터리, 모터, 차체, 자동차), 2020년 생산이 꺼졌다 돌아오는 모양(원문에 수치가 없어 모양만, IB.MUSK_REAL.rebound), 한 번에 걸어 그리는 점선과 비판자의 걸림돌, 밀어 올린 기술 프런티어. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-6',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-6.js — chapter 6 of the Musk lecture');
+    const c = SAMPLE.grid(8, 4), V = [0, -220, 880, 880], at = 0.2, S = IB.SHEET.pencil, MR = IB.MUSK_REAL;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => IB.muskThought(pg, [200, 40, 480, 260], { tail: [160, 400], text: ['그가 대단하지', '않았으면…'], px: 54, at, dur: 1.4 }), 'muskThought');
+    cell(1, (pg) => {
+      IB.muskIcon(pg, [300, 220], 'rocket', { s: 1.7, at, dur: 0.6 });
+      IB.muskPriceTag(pg, [540, 200], { s: 1.2, at: at + 0.8, dur: 0.8 });
+    }, 'muskPriceTag');
+    cell(2, (pg) => {
+      IB.muskFactory(pg, [240, 330], { w: 260, at, dur: 0.9 });
+      [[560, 150], [720, 300]].forEach(([x, y], i) => IB.muskCrate(pg, [x, y], { size: 90, label: i ? '' : '부품', at: at + 1.1 + i * 0.5, dur: 0.45, seed: 1680 + i * 10 }));
+    }, 'muskFactory, muskCrate');
+    cell(3, (pg) => IB.muskOneRoof(pg, [40, 150, 800, 210], { at, dur: 3 }), 'muskOneRoof');
+    cell(4, (pg) => {
+      const sx = IB.chartScale([0, 8], [60, 820]), sy = IB.chartScale([0, 150], [400, 60]);
+      IB.chartAxis(pg, sx, { cross: sy(0), ticks: [], at, dur: 0.3 });
+      IB.chartLine(pg, sx, sy, MR.rebound.others, { at: at + 0.4, dur: 0.8 });
+      IB.chartLine(pg, sx, sy, MR.rebound.tesla, { color: S.mustard, w: 6, at: at + 1.4, dur: 0.8, seed: 840 });
+    }, 'MUSK_REAL.rebound');
+    cell(5, (pg) => {
+      IB.muskDashes(pg, [[40, 120], [400, 160], [520, 260]], { at, dur: 0.6 });
+      IB.muskRock(pg, [660, 330], { w: 300, at: at + 0.8, dur: 0.9 });
+    }, 'muskDashes, muskRock');
+    cell(6, (pg) => IB.muskFrontier(pg, [60, 60, 640, 320], { labels: ['예전', '그 뒤'], at, dur: 1.6 }), 'muskFrontier');
+    cell(7, (pg) => MR.trends.forEach((w, i) => IB.pressed(pg, w, 60, 110 + i * 110, { px: 72, at: at + i * 0.8, dur: 0.7 })), 'MUSK_REAL.trends');
+  },
+});
+</script>

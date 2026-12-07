@@ -1,4 +1,4 @@
-/* musk-7.js — the facts and the explaining pictures of the seventh chapter of the "Elon Musk's endgame" lecture (lecture/musk-quasi-infinite-economy), drawn in pencil on paper: working back from a future (a timeline with a flag and a dashed arrow home), a humanoid robot and a crowd of them, bits on a screen, an atom, the sign of the infinite, two overlapping fields with their overlap coloured, a company as a box, and an umbrella. Needs ink.js, time.js, pencil.js and props/musk-6.js (IB.muskDashes). */
+/* musk-7.js — the facts and the explaining pictures of the seventh chapter of the "Elon Musk's endgame" lecture, told as two scenes (lecture/musk-quasi-infinite-economy, lecture/musk-humans-marginal), drawn in pencil on paper: working back from a future (a timeline with a flag and a dashed arrow home), a humanoid robot and a crowd of them, bits on a screen, an atom, the sign of the infinite, two overlapping fields with their overlap coloured, a company as a box and an umbrella (musk-quasi-infinite-economy), and for musk-humans-marginal a chimpanzee's head, a heart, a steering wheel, and people pushed to the margin of a large circle. Needs ink.js, time.js, pencil.js and props/musk-6.js (IB.muskDashes). */
 (function (g) {
   const MG = g.MG, IB = g.IB;
   const P = () => IB.SHEET.pencil;
@@ -141,4 +141,56 @@
     return IB.sketch(pg, items, { seed, ...o });
   };
 
+
+  /* muskChimp(pg, [x, y], opts) — a chimpanzee's head as a doodle centred on [x, y] (opts.r, 54): a round head with large round ears, a wide muzzle in its lower half, two dot eyes under a brow line, nostrils and a mouth; the muzzle hatched lightly in opts.color (mustard). Not a likeness of anyone. */
+  IB.muskChimp = (pg, [x, y], o = {}) => {
+    const { r = 54, color = P().mustard, seed = 2110 } = o, muzzle = IB.ellipse(x, y + r * 0.38, r * 0.62, r * 0.42, 16);
+    const items = [
+      { pts: IB.ellipse(x, y, r, r * 0.96, 18), closed: true, w: 3.4, seed },
+      { pts: IB.ellipse(x - r * 1.08, y + r * 0.02, r * 0.28, r * 0.34, 10, Math.PI * 0.35, Math.PI * 1.65), w: 3, seed: seed + 1, cost: 30 },
+      { pts: IB.ellipse(x + r * 1.08, y + r * 0.02, r * 0.28, r * 0.34, 10, -Math.PI * 0.65, Math.PI * 0.65), w: 3, seed: seed + 2, cost: 30 },
+      { pts: muzzle, closed: true, w: 3, seed: seed + 3 },
+      { pts: [[x - r * 0.5, y - r * 0.2], [x - r * 0.15, y - r * 0.3], [x + r * 0.15, y - r * 0.3], [x + r * 0.5, y - r * 0.2]], w: 3, seed: seed + 4, cost: 20 },
+      { pts: IB.ellipse(x - r * 0.26, y - r * 0.08, 4, 4, 6), closed: true, w: 6, seed: seed + 5, cost: 8 },
+      { pts: IB.ellipse(x + r * 0.26, y - r * 0.08, 4, 4, 6), closed: true, w: 6, seed: seed + 6, cost: 8 },
+      { pts: [[x - r * 0.3, y + r * 0.56], [x, y + r * 0.62], [x + r * 0.3, y + r * 0.56]], w: 2.8, seed: seed + 7, cost: 16 },
+      { hatch: muzzle, color, gap: 7, alpha: 0.6, seed: seed + 8 },
+    ];
+    return IB.sketch(pg, items, { seed, ...o });
+  };
+
+  /* muskHeart(pg, [x, y], opts) — a heart centred on [x, y], opts.s (1: about 120 px wide), outlined and hatched in opts.color (lavender). */
+  IB.muskHeart = (pg, [x, y], o = {}) => {
+    const { s = 1, color = P().lavender, seed = 2130 } = o, pts = Array.from({ length: 33 }, (_, i) => { const t = (i / 32) * Math.PI * 2; return [x + 3.6 * s * 16 * Math.sin(t) ** 3, y - 3.6 * s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; });
+    return IB.sketch(pg, [{ pts, closed: true, w: 3.6, seed }, { hatch: pts, color, gap: 6, seed: seed + 1 }], { seed, ...o });
+  };
+
+  /* muskWheel(pg, [x, y], opts) — a steering wheel centred on [x, y] (opts.r, 80): the rim drawn twice for its thickness, a hub and three spokes, the rim hatched lightly in opts.color (sky): who is in control. */
+  IB.muskWheel = (pg, [x, y], o = {}) => {
+    const { r = 80, color = P().sky, seed = 2150 } = o, outer = IB.ellipse(x, y, r, r, 24), inner = IB.ellipse(x, y, r * 0.82, r * 0.82, 24);
+    const items = [{ pts: outer, closed: true, w: 3.6, seed }, { pts: inner, closed: true, w: 2.8, seed: seed + 1 }, { pts: IB.ellipse(x, y, r * 0.2, r * 0.2, 12), closed: true, w: 3.2, seed: seed + 2, cost: 30 }];
+    [Math.PI, 0, Math.PI / 2].forEach((a, i) => items.push({ pts: [[x + Math.cos(a) * r * 0.2, y + Math.sin(a) * r * 0.2], [x + Math.cos(a) * r * 0.82, y + Math.sin(a) * r * 0.82]], w: 3.2, smooth: false, seed: seed + 3 + i, cost: 20 }));
+    items.push({ hatch: [...outer, ...inner.slice().reverse()], color, gap: 6, alpha: 0.6, seed: seed + 6 });
+    return IB.sketch(pg, items, { seed, ...o });
+  };
+
+  /* muskMargin(pg, [cx, cy, r], opts) — people pushed to the margin: a large circle of radius r hatched in opts.color (lavender) with opts.label written in its middle (opts.px 60), a dashed ring further out (1.55 r), and opts.n (7) small doodled people (a head and shoulders in one stroke) standing on that ring, each with a short arrow out from the circle toward them. Strokes: circle, colour, word, ring, people, arrows (n x 2 + 4). */
+  IB.muskMargin = (pg, [cx, cy, r], o = {}) => {
+    const { color = P().lavender, label = '', px = 60, n = 7, seed = 2170 } = o, R = r * 1.55, items = [];
+    const core = IB.ellipse(cx, cy, r, r, 30);
+    items.push({ pts: core, closed: true, w: 4, seed }, { hatch: core, color, gap: 9, alpha: 0.6, seed: seed + 1 });
+    if (label) items.push({ text: label, x: cx, y: cy + px * 0.34, px, align: 'center', seed: seed + 2 });
+    items.push({ pts: IB.ellipse(cx, cy, R, R, 40), closed: true, w: 2.2, tone: 0.35, seed: seed + 10 });
+    for (let i = 0; i < n; i++) {
+      // one stroke a person: left shoulder, up the neck, round the head, back down, right shoulder
+      const a = -Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2, px0 = cx + Math.cos(a) * R, py0 = cy + Math.sin(a) * R;
+      const head = IB.ellipse(px0, py0 - 24, 13, 13, 12, Math.PI / 2, Math.PI * 2.5);
+      items.push({ pts: [[px0 - 22, py0 + 16], [px0 - 12, py0 - 4], ...head, [px0 + 12, py0 - 4], [px0 + 22, py0 + 16]], w: 3, seed: seed + 60 + i, cost: 20 });
+    }
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2, s0 = r * 1.06, s1 = R - 50, ca = Math.cos(a), sa = Math.sin(a), e = [cx + ca * s1, cy + sa * s1];
+      items.push({ pts: [[cx + ca * s0, cy + sa * s0], e, [e[0] - ca * 14 - sa * 9, e[1] - sa * 14 + ca * 9], e, [e[0] - ca * 14 + sa * 9, e[1] - sa * 14 - ca * 9]], w: 2.6, smooth: false, seed: seed + 80 + i, cost: 12 });
+    }
+    return IB.sketch(pg, items, { seed, ...o });
+  };
 })(window);

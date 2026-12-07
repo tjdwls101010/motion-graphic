@@ -1,0 +1,215 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-humans-marginal</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/lecture-6.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-4.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-6.js"></script>
+<script src="../../kit/props/musk-7.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」(에즈라 클라인 쇼, 퀸 슬로보디언과의 대담)의 일곱째 장 뒤쪽을 종이 위 강의로 그린다: 전달하는 생각은 더 깊은 물음이 이 미래에서 인간이 무슨 역할을 맡느냐이고, 같은 《이코노미스트》 인터뷰에서 머스크는 불과 5–10년의 시간 틀에서 자신보다 훨씬 똑똑한 초천재 AI를 자기가 통제하리라 생각하는 건 허영일 것이며, 10년 뒤 인간이 통제권을 쥐고 있을 가능성은 낮다고 답했다는 것, AI와 인간의 지능 차이가 인간과 침팬지의 차이보다 훨씬 커지면 침팬지가 주도권을 쥔다는 것을 상상하기 어렵다는 논리로, 그래서 AI 안전에 가장 중요한 것은 AI가 최대한 진리를 추구하고 호기심을 갖는 것이고 그러면 AI가 인류를 돌볼 것이라는 것, 클라인이 풀어 쓰면 그것은 10년 안에 돈이 사라지고 인간이 세계 전체의 통제권을 잃으며 머스크조차 자기 회사를 실제로 통제하지 못하는 세계이고, 슬로보디언은 경제적으로도 문명적으로도 초지능에 종속까지는 아니어도 주변화되는 것을 목표로 내걸고 동의와 정당성을 쌓기는 무척 어려워 팔기 아주 어려운 미래라고 지적한다는 것이다. 끝은 7장을 두 그림으로 되짚고 다음 장의 물음, 그렇다면 '호기심'과 '진리 추구'는 무슨 뜻인가?
+   Motion notes: 102.4 s on one tall sheet seen as seven screens, A to G, the camera easing one screen (1080 px) down between them (1.0 s on ones); every time is in the IB.timeline table below, the source's claims in IB.MUSK_FUTURE (kit/props/musk-7.js), the speakers' marks from kit/props/musk-1.js (Klein sky, Slobodian lavender; Musk's words in quotation marks and headed 머스크 / 그의 논리). All writing goes at 10 characters a second (the title 8). Each screen's first drawing begins 0.5 s before the camera settles and is a picture. (A) 0.4-18.5 s the title (IB.pressed 112 px), the question carried over from the scene before (64 px), Musk's portrait small (h 420) with a speech bubble of his 5-10 year answer. (B) 19.0-31.2 s a doodled person with an arrow to a steering wheel (통제권) and an AI chip beside it, the interviewer's question, Musk's answer (pressed 68 px, 낮다 underlined), then the person's arrow struck through in mustard and a dashed arrow from the wheel to the chip. (C) 31.7-46.9 s an intelligence axis with a chimpanzee's head at its foot, a person a little above and the AI chip far up, his logic in five lines, then braces: 인간 – 침팬지 small, AI – 인간 훨씬 크다 in mustard. (D) 47.4-59.3 s 머스크: 그래서 AI 안전에 가장 중요한 것, a magnifier with 최대한 진리를 추구하고 and a drawn question mark with 호기심을 갖는 것, an arrow to a lavender heart over three smiling people and "그러면 AI가 인류를 돌볼 것". (E) 59.8-74.8 s Klein's world within ten years as three pictures, each struck through after its two lines: a money bag (돈이 사라지고), the steering wheel (통제권을 잃고), two company boxes (머스크조차 자기 회사를 실제로 통제하지 못한다); complete at 72.9 s and still until 74.8 s, so the gallery poster at 0.72 (73.7 s) is this screen. (F) 75.3-90.0 s a large lavender circle 초지능 with seven people standing on a dashed ring outside it, each pushed there by an arrow (IB.muskMargin, 2.4 s), Slobodian's 팔기 아주 어려운 미래 underlined and his four lines. (G) 90.5-102.4 s chapter 7 in two small pictures: the ∞ (그가 파는 미래: 준무한 경제) → the circle with people at its margin (그 미래의 인간: 주변으로), then the bridge to chapter 8 (pressed 72 px, 호기심 and 진리 추구 underlined) held 3.4 s. Every written block is held at least (characters / 7) s before the camera moves, counting the drawings after it. Colours per screen: none but the portrait (A), sky + yellow + mustard (B), yellow + mustard (C), mustard + lavender (D), sky + mustard + lavender (E), lavender (F), yellow + mustard + lavender (G). */
+const W = IB.writeTime, R = IB.readTime, SPK = IB.muskSpeaker.time;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, MF = IB.MUSK_FUTURE;
+const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 4320, F0 = 5400;
+
+// A: the question, and Musk's own answer: controlling it would be vanity
+const TITLE = '그 미래에서 인간은 주변으로';
+const A1 = '이 미래에서 인간은 무슨 역할을 맡는가?', A2 = '같은 《이코노미스트》 인터뷰에서';
+const SAY = [`"불과 ${MF.controlYears} 안에, 나보다 훨씬 똑똑한`, '초천재 AI를 내가 통제하리라', '생각하는 건 허영일 것"'];
+const MUSK_A = [1600, 640, 420];
+// B: will humans hold control in ten years?
+const B1 = ['물음: 10년 뒤 인간이', '더는 통제권을 쥐지', '못하리라 확신하나?'];
+const B2 = '머스크: "인간이 쥐고 있을 가능성은 낮다"';
+const HUM = [1020, B0 + 560], WHEEL = [1380, B0 + 560, 150], CHIP = [1740, B0 + 560];
+// C: the chimpanzees
+const C0T = '그의 논리', C1 = ['AI와 인간의 지능 차이가', '인간과 침팬지의 차이보다', '훨씬 커진다면,', '침팬지가 주도권을 쥔다는 걸', '상상하기 어렵듯이'];
+const LAD = [1250, C0 + 1000, C0 + 130];
+// D: so, truth-seeking and curiosity
+const D1 = '머스크: 그래서 AI 안전에 가장 중요한 것', D2 = ['최대한 진리를 추구하고', '호기심을 갖는 것'], D3 = '"그러면 AI가 인류를 돌볼 것"';
+// E: the world Klein spells out
+const E1 = '클라인이 풀어 쓴 그 세계, 10년 안에';
+const EX = [400, 960, 1520];
+const EC = [['돈이', '사라지고'], ['인간이 세계 전체의', '통제권을 잃고'], ['머스크조차 자기 회사를', '실제로 통제하지 못한다']];
+// F: a very hard future to sell (Slobodian), and the bridge to chapter 8
+const F1 = '팔기 아주 어려운 미래';
+const F2 = ['경제적으로도 문명적으로도', '초지능에 종속까지는 아니어도', '주변화되는 것을 목표로 내걸고', '동의와 정당성을 쌓기는 무척 어렵다'];
+const MARGIN = [1420, F0 + 500, 165];
+const G0 = F0 + 1080, RECAP = ['그가 파는 미래: 준무한 경제', '그 미래의 인간: 주변으로'];
+const Q = "그렇다면 '호기심'과 '진리 추구'는 무슨 뜻인가?";
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['musk', '+0.1', 0.5],
+  ['mN', '+0.25', W('머스크')],
+  ['a1', '+0.1', W(A1)],
+  ['a2', '+0.3', W(A2)],
+  ['say', '+0.1', 0.5 + W(SAY)],
+  ['pan1', `+${(R(SAY) - 1.2).toFixed(2)}`, 1.0],
+  // B
+  ['hum', '-0.5', 0.9],
+  ['wheel', '+0.05', 0.9],
+  ['chip', '+0.05', 0.6],
+  ['grip', '+0.05', 0.4],
+  ['b1', '+0.1', W(B1)],
+  ['b2', '+0.3', W(B2)],
+  ['cut', '+0.2', 0.4],
+  ['pass', '+0.05', 0.9],
+  ['pan2', '+1.6', 1.0],
+  // C
+  ['lad', '-0.5', 0.6],
+  ['chimp', '+0.05', 0.9],
+  ['man', '+0.1', 0.8],
+  ['ai', '+0.1', 0.6],
+  ['c0', '+0.1', W(C0T)],
+  ['c1', '+0.1', W(C1)],
+  ['br0', '+0.15', 0.4],
+  ['br0N', '+0.05', W('인간 – 침팬지')],
+  ['br1', '+0.1', 0.5],
+  ['br1N', '+0.05', W(['AI – 인간', '훨씬 크다'])],
+  ['pan3', '+1.5', 1.0],
+  // D
+  ['mag', '-0.5', 0.8],
+  ['d1', '+0.05', W(D1)],
+  ['d2a', '+0.15', W(D2[0])],
+  ['hook', '+0.1', 0.6],
+  ['d2b', '+0.05', W(D2[1])],
+  ['darr', '+0.15', 0.4],
+  ['heart', '+0.05', 0.7],
+  ['folk', '+0.05', 1.2],
+  ['d3', '+0.1', W(D3)],
+  ['pan4', `+${R(D3).toFixed(2)}`, 1.0],
+  // E
+  ['ic0', '-0.5', 0.6],
+  ['ek', '+0.05', SPK('klein')],
+  ['ebar', '+0.05', 0.35],
+  ['e1', '+0.05', W(E1)],
+  ['ec0', '+0.1', W(EC[0])],
+  ['x0', '+0.05', 0.35],
+  ['ic1', '+0.1', 0.8],
+  ['ec1', '+0.05', W(EC[1])],
+  ['x1', '+0.05', 0.35],
+  ['ic2', '+0.1', 0.9],
+  ['ec2', '+0.05', W(EC[2])],
+  ['x2', '+0.05', 0.35],
+  ['pan5', '+1.8', 1.0],
+  // F
+  ['margin', '-0.5', 2.4],
+  ['fs', '+0.05', SPK('slobodian')],
+  ['fbar', '+0.05', 0.35],
+  ['f1', '+0.05', W(F1)],
+  ['ful', '+0.1', 0.45],
+  ['f2', '+0.15', W(F2)],
+  ['pan6', '+1.6', 1.0],
+  ['rinf', '-0.5', 0.8],
+  ['r0', '+0.05', W(RECAP[0])],
+  ['rarr', '+0.1', 0.4],
+  ['rmar', '+0.05', 1.5],
+  ['r1', '+0.05', W(RECAP[1])],
+  ['end', '+0.3', W(Q)],
+  ['endul', '+0.15', 0.5],
+  ['fin', `end+${(R(Q) + 0.1).toFixed(2)}`, 0],
+];
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0], [T.pan4, E0], [T.pan5, F0], [T.pan6, G0]].forEach(([p, y]) => CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]));
+
+function sheet(pg, c) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  const ma = IB.cutout(pg, c.musk, MUSK_A[0], MUSK_A[1], { h: MUSK_A[2], rot: 2.4, seed: 31, ...T.musk });
+  IB.write(pg, '머스크', MUSK_A[0], ma.y + ma.h + 50, { px: 48, align: 'center', ...T.mN, seed: 33 });
+  IB.write(pg, A1, 140, 340, { px: 64, ...T.a1, seed: 35 });
+  IB.write(pg, A2, 180, 480, { px: 46, ...T.a2, seed: 37 });
+  IB.speech(pg, [150, 530, 1170, 330], { tail: [1390, 650], text: SAY, px: 56, ...T.say, seed: 170 });
+  // B
+  IB.doodleFace(pg, HUM, { r: 56, shirt: S.sky, ...T.hum, seed: 41 });
+  IB.muskWheel(pg, [WHEEL[0], WHEEL[1]], { r: WHEEL[2], ...T.wheel });
+  IB.aiChip(pg, CHIP, { r: 70, ...T.chip, seed: 1240 });
+  IB.pencilArrow(pg, [HUM[0] + 70, HUM[1] - 10], [WHEEL[0] - WHEEL[2] - 16, WHEEL[1] - 10], { head: 20, w: 4, ...T.grip, seed: 43 });
+  IB.write(pg, '인간', HUM[0], HUM[1] + 190, { px: 48, align: 'center', at: T.hum.end - 0.2, rate: 20, seed: 45 });
+  IB.write(pg, '통제권', WHEEL[0], WHEEL[1] + WHEEL[2] + 70, { px: 48, align: 'center', at: T.wheel.end - 0.2, rate: 20, seed: 47 });
+  IB.write(pg, B1, 140, B0 + 230, { px: 58, pitch: 82, ...T.b1, seed: 49 });
+  const b2 = IB.pressed(pg, B2, 960, B0 + 950, { px: 68, align: 'center', ...T.b2 });
+  const bl = b2.span(B2.indexOf('낮다'), B2.indexOf('낮다') + 2);
+  IB.underline(pg, bl[0], bl[1], b2.y + 14, { at: T.b2.end, dur: 0.3 });
+  IB.strike(pg, [HUM[0] + 90, HUM[1] - 40, WHEEL[0] - WHEEL[2] - HUM[0] - 110, 60], { color: S.mustard, ...T.cut });
+  IB.muskDashes(pg, [[WHEEL[0] + WHEEL[2] + 14, WHEEL[1] - 4], [CHIP[0] - 96, CHIP[1] - 4]], { w: 4, ...T.pass, dur: T.pass.dur * 0.7, seed: 51 });
+  IB.pencilArrow(pg, [CHIP[0] - 130, CHIP[1] - 4], [CHIP[0] - 92, CHIP[1] - 4], { head: 20, w: 4, at: T.pass.at + T.pass.dur * 0.7, dur: T.pass.dur * 0.3, seed: 53 });
+  // C
+  IB.pencilArrow(pg, [LAD[0], LAD[1]], [LAD[0], LAD[2]], { head: 24, w: 4, ...T.lad, seed: 61 });
+  IB.write(pg, '지능', LAD[0], LAD[2] - 30, { px: 48, align: 'center', at: T.lad.end - 0.1, rate: 20, seed: 63 });
+  IB.muskChimp(pg, [LAD[0] - 140, C0 + 900], { r: 52, ...T.chimp });
+  IB.doodleFace(pg, [LAD[0] - 140, C0 + 690], { r: 46, ...T.man, seed: 65 });
+  IB.aiChip(pg, [LAD[0] - 140, C0 + 250], { r: 62, ...T.ai, seed: 1250 });
+  IB.write(pg, C0T, 140, C0 + 160, { px: 46, ...T.c0, seed: 67 });
+  IB.write(pg, C1, 140, C0 + 280, { px: 58, pitch: 84, ...T.c1, seed: 69 });
+  IB.brace(pg, LAD[0] + 40, C0 + 690, C0 + 900, { dir: 'right', ...T.br0 });
+  IB.write(pg, '인간 – 침팬지', LAD[0] + 90, C0 + 810, { px: 46, ...T.br0N, seed: 71 });
+  IB.brace(pg, LAD[0] + 40, C0 + 250, C0 + 670, { dir: 'right', depth: 34, color: S.mustard, ...T.br1 });
+  IB.write(pg, ['AI – 인간', '훨씬 크다'], LAD[0] + 100, C0 + 440, { px: 54, pitch: 70, ...T.br1N, seed: 73 });
+  // D
+  IB.magnifier(pg, [280, D0 + 470], { r: 70, ...T.mag });
+  IB.pressed(pg, D1, 140, D0 + 200, { px: 72, ...T.d1 });
+  IB.write(pg, D2[0], 460, D0 + 490, { px: 60, ...T.d2a, seed: 81 });
+  IB.questionHook(pg, [250, D0 + 610], { h: 140, ...T.hook });
+  IB.write(pg, D2[1], 460, D0 + 700, { px: 60, ...T.d2b, seed: 83 });
+  IB.pencilArrow(pg, [1080, D0 + 600], [1260, D0 + 600], { head: 22, w: 5, color: S.mustard, ...T.darr, seed: 85 });
+  IB.muskHeart(pg, [1500, D0 + 480], { s: 1.5, ...T.heart });
+  [1380, 1500, 1620].forEach((x, i) => IB.doodleFace(pg, [x, D0 + 720], { r: 34, mood: 'smile', at: T.folk.at + i * 0.4, dur: 0.4, seed: 87 + i * 3 }));
+  IB.pressed(pg, D3, 1500, D0 + 940, { px: 64, align: 'center', ...T.d3 });
+  // E
+  IB.muskIcon(pg, [EX[0], E0 + 520], 'money', { s: 1.6, color: S.mustard, ...T.ic0, seed: 1260 });
+  IB.muskSpeaker(pg, [130, E0 + 150], 'klein', { ...T.ek });
+  IB.muskSaidBar(pg, [148, E0 + 195, E0 + 860], 'klein', { ...T.ebar });
+  IB.pressed(pg, E1, 180, E0 + 270, { px: 72, ...T.e1 });
+  IB.muskWheel(pg, [EX[1], E0 + 520], { r: 100, ...T.ic1, seed: 2160 });
+  IB.muskCoBox(pg, [EX[2] - 150, E0 + 430, 210, 130], { name: '테슬라', px: 40, color: S.lavender, at: T.ic2.at, dur: T.ic2.dur * 0.5, seed: 2120 });
+  IB.muskCoBox(pg, [EX[2] - 20, E0 + 530, 230, 130], { name: '스페이스X', px: 40, color: S.lavender, at: T.ic2.at + T.ic2.dur * 0.5, dur: T.ic2.dur * 0.5, seed: 2130 });
+  EC.forEach((lines, i) => {
+    IB.write(pg, lines, EX[i], E0 + 760, { px: 54, pitch: 76, align: 'center', ...T[`ec${i}`], seed: 91 + i * 3 });
+    IB.strike(pg, [EX[i] - 150, E0 + 400, 300, 240], { ...T[`x${i}`], seed: 97 + i });
+  });
+  // F
+  IB.muskMargin(pg, MARGIN, { label: '초지능', n: 7, ...T.margin });
+  IB.muskSpeaker(pg, [130, F0 + 150], 'slobodian', { ...T.fs });
+  IB.muskSaidBar(pg, [148, F0 + 195, F0 + 680], 'slobodian', { ...T.fbar });
+  const f1 = IB.pressed(pg, F1, 180, F0 + 270, { px: 72, ...T.f1 });
+  IB.underline(pg, f1.x0, f1.x1, f1.y + 14, { ...T.ful });
+  IB.write(pg, F2, 180, F0 + 400, { px: 56, pitch: 80, ...T.f2, seed: 101 });
+  // G: chapter 7 in two pictures, and the bridge to chapter 8
+  IB.muskInfinity(pg, [540, G0 + 340], { w: 380, ...T.rinf, seed: 2040 });
+  IB.write(pg, RECAP[0], 540, G0 + 580, { px: 56, align: 'center', ...T.r0, seed: 107 });
+  IB.pencilArrow(pg, [830, G0 + 360], [1100, G0 + 360], { head: 22, w: 5, color: S.mustard, ...T.rarr, seed: 109 });
+  IB.muskMargin(pg, [1420, G0 + 340, 110], { label: '초지능', px: 44, n: 6, ...T.rmar, seed: 2190 });
+  IB.write(pg, RECAP[1], 1420, G0 + 580, { px: 56, align: 'center', ...T.r1, seed: 111 });
+  const e = IB.pressed(pg, Q, 960, G0 + 820, { px: 72, align: 'center', ...T.end });
+  [['호기심', 3], ['진리 추구', 5]].forEach(([w, n], i) => { const sp = e.span(Q.indexOf(w), Q.indexOf(w) + n); IB.underline(pg, sp[0], sp[1], e.y + 14, { at: T.endul.at + i * 0.25, dur: 0.3, seed: 105 + i }); });
+}
+
+MG.scene({
+  title: 'lecture / musk-humans-marginal',
+  duration: 102.4, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), c: { musk: IB.clipping('musk') } }),
+  render(t, { ctx, c }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, c));
+  },
+});
+window.__T = T;
+</script>

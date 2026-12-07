@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>props / musk-5</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/musk-5.js"></script>
+<script src="../sample.js"></script>
+<script>
+/* 「일론 머스크의 엔드게임」 5장(1조 달러는 약속된 미래의 가격)의 그림 견본: 몇 닢 안 되는 동전 더미(회사가 번 이익), 생각 구름(약속된 미래), 끈에 매달린 가격표, 서 있는 휴머노이드 로봇, 검지로 가리키는 손. 6초마다 처음부터 다시 그려진다. */
+MG.scene({
+  title: 'props / musk-5',
+  duration: 6, ref: null, fps: 24, loop: true,
+  setup: (stage) => MG.canvas(stage),
+  render(t, ctx) {
+    IB.bg(ctx);
+    SAMPLE.title(ctx, 'musk-5.js — a few coins, a thought cloud, a price tag, a humanoid robot, a pointing hand');
+    const c = SAMPLE.grid(6, 3), V = [0, 0, 880, 440], at = 0.2, S = IB.SHEET.pencil, MP = IB.MUSK_PRICE;
+    const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
+    cell(0, (pg) => {
+      IB.musk5Coins(pg, [300, 360], { at, dur: 1.4 });
+      IB.musk5Coins(pg, [600, 360], { n: 2, w: 90, at: at + 1.8, dur: 1, seed: 2320 });
+    }, 'IB.musk5Coins n 4, n 2');
+    cell(1, (pg) => {
+      IB.musk5Cloud(pg, [120, 40, 640, 300], { at, dur: 1.6 });
+    }, 'IB.musk5Cloud');
+    cell(2, (pg) => {
+      IB.musk5Tag(pg, [440, 40], { text: MP.worthNowLabel, at, dur: 1.6 });
+    }, `IB.musk5Tag (${MP.worthNowLabel})`);
+    cell(3, (pg) => {
+      IB.musk5Robot(pg, [300, 250], { at, dur: 1.6 });
+      IB.musk5Robot(pg, [600, 270], { s: 0.8, color: S.mint, at: at + 2, dur: 1.4, seed: 2620 });
+    }, 'IB.musk5Robot s 1, s 0.8');
+    cell(4, (pg) => {
+      IB.musk5Hand(pg, [700, 220], { at, dur: 1.6 });
+    }, 'IB.musk5Hand');
+    cell(5, (pg) => {
+      IB.musk5Cloud(pg, [80, 30, 560, 260], { color: S.yellow, at, dur: 1.4, seed: 2420 });
+      IB.musk5Robot(pg, [360, 200], { s: 0.55, at: at + 1.5, dur: 1 });
+      IB.musk5Tag(pg, [360, 280], { text: '?', w: 160, h: 80, px: 48, drop: 60, at: at + 2.7, dur: 1, seed: 2520 });
+    }, 'a cloud, a robot in it, a tag under it');
+  },
+});
+</script>

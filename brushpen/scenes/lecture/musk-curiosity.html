@@ -1,0 +1,174 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-curiosity</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-8.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」의 여덟째 장 앞 절('호기심')을 종이 위 강의로 그린다: 전달하는 생각은 머스크가 AI에게 바라는 두 가지 가운데 '호기심'이 인간이 살아남을 명분이라는 것이다. 머스크 자신의 용어로, 초지능이 머지않아 인간 지능을 넘어설 공산이 크다면 초지능이 제 이익을 위해, 이를테면 자기 오락을 위해 인간을 곁에 두고 싶어 하도록 만들어야 하고(슬로보디언의 설명), 클라인도 머스크가 인간이 없는 세상보다 있는 세상을 더 재미있게 여기는 AI를 원한다고 설명하는 것을 들었으며, 더 극단적인 판본은 시뮬레이션 이론과 이어져, 우리가 미래의 외계 종족이나 초고도로 발전한 인류가 만든 디지털 시뮬레이션 속에 있다면 현재라는 리얼리티 쇼를 충분히 재미있게 유지해 그들이 프로그램을 끝내지 않게 해야 한다는 것이다. 끝은 다음 장면의 물음, 그렇다면 '진리 추구'는 무슨 뜻인가?
+   Motion notes: see the IB.timeline table below. One tall sheet seen as four screens, A to D, the camera easing one screen (1080 px) down between them in 1.0 s, then half a screen (540 px) for the bridge (E) so D's closing lines stay at the top. Each screen's first drawing begins 0.45 s before the camera settles and is a picture: the television (B), the two worlds (C), the television with the world on it (D), the chip with its tag (E). Speakers as in chapter 1 (kit/props/musk-1.js): Slobodian's explanation of Musk's own term carries his lavender tag and rule, what Klein heard carries his sky tag and rule. Writing at IB.SHEET.rate (10 characters a second), the title at 8. No clippings: every picture here is a pencil drawing (kit/props/musk-8.js). */
+const W = IB.writeTime, R = IB.readTime;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead;
+const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 3780;   // the tops of views B-E (E is half a screen below D)
+
+// A: the chapter's title and Musk's two words for the AI he wants
+const TITLE = "'호기심': 인간이 살아남을 명분", SUB = '머스크가 AI에게 바라는 두 가지', BOT_A = [960, 650, 250], TAGS = ['호기심', '진리 추구'];
+const A_NEXT = '먼저, 호기심부터';
+// B: curiosity in Musk's own terms (Slobodian explains)
+const B_HEAD = "머스크 자신의 말로 '호기심'이란";
+const B1 = ['초지능이 머지않아', '인간 지능을 넘어설 공산이 크다면,', '초지능이 제 이익을 위해,', '이를테면 자기 오락을 위해', '인간을 곁에 두고 싶어 하도록', '만들어야 한다'];
+const TV_B = [1160, B0 + 250, 600, 420];
+// C: what Klein heard from Musk
+const C_NOTE = '도 머스크의 이런 설명을 들었다', C1 = ['머스크가 원하는 AI는', '인간이 없는 세상보다 있는 세상을', '더 재미있게 여기는 AI다'];
+const WL = [560, C0 + 750, 180], WR = [1360, C0 + 750, 180], C_L = ['인간이 없는 세상', '인간이 있는 세상'];
+// D: the more extreme version, the simulation
+const D_HEAD = '더 극단적인 판본', D_SUB = '시뮬레이션 이론과 이어진다', TV_D = [720, D0 + 330, 500, 350];
+const D_WHO = ['미래의 외계 종족', '초고도로 발전한 인류'], D_TV = '현재라는 리얼리티 쇼';
+const D1 = ['우리가 그들이 만든 디지털 시뮬레이션 속에 있다면,', '현재라는 이 쇼를 충분히 재미있게 유지해', '그들이 프로그램을 끝내지 않게 해야 한다'];
+// E: the bridge to the next scene
+const Q = "그렇다면 '진리 추구'는 무슨 뜻인가?", E1 = ['그 뜻은 지난 10년 사이 그의 AI관이', '어떻게 바뀌었는지 따라가야 보인다'];
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['sub', '+0.2', W(SUB)],
+  ['botA', '+0.2', 1.2],
+  ['tagA0', '+0.2', W(TAGS[0], 8)],
+  ['arrA0', '+0.05', 0.35],
+  ['tagA1', '+0.2', W(TAGS[1], 8)],
+  ['arrA1', '+0.05', 0.35],
+  ['hlA', '+0.3', 0.45],
+  ['next', '+0.1', W(A_NEXT)],
+  ['pan1', '+1.2', 1.0],
+  // B
+  ['tvB', '-0.45', 1.8],
+  ['bHead', '+0.1', W(B_HEAD)],
+  ['bs', '+0.2', IB.muskSpeaker.time('slobodian')],
+  ['bbar', '+0.05', 0.35],
+  ['b1', '+0.05', W(B1)],
+  ['botB', '+0.2', 0.9],
+  ['corn', '+0.05', 0.7],
+  ['bL', '+0.1', 0.9],
+  ['bul', '+0.1', 0.45],
+  ['pan2', '+1.6', 1.0],
+  // C
+  ['wL', '-0.45', 0.6],
+  ['wR', '+0.1', 1.6],
+  ['ck', '+0.1', IB.muskSpeaker.time('klein')],
+  ['cNote', '+0.05', W(C_NOTE)],
+  ['cbar', '+0.05', 0.35],
+  ['c1', '+0.05', W(C1)],
+  ['cLab0', '+0.2', W(C_L[0])],
+  ['botL', '+0.1', 0.8],
+  ['cLab1', '+0.1', W(C_L[1])],
+  ['botR', '+0.1', 0.8],
+  ['lt', '+0.1', 0.4],
+  ['cul', '+0.1', 0.45],
+  ['pan3', '+1.6', 1.0],
+  // D
+  ['tvD', '-0.45', 1.8],
+  ['dHead', '+0.05', W(D_HEAD)],
+  ['dSub', '+0.05', W(D_SUB)],
+  ['alien', '+0.2', 1.0],
+  ['dW0', '+0.05', W(D_WHO[0])],
+  ['human', '+0.15', 1.0],
+  ['dW1', '+0.05', W(D_WHO[1])],
+  ['remote', '+0.1', 0.7],
+  ['dTV', '+0.15', W(D_TV)],
+  ['dRing', '+0.1', 0.6],
+  ['d1', '+2.3', W(D1)],
+  ['pan4', '+2.9', 1.0],
+  // E
+  ['botE', '-0.45', 1.3],
+  ['end', '+0.1', W(Q)],
+  ['endul', '+0.15', 0.5],
+  ['e1', '+0.3', W(E1)],
+  ['eul', '+0.1', 0.45],
+  ['eArr', '+0.1', 0.6],
+];
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0], [T.pan4, E0]].forEach(([p, y]) => CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]));
+
+function sheet(pg) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.write(pg, SUB, 140, 340, { px: 68, ...T.sub });
+  IB.muskBot(pg, BOT_A.slice(0, 2), { size: BOT_A[2], mood: 'calm', ...T.botA });
+  const ta = [IB.pressed(pg, TAGS[0], 470, 700, { px: 84, align: 'center', rate: 8, ...T.tagA0 }), IB.pressed(pg, TAGS[1], 1460, 700, { px: 84, align: 'center', rate: 8, ...T.tagA1 })];
+  IB.pencilArrow(pg, [ta[0].x1 + 20, 670], [BOT_A[0] - BOT_A[2] / 2 - 40, 640], { bend: -10, head: 20, ...T.arrA0, seed: 21 });
+  IB.pencilArrow(pg, [ta[1].x0 - 20, 670], [BOT_A[0] + BOT_A[2] / 2 + 40, 640], { bend: 10, head: 20, ...T.arrA1, seed: 22 });
+  IB.ring(pg, 470, 672, 150, 80, { color: S.mustard, ...T.hlA });
+  IB.pressed(pg, A_NEXT, 960, 1000, { px: 68, align: 'center', ...T.next });
+  // B
+  IB.muskTV(pg, TV_B, { color: null, ...T.tvB });
+  IB.write(pg, B_HEAD, 120, B0 + 170, { px: 78, ...T.bHead });
+  IB.muskSpeaker(pg, [130, B0 + 290], 'slobodian', { ...T.bs, seed: 1130 });
+  IB.muskSaidBar(pg, [148, B0 + 335, B0 + 860], 'slobodian', { ...T.bbar, seed: 1160 });
+  const b1 = IB.write(pg, B1, 180, B0 + 400, { px: 58, pitch: 86, ...T.b1, seed: 21 });
+  IB.muskBot(pg, [1220, B0 + 880], { size: 160, mood: 'delight', look: 1, ...T.botB, seed: 1620 });
+  IB.muskPopcorn(pg, [1410, B0 + 975], { s: 0.85, ...T.corn });
+  IB.write(pg, '인간', TV_B[0] + TV_B[2] * 0.4, TV_B[1] + TV_B[3] + 90, { px: 48, align: 'center', at: T.bL.at, seed: 23 });
+  IB.write(pg, '초지능', 1220, B0 + 1035, { px: 48, align: 'center', at: T.bL.at + 0.45, seed: 24 });
+  const bo = b1[3].span(B1[3].indexOf('오락'), B1[3].indexOf('오락') + 2);
+  IB.underline(pg, bo[0], bo[1], b1[3].y + 14, { ...T.bul });
+  // C
+  IB.muskWorld(pg, WL, { ...T.wL });
+  IB.muskWorld(pg, WR, { people: 5, ...T.wR, seed: 1660 });
+  IB.muskSpeaker(pg, [130, C0 + 170], 'klein', { ...T.ck });
+  IB.write(pg, C_NOTE, 315, C0 + 170, { px: 52, ...T.cNote, seed: 31 });
+  IB.muskSaidBar(pg, [148, C0 + 215, C0 + 470], 'klein', { ...T.cbar });
+  const c1 = IB.write(pg, C1, 180, C0 + 285, { px: 58, pitch: 82, ...T.c1, seed: 33 });
+  IB.write(pg, C_L[0], WL[0], C0 + 1020, { px: 50, align: 'center', ...T.cLab0, seed: 35 });
+  IB.write(pg, C_L[1], WR[0], C0 + 1020, { px: 50, align: 'center', ...T.cLab1, seed: 36 });
+  IB.muskBot(pg, [WL[0] - WL[2] - 150, WL[1] + 30], { size: 140, mood: 'bored', ...T.botL, seed: 1640 });
+  IB.muskBot(pg, [WR[0] + WR[2] + 150, WR[1] + 30], { size: 140, mood: 'delight', look: -1, ...T.botR, seed: 1680 });
+  IB.pressed(pg, '<', 960, C0 + 810, { px: 190, align: 'center', rate: 4, ...T.lt });
+  const cf = c1[2].span(0, 6);
+  IB.underline(pg, cf[0], cf[1], c1[2].y + 14, { ...T.cul });
+  // D
+  IB.muskTV(pg, TV_D, { inside: 'world', color: S.yellow, ...T.tvD, seed: 1700 });
+  IB.write(pg, D_HEAD, 120, D0 + 170, { px: 78, ...T.dHead });
+  IB.write(pg, D_SUB, 120, D0 + 250, { px: 52, ...T.dSub, seed: 41 });
+  IB.muskAlien(pg, [430, D0 + 470], { r: 52, shirt: S.mint, ...T.alien });
+  IB.write(pg, D_WHO[0], 430, D0 + 680, { px: 48, align: 'center', ...T.dW0, seed: 43 });
+  IB.doodleFace(pg, [1490, D0 + 470], { r: 52, look: -1, mood: 'smile', ...T.human });
+  IB.write(pg, D_WHO[1], 1490, D0 + 680, { px: 48, align: 'center', ...T.dW1, seed: 45 });
+  IB.muskRemote(pg, [1690, D0 + 540], { s: 0.85, ...T.remote });
+  IB.write(pg, D_TV, TV_D[0] + TV_D[2] * 0.4, TV_D[1] + TV_D[3] + 85, { px: 48, align: 'center', ...T.dTV, seed: 47 });
+  IB.write(pg, D1, 120, D0 + 860, { px: 68, pitch: 88, ...T.d1, seed: 49 });
+  IB.ring(pg, 1690, D0 + 540 - 210 * 0.85 * 0.28, 42, 42, { color: S.mustard, ...T.dRing });
+  // E
+  IB.muskBot(pg, [330, E0 + 900], { size: 150, mood: 'calm', ...T.botE, seed: 1780 });
+  const e = IB.pressed(pg, Q, 960, E0 + 680, { px: 80, align: 'center', ...T.end });
+  const es = e.span(Q.indexOf('무슨 뜻'), Q.indexOf('무슨 뜻') + 4);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endul });
+  const e1 = IB.write(pg, E1, 500, E0 + 860, { px: 68, pitch: 92, ...T.e1, seed: 51 });
+  const ea = e1[1].span(0, 9);
+  IB.underline(pg, ea[0], ea[1], e1[1].y + 14, { color: S.mint, ...T.eul });
+  IB.pencilArrow(pg, [e1[1].x1 + 40, e1[1].y - 20], [1840, e1[1].y - 30], { head: 22, w: 5, color: S.mustard, ...T.eArr, seed: 52 });
+}
+
+MG.scene({
+  title: 'lecture / musk-curiosity',
+  duration: 85.8, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage) }),
+  render(t, { ctx }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg));
+  },
+});
+window.__T = T;
+</script>

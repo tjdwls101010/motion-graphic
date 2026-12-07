@@ -1,0 +1,247 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lecture / musk-quasi-infinite-economy</title>
+<link rel="stylesheet" href="../../../core/base.css">
+<script src="../../../core/motion.js"></script>
+<script src="../../../core/stage.js"></script>
+<script src="../../kit/ink.js"></script>
+<script src="../../kit/time.js"></script>
+<script src="../../kit/camera.js"></script>
+<script src="../../kit/pencil.js"></script>
+<script src="../../kit/collage.js"></script>
+<script src="../../kit/props/lecture-1.js"></script>
+<script src="../../kit/props/lecture-2.js"></script>
+<script src="../../kit/props/lecture-4.js"></script>
+<script src="../../kit/props/lecture-5.js"></script>
+<script src="../../kit/props/lecture-6.js"></script>
+<script src="../../kit/props/pencil-charts.js"></script>
+<script src="../../kit/props/gap-4.js"></script>
+<script src="../../kit/props/musk-1.js"></script>
+<script src="../../kit/props/musk-6.js"></script>
+<script src="../../kit/props/musk-7.js"></script>
+<script>
+/* 원본에 없는 창작 장면이다. 「일론 머스크의 엔드게임」(에즈라 클라인 쇼, 퀸 슬로보디언과의 대담)의 일곱째 장 앞쪽을 종이 위 강의로 그린다: 전달하는 생각은 클라인이 보기에 머스크는 가능한 미래의 모습에서 거꾸로 되짚어 일하고, 지금의 기업가치를 정당화하려면 이미 이룬 세계가 아니라 다른 미래를 팔아야 한다는 것, 《이코노미스트》 인터뷰에서 10년 뒤 회사들이 무엇으로 돈을 벌겠느냐는 물음에 그가 경제를 디지털 지능과 물리적 지능으로 보고, 지능이 물리 세계에 작용하려면 휴머노이드 로봇 곧 "아주 많은 봇"이 필요해 지능이 "원자를 빚는" 단계로 넘어가며, 경제가 재화의 생산과 서비스의 제공이니 막대한 로봇과 막대한 디지털 지능이면 "준무한 경제"가 되어 미래가 과거와 아주 많이 달라진다고 답했다는 것, 클라인은 이를 머스크 개인이 아니라 그의 기업 복합체가 AI를 비트에서 원자로 끌어내 AI와 로봇의 교차점을 지배하겠다는 '머스크 산업'의 지금 약속으로 읽지만 실현될지는 알 수 없고, 슬로보디언은 이 구상에 인접 기술 사이의 막대한 시너지가 필요하며 올해 그의 재산을 끌어올린 동력 하나가 수직 통합된 머스크 산업을 한 이름 아래로 모은 진전이라고 짚는다는 것(xAI가 X를, 이어 스페이스X가 xAI를 흡수했고, 테슬라와 스페이스X의 합병을 공공연히 요구하며, 성사되면 역사상 최대 합병으로 원자를 다루는 휴머노이드 로봇과 AI가 스페이스X의 우산 아래 합쳐진다)이다. 끝은 다음 장면의 물음, 이 미래에서 인간은 무슨 역할을 맡는가?
+   Motion notes: 120 s on one tall sheet seen as seven screens, A to G, the camera easing one screen (1080 px) down between them (1.0 s on ones); every time is in the IB.timeline table below, the source's claims in IB.MUSK_FUTURE (kit/props/musk-7.js), the speakers' marks from kit/props/musk-1.js (Klein sky, Slobodian lavender, a tag and a rule on every screen where one of them speaks; Musk's own words in quotation marks, his reasoning headed 머스크의 답 / 그의 논리). All writing goes at 10 characters a second (the title 8). Each screen's first drawing begins 0.5 s before the camera settles and is a picture: the portrait (B), a clipping (C), the robot crowd (D), the Venn (E), the box of X (F), the umbrella (G); on A the backcast is drawn right after the title, before Klein's lines, so the right half is never bare. (A) 0.4-17.5 s the title (IB.pressed 112 px), a timeline 지금 → 미래 with a flag and a dashed arrow arcing back home (IB.muskBackcast, 2.2 s), Klein's two claims (64 / 60 px), 다른 미래 underlined, and a yellow tag 지금의 기업가치 tied by a string to the future's flag. (B) 18.0-31.8 s Musk's portrait (h 440, the lecture's rule for his later appearances), 《이코노미스트》 인터뷰 and the question, a speech bubble with his words, then an AI chip + a robot = 경제. (C) 32.3-49.3 s the datacentre clipping (w 600) labelled 디지털 지능, his answer continued over the top, the humanoids clipping (w 680) with the first robot ringed and a mustard arrow from data to robots, "아주 많은 봇" over a crowd of eleven robots shrinking into the distance (IB.muskBotCrowd, one stroke a robot), and "원자를 빚는" 단계로 with an atom. (D) 49.8-65.4 s 그의 논리: goods and services; a crowd × a screen of bits = a large hatched ∞, "준무한(quasi-infinite) 경제", then "미래는 과거와 아주 많이 달라진다" (pressed 68 px). (E) 65.9-79.7 s the AI / 로봇 Venn with the overlap hatched mustard, Klein's 'Musk Industries' (not Musk personally), 그 교차점을 지배한다 under it, 실현될지는 알 수 없다 with a drawn question mark. (F) 80.2-102.7 s the merger as boxes inside boxes, drawn first and held still for the gallery poster (complete at 85.5 s, still until 87.0 s; 0.72 x 120 = 86.4 s): X, then xAI round it, then SpaceX round both (hatched sky and lavender), and Tesla as a dashed box with a mustard arrow toward SpaceX; then Slobodian's three lines on synergy and one name, ① ② the absorptions, ③ the merger openly asked for, 역사상 최대 underlined. (G) 103.2-120 s an umbrella labelled 스페이스X over a robot (원자) and an AI chip, Slobodian's three lines, and the bridge to the next scene, 더 깊은 물음: 이 미래에서 인간은 무슨 역할을 맡는가? (pressed 72 px, 인간 underlined) held 2.8 s. Every written block is held at least (characters / 7) s before the camera moves, counting the drawings after it. Colours per screen: sky + yellow + mustard (A), yellow + sky (B), mustard + sky (C), sky + yellow (D), sky + mustard (E), lavender + sky + mustard (F), lavender + sky + yellow (G). */
+const W = IB.writeTime, R = IB.readTime, SPK = IB.muskSpeaker.time;
+const F = (s) => Math.round(s * 24);
+const S = IB.SHEET.pencil, LEAD = IB.SHEET.lead, MF = IB.MUSK_FUTURE;
+const B0 = 1080, C0 = 2160, D0 = 3240, E0 = 4320, F0 = 5400, G0 = 6480;
+
+// A: working back from a future, to justify today's valuations (Klein)
+const TITLE = '그가 파는 미래: 준무한 경제';
+const A1 = ['가능한 미래의 모습에서', '거꾸로 되짚어 일하는 사람'];
+const A2 = ['지금의 기업가치를 정당화하려면', '이미 이룬 세계가 아니라', '다른 미래를 팔아야 한다'];
+const BACK = [1010, 1770, 600];
+// B: The Economist: the economy as digital and physical intelligence (Musk)
+const MUSK_B = [390, B0 + 600, 440];
+const B1 = '《이코노미스트》 인터뷰', B2 = `물음: ${MF.horizon}년 뒤 회사들은 무엇을 하며 어떻게 돈을 벌까?`;
+const SAY = ['"경제는 디지털 지능과', '물리적 지능으로 볼 수 있다"'];
+// C: intelligence acting on the physical world: a great many bots, shaping atoms
+const DC = [440, C0 + 450, 600], HM = [1450, C0 + 450, 680];
+const C0T = '머스크의 답, 이어서:', C1 = '지능이 물리 세계에 작용하려면 휴머노이드 로봇이 필요하다';
+const C2 = ['지능이 디지털로만 나타나던 데서', `"${MF.quotes.atoms}" 단계로`];
+// D: goods and services, so a quasi-infinite economy
+const D1 = '그의 논리: 경제란 재화의 생산과 서비스의 제공이니';
+const D3 = '"미래는 과거와 아주 많이 달라진다"';
+// E: Musk Industries' promise (Klein)
+const E1 = "'머스크 산업'의 지금 약속";
+const E2 = ['머스크 개인이 AI를 지배한다는', '게 아니라, 그의 기업 복합체가', 'AI를 비트에서 원자로 끌어내'];
+const E3 = '실현될지는 알 수 없다';
+const VENN = [1470, E0 + 560];
+// F: one name: the merger (Slobodian)
+const F1 = ['이 구상엔 인접 기술 사이의 막대한 시너지가 필요하다', '올해 재산을 끌어올린 동력 하나: 수직 통합된', '머스크 산업을 한 이름 아래로 모은 진전'];
+const BX_S = [140, F0 + 520, 820, 480], BX_A = [200, F0 + 620, 520, 340], BX_X = [250, F0 + 730, 210, 160], BX_T = [1100, F0 + 730, 320, 190];
+const F2 = ['① xAI가 X를 흡수', '② 이어 스페이스X가 xAI를 흡수(최근)'], F3 = ['③ 테슬라와의 합병을', '공공연히 요구:', '성사되면 역사상 최대'];
+// G: atoms and AI under SpaceX's umbrella, and the question for the next scene
+const G1 = ['성사되면 원자(휴머노이드 로봇)를', '다루는 부분과 AI를 다루는 부분이', '스페이스X의 우산 아래 합쳐진다'];
+const Q = '더 깊은 물음: 이 미래에서 인간은 무슨 역할을 맡는가?';
+
+const rows = [
+  // A
+  ['title', 0.4, W(TITLE, 8)],
+  ['ul', '+0.15', 0.42],
+  ['back', '+0.1', 2.2],
+  ['ak', '+0.15', SPK('klein')],
+  ['abar', '+0.05', 0.35],
+  ['a1', '+0.05', W(A1)],
+  ['a2', '+0.2', W(A2)],
+  ['a2ul', '+0.1', 0.45],
+  ['vtag', '+0.1', 0.7],
+  ['tie', '+0.05', 0.5],
+  ['pan1', '+1.1', 1.0],
+  // B
+  ['musk', '-0.5', 0.5],
+  ['mN', '+0.25', W('머스크')],
+  ['b1', '+0.1', W(B1)],
+  ['b2', '+0.1', W(B2)],
+  ['say', '+0.15', 0.4 + W(SAY)],
+  ['chip', '+0.1', 0.6],
+  ['chipN', '+0.05', W(MF.economy[0])],
+  ['plus', '+0.1', 0.3],
+  ['bot', '+0.1', 1.0],
+  ['botN', '+0.05', W(MF.economy[1])],
+  ['eq', '+0.1', 0.3],
+  ['econ', '+0.05', W('경제', 8)],
+  ['pan2', '+1.0', 1.0],
+  // C
+  ['dc', '-0.5', 0.75],
+  ['dcN', '+0.25', W(MF.economy[0])],
+  ['c0', '+0.1', W(C0T)],
+  ['c1', '+0.15', W(C1)],
+  ['hm', '+0.1', 0.75],
+  ['hmN', '+0.25', W('휴머노이드 로봇')],
+  ['hmR', '+0.05', 0.6],
+  ['arr', '+0.1', 0.4],
+  ['bots', '+0.1', W(`"${MF.quotes.bots}"`, 8)],
+  ['crowd', '+0.1', 1.9],
+  ['c2', '+0.1', W(C2)],
+  ['atom', '+0.1', 0.9],
+  ['pan3', '+1.2', 1.0],
+  // D
+  ['dcrowd', '-0.5', 1.4],
+  ['d1', '+0.05', W(D1)],
+  ['dN0', '+0.15', W('막대한 수의 로봇')],
+  ['times', '+0.1', 0.3],
+  ['bits', '+0.1', 0.9],
+  ['dN1', '+0.05', W('막대한 디지털 지능')],
+  ['deq', '+0.1', 0.3],
+  ['inf', '+0.1', 1.0],
+  ['qi', '+0.1', W(`"${MF.quotes.economy}"`)],
+  ['d3', '+0.3', W(D3)],
+  ['pan4', `+${R(D3).toFixed(2)}`, 1.0],
+  // E
+  ['venn', '-0.5', 1.2],
+  ['ek', '+0.05', SPK('klein')],
+  ['ebar', '+0.05', 0.35],
+  ['e1', '+0.05', W(E1)],
+  ['e2', '+0.15', W(E2)],
+  ['vlab', '+0.1', W('그 교차점을 지배한다')],
+  ['e3', '+0.2', W(E3)],
+  ['hook', '+0.05', 0.6],
+  ['pan5', '+0.9', 1.0],
+  // F: the diagram first, still for the poster (0.72 x 120 = 86.4 s), then Slobodian's words
+  ['bx', '-0.5', 0.5],
+  ['fs', '+0.1', SPK('slobodian')],
+  ['fbar', '+0.05', 0.35],
+  ['ba', '+0.1', 0.55],
+  ['bs', '+0.1', 0.6],
+  ['bt', '+0.1', 0.7],
+  ['marr', '+0.05', 0.4],
+  ['f1', 86.96, W(F1)],
+  ['f2a', '+0.15', W(F2[0])],
+  ['f2b', '+0.1', W(F2[1])],
+  ['f3', '+0.15', W(F3)],
+  ['f3ul', '+0.1', 0.45],
+  ['pan6', '+1.0', 1.0],
+  // G
+  ['umb', '-0.5', 1.2],
+  ['gbot', '+0.05', 1.0],
+  ['gchip', '+0.1', 0.6],
+  ['gs', '+0.1', SPK('slobodian')],
+  ['gbar', '+0.05', 0.35],
+  ['g1', '+0.05', W(G1)],
+  ['gN', '+0.1', W('원자', 16)],
+  ['end', '+0.3', W(Q)],
+  ['endul', '+0.15', 0.45],
+  ['hold', `end+${(R(Q) - 0.6).toFixed(2)}`, 0],
+];
+const T = IB.timeline(rows);
+const CAM = [[0, { at: [960, 540], w: 1920 }]];
+[[T.pan1, B0], [T.pan2, C0], [T.pan3, D0], [T.pan4, E0], [T.pan5, F0], [T.pan6, G0]].forEach(([p, y]) => CAM.push([F(p.at), { at: [960, 540 + y], w: 1920 }, 'ease', F(p.dur)]));
+
+function sheet(pg, c) {
+  // A
+  const title = IB.pressed(pg, TITLE, 120, 175, { px: 112, rate: 8, ...T.title });
+  IB.underline(pg, title.x0, title.x1, 214, { w: 7, ...T.ul });
+  IB.muskBackcast(pg, BACK, { ...T.back });
+  IB.muskSpeaker(pg, [130, 340], 'klein', { ...T.ak });
+  IB.muskSaidBar(pg, [148, 385, 960], 'klein', { ...T.abar });
+  IB.write(pg, A1, 180, 460, { px: 64, pitch: 88, ...T.a1, seed: 21 });
+  const a2 = IB.write(pg, A2, 180, 700, { px: 60, pitch: 84, ...T.a2, seed: 25 });
+  const am = a2[2].span(0, 5);
+  IB.underline(pg, am[0], am[1], a2[2].y + 14, { ...T.a2ul });
+  IB.valueTag(pg, [1400, 840], '지금의 기업가치', { px: 52, color: S.yellow, ...T.vtag, seed: 27 });
+  IB.tieLine(pg, [1560, 800], [BACK[1] - 30, BACK[2] - 120], { color: S.mustard, ...T.tie, seed: 29 });
+  // B
+  const mb = IB.cutout(pg, c.musk, MUSK_B[0], MUSK_B[1], { h: MUSK_B[2], rot: -2, seed: 31, ...T.musk });
+  IB.write(pg, '머스크', MUSK_B[0], mb.y + mb.h + 50, { px: 48, align: 'center', ...T.mN, seed: 33 });
+  IB.pressed(pg, B1, 760, B0 + 190, { px: 72, ...T.b1 });
+  IB.write(pg, B2, 760, B0 + 285, { px: 48, ...T.b2, seed: 35 });
+  IB.speech(pg, [720, B0 + 345, 1060, 250], { tail: [590, B0 + 500], text: SAY, px: 56, ...T.say, seed: 160 });
+  IB.aiChip(pg, [930, B0 + 840], { r: 58, ...T.chip, seed: 1210 });
+  IB.write(pg, MF.economy[0], 930, B0 + 960, { px: 46, align: 'center', ...T.chipN, seed: 37 });
+  IB.pressed(pg, '+', 1100, B0 + 870, { px: 90, align: 'center', ...T.plus });
+  IB.muskBot(pg, [1270, B0 + 920], { s: 0.6, ...T.bot });
+  IB.write(pg, MF.economy[1], 1270, B0 + 990, { px: 46, align: 'center', ...T.botN, seed: 39 });
+  IB.pressed(pg, '=', 1440, B0 + 870, { px: 90, align: 'center', ...T.eq });
+  const ec = IB.pressed(pg, '경제', 1520, B0 + 880, { px: 96, rate: 8, ...T.econ });
+  // C
+  const db = IB.cutout(pg, c.dc, DC[0], DC[1], { w: DC[2], rot: -1.5, seed: 41, ...T.dc });
+  IB.write(pg, MF.economy[0], DC[0], db.y + db.h + 56, { px: 48, align: 'center', ...T.dcN, seed: 43 });
+  const c0 = IB.write(pg, C0T, 140, C0 + 130, { px: 50, ...T.c0, seed: 45 });
+  IB.write(pg, C1, c0.x1 + 24, C0 + 130, { px: 50, ...T.c1, seed: 47 });
+  const hb = IB.cutout(pg, c.hm, HM[0], HM[1], { w: HM[2], rot: 1.6, seed: 49, ...T.hm });
+  IB.write(pg, '휴머노이드 로봇', HM[0], hb.y + hb.h + 56, { px: 48, align: 'center', ...T.hmN, seed: 51 });
+  IB.ring(pg, HM[0] - 190, HM[1] - 50, 110, 150, { color: S.mustard, ...T.hmR });
+  IB.pencilArrow(pg, [DC[0] + DC[2] / 2 + 20, DC[1] + 20], [HM[0] - HM[2] / 2 - 20, DC[1] + 20], { head: 24, w: 6, color: S.mustard, ...T.arr, seed: 53 });
+  IB.pressed(pg, `"${MF.quotes.bots}"`, 1480, C0 + 840, { px: 68, align: 'center', rate: 8, ...T.bots });
+  IB.muskBotCrowd(pg, [1130, C0 + 1045, 680], { n: 11, ...T.crowd });
+  const c2 = IB.write(pg, C2, 140, C0 + 820, { px: 60, pitch: 86, ...T.c2, seed: 55 });
+  IB.muskAtom(pg, [Math.max(c2[0].x1, c2[1].x1) + 120, C0 + 860], { r: 80, ...T.atom });
+  // D
+  IB.muskBotCrowd(pg, [150, D0 + 640, 420], { n: 8, ...T.dcrowd, seed: 1980 });
+  IB.write(pg, D1, 140, D0 + 200, { px: 64, ...T.d1, seed: 61 });
+  IB.write(pg, '막대한 수의 로봇', 360, D0 + 720, { px: 46, align: 'center', ...T.dN0, seed: 63 });
+  IB.pressed(pg, '×', 660, D0 + 560, { px: 96, align: 'center', ...T.times });
+  IB.muskBits(pg, [740, D0 + 380, 300, 200], { ...T.bits });
+  IB.write(pg, '막대한 디지털 지능', 890, D0 + 720, { px: 46, align: 'center', ...T.dN1, seed: 65 });
+  IB.pressed(pg, '=', 1130, D0 + 560, { px: 96, align: 'center', ...T.deq });
+  IB.muskInfinity(pg, [1480, D0 + 500], { w: 480, ...T.inf });
+  IB.pressed(pg, `"${MF.quotes.economy}"`, 1480, D0 + 730, { px: 56, align: 'center', ...T.qi });
+  IB.pressed(pg, D3, 960, D0 + 950, { px: 68, align: 'center', ...T.d3 });
+  // E
+  IB.muskVenn(pg, VENN, { r: 230, d: 280, names: ['AI', '로봇'], label: '', ...T.venn });
+  IB.muskSpeaker(pg, [130, E0 + 150], 'klein', { ...T.ek });
+  IB.muskSaidBar(pg, [148, E0 + 195, E0 + 980], 'klein', { ...T.ebar });
+  IB.pressed(pg, E1, 180, E0 + 270, { px: 72, ...T.e1 });
+  const e2 = IB.write(pg, E2, 180, E0 + 400, { px: 56, pitch: 80, ...T.e2, seed: 71 });
+  IB.write(pg, '그 교차점을 지배한다', VENN[0], VENN[1] + 230 + 70, { px: 52, align: 'center', ...T.vlab, seed: 73 });
+  const e3 = IB.pressed(pg, E3, 180, E0 + 860, { px: 64, ...T.e3 });
+  IB.questionHook(pg, [e3.x1 + 50, E0 + 760], { h: 120, ...T.hook });
+  // F
+  IB.muskCoBox(pg, BX_X, { name: 'X', ...T.bx });
+  IB.muskSpeaker(pg, [130, F0 + 150], 'slobodian', { ...T.fs });
+  IB.muskSaidBar(pg, [148, F0 + 195, F0 + 420], 'slobodian', { ...T.fbar });
+  IB.write(pg, F1, 180, F0 + 260, { px: 54, pitch: 74, ...T.f1, seed: 81 });
+  IB.muskCoBox(pg, BX_A, { name: 'xAI', color: S.sky, ...T.ba, seed: 2080 });
+  IB.write(pg, F2[0], 1060, F0 + 570, { px: 46, ...T.f2a, seed: 83 });
+  IB.muskCoBox(pg, BX_S, { name: '스페이스X', color: S.lavender, ...T.bs, seed: 2090 });
+  IB.write(pg, F2[1], 1060, F0 + 640, { px: 46, ...T.f2b, seed: 85 });
+  IB.muskCoBox(pg, BX_T, { name: '테슬라', dashed: true, ...T.bt, seed: 2100 });
+  IB.pencilArrow(pg, [BX_T[0] - 10, BX_T[1] + 95], [BX_S[0] + BX_S[2] + 12, BX_T[1] + 95], { head: 20, w: 4, color: S.mustard, ...T.marr, seed: 87 });
+  const f3 = IB.write(pg, F3, 1460, F0 + 780, { px: 46, pitch: 62, ...T.f3, seed: 89 });
+  const fl = f3[2].span(F3[2].indexOf('역사상'), F3[2].length);
+  IB.underline(pg, fl[0], fl[1], f3[2].y + 12, { ...T.f3ul });
+  // G
+  IB.muskUmbrella(pg, [140, G0 + 230, 780], { rise: 0.28, shaft: 300, label: '스페이스X', ...T.umb });
+  IB.muskBot(pg, [340, G0 + 830], { s: 0.75, ...T.gbot });
+  IB.aiChip(pg, [700, G0 + 700], { r: 62, ...T.gchip, seed: 1230 });
+  IB.muskSpeaker(pg, [1060, G0 + 260], 'slobodian', { ...T.gs, seed: 1190 });
+  IB.muskSaidBar(pg, [1078, G0 + 305, G0 + 540], 'slobodian', { ...T.gbar });
+  IB.write(pg, G1, 1110, G0 + 370, { px: 54, pitch: 78, ...T.g1, seed: 91 });
+  IB.write(pg, '원자', 340, G0 + 900, { px: 48, align: 'center', ...T.gN, rate: 16, seed: 93 });
+  const e = IB.pressed(pg, Q, 960, G0 + 1000, { px: 72, align: 'center', ...T.end });
+  const es = e.span(Q.indexOf('인간'), Q.indexOf('인간') + 2);
+  IB.underline(pg, es[0], es[1], e.y + 14, { ...T.endul });
+}
+
+MG.scene({
+  title: 'lecture / musk-quasi-infinite-economy',
+  duration: 120, ref: null, fps: 24,
+  setup: (stage) => ({ ctx: MG.canvas(stage), c: { musk: IB.clipping('musk'), dc: IB.clipping('datacentre'), hm: IB.clipping('humanoids') } }),
+  render(t, { ctx, c }) {
+    IB.onPaper(ctx, IB.shot(CAM, t * 24), t, (pg) => sheet(pg, c));
+  },
+});
+window.__T = T;
+</script>

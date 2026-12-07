@@ -1,4 +1,4 @@
-/* musk-4.js — the numbers and the explaining pictures of the fourth chapter of the "Elon Musk's endgame" lecture (lecture/musk-turn-right, the first two causes): how a beneficiary of the Obama years turned right, in four causes. A compass whose needle has swung from left to right (the old needle left faint), the things of each cause as small pencil pictures (a government building, a solar panel and an oil barrel, a plug, a hard hat, a lectern, a club door with its sign, an open letter with its signatures, a virus, a phone, a cup), the four causes as a board round the compass (told, still to come, or already told and faint). No logos and no likenesses: people are named in writing. Needs ink.js and pencil.js. */
+/* musk-4.js — the numbers and the explaining pictures of the fourth chapter of the "Elon Musk's endgame" lecture, told in two scenes (lecture/musk-turn-right for the first two causes, lecture/musk-meme-stock for the last two): how a beneficiary of the Obama years turned right, in four causes. A compass whose needle has swung from left to right (the old needle left faint), the things of each cause as small pencil pictures (a government building, a solar panel and an oil barrel, a plug, a hard hat, a lectern, a club door with its sign, an open letter with its signatures, a virus, a phone, a cup), the four causes as a board round the compass (told, still to come, or already told and faint), a social-media post with its likes, a sketch of posts in bursts against a value that steps up under each burst, and the two pedals of a car (an obstacle or an accelerant). No logos and no likenesses: people are named in writing. Needs ink.js and pencil.js. */
 (function (g) {
   const MG = g.MG, IB = g.IB;
   const P = () => IB.SHEET.pencil;
@@ -123,4 +123,60 @@
     return o.at == null ? 0 : o.at + dur;
   };
 
+  /* musk4Post(pg, [x, y, w, h], opts) — a post on a social network as a card (top-left x, y): the card with its corners cut round, a round avatar hatched in opts.color (sky) and the poster's name (opts.name, 46 px) beside it, the post written in opts.px (50) lines (opts.text, a string or lines), and at its foot a heart hatched in opts.heart (lavender) with opts.likes written after it (48 px). Strokes in that order. */
+  IB.musk4Post = (pg, [x, y, w, h], o = {}) => {
+    const { name = '', text = '', likes = '', px = 50, color = P().sky, heart = P().lavender, seed = 1800 } = o, lines = Array.isArray(text) ? text : text ? [text] : [];
+    const c = 22, card = [[x + c, y], [x + w - c, y], [x + w, y + c], [x + w, y + h - c], [x + w - c, y + h], [x + c, y + h], [x, y + h - c], [x, y + c]];
+    const av = IB.ellipse(x + 58, y + 58, 28, 28, 12);
+    const hx = x + 62, hy = y + h - 50, hs = 1.9, hp = Array.from({ length: 24 }, (_, i) => { const t = (i / 24) * Math.PI * 2; return [hx + hs * 16 * Math.pow(Math.sin(t), 3), hy - hs * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; });
+    const items = [
+      { pts: card, closed: true, smooth: false, w: 3.4, seed },
+      { pts: av, closed: true, w: 3, seed: seed + 1, cost: 40 },
+      { hatch: av, color, gap: 5, seed: seed + 2 },
+    ];
+    if (name) items.push({ text: name, x: x + 104, y: y + 74, px: 46, seed: seed + 3 });
+    lines.forEach((line, i) => items.push({ text: line, x: x + 40, y: y + 150 + i * px * 1.32, px, seed: seed + 4 + i }));
+    if (likes) items.push({ pts: hp, closed: true, w: 3, seed: seed + 9, cost: 40 }, { hatch: hp, color: heart, gap: 4, seed: seed + 10 }, { text: likes, x: hx + 50, y: hy + 16, px: 48, seed: seed + 11 });
+    return IB.sketch(pg, items, { seed, ...o });
+  };
+
+  /* musk4Twin(pg, [x, y, w, h], opts) — a sketch (no numbers: a picture of the claim, not data) of posts and a value moving together: on a time line across the top band, opts.bursts (shares of w, [0.18, 0.46, 0.78]) bursts of spiky marks (posts that look like 'brain rot'), each a zigzag stroke; along the bottom a base line and a graphite value line that steps up just after each burst, then faint dashed guides from each burst down to its step, and the value line's rise hatched lightly under it in opts.color (mustard). Strokes: the two base lines, the bursts, the value line, the guides, the hatching. */
+  IB.musk4Twin = (pg, [x, y, w, h], o = {}) => {
+    const { bursts = [0.18, 0.46, 0.78], color = P().mustard, seed = 1900 } = o, top = y + h * 0.3, base = y + h;
+    const items = [{ pts: [[x, top], [x + w, top]], w: 2.6, smooth: false, seed }, { pts: [[x, base], [x + w, base]], w: 3, smooth: false, seed: seed + 1 }];
+    bursts.forEach((b, i) => {
+      const bx = x + w * b, n = 9, zig = Array.from({ length: n * 2 + 1 }, (_, k) => [bx - 52 + (k * 104) / (n * 2), k % 2 ? top - h * (0.12 + 0.16 * MG.hash(seed + i, k)) : top]);
+      items.push({ pts: zig, w: 2.6, smooth: false, seed: seed + 2 + i, cost: 60 });
+    });
+    const steps = [[x, base - h * 0.08]];
+    let lvl = h * 0.08;
+    bursts.forEach((b, i) => { const sx = x + w * b + 60; steps.push([sx, base - lvl]); lvl += h * (0.14 + 0.03 * i); steps.push([sx + 26, base - lvl]); });
+    steps.push([x + w, base - lvl - h * 0.02]);
+    items.push({ pts: steps, w: 4, smooth: false, seed: seed + 6 });
+    bursts.forEach((b, i) => {
+      const gx = x + w * b + 70;
+      for (let yy = top + 14, k = 0; yy < steps[1 + i * 2][1] - 24; yy += 30, k++) items.push({ pts: [[gx, yy], [gx, yy + 14]], w: 2, tone: 0.45, smooth: false, seed: seed + 10 + i * 20 + k, cost: 6 });
+    });
+    items.push({ hatch: [...steps, [x + w, base], [x, base]], color, gap: 9, alpha: 0.55, seed: seed + 8 });
+    return IB.sketch(pg, items, { seed, ...o });
+  };
+
+  /* musk4Pedals(pg, [x, base], opts) — the two pedals of a car on a floor line at `base`, side by side about x: the wide brake on the left (lightly hatched in graphite) and the tall, narrow accelerator on the right (hatched in opts.color, mustard), each on its arm from a pivot above, and opts.labels ([brake, accelerator], 48 px) written under them. About 520 x 330 px at opts.s = 1. */
+  IB.musk4Pedals = (pg, [x, b], o = {}) => {
+    const { s = 1, color = P().mustard, labels = ['', ''], px = 48, seed = 2000 } = o, q = (dx, dy) => [x + dx * s, b + dy * s];
+    const brake = [q(-250, -150), q(-90, -158), q(-84, -78), q(-246, -70)], gas = [q(90, -250), q(160, -254), q(172, -30), q(102, -26)];
+    const items = [
+      { pts: [q(-300, 0), q(300, 0)], w: 3, smooth: false, seed },
+      { pts: [q(-170, -320), q(-168, -154)], w: 3.4, smooth: false, seed: seed + 1 },
+      { pts: brake, closed: true, w: 3.6, smooth: false, seed: seed + 2 },
+      { pts: [q(132, -330), q(126, -252)], w: 3.4, smooth: false, seed: seed + 3 },
+      { pts: gas, closed: true, w: 3.6, smooth: false, seed: seed + 4 },
+      { hatch: brake, color: IB.SHEET.lead, alpha: 0.3, gap: 8, seed: seed + 5 },
+      { hatch: gas, color, gap: 6, seed: seed + 6 },
+    ];
+    [-0.4, 0, 0.4].forEach((k, i) => items.push({ pts: [q(110 + 10 + k * 40, -200 + i * 60), q(150 + k * 30, -205 + i * 60)], w: 2.2, tone: 0.6, smooth: false, seed: seed + 7 + i, cost: 8 }));
+    if (labels[0]) items.push({ text: labels[0], x: x - 168 * s, y: b + px * 1.2, px, align: 'center', seed: seed + 10 });
+    if (labels[1]) items.push({ text: labels[1], x: x + 132 * s, y: b + px * 1.2, px, align: 'center', seed: seed + 11 });
+    return IB.sketch(pg, items, { seed, ...o });
+  };
 })(window);

@@ -15,8 +15,8 @@
     ];
   };
 
-  /* muskBot(pg, [x, y], opts) — an AI as a doodled chip centred on [x, y], opts.size (160) across: a square with cut corners, a short antenna with a bead on top, three pins down each side, and a face for opts.mood: 'calm' (dot eyes, a flat mouth), 'delight' (eyes shut in two upturned arcs, a wide open smile), 'bored' (half-shut lidded eyes, a mouth sagging, and a small 'z z' over its shoulder), 'cross' (brows down to the middle, a frown). Eyes look toward opts.look (-1 left .. 1 right). The face hatched in opts.color (mint; null for none), opts.label written under it (opts.px 44). */
-  IB.muskBot = (pg, [x, y], o = {}) => {
+  /* muskChatBot(pg, [x, y], opts) — an AI as a doodled chip centred on [x, y], opts.size (160) across: a square with cut corners, a short antenna with a bead on top, three pins down each side, and a face for opts.mood: 'calm' (dot eyes, a flat mouth), 'delight' (eyes shut in two upturned arcs, a wide open smile), 'bored' (half-shut lidded eyes, a mouth sagging, and a small 'z z' over its shoulder), 'cross' (brows down to the middle, a frown). Eyes look toward opts.look (-1 left .. 1 right). The face hatched in opts.color (mint; null for none), opts.label written under it (opts.px 44). */
+  IB.muskChatBot = (pg, [x, y], o = {}) => {
     const { size = 160, mood = 'calm', look = 0, color = P().mint, label = '', px = 44, seed = 1600 } = o, h = size / 2, c = size * 0.16, ex = look * size * 0.06;
     const body = [[x - h + c, y - h], [x + h - c, y - h], [x + h, y - h + c], [x + h, y + h - c], [x + h - c, y + h], [x - h + c, y + h], [x - h, y + h - c], [x - h, y - h + c]];
     const comb = (sx) => {

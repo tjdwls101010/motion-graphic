@@ -142,8 +142,8 @@
     return IB.sketch(pg, items, { seed, ...o });
   };
 
-  /* muskPost(pg, [x, y, w, h], opts) — a post on a social feed, its top-left at [x, y]: a rounded card, a round avatar at its upper left with opts.name written beside it (opts.px 40), then opts.text (a list of lines, written at opts.px) or opts.lines scribbled lines, and a small heart and a repost mark along its foot; the card hatched lightly in opts.color (none). No logo. */
-  IB.muskPost = (pg, [x, y, w, h], o = {}) => {
+  /* muskSocialPost(pg, [x, y, w, h], opts) — a post on a social feed, its top-left at [x, y]: a rounded card, a round avatar at its upper left with opts.name written beside it (opts.px 40), then opts.text (a list of lines, written at opts.px) or opts.lines scribbled lines, and a small heart and a repost mark along its foot; the card hatched lightly in opts.color (none). No logo. */
+  IB.muskSocialPost = (pg, [x, y, w, h], o = {}) => {
     const { name = '', text = null, lines = 2, px = 40, color = null, seed = 2720 } = o, k = 18;
     const card = [[x + k, y], [x + w - k, y], [x + w, y + k], [x + w, y + h - k], [x + w - k, y + h], [x + k, y + h], [x, y + h - k], [x, y + k]];
     const items = [{ pts: card, closed: true, smooth: false, w: 3.2, seed }, { pts: IB.ellipse(x + 44, y + 44, 22, 22, 10), closed: true, w: 2.8, seed: seed + 1, cost: 20 }];

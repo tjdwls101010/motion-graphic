@@ -26,7 +26,7 @@ MG.scene({
     SAMPLE.title(ctx, `musk-12.js — the lineage of hierarchy: ${ML.named}, ${ML.bellCurve.year}, ${ML.topLabel.join(' → ')}`);
     const c = SAMPLE.grid(9, 3), V = [0, 0, 1040, 560], at = 0.2;
     const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
-    cell(0, (pg) => { IB.muskWall(pg, [100, 120, 700, 330], { at, dur: 2 }); }, 'IB.muskWall (×0.54)');
+    cell(0, (pg) => { IB.muskBrokenWall(pg, [100, 120, 700, 330], { at, dur: 2 }); }, 'IB.muskBrokenWall (×0.54)');
     cell(1, (pg) => {
       ['thermo', 'equal', 'placard', 'baby', 'aid', 'gate', 'pricetag', 'ballot', 'erg', 'engineer'].forEach((k, i) => IB.muskSymbol(pg, [110 + (i % 5) * 205, 150 + Math.floor(i / 5) * 260], k, { at: at + i * 0.5, dur: 0.45, seed: 1800 + i * 20, color: k === 'thermo' ? S.mint : S.yellow }));
     }, 'IB.muskSymbol: ten kinds');

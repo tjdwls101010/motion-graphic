@@ -25,8 +25,8 @@
     strokes.forEach((p, k) => { if (go > s) IB.lead(pg, p, { w: 2.8, wob: 0.6, smooth: false, seed: (o.seed || 1) + k, ...extra, u: MG.clamp((go - s) / L[k]) }); s += L[k]; });
   };
 
-  /* muskWall(pg, [x, y, w, h], opts) — a brick wall (the Berlin Wall) broken through in its middle: two standing pieces whose inner edges step down brick by brick, the breach wide at the top and narrowing to the ground, opts.rows (4) courses of bricks, a ground line, and three loose bricks lying on the ground in front of the breach. Window opts.at, opts.dur (default 2 s): the outlines 0.45, the courses and joints 0.4 walked in one go, the loose bricks the rest. */
-  IB.muskWall = (pg, [x, y, w, h], o = {}) => {
+  /* muskBrokenWall(pg, [x, y, w, h], opts) — a brick wall (the Berlin Wall) broken through in its middle: two standing pieces whose inner edges step down brick by brick, the breach wide at the top and narrowing to the ground, opts.rows (4) courses of bricks, a ground line, and three loose bricks lying on the ground in front of the breach. Window opts.at, opts.dur (default 2 s): the outlines 0.45, the courses and joints 0.4 walked in one go, the loose bricks the rest. */
+  IB.muskBrokenWall = (pg, [x, y, w, h], o = {}) => {
     const { rows = 4, seed = 1700 } = o, dur = o.dur || 2, win = { ...o, dur }, rh = h / rows, bl = rh * 1.8;
     // where each course of the left piece ends and of the right piece begins, from the top course down
     const Lx = Array.from({ length: rows }, (_, r) => x + w * [0.32, 0.41, 0.37, 0.46, 0.44, 0.5][r % 6]);

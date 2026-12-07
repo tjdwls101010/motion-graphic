@@ -172,7 +172,7 @@ function boards(pg, musk, dc) {
   IB.write(pg, O_INF, 740, 880, { px: 48, align: 'center', ...T.oInf, seed: 56 });
   rub(1);
   // 2: the threat then and his message
-  IB.muskBot(pg, [300, 750], { size: 140, mood: 'cross', color: LEAD, ...T.tBot, seed: 1700 });
+  IB.muskChatBot(pg, [300, 750], { size: 140, mood: 'cross', color: LEAD, ...T.tBot, seed: 1700 });
   IB.write(pg, T_PRE, 120, 515, { px: 50, ...T.tPre, seed: 60 });
   IB.pressed(pg, T_HEAD, 120, 605, { px: 68, ...T.tHead });
   IB.write(pg, T_BOT, 300, 890, { px: 46, pitch: 56, align: 'center', ...T.tBotL, seed: 61 });
@@ -185,7 +185,7 @@ function boards(pg, musk, dc) {
   const tm = IB.write(pg, T_MSG, 1420, 755, { px: 52, pitch: 64, ...T.tMsg, seed: 65 });
   rub(2);
   // 3: Neuralink at the same time
-  IB.muskBot(pg, [250, 760], { size: 130, mood: 'cross', color: LEAD, ...T.sky, seed: 1720 });
+  IB.muskChatBot(pg, [250, 760], { size: 130, mood: 'cross', color: LEAD, ...T.sky, seed: 1720 });
   IB.write(pg, N_HEAD, 120, 525, { px: 68, ...T.nHead });
   IB.muskIcon(pg, [1460, 495], 'brain', { s: 1.0, color: S.mint, ...T.brain });
   IB.write(pg, N_NOTE, 120, 600, { px: 48, ...T.nNote, seed: 71 });
@@ -209,12 +209,12 @@ function boards(pg, musk, dc) {
   IB.write(pg, '데이터센터', DC[0], 1050, { px: 48, align: 'center', ...T.gLab, seed: 84 });
   rub(4);
   // 5: the worry moves to 'woke LLM'
-  IB.muskBot(pg, [250, 720], { size: 120, mood: 'cross', color: LEAD, ...T.lOld, seed: 1740 });
+  IB.muskChatBot(pg, [250, 720], { size: 120, mood: 'cross', color: LEAD, ...T.lOld, seed: 1740 });
   IB.write(pg, L_OLD, 250, 865, { px: 46, align: 'center', ...T.lOldL, seed: 91 });
   IB.write(pg, L_HEAD, 120, 525, { px: 68, ...T.lHead });
   IB.strike(pg, [160, 630, 180, 180], { ...T.lStrike });
   IB.pencilArrow(pg, [380, 720], [500, 720], { head: 20, w: 4, ...T.lArr, seed: 92 });
-  IB.muskBot(pg, [640, 720], { size: 170, mood: 'calm', color: S.yellow, ...T.lNew, seed: 1760 });
+  IB.muskChatBot(pg, [640, 720], { size: 170, mood: 'calm', color: S.yellow, ...T.lNew, seed: 1760 });
   IB.write(pg, L_NEW, 640, 900, { px: 50, align: 'center', ...T.lNewL, seed: 93 });
   L_POSTS.forEach((p, i) => {
     const y = 590 + i * 130, w = Math.max(200, [...p].length * 48 + 80), x0 = 1000;

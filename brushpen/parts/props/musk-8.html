@@ -26,11 +26,11 @@ MG.scene({
     const c = SAMPLE.grid(9, 3), V = [0, 0, 880, 440], at = 0.2, S = IB.SHEET.pencil;
     const cell = (i, draw, label) => SAMPLE.cell(ctx, c[i], V, () => IB.onPaper(ctx, null, t, draw), label);
     cell(0, (pg) => {
-      ['calm', 'delight', 'bored', 'cross'].forEach((mood, i) => IB.muskBot(pg, [110 + i * 210, 200], { size: 130, mood, label: mood, color: mood === 'cross' ? IB.SHEET.lead : S.mint, at: at + i * 0.9, dur: 0.8, seed: 1600 + i * 20 }));
-    }, 'IB.muskBot mood: calm, delight, bored, cross');
+      ['calm', 'delight', 'bored', 'cross'].forEach((mood, i) => IB.muskChatBot(pg, [110 + i * 210, 200], { size: 130, mood, label: mood, color: mood === 'cross' ? IB.SHEET.lead : S.mint, at: at + i * 0.9, dur: 0.8, seed: 1600 + i * 20 }));
+    }, 'IB.muskChatBot mood: calm, delight, bored, cross');
     cell(1, (pg) => {
       IB.muskTV(pg, [70, 110, 420, 290], { at, dur: 2.2 });
-      IB.muskBot(pg, [640, 300], { size: 120, mood: 'delight', look: -1, at: at + 2.4, dur: 0.8 });
+      IB.muskChatBot(pg, [640, 300], { size: 120, mood: 'delight', look: -1, at: at + 2.4, dur: 0.8 });
       IB.muskPopcorn(pg, [790, 400], { s: 0.8, at: at + 3.3, dur: 0.9 });
     }, "IB.muskTV inside 'people', IB.muskPopcorn");
     cell(2, (pg) => {

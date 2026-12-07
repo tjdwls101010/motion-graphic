@@ -194,7 +194,7 @@ function sheet(pg, musk, rally) {
   const e0 = Y(4);
   [['satellite', 300], ['megaphone', 540], ['bot', 790]].forEach(([k, y], i) => {
     const a = T.stack.at + i * 0.85;
-    if (k === 'bot') IB.muskBot(pg, [1560, e0 + y], { size: 150, mood: 'calm', color: S.yellow, at: a + 0.1, dur: 0.75, seed: 1800 });
+    if (k === 'bot') IB.muskChatBot(pg, [1560, e0 + y], { size: 150, mood: 'calm', color: S.yellow, at: a + 0.1, dur: 0.75, seed: 1800 });
     else IB.muskIcon(pg, [1560, e0 + y], k, { s: 1.4, color: S.yellow, at: a + 0.1, dur: 0.6, seed: 1240 + i * 20 });
     IB.write(pg, E_STACK[i][1], 1760, e0 + y + 18, { px: 56, at: a + 0.7, seed: 51 + i });
   });
@@ -209,7 +209,7 @@ function sheet(pg, musk, rally) {
   IB.write(pg, F_CLIP, RALLY[0], rb.y + rb.h + 80, { px: 52, pitch: 64, align: 'center', ...T.fClip, seed: 61 });
   IB.write(pg, F_HEAD, 120, f0 + 170, { px: 68, ...T.fHead });
   IB.pencilArrow(pg, [RALLY[0] + RALLY[2] / 2 + 30, f0 + 680], [1420, f0 + 680], { head: 26, w: 6, color: S.mustard, ...T.fArr, seed: 62 });
-  IB.muskBot(pg, [1600, f0 + 680], { size: 180, mood: 'delight', color: S.yellow, ...T.fBot, seed: 1820 });
+  IB.muskChatBot(pg, [1600, f0 + 680], { size: 180, mood: 'delight', color: S.yellow, ...T.fBot, seed: 1820 });
   F_ENG.forEach((t, i) => IB.write(pg, t, 1460, f0 + 330 + i * 64, { px: 52, align: 'center', ...T[`fEng${i}`], seed: 63 + i }));
   IB.write(pg, F_LLM, 1600, f0 + 870, { px: 56, align: 'center', ...T.fLlm, seed: 67 });
   IB.ring(pg, 1460, f0 + 380, 230, 130, { color: S.mustard, ...T.fRing });
@@ -225,7 +225,7 @@ function sheet(pg, musk, rally) {
   IB.underline(pg, gc[0], gc[1], g2.y + 14, { ...T.gul });
   // H
   const h0 = Y(7);
-  IB.muskPost(pg, [120, h0 + 180, 420, 230], { lines: 2, ...T.post });
+  IB.muskSocialPost(pg, [120, h0 + 180, 420, 230], { lines: 2, ...T.post });
   IB.pencilArrow(pg, [560, h0 + 290], [680, h0 + 290], { head: 20, w: 4, ...T.hArr0, seed: 82 });
   IB.muskCoins(pg, [780, h0 + 350], { n: 4, ...T.coins });
   IB.write(pg, H_L[0], 330, h0 + 480, { px: 48, align: 'center', ...T.hL0, seed: 86 });
@@ -233,7 +233,7 @@ function sheet(pg, musk, rally) {
   IB.pressed(pg, '사례', 1020, h0 + 130, { px: 60, rate: 8, ...T.hCase });
   IB.doodleFace(pg, [1150, h0 + 270], { r: 50, mood: 'calm', ...T.lowe, seed: 200 });
   IB.write(pg, H_WHO, 1150, h0 + 470, { px: 52, pitch: 62, align: 'center', ...T.hWho, seed: 83 });
-  IB.muskPost(pg, [1400, h0 + 180, 380, 200], { lines: 2, ...T.hPost, seed: 2740 });
+  IB.muskSocialPost(pg, [1400, h0 + 180, 380, 200], { lines: 2, ...T.hPost, seed: 2740 });
   IB.write(pg, H_POST, 1590, h0 + 450, { px: 50, pitch: 62, align: 'center', ...T.hPostL, seed: 84 });
   IB.muskPaper(pg, [560, h0 + 550, 340, 340], { ...T.paper, seed: 2820 });
   IB.write(pg, H_NEWS, 940, h0 + 620, { px: 54, pitch: 70, ...T.hNews, seed: 85 });
